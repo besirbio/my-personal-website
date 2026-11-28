@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clone Garden – Asexual Reproduction in Plants</title>
+<style>
+:root{--out:#2B2D42;--bg:#FAF8F3;--accent:#FFB703}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Inter,sans-serif;background:#EFEAE0;color:var(--out)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--out);color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header .sub{opacity:.75;font-size:14px}
+.dots{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:13px}
+.dot.on{background:var(--accent);color:var(--out);border-color:var(--accent)}
+.dot.seen{background:rgba(255,255,255,.22)}
+main{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+.stage{background:#fff;border:3px solid var(--out);border-radius:16px;overflow:hidden}
+.scenebar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:3px solid var(--out);background:#FFF3D6}
+.scenebar .num{background:var(--out);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;letter-spacing:.05em}
+.scenebar .ttl{font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.scenebar .hint{margin-left:auto;font-size:13px;opacity:.7}
+.cwrap{position:relative}
+canvas{display:block;width:100%;aspect-ratio:1000/560;cursor:pointer;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:3px solid var(--out);background:#fff;align-items:center}
+button.b{font:inherit;font-weight:700;font-size:15px;padding:9px 14px;border-radius:12px;border:2.5px solid var(--out);background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--out);color:var(--out)}
+button.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--out)}
+button.b.pri{background:var(--accent)}
+button.b.grn{background:#B7E4C7}
+button.b.on{background:#B7E4C7}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+.rng{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.rng input{width:170px;accent-color:#2A9D8F}
+.nav{margin-left:auto;display:flex;gap:8px}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:3px solid var(--out);border-radius:16px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.card h3 .rd{margin-left:auto;font-size:12px;padding:4px 8px;border-radius:8px;border:2px solid var(--out);background:#fff;cursor:pointer;font-weight:700}
+.card ul{margin:0;padding-left:20px;line-height:1.5;font-size:16px}
+.task{background:#E9F5EF;font-size:16px;line-height:1.45}
+.q p{margin:0 0 6px;font-size:16px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--out);background:#fff;cursor:pointer;color:var(--out)}
+.opt.ok{background:#B7E4C7}.opt.no{background:#FFCCD5}
+.opt:disabled{cursor:default}
+.fb{font-size:15px;margin-top:6px;line-height:1.4}
+.sort{border-top:1px dashed #bbb;padding:8px 0}
+.sort:first-of-type{border-top:0}
+.sort .st{font-size:15px;margin-bottom:6px}
+.sort .row{display:flex;gap:6px}
+.sort .row button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px;border-radius:8px;border:2px solid var(--out);background:#fff;cursor:pointer;color:var(--out)}
+.score{font-weight:800;font-size:16px;margin-top:8px}
+#pop{position:absolute;max-width:290px;background:#fff;border:3px solid var(--out);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;box-shadow:0 6px 0 rgba(43,45,66,.25);display:none;z-index:5;pointer-events:none}
+#pop b{display:block;margin-bottom:4px;font-size:16px}
+@media(max-width:1050px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Clone Garden</h1>
+  <span class="sub">Asexual Reproduction in Plants · Biology Grade 9 · Virtual Lab</span>
+  <div class="dots" id="dots"></div>
+</header>
+<main>
+  <section class="stage">
+    <div class="scenebar"><span class="num" id="snum">STATION 1</span><span class="ttl" id="sttl"></span><span class="hint">Tap the yellow <b>i</b> markers to learn more</span></div>
+    <div class="cwrap"><canvas id="cv"></canvas><div id="pop"></div></div>
+    <div class="controls" id="ctl"></div>
+  </section>
+  <aside id="side"></aside>
+</main>
+<script>
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();}}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=1000,H=560,OUT='#2B2D42';
+const SKY='#E6F3F8',SOIL='#C9A27E',SOILD='#A9825E',LEAF='#52B788';
+function fit(){const r=cv.getBoundingClientRect();const d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*0.56*d);}
+window.addEventListener('resize',fit);
+/* ---------- helpers ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));const ease=t=>1-Math.pow(1-clamp(t),3);
+function hx(c){c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+function mix(a,b,t){t=clamp(t);const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function P(fn,fill,lw=2.5,stroke=OUT){ctx.beginPath();fn();if(fill){ctx.fillStyle=fill;ctx.fill();}if(lw){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.lineJoin='round';ctx.stroke();}}
+function circ(x,y,r,f,lw){if(r<=0)return;P(()=>ctx.arc(x,y,r,0,Math.PI*2),f,lw);}
+function ell(x,y,rx,ry,f,lw,rot=0){if(rx<=0||ry<=0)return;P(()=>ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2),f,lw);}
+function rr(x,y,w,h,r,f,lw){P(()=>ctx.roundRect(x,y,w,h,r),f,lw);}
+function stroke2(path,col,w){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path();ctx.strokeStyle=OUT;ctx.lineWidth=w+4.5;ctx.stroke();ctx.beginPath();path();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
+function leaf(x,y,len,ang,col=LEAF){if(len<2)return;ctx.save();ctx.translate(x,y);ctx.rotate(ang);P(()=>{ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.45,-len*.38,len,0);ctx.quadraticCurveTo(len*.45,len*.38,0,0);},col,2.2);ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(len*.85,0);ctx.strokeStyle='rgba(43,45,66,.4)';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();}
+function flower(x,y,r,col){for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;circ(x+Math.cos(a)*r*.72,y+Math.sin(a)*r*.72,r*.55,col,2);}circ(x,y,r*.38,'#FFD60A',2);}
+function plant(x,gy,h,o={}){if(h<3)return;const w=o.wilt||0;const lc=mix(o.leafCol||LEAF,'#9C6644',w);const tx=x+w*h*.55,ty=gy-h+w*h*.35;const cy=gy-h*.7;
+  stroke2(()=>{ctx.moveTo(x,gy);ctx.quadraticCurveTo(x,cy,tx,ty);},lc,Math.max(2,h*.035));
+  const qb=t=>{const m=1-t;return[m*m*x+2*m*t*x+t*t*tx,m*m*gy+2*m*t*cy+t*t*ty];};
+  [[.3,1],[.48,-1],[.66,1],[.82,-1]].forEach(([t,s])=>{const[lx,ly]=qb(t);leaf(lx,ly,h*.27,s>0?(-.5+w*1.4):(Math.PI+.5-w*1.4),lc);});
+  if(o.flowerCol)flower(tx,ty,h*.08+5,mix(o.flowerCol,'#9C6644',w*.9));else leaf(tx,ty,h*.18,-Math.PI/2+.3,lc);}
+function pill(x,y,t,o={}){const sz=o.size||15;ctx.font=`700 ${sz}px system-ui,sans-serif`;const w=ctx.measureText(t).width+22,h=sz+13;rr(x-w/2,y-h/2,w,h,h/2,o.bg||'#fff',2.5);ctx.fillStyle=o.fg||OUT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);return w;}
+function lead(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.stroke();circ(x1,y1,4,OUT,0);}
+function label(px,py,lx,ly,t,o){lead(px,py,lx,ly);pill(lx,ly,t,o);}
+function badge(t,y=30,bg='#FFD60A'){ctx.font='700 16px system-ui,sans-serif';const w=ctx.measureText(t).width+22;pill(W-16-w/2,y,t,{bg,size:16});}
+function title(t,y=30){pill(W/2,y,t,{size:16,bg:'#fff'});}
+function arrow(x1,y1,x2,y2,c=OUT){const a=Math.atan2(y2-y1,x2-x1);stroke2(()=>{ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*10,y2-Math.sin(a)*10);},'#fff',4);P(()=>{ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-.5)*18,y2-Math.sin(a-.5)*18);ctx.lineTo(x2-Math.cos(a+.5)*18,y2-Math.sin(a+.5)*18);ctx.closePath();},c,2);}
+function genes(x,y,arr,sw=11){arr.forEach((c,i)=>rr(x-arr.length*sw/2+i*sw,y,sw,15,2,c,1.6));}
+const DOTS=Array.from({length:160},(_,i)=>[(i*197.3)%1000,(i*71.7)%1,(i%3)+1.5]);
+function sky(gy){ctx.fillStyle=SKY;ctx.fillRect(0,0,W,gy);circ(58,62,24,'#FFD60A',2.5);}
+function ground(gy){ctx.fillStyle=SOIL;ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle=SOILD;DOTS.forEach(([x,f,r])=>{const y=gy+12+f*(H-gy-16);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();});ctx.fillStyle='#74C69D';ctx.fillRect(0,gy-5,W,7);ctx.beginPath();ctx.moveTo(0,gy+2);ctx.lineTo(W,gy+2);ctx.strokeStyle=OUT;ctx.lineWidth=2.5;ctx.stroke();}
+function bench(){ctx.fillStyle='#FAF8F3';ctx.fillRect(0,0,W,H);ctx.fillStyle='#E9DCC6';ctx.fillRect(0,480,W,80);ctx.beginPath();ctx.moveTo(0,480);ctx.lineTo(W,480);ctx.strokeStyle=OUT;ctx.lineWidth=2.5;ctx.stroke();}
+function roots(x,y,len,n=4,spread=.38){for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*spread;const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;stroke2(()=>{ctx.moveTo(x,y);ctx.quadraticCurveTo((x+ex)/2+(i%2?5:-5),(y+ey)/2,ex,ey);},'#F1E3C3',2);}}
+let hots=[],T=0;
+function hot(x,y,t,txt){hots.push({x,y,t,txt});const k=1+Math.sin(T*4+x)*.12;circ(x,y,11*k,'#FFD60A',2.5);ctx.fillStyle=OUT;ctx.font='800 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('i',x,y+1);}
+function wrapC(text,x,y,maxW,lh){const words=text.split(' ');let line='',lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh-(lines.length-1)*lh/2));}
+/* ---------- audio & speech ---------- */
+let AC=null,muted=false;
+function blip(f=520,d=.12,type='sine'){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.1,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.03);}catch(e){}}
+const chime=()=>{blip(660,.15);setTimeout(()=>blip(880,.22),120);};const buzz=()=>blip(170,.28,'triangle');const snip=()=>{blip(1200,.05,'square');setTimeout(()=>blip(900,.05,'square'),70);};
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- tiny plant parts ---------- */
+function trifol(x,y,ang,len,col=LEAF){if(len<3)return;const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;stroke2(()=>{ctx.moveTo(x,y);ctx.lineTo(ex,ey);},'#74A57F',2.5);[-.65,0,.65].forEach(d=>leaf(ex,ey,len*.55,ang+d,col));}
+function rosette(x,gy,s){if(s<.04)return;for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*.45;trifol(x,gy-2,a,58*s);}}
+function strawberry(x,y,r){P(()=>{ctx.moveTo(x,y+r*1.2);ctx.bezierCurveTo(x-r*1.4,y+r*.2,x-r*.9,y-r,x,y-r*.6);ctx.bezierCurveTo(x+r*.9,y-r,x+r*1.4,y+r*.2,x,y+r*1.2);},'#E63946',2);ctx.fillStyle='#FFD60A';for(let i=0;i<6;i++)ctx.fillRect(x-r*.55+(i%3)*r*.5,y-r*.15+Math.floor(i/3)*r*.55,2.5,3.5);leaf(x,y-r*.6,r*.6,-2.5);leaf(x,y-r*.6,r*.6,-.65);}
+function potatoShape(x,y,rx,ry,col='#D4A373'){ell(x,y,rx,ry,col,2.5);ctx.fillStyle='rgba(140,90,50,.35)';[[-.5,.2],[.3,-.3],[.55,.35],[-.15,.45],[-.6,-.35]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(x+a*rx,y+b*ry,Math.max(1,rx*.035),0,7);ctx.fill();});}
+function eye(x,y){P(()=>{ctx.arc(x,y,7,Math.PI*.15,Math.PI*.85);},null,2.5);circ(x,y-2,4,'#A06CD5',1.8);}
+function tear(cx,by,w,h){ctx.moveTo(cx,by);ctx.bezierCurveTo(cx-w*1.1,by-h*.05,cx-w*.95,by-h*.75,cx,by-h);ctx.bezierCurveTo(cx+w*.95,by-h*.75,cx+w*1.1,by-h*.05,cx,by);}
+function tree(x,gy,s,apple){stroke2(()=>{ctx.moveTo(x,gy);ctx.lineTo(x,gy-90*s);},'#8B5E3C',10*s);[[0,-120,55],[-38,-100,40],[38,-100,40]].forEach(([dx,dy,r])=>circ(x+dx*s,gy+dy*s,r*s,LEAF,2.5));[[-30,-95],[25,-130],[10,-90],[-15,-140],[42,-105]].forEach(([dx,dy])=>circ(x+dx*s,gy+dy*s,8*s,apple,2));}
+function pot(x,y,w=80,h=60){P(()=>{ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w*.36,y+h);ctx.lineTo(x-w*.36,y+h);ctx.closePath();},'#C8553D',2.5);rr(x-w/2-6,y-8,w+12,14,5,'#D9734E',2.5);}
+
+/* ================= SCENES ================= */
+const P1=['#7B2CBF','#2A9D8F','#FFB703','#219EBC'],P2=['#E63946','#8ECAE6','#F4A261','#C77DFF'];
+function kids(){const cols=['#EF476F','#FFFFFF','#F9C74F','#C77DFF','#F4A261','#EF476F'];return cols.map((c,i)=>({c,h:120+((i*53)%80),g:P1.map((v,j)=>((i+j*3)%2?P2[j]:v))}));}
+const scenes=[
+/* 1 ---------- intro ---------- */
+{t:'One parent, many copies',
+ key:['<b>Asexual reproduction</b> needs only <b>one parent</b>.','No gametes (sex cells), no pollination and no fertilisation.','New cells are made by <b>mitosis</b>, so the offspring get the <b>same genes</b> as the parent.','Genetically identical offspring are called <b>clones</b>.'],
+ task:'Press <b>both</b> buttons below. Compare the flower colours and the <b>gene barcodes</b> of the young plants.',
+ q:{t:'Which offspring are genetically identical to the parent?',o:['Offspring from sexual reproduction','Offspring from asexual reproduction','Both groups'],a:1,w:'Asexual offspring come from one parent by mitosis, so they carry copies of the parent\'s genes.'},
+ init(s){s.mode=null;s.p=0;s.k=kids();},
+ controls:[{l:'🌸 Sexual (2 parents)',f:s=>{s.mode='sex';s.p=0;blip(500);}},{l:'🌿 Asexual (1 parent)',c:'grn',f:s=>{s.mode='asex';s.p=0;blip(620);}}],
+ draw(s,dt){const gy=430;sky(gy);ground(gy);s.p+=dt*.8;
+  plant(110,gy,175,{flowerCol:'#EF476F'});genes(110,gy+22,P1);pill(110,gy+66,s.mode==='sex'?'Parent 1':'Parent');
+  if(s.mode==='sex'){plant(225,gy,150,{flowerCol:'#FFFFFF'});genes(225,gy+22,P2);pill(225,gy+66,'Parent 2');}
+  if(!s.mode){pill(600,250,'Choose a type of reproduction below ↓',{size:18});}
+  else{arrow(280,gy-110,375,gy-110);pill(330,gy-150,s.mode==='sex'?'pollen + egg → seeds':'mitosis → copies',{size:14,bg:'#FFF3D6'});
+   s.k.forEach((k,i)=>{const g=ease((s.p-i*.1)/.6);const asex=s.mode==='asex';const x=430+i*92;plant(x,gy,(asex?175:k.h)*g,{flowerCol:asex?'#EF476F':k.c});if(g>.95)genes(x,gy+22,asex?P1:k.g,9);});
+   if(s.p>1.2)title(s.mode==='sex'?'Sexual: every offspring is DIFFERENT (variation)':'Asexual: every offspring is a CLONE of the parent',36);}
+  hot(150,gy-120,'Parent plant','The plant that makes the offspring. In asexual reproduction it is the only parent.');
+  hot(155,gy+30,'Gene barcode','A simple picture of the plant\'s genes (DNA). Same colours in the same order = same genes.');}
+},
+/* 2 ---------- runners ---------- */
+{t:'Natural: runners (stolons)',
+ key:['A <b>runner</b> is a thin <b>side stem</b> that grows along the soil surface.','At each <b>node</b> touching the soil, <b>roots</b> and <b>leaves</b> form → a new plantlet.','When the runner dries or is cut, the plantlet lives on its own.','Examples: <b>strawberry</b>, spider plant, creeping buttercup.'],
+ task:'Press <b>Next day</b> (or Grow 12 days). Watch where the new plants form. Then <b>cut the runners</b>.',
+ q:{t:'Why do the new strawberry plants give exactly the same fruit as the parent?',o:['Bees pollinated them','They grew from seeds','They were made by mitosis from the parent, so they have the same genes'],a:2,w:'Runners are part of the parent plant\'s body. All their cells came from the parent by mitosis.'},
+ init(s){s.day=0;s.d=0;s.cut=false;s.auto=false;s.tm=0;},
+ controls:[{l:'Next day ▶',c:'pri',f:s=>{if(s.day<12){s.day++;blip(520);}},d:s=>s.day>=12},{l:'⏩ Grow 12 days',f:s=>{s.auto=true;},d:s=>s.day>=12||s.auto},{l:'✂ Cut the runners',c:'grn',f:s=>{s.cut=true;snip();setTimeout(chime,300);},d:s=>s.cut||s.d<4.2}],
+ draw(s,dt){const gy=390;sky(gy);ground(gy);
+  if(s.auto){s.tm+=dt;if(s.tm>.55){s.tm=0;s.day++;blip(480+s.day*20,.08);if(s.day>=12)s.auto=false;}}
+  s.d+=(s.day-s.d)*Math.min(1,dt*3);
+  const NX=[360,580,800],R=NX.map(x=>(x-165)/65),bx=165;const tip=Math.min(900,bx+s.d*65);
+  // runner
+  let pts=[[bx,gy-4]];NX.forEach(x=>{if(tip>=x)pts.push([x,gy-2]);});const lastx=pts[pts.length-1][0];if(tip>lastx+4)pts.push([tip,gy-16]);
+  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i];const mx=(a+c)/2,my=Math.min(b,d)-32;stroke2(()=>{ctx.moveTo(a,b);ctx.quadraticCurveTo(mx,my,c,d);},'#BC4749',3.5);
+    if(s.cut&&i<pts.length&&NX.includes(c)){const qx=.25*a+.5*mx+.25*c,qy=.25*b+.5*my+.25*d;circ(qx,qy,9,SKY,0);pill(qx,qy-24,'✂',{size:13,bg:'#FFCCD5'});}}
+  if(tip>lastx+4){leaf(tip,gy-16,14,-1.2);}
+  // parent
+  roots(bx,gy+2,55,6);rosette(bx,gy,1);strawberry(bx-50,gy-30,13);strawberry(bx+55,gy-24,11);
+  // plantlets
+  let n=0;NX.forEach((x,i)=>{const a=s.d-R[i];if(a>0){roots(x,gy+1,Math.min(42,a*20),4);rosette(x,gy,clamp((a-.4)/2.6)*.62);if(a>=1)n++;if(s.cut&&a>=1)pill(x,gy-100,'New plant ✔',{size:13,bg:'#B7E4C7'});}});
+  badge(`Day ${s.day}  ·  new plants: ${n}`);if(s.cut)title('Each plantlet is now an independent clone',36);
+  hot(bx,gy-110,'Parent plant','A strawberry plant. It also makes seeds, but farmers usually plant runners: faster, and identical to the best parent.');
+  if(s.d>1.6){const x=Math.min(tip,360);hot((bx+x)/2,gy-40,'Runner (stolon)','A side stem that grows sideways along the top of the soil. It has nodes but long, thin internodes.');}
+  if(s.d>R[0]+.2)hot(NX[0]+26,gy-8,'Node','A point on a stem where buds are. Where a node touches moist soil, roots and leaves grow.');
+  if(s.d>R[0]+1.2)hot(NX[0]-30,gy+36,'Adventitious roots','Roots that grow from a stem (here, from the runner node), not from the main root.');}
+},
+/* 3 ---------- tubers ---------- */
+{t:'Natural: stem tubers (potato)',
+ key:['A <b>potato</b> is a <b>stem tuber</b>: a swollen underground stem.','It stores <b>starch</b> as food for the new plant.','The <b>“eyes”</b> are <b>buds</b>. Each bud can grow into a new shoot.','Underground side stems (stolons) swell at the tips into <b>new tubers</b>.'],
+ task:'1) Cut the potato. 2) Plant the pieces. 3) Wait until autumn. Which pieces grew?',
+ q:{t:'Which potato pieces will grow into new plants?',o:['All pieces','Only pieces with an eye (bud)','Only the biggest piece'],a:1,w:'A new shoot can only grow from a bud. A piece without an eye has food but no bud, so it rots.'},
+ init(s){s.stage=0;s.p=0;s.g=0;s.h=0;},
+ controls:[{l:'🔪 Cut into 4 pieces',c:'pri',f:s=>{s.stage=1;s.p=0;snip();},d:s=>s.stage!==0},{l:'🌱 Plant & wait 4 weeks',c:'grn',f:s=>{s.stage=2;s.g=0;blip(500);},d:s=>s.stage!==1},{l:'🍂 Wait until autumn',f:s=>{s.stage=3;s.h=0;blip(440);},d:s=>s.stage!==2}],
+ draw(s,dt){
+  const EY=[[-100,-30],[-30,-62],[55,-48],[112,8],[5,42]];
+  if(s.stage<2){bench();rr(250,300,500,150,18,'#DDB892',2.5);s.p=Math.min(1,s.p+dt*1.5);
+   if(s.stage===0){potatoShape(500,360,150,82);EY.forEach(([a,b])=>eye(500+a,360+b));
+     title('A potato tuber on the cutting board');hot(500+55,360-48-26,'Eye = bud','Each eye is a small bud. It can grow into a new shoot with leaves.');hot(380,410,'Stem tuber','A swollen underground stem full of starch. It is a stem (not a root) because it has buds.');}
+   else{const X=[310,440,570,700];X.forEach((x,i)=>{const px=500+(x-500)*ease(s.p);potatoShape(px,370,60,46);if(i<3)eye(px-6,345);else ell(px,370,40,28,'#F3E3C3',1.5);});
+     title('4 pieces: look carefully at each one');if(s.p>.9)hot(700,330,'Piece 4','Look: this piece has no eye. Predict what will happen to it.');}}
+  else{const gy=230;sky(gy);ground(gy);const X=[170,390,610,830],Y=345;if(s.stage===2)s.g=Math.min(1,s.g+dt*.45);else s.g=1;if(s.stage===3)s.h=Math.min(1,s.h+dt*.4);
+   X.forEach((x,i)=>{const shrink=1-.45*s.h;
+    if(i<3){if(s.h>0){[[-75,45],[70,40],[0,95]].forEach(([dx,dy],j)=>{const k=clamp(s.h*1.3-j*.15);if(k<=0)return;stroke2(()=>{ctx.moveTo(x,Y-6);ctx.quadraticCurveTo(x+dx*.5,Y+dy*.2,x+dx*k,Y+dy*k);},'#F1E3C3',2.5);potatoShape(x+dx*k,Y+dy*k,26*k,18*k);});}
+     roots(x,Y+30,34*s.g,4);potatoShape(x,Y,60*shrink,46*shrink);eye(x-6,Y-22*shrink);
+     const top=Y-40;const g=s.g;const sy=gy+(top-gy)*(1-clamp(g*2));stroke2(()=>{ctx.moveTo(x-6,top+12);ctx.lineTo(x-6,Math.min(top,Math.max(gy,sy)));},'#E9EDC9',4);
+     if(g>.5)plant(x-6,gy,175*ease((g-.5)/.5),{flowerCol:s.stage===3?'#FFFFFF':null});}
+    else{const rot=clamp(s.g*1.4);potatoShape(x,Y,60*(1-.25*rot),46*(1-.25*rot),mix('#D4A373','#5E4636',rot));ell(x,Y,40*(1-.25*rot),28*(1-.25*rot),mix('#F3E3C3','#6B4F3A',rot),1.5);if(s.g>.6)pill(x,gy-40,'No bud → no shoot → rots',{size:13,bg:'#FFCCD5'});}});
+   badge(s.stage===2?'4 weeks later':(s.h>.95?'Autumn · new potatoes: 9':'Autumn…'));
+   if(s.g>.8)hot(390-6,gy+40,'Shoot from the bud','The bud (eye) used the starch stored in the piece to grow a shoot up to the light.');
+   if(s.h>.9){hot(390+70,Y+40-34,'New tuber','Stolons (underground side stems) swell at the tips with starch → new potatoes, all clones of the parent.');hot(170,Y,'Old piece','Its food store is used up, so it shrinks.');}}}
+},
+/* 4 ---------- bulbs & rhizomes ---------- */
+{t:'Natural: bulbs and rhizomes',
+ key:['A <b>bulb</b> is a very short stem (<b>stem plate</b>) with thick, <b>fleshy leaves</b> that store food. Examples: onion, garlic, tulip.','<b>Lateral buds</b> in the bulb grow into new <b>daughter bulbs</b>.','A <b>rhizome</b> is a stem that grows <b>horizontally underground</b>. Examples: ginger, iris, couch grass.','Rhizomes have <b>nodes, buds and scale leaves</b>; new shoots grow from the buds.'],
+ task:'Look at the bulb, tap the <b>i</b> markers, then press <b>Grow a season</b>. Then switch to the <b>Rhizome</b> and do the same.',
+ q:{t:'A rhizome looks like a root. Why is it really a stem?',o:['Because it is underground','Because it has nodes, buds and scale leaves','Because it stores food'],a:1,w:'Roots never have nodes, buds or leaves. Stems do. Storing food or being underground does not decide it.'},
+ init(s){s.kind='bulb';s.g=0;s.grow=false;},
+ controls:[{l:'🧅 Bulb',f:s=>{s.kind='bulb';s.g=0;s.grow=false;blip(500);},on:s=>s.kind==='bulb'},{l:'🫚 Rhizome',f:s=>{s.kind='rhizome';s.g=0;s.grow=false;blip(560);},on:s=>s.kind==='rhizome'},{l:'🌱 Grow a season',c:'grn',f:s=>{s.grow=true;blip(620);},d:s=>s.grow}],
+ draw(s,dt){if(s.grow)s.g=Math.min(1,s.g+dt*.35);const g=s.g;
+  if(s.kind==='bulb'){const gy=200,cx=500,by=430;sky(gy);ground(gy);
+   // leaves above ground
+   if(g>0)[-.18,0,.18].forEach(a=>stroke2(()=>{ctx.moveTo(cx,gy+4);ctx.quadraticCurveTo(cx+a*60,gy-70*g,cx+a*260*g,gy-150*g);},LEAF,7));
+   // daughter bulbs
+   [-1,1].forEach(sd=>{const k=ease(g);if(k<=.02)return;const dx=cx+sd*170;rr(Math.min(cx,dx)-5,by-2,Math.abs(dx-cx)+10,14,6,'#A47148',2);P(()=>tear(dx,by,55*k,115*k),'#C08552',2.5);P(()=>tear(dx,by,44*k,95*k),'#FDF0E6',2);P(()=>tear(dx,by,30*k,68*k),'#F6D9C8',2);P(()=>tear(dx,by,8*k,30*k),'#8BC34A',1.8);roots(dx,by+10,40*k,4);if(g>.85)pill(dx,by+80,'Daughter bulb',{size:13,bg:'#B7E4C7'});});
+   roots(cx,by+16,70,7,.28);
+   P(()=>tear(cx,by,120,230),'#C08552',2.5);[.9,.74,.58,.42,.28].forEach((k,i)=>P(()=>tear(cx,by,120*k,230*k),i%2?'#F6D9C8':'#FDF0E6',2));
+   P(()=>tear(cx,by,15,70),'#8BC34A',2);P(()=>tear(cx-42,by,8,32),'#8BC34A',1.8);P(()=>tear(cx+42,by,8,32),'#8BC34A',1.8);
+   rr(cx-85,by-4,170,22,10,'#A47148',2.5);
+   pill(170,250,'Cut-away view of an onion',{size:14});if(g>.95)badge('New bulbs: 2');
+   hot(cx+112,by-70,'Dry outer scale leaf','A thin, brown, dry leaf that protects the bulb.');
+   hot(cx+60,by-150,'Fleshy scale leaves','Thick leaves that store food (sugars). The new shoot uses this food.');
+   hot(cx,by-40,'Terminal bud','The main bud in the centre. It grows into the leaves and flower stalk.');
+   hot(cx-42,by-48,'Lateral bud','A side bud. It grows into a new daughter bulb – a clone of the parent.');
+   hot(cx+100,by+8,'Stem plate','The real stem of the bulb: very short and flat.');
+   hot(cx+38,by+72,'Adventitious roots','Roots that grow from the bottom of the stem plate.');}
+  else{const gy=210,y=330;sky(gy);ground(gy);const end=720+g*170;const nodes=[];for(let x=100;x<end-30;x+=100)nodes.push(x);
+   nodes.forEach(x=>{roots(x+50,y+18,48,3,.5);});
+   for(let x=60;x<end;x+=100){const w=Math.min(100,end-x);ell(x+w/2,y,w/2+6,26,'#E0B973',2.5);}
+   ell(end,y,20,18,'#F4C77B',2.5);
+   nodes.forEach((x,i)=>{P(()=>{ctx.moveTo(x+50,y-26);ctx.lineTo(x+50,y+26);},null,2);P(()=>{ctx.moveTo(x+44,y-24);ctx.lineTo(x+62,y-30);ctx.lineTo(x+56,y-20);ctx.closePath();},'#B08968',1.6);
+     const bud=i%2===1;if(bud){const k=i>=6?ease((g-.4)/.6):ease(g);P(()=>tear(x+50,y-24,7,22),'#F7A6B0',1.8);if(k>.05){stroke2(()=>{ctx.moveTo(x+50,y-40);ctx.lineTo(x+50,(y-40)-((y-40)-gy)*Math.min(1,k*2));},'#E9EDC9',4);if(k>.5)plant(x+50,gy,150*ease((k-.5)/.5),{flowerCol:i===3?'#9D4EDD':null});}}});
+   pill(170,250,'Ginger / iris rhizome (cut-away)',{size:14});if(g>.95)badge('New shoots from buds: '+nodes.filter((x,i)=>i%2===1).length);
+   hot(130,y,'Rhizome','A stem that grows sideways under the ground and stores food. Pieces with a bud can grow into new plants.');
+   hot(250+12,y-40,'Bud','Grows into a new upright shoot. Each shoot can become a separate plant.');
+   hot(350,y+30,'Node','A ring on the stem where a scale leaf, a bud and roots grow.');
+   hot(450+44,y-30,'Scale leaf','A small, brown, papery leaf. Roots never have leaves – this proves it is a stem.');
+   hot(450,y+60,'Adventitious roots','Roots that grow from the nodes of the rhizome.');}}
+},
+/* 5 ---------- cuttings ---------- */
+{t:'Artificial: cuttings',
+ key:['A <b>cutting</b> is a short piece of stem cut from a parent plant.','Cut <b>just below a node</b>: roots grow most easily from a node.','<b>Rooting hormone</b> (auxin) makes roots form faster.','Examples: geranium, rose, willow, African violet (leaf cuttings). <b>Layering</b> is similar: a stem is bent into soil and roots before it is cut.'],
+ task:'Move the <b>Day</b> slider or press Play. Compare jar A and jar B. Then reset and try again with <b>rooting hormone ON</b>.',
+ q:{t:'Where do the new roots grow on cutting A?',o:['From the leaves','From the node at the bottom','From the cut surface in the middle of an internode'],a:1,w:'The node has cells that can divide (by mitosis) and form adventitious roots.'},
+ init(s){s.day=0;s.hormone=false;s.play=false;},
+ controls:[{r:1,l:'Day',min:0,max:21,get:s=>Math.round(s.day),set:(s,v)=>{s.day=+v;s.play=false;}},{l:'▶ Play 3 weeks',c:'pri',f:s=>{if(s.day>=21)s.day=0;s.play=true;}},{l:'🧪 Rooting hormone',f:s=>{s.hormone=!s.hormone;blip(s.hormone?700:400);},on:s=>s.hormone}],
+ draw(s,dt){bench();if(s.play){s.day=Math.min(21,s.day+dt*3);if(s.day>=21)s.play=false;}const d=s.day;
+  pot(130,400);plant(130,400,180,{flowerCol:'#F72585'});pill(130,505,'Parent: geranium',{size:14});
+  const jars=[{x:480,node:true},{x:780,node:false}];
+  jars.forEach((j,ji)=>{const x=j.x,top=290,bot=470;ctx.fillStyle='rgba(142,202,230,.18)';ctx.fillRect(x-75,top,150,bot-top);
+   const start=s.hormone?4:8;const rl=j.node?clamp((d-start)/10)*(s.hormone?58:42):0;const wilt=j.node?0:clamp((d-9)/9);
+   // stem
+   stroke2(()=>{ctx.moveTo(x,455);ctx.lineTo(x,225);},mix(LEAF,'#7F5539',j.node?0:clamp((d-6)/8)),6);
+   if(j.node){ell(x,440,9,5,'#40916C',2);if(rl>0)roots(x,442,rl,s.hormone?7:4,.42);}
+   ell(x,232,8,5,'#40916C',2);leaf(x,232,62,-.55+wilt*1.3,mix(LEAF,'#9C6644',wilt));leaf(x,232,62,Math.PI+.55-wilt*1.3,mix(LEAF,'#9C6644',wilt));
+   ctx.fillStyle='rgba(142,202,230,.5)';ctx.fillRect(x-73,330,146,bot-330);
+   P(()=>{ctx.moveTo(x-75,top-10);ctx.lineTo(x-75,bot);ctx.quadraticCurveTo(x-75,bot+8,x-65,bot+8);ctx.lineTo(x+65,bot+8);ctx.quadraticCurveTo(x+75,bot+8,x+75,bot);ctx.lineTo(x+75,top-10);},null,3);
+   pill(x,512,ji?'B: no node in the water':'A: cut just below a node',{size:14,bg:ji?'#FFE5D9':'#E9F5EF'});
+   if(!j.node&&d>13)pill(x,400,'Cut end rots',{size:13,bg:'#FFCCD5'});
+   if(j.node&&rl>20)pill(x+115,440,'Roots! ✔',{size:13,bg:'#B7E4C7'});});
+  badge(`Day ${Math.round(d)}  ·  rooting hormone ${s.hormone?'ON':'OFF'}`);
+  hot(480+22,440,'Node','The swelling where a leaf joined the stem. Its cells divide to make adventitious roots.');
+  hot(780+22,445,'No node here','This part of the stem has no node, so roots form badly. Its only node is above the water.');
+  if(d>12)hot(480-50,470,'Adventitious roots','Roots growing from a stem. When they are long enough, plant the cutting in soil.');
+  hot(165,330,'Parent plant','All cuttings from this plant will be clones of it: same flower colour, same leaves.');}
+},
+/* 6 ---------- grafting ---------- */
+{t:'Artificial: grafting',
+ key:['<b>Grafting</b> joins a shoot from one plant onto the rooted stem of another.','<b>Scion</b> = the top part (gives the fruit we want). <b>Rootstock</b> = the bottom part with strong roots.','The two <b>cambium</b> layers must touch, so the cells can grow together.','Used for apples, pears, cherries, citrus and roses. The fruit is always like the <b>scion</b>.'],
+ task:'<b>Drag</b> the scion twig onto the rootstock. Use the slider to line up the green <b>cambium</b> layers. Then tape it and wait.',
+ q:{t:'What kind of apples will the grafted tree produce?',o:['Sweet red apples, like the scion','Small sour apples, like the rootstock','A mix of both'],a:0,w:'The branches and fruit grow from the scion, so they have the scion\'s genes. The rootstock only gives roots.'},
+ init(s){s.sx=720;s.sy=250;s.snap=false;s.off=14;s.res=null;s.g=0;s.drag=false;},
+ controls:[{r:1,l:'Line up the cambium',min:-20,max:20,get:s=>s.off,set:(s,v)=>{s.off=+v;if(s.snap&&!s.res)s.sx=470+s.off;},dis:s=>!s.snap||!!s.res},{l:'🩹 Tape & wait',c:'grn',f:s=>{s.res=Math.abs(s.off)<=4?'ok':'fail';s.g=0;s.res==='ok'?chime():buzz();},d:s=>!s.snap||!!s.res}],
+ down(s,x,y){if(s.res||s.snap&&false)return false;if(x>s.sx-35&&x<s.sx+35&&y>s.sy-150&&y<s.sy+15){s.drag=true;s.dx=x-s.sx;s.dy=y-s.sy;s.snap=false;return true;}return false;},
+ move(s,x,y){if(s.drag){s.sx=x-s.dx;s.sy=y-s.dy;}},
+ up(s){if(!s.drag)return;s.drag=false;if(Math.abs(s.sx-470)<70&&Math.abs(s.sy-330)<70){s.snap=true;s.sy=330;s.sx=470+s.off;blip(700);}},
+ draw(s,dt){const gy=470,cx=470;sky(gy);ground(gy);if(s.res)s.g=Math.min(1,s.g+dt*.4);
+  tree(105,gy,1,'#A7C957');roots(105,gy+4,70,6);pill(105,gy-215,'Rootstock donor',{size:14});pill(105,gy+80,'strong roots · sour apples',{size:12,bg:'#FFF3D6'});
+  tree(895,gy,1,'#E63946');pill(895,gy-215,'Scion donor',{size:14});pill(895,gy+80,'sweet red apples',{size:12,bg:'#FFF3D6'});
+  // rootstock stump
+  roots(cx,gy+4,70,6);
+  P(()=>{ctx.moveTo(cx-22,gy+3);ctx.lineTo(cx-22,340);ctx.lineTo(cx+22,320);ctx.lineTo(cx+22,gy+3);},'#8B5E3C',2.5);
+  [-15,15].forEach(o=>{ctx.beginPath();ctx.moveTo(cx+o,gy);ctx.lineTo(cx+o,330-o*.45);ctx.strokeStyle='#2A9D8F';ctx.lineWidth=3;ctx.stroke();});
+  // scion
+  const sx=s.sx,sy=s.sy;const dead=s.res==='fail'?clamp(s.g*1.5):0;const sc=mix('#A0522D','#6F5E53',dead);
+  if(s.res==='ok'&&s.g>.3){const k=ease((s.g-.3)/.7);stroke2(()=>{ctx.moveTo(sx,sy-120);ctx.lineTo(sx,sy-150-40*k);},'#8B5E3C',14);[[0,-210,70],[-55,-180,50],[55,-180,50]].forEach(([dx,dy,r])=>circ(sx+dx*k,sy+dy*k-20*(1-k),r*k,LEAF,2.5));if(k>.6)[[-40,-180],[30,-220],[10,-165],[-20,-235],[60,-185],[-62,-160]].forEach(([dx,dy])=>circ(sx+dx,sy+dy,9*ease((k-.6)/.4),'#E63946',2));}
+  P(()=>{ctx.moveTo(sx-22,sy+10);ctx.lineTo(sx+22,sy-10);ctx.lineTo(sx+20,sy-125);ctx.lineTo(sx-20,sy-125);ctx.closePath();},sc,2.5);
+  [-15,15].forEach(o=>{ctx.beginPath();ctx.moveTo(sx+o,sy-o*.45);ctx.lineTo(sx+o,sy-122);ctx.strokeStyle=mix('#2A9D8F','#6F5E53',dead);ctx.lineWidth=3;ctx.stroke();});
+  [[-20,-60,-1],[20,-95,1]].forEach(([dx,dy,sd])=>P(()=>{ctx.moveTo(sx+dx,sy+dy);ctx.lineTo(sx+dx+sd*12,sy+dy-8);ctx.lineTo(sx+dx,sy+dy-16);ctx.closePath();},'#40916C',1.8));
+  if(!s.snap&&!s.drag)pill(sx,sy-150,'↔ drag me: SCION',{size:13,bg:'#FFD60A'});
+  if(s.snap&&!s.res){const ok=Math.abs(s.off)<=4;pill(cx,270-40,ok?'Cambium layers touch ✔':'Cambium layers do NOT touch',{size:14,bg:ok?'#B7E4C7':'#FFCCD5'});}
+  if(s.res){rr(cx-30,312,60,34,6,'rgba(255,214,10,.85)',2.5);
+   if(s.res==='ok'&&s.g>.95)title('Graft union ✔ The tree grows sweet RED apples (scion fruit)',36);
+   if(s.res==='fail'&&s.g>.6)title('No union ✖ The cambium did not touch, so the scion dried out. Press Reset.',36);}
+  hot(cx+48,gy-40,'Rootstock','The lower part: a rooted stem chosen for strong, healthy roots.');
+  hot(sx+48,sy-70,'Scion','A young twig with buds, cut from the plant whose fruit we want.');
+  hot(cx-52,gy-60,'Cambium (green line)','A thin layer of dividing cells under the bark. When the cambium of scion and rootstock touch, they grow together.');}
+},
+/* 7 ---------- tissue culture ---------- */
+{t:'Artificial: tissue culture (micropropagation)',
+ key:['Tiny pieces of a plant (<b>explants</b>) are placed on sterile <b>agar jelly</b>.','The jelly contains water, sugar, minerals and <b>plant hormones</b>.','Each piece grows into a plantlet. Plantlets can be divided again and again.','Thousands of <b>identical</b>, disease-free plants from one parent. Used for orchids, bananas, potatoes.'],
+ task:'Follow the three steps with the buttons. Watch the plant counter.',
+ q:{t:'Why must everything be sterile (free of microbes)?',o:['Bacteria and fungi would grow fast on the sugary jelly and kill the plantlets','Plants grow better in the dark','To keep the jars warm'],a:0,w:'The sugar in the agar is food for microbes too. Workers use sterile tools, clean air and disinfected explants.'},
+ init(s){s.stage=0;s.g=0;},
+ controls:[{l:'🔬 1. Cut tiny explants',c:'pri',f:s=>{s.stage=1;s.g=0;snip();},d:s=>s.stage!==0},{l:'🧪 2. Add hormones & wait',c:'grn',f:s=>{s.stage=2;s.g=0;blip(520);},d:s=>s.stage!==1},{l:'✂ 3. Divide & multiply',f:s=>{s.stage=3;s.g=0;chime();},d:s=>s.stage!==2}],
+ draw(s,dt){bench();s.g=Math.min(1,s.g+dt*.6);
+  pot(110,400);plant(110,400,170,{flowerCol:'#C77DFF'});pill(110,505,'Parent plant',{size:14});
+  ctx.fillStyle='#DDB892';ctx.fillRect(250,270,720,10);ctx.fillRect(250,478,720,0);P(()=>{ctx.rect(250,270,720,10);},null,2);
+  for(let r=0;r<2;r++)for(let i=0;i<6;i++){const x=320+i*112,bot=r?470:265,top=bot-125;
+   ctx.fillStyle='rgba(142,202,230,.18)';ctx.fillRect(x-38,top,76,125);rr(x-36,bot-34,72,32,6,'#FFF3D6',1.5);
+   const has=(r===0&&s.stage>=1)||(r===1&&s.stage>=3);const grown=r===0?(s.stage>=2?(s.stage===2?ease(s.g):1):0):(s.stage>=3?ease(s.g):0);
+   if(has){if(grown<.05)ell(x,bot-36,7,5,LEAF,2);else{roots(x,bot-34,16*grown,3);plant(x,bot-34,80*grown);}}
+   P(()=>{ctx.moveTo(x-38,top);ctx.lineTo(x-38,bot);ctx.lineTo(x+38,bot);ctx.lineTo(x+38,top);},null,2.5);rr(x-42,top-12,84,14,4,'#ADB5BD',2.5);}
+  const cnt=['1 parent plant','6 explants','6 plantlets','36 plantlets (12 shown)'][s.stage];badge(cnt);
+  if(s.stage===3&&s.g>.9)title('All clones of ONE parent – and still more can be made!',36);
+  hot(320+50,250,'Agar jelly','Sterile jelly with water, sugar, minerals and plant hormones (auxin and cytokinin).');
+  if(s.stage>=1)hot(320,195,'Explant','A tiny piece of the parent (e.g. a shoot tip). Its cells divide by mitosis.');
+  hot(140,300,'Parent plant','Chosen because it has the best features, for example big flowers or no disease.');}
+},
+/* 8 ---------- pros & cons ---------- */
+{t:'Clones: advantages and disadvantages',
+ key:['Clones are <b>fast</b> to produce, need only <b>one parent</b> and keep the <b>good features</b> of the parent.','But clones have <b>no variation</b>.','If a new disease or a change in climate harms one clone, it harms <b>all</b> of them.','Sexual reproduction gives variation, so some offspring may survive.'],
+ task:'Press <b>A new disease arrives</b> and count the survivors. Then sort the cards on the right.',
+ sort:[['Only one parent is needed',1],['All offspring keep the good features of the parent',1],['Fast: many new plants in a short time',1],['A food store (tuber, bulb) helps the young plant grow quickly',1],['No variation: one disease can kill all the plants',0],['Offspring grow close to the parent and compete for light and water',0],['The plants cannot adapt well if the environment changes',0]],
+ init(s){s.p=0;s.go=false;},
+ controls:[{l:'🦠 A new disease arrives',c:'pri',f:s=>{s.go=true;s.p=0;buzz();},d:s=>s.go}],
+ draw(s,dt){const gy=390;sky(gy);ground(gy);if(s.go)s.p=Math.min(1,s.p+dt*.3);
+  const R=[1,4,6],BC=['#EF476F','#FFFFFF','#F9C74F','#C77DFF','#F4A261','#EF476F','#FFFFFF','#F9C74F'];
+  pill(255,70,'Field A: clones (from cuttings)',{size:15,bg:'#FFF3D6'});pill(745,70,'Field B: grown from seeds',{size:15,bg:'#E9F5EF'});
+  P(()=>{ctx.moveTo(500,90);ctx.lineTo(500,gy);},null,2);
+  let sa=0,sb=0;for(let i=0;i<8;i++){const xa=75+i*50,xb=550+i*50;const wa=clamp((s.p-.25-i*.03)/.5);plant(xa,gy,115,{flowerCol:'#EF476F',wilt:wa});genes(xa,gy+20,['#7B2CBF','#2A9D8F','#219EBC'],8);
+   const res=R.includes(i);const wb=res?0:clamp((s.p-.25-i*.03)/.5);plant(xb,gy,95+((i*37)%45),{flowerCol:BC[i],wilt:wb});genes(xb,gy+20,res?['#7B2CBF','#FFD60A','#219EBC']:[P2[i%4],'#2A9D8F',P1[(i+1)%4]],8);
+   if(wa<.9)sa++;if(wb<.9)sb++;}
+  if(s.go){for(let i=0;i<70;i++){const x=(i*137+s.p*900)%1000,y=100+((i*61)%260)+Math.sin(T*2+i)*8;ctx.globalAlpha=(1-s.p)*.8;circ(x,y,3.5,'#6C757D',0);ctx.globalAlpha=1;}}
+  pill(255,gy+70,`Survivors: ${sa} / 8`,{size:15,bg:sa<8?'#FFCCD5':'#fff'});pill(745,gy+70,`Survivors: ${sb} / 8`,{size:15,bg:sb<8?'#B7E4C7':'#fff'});
+  if(s.p>.95)title('Same genes = same weakness. Variation helps some plants survive.',30);
+  hot(745+100,gy+52,'Gold gene = resistance','Some seedlings got a gene that protects them from the disease. Clones of a parent without it can never have it.');
+  hot(255+100,gy+52,'Identical genes','All clones have the same gene barcode, so all react to the disease in the same way.');}
+},
+/* 9 ---------- summary & quiz ---------- */
+{t:'Summary and quick check',
+ key:['<b>Natural</b> asexual reproduction: runners, tubers, bulbs, rhizomes.','<b>Artificial</b> (by people): cuttings, grafting, tissue culture.','All produce <b>clones</b> by <b>mitosis</b> from one parent.','Advantage: fast, one parent, good features kept. Disadvantage: no variation.'],
+ task:'Read the concept map, then answer the 5 quiz questions on the right.',
+ quiz:[['In asexual reproduction, new plants are produced by…',['meiosis and fertilisation','mitosis','pollination'],1],
+  ['A strawberry runner is a…',['root','flower stalk','stem growing along the soil surface'],2],
+  ['Why does a potato piece need an “eye” to grow?',['The eye is a bud that grows into a shoot','The eye contains seeds','The eye contains pollen'],0],
+  ['A scion from a sweet apple tree is grafted onto a sour apple rootstock. The fruit will be…',['sour','sweet, like the scion','half sweet, half sour'],1],
+  ['What is the main disadvantage of a field of clones?',['It needs two parents','It is too slow','One disease can kill all the plants'],2]],
+ init(s){},
+ draw(s,dt){ctx.fillStyle='#FAF8F3';ctx.fillRect(0,0,W,H);
+  const box=(x,y,w,h,bg,lines,sz=16)=>{rr(x-w/2,y-h/2,w,h,14,bg,3);ctx.fillStyle=OUT;ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>{ctx.font=(i===0?'800 ':'500 ')+(i===0?sz+2:sz-2)+'px system-ui';ctx.fillText(l,x,y+(i-(lines.length-1)/2)*(sz+6));});};
+  const ln=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=OUT;ctx.lineWidth=2.5;ctx.stroke();};
+  ln(500,110,260,200);ln(500,110,740,200);
+  [['Runners','strawberry'],['Tubers','potato'],['Bulbs','onion, tulip'],['Rhizomes','ginger, iris']].forEach((b,i)=>{const x=95+i*110;ln(260,230,x,300);box(x,330,104,66,'#E9F5EF',b,14);});
+  [['Cuttings','geranium, willow'],['Grafting','apple, rose'],['Tissue culture','orchid, banana']].forEach((b,i)=>{const x=600+i*140;ln(740,230,x,300);box(x,330,132,66,'#FFE5D9',b,14);});
+  box(500,95,460,84,'#FFD60A',['ASEXUAL REPRODUCTION','1 parent · no gametes · mitosis → CLONES'],17);
+  box(260,215,250,54,'#B7E4C7',['Natural'],16);box(740,215,250,54,'#FFCCD5',['Artificial (by people)'],16);
+  box(255,450,430,90,'#fff',['✔ Advantages','fast · only one parent','good features of the parent are kept'],16);
+  box(745,450,430,90,'#fff',['✖ Disadvantages','no variation → one disease can kill all','overcrowding · poor adaptation to change'],16);}
+}];
+
+/* ---------- framework ---------- */
+let SI=0,st={},fc=0;const answered={},sortAns={},quizAns={};const seen=new Set();
+const $=id=>document.getElementById(id);
+function go(i){SI=Math.max(0,Math.min(scenes.length-1,i));st={};scenes[SI].init(st);seen.add(SI);hidePop();try{speechSynthesis.cancel();}catch(e){}
+  $('snum').textContent='STATION '+(SI+1)+' / '+scenes.length;$('sttl').textContent=scenes[SI].t;renderDots();renderControls();renderSide();}
+function renderDots(){$('dots').innerHTML=scenes.map((s,i)=>`<button class="dot ${i===SI?'on':seen.has(i)?'seen':''}" title="${s.t}" onclick="go(${i})">${i+1}</button>`).join('');}
+function renderControls(){const sc=scenes[SI];const c=$('ctl');c.innerHTML='';
+  (sc.controls||[]).forEach((k,i)=>{if(k.r){const w=document.createElement('label');w.className='rng';w.innerHTML=`${k.l} <input type="range" min="${k.min}" max="${k.max}" step="1"> <span></span>`;const inp=w.querySelector('input');inp.oninput=()=>{k.set(st,inp.value);};k._el=inp;k._sp=w.querySelector('span');c.appendChild(w);}
+   else{const b=document.createElement('button');b.className='b '+(k.c||'');b.textContent=k.l;b.onclick=()=>{k.f(st);refresh();};k._el=b;c.appendChild(b);}});
+  const r=document.createElement('button');r.className='b';r.textContent='↺ Reset';r.onclick=()=>{st={};sc.init(st);hidePop();blip(330);refresh();};c.appendChild(r);
+  const m=document.createElement('button');m.className='b';m.textContent=muted?'🔇':'🔊';m.title='Sound on/off';m.onclick=()=>{muted=!muted;m.textContent=muted?'🔇':'🔊';};c.appendChild(m);
+  const nav=document.createElement('div');nav.className='nav';nav.innerHTML=`<button class="b" ${SI===0?'disabled':''} onclick="go(SI-1)">◀ Back</button><button class="b pri" ${SI===scenes.length-1?'disabled':''} onclick="go(SI+1)">Next station ▶</button>`;c.appendChild(nav);refresh();}
+function refresh(){(scenes[SI].controls||[]).forEach(k=>{if(!k._el)return;if(k.r){const v=k.get(st);if(+k._el.value!==v)k._el.value=v;k._sp.textContent=v;k._el.disabled=!!(k.dis&&k.dis(st));}else{k._el.disabled=!!(k.d&&k.d(st));if(k.on)k._el.classList.toggle('on',!!k.on(st));}});}
+function renderSide(){const sc=scenes[SI];let h=`<div class="card"><h3>📘 Key ideas <button class="rd" onclick="readKey()">🔊 Read</button></h3><ul>${sc.key.map(k=>`<li>${k}</li>`).join('')}</ul></div><div class="card task"><h3>🧪 Your task</h3>${sc.task}</div>`;
+  if(sc.q){const a=answered[SI];h+=`<div class="card q"><h3>🤔 Predict, then check</h3><p>${sc.q.t}</p>${sc.q.o.map((o,i)=>`<button class="opt ${a!==undefined?(i===sc.q.a?'ok':(i===a?'no':'')):''}" ${a!==undefined?'disabled':''} onclick="ans(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}${a!==undefined?`<div class="fb">${a===sc.q.a?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> '}${sc.q.w}</div>`:''}</div>`;}
+  if(sc.sort){const A=sortAns;let sc2=0;h+=`<div class="card"><h3>🗂 Sort the cards</h3>${sc.sort.map(([t,v],i)=>{const a=A[i];if(a!==undefined&&a===v)sc2++;return `<div class="sort"><div class="st">${a!==undefined?(a===v?'✅ ':'❌ '):''}${t}</div>${a===undefined?`<div class="row"><button onclick="srt(${i},1)">👍 Advantage</button><button onclick="srt(${i},0)">👎 Disadvantage</button></div>`:`<div class="st" style="font-size:13px;opacity:.75">${v?'Advantage':'Disadvantage'}</div>`}</div>`;}).join('')}<div class="score">Score: ${sc2} / ${sc.sort.length}</div></div>`;}
+  if(sc.quiz){let n=0;h+=`<div class="card q"><h3>✅ Quick check</h3>${sc.quiz.map(([t,o,c],qi)=>{const a=quizAns[qi];if(a===c)n++;return `<p style="margin-top:10px">${qi+1}. ${t}</p>`+o.map((x,i)=>`<button class="opt ${a!==undefined?(i===c?'ok':(i===a?'no':'')):''}" ${a!==undefined?'disabled':''} onclick="qz(${qi},${i})">${String.fromCharCode(65+i)}. ${x}</button>`).join('');}).join('')}<div class="score">Score: ${n} / ${sc.quiz.length}</div><button class="b" style="margin-top:8px" onclick="for(const k in quizAns)delete quizAns[k];renderSide()">↺ Try again</button></div>`;}
+  $('side').innerHTML=h;}
+function ans(i){answered[SI]=i;i===scenes[SI].q.a?chime():buzz();renderSide();}
+function srt(i,v){sortAns[i]=v;v===scenes[SI].sort[i][1]?chime():buzz();renderSide();}
+function qz(q,i){quizAns[q]=i;i===scenes[SI].quiz[q][2]?chime():buzz();renderSide();}
+function readKey(){const d=document.createElement('div');d.innerHTML=scenes[SI].key.join(' ');speak(scenes[SI].t+'. '+d.textContent);}
+/* popups & pointer */
+const pop=$('pop');function showPop(h){const r=cv.getBoundingClientRect();pop.innerHTML=`<b>${h.t}</b>${h.txt}`;pop.style.display='block';let left=h.x/W*r.width+16,top=h.y/H*r.height+16;if(left>r.width-300)left=h.x/W*r.width-300;if(top>r.height-120)top=h.y/H*r.height-pop.offsetHeight-16;pop.style.left=Math.max(4,left)+'px';pop.style.top=Math.max(4,top)+'px';}
+function hidePop(){pop.style.display='none';}
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+cv.addEventListener('pointerdown',e=>{const[x,y]=pt(e);const sc=scenes[SI];if(sc.down&&sc.down(st,x,y)){cv.setPointerCapture(e.pointerId);hidePop();return;}for(const h of hots){if(Math.hypot(h.x-x,h.y-y)<20){showPop(h);blip(760,.07);return;}}hidePop();});
+cv.addEventListener('pointermove',e=>{const sc=scenes[SI];if(sc.move){const[x,y]=pt(e);sc.move(st,x,y);}});
+cv.addEventListener('pointerup',e=>{const sc=scenes[SI];if(sc.up){sc.up(st);refresh();}});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.clearRect(0,0,W,H);hots=[];try{scenes[SI].draw(st,dt);}catch(err){console.error(err);}if(++fc%8===0)refresh();requestAnimationFrame(loop);}
+fit();go(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>

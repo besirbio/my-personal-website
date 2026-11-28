@@ -198,6 +198,19 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
+"code": "10",
+"title": "Asexual reproduction in plants",
+"res": [
+{
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade9/10-asexual-reproduction-clone-garden.html"
+}
+],
+"gradeLabel": "Grade 9",
+"page": "grade9.html"
+},
+{
 "code": "1",
 "title": "Chemical composition of the cell",
 "res": [
