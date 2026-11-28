@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Transfer, Food Chains and Biomass – Grade 8</title>
+<style>
+:root{--ink:#2B2D42;--bg:#FAF8F3;--prod:#2A9D8F;--p1:#FFB703;--p2:#F4A261;--p3:#E63946;--dec:#8D6E63;--blue:#219EBC;--gold:#FFD60A;--muted:#6C757D;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d2235;font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;color:var(--ink);overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;background:var(--bg);position:relative;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0007}
+#topbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;padding:0 24px;gap:16px;border-bottom:2px solid #ece6d8;background:#fff;z-index:5}
+#topbar .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+#topbar .brand b{color:var(--prod)}
+#dots{display:flex;gap:7px;margin-left:auto}
+#dots span{width:12px;height:12px;border-radius:50%;background:#e4ddcc;border:2px solid #cfc6b0;cursor:pointer}
+#dots span.on{background:var(--p1);border-color:var(--ink)}
+#dots span.done{background:var(--prod);border-color:var(--prod)}
+#count{font-weight:700;font-size:15px;min-width:64px;text-align:right}
+#bottombar{position:absolute;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;padding:0 24px;gap:12px;background:#fff;border-top:2px solid #ece6d8;z-index:5}
+.btn{font:inherit;font-weight:700;font-size:16px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--p1)}
+.btn.grn{background:var(--prod);color:#fff}
+.btn.sm{font-size:14px;padding:5px 11px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sel{background:var(--ink);color:#fff}
+#notesBtn{margin-left:auto}
+#notes{position:absolute;right:24px;bottom:66px;width:430px;background:#fffbe9;border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;display:none;z-index:8;box-shadow:0 8px 24px #0003}
+#notes h4{margin:0 0 6px;font-size:15px}
+.slide{position:absolute;top:50px;bottom:56px;left:0;right:0;padding:22px 44px;display:none}
+.slide.active{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:54px;line-height:1.05;margin:0 0 10px}
+h2{font-size:32px;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+.tag{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px}
+.sub{font-size:18px;color:#4a4d63;margin:0 0 14px}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px}
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column;gap:12px}
+.pill{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.key{font-weight:800}
+.big{font-size:20px;line-height:1.45}
+.fb{min-height:28px;font-weight:700;font-size:17px}
+.ok{color:#1b7f6e}.no{color:#c0392b}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.right{background:#c9f2e3}.opt.wrong{background:#fbd3d0}
+.ico{display:inline-block;vertical-align:middle}
+.bubble{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.4}
+.hl{background:linear-gradient(transparent 55%,#FFD60A88 55%)}
+/* chain builder */
+.slot{width:130px;height:150px;border:3px dashed #b9ae95;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-weight:700;font-size:15px;position:relative}
+.slot.filled{border-style:solid;border-color:var(--ink)}
+.slot.good{background:#d4f5ea;border-color:#1b7f6e}
+.slot.bad{background:#fde0dc;border-color:#c0392b}
+.slot .lv{position:absolute;bottom:-30px;font-size:13px;white-space:nowrap;color:#4a4d63}
+.arrow{font-size:38px;font-weight:900;color:var(--ink);align-self:center}
+.tcard{width:120px;height:132px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--ink)}
+.tcard:hover{background:#fff6d8}
+.tcard.used{visibility:hidden}
+/* sorter */
+.sortcard{width:250px;height:250px;border:3px solid var(--ink);border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.catbtn{font-size:19px;padding:12px 18px;width:210px}
+/* chain explorer */
+.org{display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:8px;border-radius:16px;border:2.5px solid transparent;transition:.15s}
+.org:hover,.org.on{border-color:var(--ink);background:#fff}
+.org .nm{font-weight:800;font-size:17px}
+.earrow{font-size:46px;font-weight:900;cursor:pointer;padding:0 6px;color:var(--ink);transition:.15s}
+.earrow:hover,.earrow.on{color:#e09b00;transform:scale(1.15)}
+/* web */
+#webSvg .node{cursor:pointer}
+#webSvg .node:hover circle.bgc{fill:#fff6d8}
+.badge{font-weight:900}
+.reason{font-size:15px;line-height:1.35;margin:5px 0;padding-left:4px}
+/* sliders */
+input[type=range]{width:220px;accent-color:#e09b00}
+label.ctl{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+/* stacked bar */
+.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;cursor:pointer;border-right:2.5px solid var(--ink);transition:width .9s ease}
+.seg:last-child{border-right:none}
+.seg:hover{filter:brightness(1.08)}
+input.num{font:inherit;font-size:20px;width:150px;padding:6px 10px;border:2.5px solid var(--ink);border-radius:10px}
+.person{display:inline-block;margin:2px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="topbar">
+    <div class="brand"><span id="brandIco"></span>Energy in Ecosystems · <b>Grade 8 Biology</b></div>
+    <div id="dots"></div>
+    <div id="count"></div>
+  </div>
+
+  <!-- 1 TITLE -->
+  <section class="slide" data-notes="<b>~2 min.</b> Share the objectives. Point at the moving gold dots: 'These dots are energy. Watch which way they travel.' Ask: where do the dots start?">
+    <div class="row" style="height:100%;align-items:center;gap:30px">
+      <div style="flex:1.05">
+        <span class="tag" style="background:var(--prod)">Ecology</span>
+        <h1 style="margin-top:14px">Energy Transfer,<br>Food Chains<br>&amp; Biomass</h1>
+        <p class="sub" style="font-size:20px">How does sunlight end up inside a fox?</p>
+        <div class="card" style="font-size:17px;line-height:1.55">
+          <div class="key" style="margin-bottom:4px">🎯 By the end of the lesson I can…</div>
+          ① describe a food chain and explain what the arrows mean<br>
+          ② name producers, consumers and decomposers<br>
+          ③ explain why only about <b>10%</b> of energy passes to the next level<br>
+          ④ draw and read pyramids of <b>numbers</b> and <b>biomass</b>
+        </div>
+      </div>
+      <div style="flex:1" id="titleArt"></div>
+    </div>
+  </section>
+
+  <!-- 2 STARTER -->
+  <section class="slide" data-notes="<b>~4 min. Starter.</b> Students vote first (hands up for each option), then click. Then press 'Trace it back' to reveal both chains. Key message: ALL food energy started as light energy captured by plants.">
+    <h2><span class="tag">Starter</span>Where did your breakfast energy come from?</h2>
+    <p class="sub">Think about a cheese sandwich. Predict first, then click.</p>
+    <div class="row">
+      <div class="card" style="width:400px">
+        <div class="key big">All the energy in your sandwich first came from…</div>
+        <div id="starterOpts"></div>
+        <div class="fb" id="starterFb"></div>
+      </div>
+      <div class="card" style="flex:1;min-height:420px;position:relative">
+        <button class="btn pri" id="traceBtn" disabled>Trace it back ▶</button>
+        <div id="traceArea" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 WHO'S WHO -->
+  <section class="slide" data-notes="<b>~5 min.</b> Read the three cards together. Then play the sort game as a class: students show 1, 2 or 3 fingers before you click. Point out: decomposers also get energy – they respire and release heat.">
+    <h2><span class="tag">Key words</span>Producers, consumers and decomposers</h2>
+    <div class="row" style="margin-top:10px">
+      <div class="card" style="flex:1;border-color:var(--prod)"><div class="key" style="color:var(--prod);font-size:20px">🌱 Producer</div><div style="font-size:16px;line-height:1.4">Makes its own food by <b>photosynthesis</b>. Captures <b>light energy</b> and stores it in glucose. Always the <b>first</b> link in a food chain.</div></div>
+      <div class="card" style="flex:1;border-color:#d68f00"><div class="key" style="color:#b67800;font-size:20px">🐇 Consumer</div><div style="font-size:16px;line-height:1.4">Gets energy by <b>eating</b> other organisms. <b>Herbivores</b> eat plants, <b>carnivores</b> eat animals, <b>omnivores</b> eat both.</div></div>
+      <div class="card" style="flex:1;border-color:var(--dec)"><div class="key" style="color:var(--dec);font-size:20px">🍄 Decomposer</div><div style="font-size:16px;line-height:1.4">Breaks down <b>dead</b> organisms and waste (e.g. fungi, bacteria). Recycles <b>nutrients</b> back to the soil.</div></div>
+    </div>
+    <div class="row" style="margin-top:16px;align-items:center;gap:28px">
+      <div class="sortcard" id="sortCard"></div>
+      <div class="col">
+        <div class="key big">Sort it! What is this organism?</div>
+        <button class="btn catbtn" style="border-color:var(--prod)" data-cat="P">🌱 Producer</button>
+        <button class="btn catbtn" data-cat="C">🐇 Consumer</button>
+        <button class="btn catbtn" data-cat="D">🍄 Decomposer</button>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="fb" id="sortFb" style="font-size:18px;min-height:80px"></div>
+        <div><span class="pill" id="sortScore">Score 0 / 0</span> <button class="btn sm" id="sortNext" style="display:none">Next ▶</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 READ A CHAIN -->
+  <section class="slide" data-notes="<b>~4 min.</b> Click each organism and each arrow. Stress: the arrow points TO the eater – 'is eaten by' – showing the direction energy flows. Common error: drawing arrows from predator to prey.">
+    <h2><span class="tag">Food chains</span>Reading a food chain</h2>
+    <p class="sub">Tap each <b>organism</b> and each <b>arrow</b> to find out more.</p>
+    <div id="chainRow" class="row" style="justify-content:center;align-items:center;gap:6px;margin-top:6px"></div>
+    <div class="row" style="margin-top:18px">
+      <div class="bubble" id="chainInfo" style="flex:1;min-height:120px">👆 Tap something in the food chain.</div>
+      <div class="card" style="width:340px;font-size:16px;line-height:1.45">
+        <div class="key">⚠️ Common mistake</div>
+        <div class="ok">✔ caterpillar → blue tit</div>
+        <div class="no">✘ blue tit → caterpillar</div>
+        The arrow means <b>“is eaten by”</b>. It shows where the <b>energy goes</b>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 BUILD A CHAIN -->
+  <section class="slide" data-notes="<b>~4 min.</b> Invite students to the board. Tap cards in order (producer first). Tap a filled slot to remove it. After 'Check', the trophic levels appear.">
+    <h2><span class="tag">Simulation</span>Build the food chain</h2>
+    <p class="sub">Tap the cards in the right order – <b>producer first</b>. Tap a box to empty it.</p>
+    <div class="row" style="gap:8px;margin-bottom:8px" id="chalBtns"></div>
+    <div id="slots" class="row" style="justify-content:center;gap:8px;min-height:190px;align-items:flex-start;margin-top:8px"></div>
+    <div id="tray" class="row" style="justify-content:center;gap:14px;margin-top:20px;min-height:140px"></div>
+    <div class="row" style="justify-content:center;align-items:center;gap:16px;margin-top:14px">
+      <button class="btn grn" id="checkChain">Check ✔</button>
+      <button class="btn" id="resetChain">Reset ↺</button>
+      <div class="fb" id="chainFb"></div>
+    </div>
+  </section>
+
+  <!-- 6 FOOD WEB -->
+  <section class="slide" data-notes="<b>~5 min.</b> Ask students to PREDICT before you tap. Good ones: remove the mouse (fox and hawk both lose food), remove the caterpillar (blue tit loses its only food). Food webs are more stable than single chains because animals have several food sources.">
+    <h2><span class="tag">Simulation</span>Food webs: what if one species disappears?</h2>
+    <p class="sub">Many food chains link up into a <b>food web</b>. <b>Predict</b>, then tap a species to remove it.</p>
+    <div class="row">
+      <div class="card" style="padding:4px;flex:none"><svg id="webSvg" width="700" height="460" viewBox="0 0 700 460"></svg></div>
+      <div class="col" style="flex:1">
+        <div class="row" style="gap:8px"><button class="btn sm" id="webReset">Reset ↺</button><button class="btn sm" id="webFlow">Show energy flow ✨</button></div>
+        <div class="bubble" id="webInfo" style="flex:1;overflow:auto">👆 Tap a species to remove it from the web.<br><br><b>Tip:</b> try the <b>mouse</b> or the <b>caterpillar</b>.</div>
+        <div style="font-size:14px">▲ increase &nbsp; ▼ decrease &nbsp; ▼▼ big decrease &nbsp; ? two effects compete</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ENERGY FLOW SIM -->
+  <section class="slide" data-notes="<b>~6 min. Core simulation.</b> First take the prediction. Press Play: gold dots are energy. Red dots float away as HEAT (respiration, movement, keeping warm). Brown dots drop to decomposers (faeces, bones, roots not eaten). Then move the slider: even at 20% very little reaches the top. Ask: why are there so few hawks?">
+    <h2><span class="tag">Simulation</span>Following the energy</h2>
+    <div class="row" style="align-items:center;gap:18px;margin:4px 0 8px">
+      <button class="btn pri" id="efPlay">▶ Play</button>
+      <label class="ctl">Transfer efficiency <input type="range" id="efEff" min="5" max="20" value="10"><span id="efEffV" class="pill">10%</span></label>
+      <label class="ctl">Levels <button class="btn sm" data-lv="3">3</button><button class="btn sm sel" data-lv="4">4</button><button class="btn sm" data-lv="5">5</button></label>
+      <span class="pill" style="margin-left:auto">● <span style="color:#d4a100">energy</span> ● <span style="color:#E63946">heat lost</span> ● <span style="color:#8D6E63">to decomposers</span></span>
+    </div>
+    <canvas id="efCanvas" width="2384" height="660" style="width:1192px;height:330px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;display:block"></canvas>
+    <div class="row" style="margin-top:10px;gap:12px">
+      <div class="card" id="efPredict" style="flex:1.25;font-size:15px;padding:8px 12px">
+        <div class="key">🤔 Predict: grass stores 10,000 kJ. How much reaches the <b>frog</b> (level 3)?</div>
+        <div id="efOpts" class="row" style="gap:8px;margin-top:4px"></div><div class="fb" id="efFb" style="font-size:15px;min-height:0;margin-top:4px"></div>
+      </div>
+    <div class="bubble" id="efInfo" style="flex:1;font-size:15px;padding:8px 14px">Only about <b>1%</b> of sunlight is captured by plants. At each step about <b>90%</b> of the energy is lost – so the next level gets only about <b>10%</b>.</div>
+    </div>
+  </section>
+
+  <!-- 8 WHERE DOES IT GO -->
+  <section class="slide" data-notes="<b>~4 min.</b> Students guess with the slider first (take a few answers). Reveal. Click each colour block. Extension: mammals and birds lose extra heat keeping their bodies warm, so less energy is left for growth.">
+    <h2><span class="tag">Explore</span>Where does the energy go?</h2>
+    <p class="sub">A rabbit eats grass containing <b>100 kJ</b> of energy. How much becomes <b>new rabbit body</b> (food for the fox)?</p>
+    <div class="row" style="align-items:center;gap:30px">
+      <div id="rabbitArt"></div>
+      <div class="col" style="flex:1">
+        <label class="ctl" style="font-size:18px">My guess: <input type="range" id="guessR" min="0" max="100" value="50" style="width:320px"><span class="pill" id="guessV">50 kJ</span></label>
+        <button class="btn pri" id="revealR" style="align-self:flex-start">Reveal ▶</button>
+        <div class="fb" id="guessFb"></div>
+      </div>
+    </div>
+    <div style="height:70px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;display:flex;margin-top:16px;background:#f1ece0" id="stackBar"></div>
+    <div class="bubble" id="segInfo" style="margin-top:14px;min-height:80px">The bar will show what happens to the 100 kJ. Tap each part after revealing.</div>
+  </section>
+
+  <!-- 9 PYRAMIDS -->
+  <section class="slide" data-notes="<b>~5 min.</b> Start with Grassland → Numbers, then switch to Oak tree → Numbers (not a pyramid!). Switch to Biomass: now it is a pyramid. Biomass = mass of living material; dry mass is used because water content varies. Bars are not to scale.">
+    <h2><span class="tag">Simulation</span>Pyramids of numbers and biomass</h2>
+    <div class="row" style="align-items:center;gap:22px;margin:6px 0 10px">
+      <div class="row" style="gap:6px"><b style="align-self:center">Habitat:</b><button class="btn sm sel" data-eco="grass">🌾 Grassland</button><button class="btn sm" data-eco="oak">🌳 Oak tree</button></div>
+      <div class="row" style="gap:6px"><b style="align-self:center">Pyramid of:</b><button class="btn sm sel" data-pt="num">Numbers</button><button class="btn sm" data-pt="bio">Biomass</button><button class="btn sm" data-pt="en">Energy</button></div>
+    </div>
+    <div class="row">
+      <div class="card" style="padding:6px;flex:none"><svg id="pyrSvg" width="720" height="400" viewBox="0 0 720 400"></svg></div>
+      <div class="col" style="flex:1">
+        <div class="bubble" id="pyrInfo" style="font-size:16px"></div>
+        <div class="card" style="font-size:15px;line-height:1.45"><b>Biomass</b> = the mass of living material in organisms at each level. Scientists use <b>dry mass</b> (water removed), because water content changes.</div>
+        <div style="font-size:13px;color:#555">Bars not drawn to scale · illustrative values</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 CALCULATE -->
+  <section class="slide" data-notes="<b>~5 min.</b> Go through the worked example, then students try problems on mini-whiteboards before you check. Press 'New problem' for more. Finish with the 'Why are food chains short?' reveal.">
+    <h2><span class="tag">Maths skills</span>Calculating energy transfer</h2>
+    <div class="row" style="margin-top:10px">
+      <div class="col" style="width:480px">
+        <div class="card" style="font-size:18px;line-height:1.5;border-color:var(--p1)">
+          <div class="key">📐 Efficiency formula</div>
+          <div style="font-size:20px;margin:8px 0;text-align:center"><b>efficiency (%) = </b><span style="display:inline-block;vertical-align:middle;text-align:center"><span style="display:block;border-bottom:2.5px solid var(--ink);padding:0 6px">energy passed on</span><span style="display:block;padding:0 6px">energy in the level below</span></span><b> × 100</b></div>
+          <div style="font-size:16px"><b>Example:</b> grass has 10,000 kJ, rabbits get 1,000 kJ<br>→ 1,000 ÷ 10,000 × 100 = <b>10%</b></div>
+        </div>
+        <div class="card" style="font-size:16px">
+          <div class="key">❓ Why do food chains rarely have more than 4–5 levels?</div>
+          <button class="btn sm" id="shortBtn" style="margin-top:8px">Reveal answer</button>
+          <div id="shortAns" style="display:none;margin-top:8px">So much energy is lost at each step that <b>too little is left</b> to support another population of animals at the top.</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="row" style="align-items:center"><div class="key big">✏️ Your turn</div><span class="pill" id="calcScore" style="margin-left:auto">0 correct</span></div>
+        <div id="calcQ" class="big" style="margin:12px 0;min-height:120px"></div>
+        <div class="row" style="align-items:center;gap:10px"><input class="num" id="calcIn" inputmode="decimal" placeholder="answer"><span id="calcUnit" class="key"></span><button class="btn grn" id="calcCheck">Check</button><button class="btn" id="calcNew">New problem ↻</button></div>
+        <div class="fb" id="calcFb" style="margin-top:12px"></div>
+        <button class="btn sm" id="calcHint" style="margin-top:6px">💡 Hint</button>
+        <div id="calcHintT" style="display:none;font-size:16px;margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 REAL WORLD -->
+  <section class="slide" data-notes="<b>~3 min.</b> Toggle between the two options. Discussion: is it better for the planet to eat more plant food? Farmers keep animals warm and still to reduce energy loss – is that fair to the animals? Accept a range of views.">
+    <h2><span class="tag">Real world</span>Why does this matter for us?</h2>
+    <p class="sub">One field of wheat. Who should eat it? <i>(illustrative numbers, using the 10% rule)</i></p>
+    <div class="row" style="gap:10px;margin-bottom:12px"><button class="btn sel" data-farm="a">🌾 We eat the wheat</button><button class="btn" data-farm="b">🐄 Cows eat the wheat, we eat beef</button></div>
+    <div class="row">
+      <div class="card" style="flex:1;min-height:300px" id="farmArt"></div>
+      <div class="col" style="width:400px">
+        <div class="bubble" id="farmInfo" style="font-size:17px"></div>
+        <div class="card" style="font-size:16px;line-height:1.45"><div class="key">💬 Discuss</div>Farmers sometimes keep animals <b>warm</b> and stop them <b>moving</b> much, so less energy is lost as heat. More meat – but is it fair to the animals?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 QUIZ -->
+  <section class="slide" data-notes="<b>~3 min.</b> Quick check. Students answer on mini-whiteboards; reveal by clicking.">
+    <h2><span class="tag">Quiz</span>Quick check</h2>
+    <div class="row" style="align-items:center;margin:6px 0 10px"><span class="pill" id="qNum"></span><span class="pill" id="qScore" style="margin-left:10px"></span></div>
+    <div class="card" style="min-height:400px">
+      <div id="qText" style="font-size:24px;font-weight:800;margin-bottom:12px"></div>
+      <div id="qOpts" style="font-size:19px"></div>
+      <div class="fb" id="qFb" style="margin-top:8px"></div>
+      <button class="btn pri" id="qNext" style="display:none;margin-top:8px">Next question ▶</button>
+    </div>
+  </section>
+
+  <!-- 13 SUMMARY -->
+  <section class="slide" data-notes="<b>~2 min.</b> Exit ticket: students write 3-2-1 on a sticky note before leaving. Homework: food chain from their own garden, park or school yard.">
+    <h2><span class="tag" style="background:var(--prod)">Summary</span>What we learned</h2>
+    <div class="row" style="margin-top:12px">
+      <div class="col" style="flex:1.3">
+        <div class="card big">☀️ Almost all energy in food chains comes from the <b>Sun</b>, captured by <b>producers</b> in photosynthesis.</div>
+        <div class="card big">➡️ Arrows in a food chain show the <b>direction of energy flow</b> (“is eaten by”).</div>
+        <div class="card big">🔥 Only about <b>10%</b> of energy passes to the next level. The rest is lost as <b>heat</b> (respiration, movement) and in <b>waste</b>.</div>
+        <div class="card big">🔺 So biomass and energy get <b>smaller</b> at each level – food chains are <b>short</b>.</div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="card" style="border-color:var(--p1);font-size:18px;line-height:1.55"><div class="key" style="font-size:20px">🎟️ Exit ticket 3-2-1</div><b>3</b> ways energy is lost between levels<br><b>2</b> differences between a pyramid of numbers and of biomass<br><b>1</b> question you still have</div>
+        <div class="card" style="font-size:17px;line-height:1.5"><div class="key">🏠 Homework</div>Draw a food chain with <b>4 levels</b> from your garden, park or school yard. Label the producer and each consumer, and calculate the energy at each level if the producer has <b>50,000 kJ</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="notes"></div>
+  <div id="bottombar">
+    <button class="btn" id="prevBtn">◀ Back</button>
+    <button class="btn pri" id="nextBtn">Next ▶</button>
+    <button class="btn sm" id="notesBtn">📋 Teacher notes</button>
+    <button class="btn sm" id="fsBtn">⛶ Full screen</button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ============ ICONS (house style: flat, dark outline) ============ */
+const O='stroke="#2B2D42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+function rays(){let s='';for(let i=0;i<8;i++){const a=i*Math.PI/4,x1=50+30*Math.cos(a),y1=50+30*Math.sin(a),x2=50+42*Math.cos(a),y2=50+42*Math.sin(a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="5"/>`}return s}
+const ICON={
+ sun:`<g ${O}>${rays()}<circle cx="50" cy="50" r="23" fill="#FFD60A"/><circle cx="42" cy="47" r="2.5" fill="#2B2D42"/><circle cx="58" cy="47" r="2.5" fill="#2B2D42"/><path d="M42 57 Q50 63 58 57" fill="none"/></g>`,
+ grass:`<g ${O}><path d="M15 92 Q18 55 10 30 Q30 58 30 92Z" fill="#52B788"/><path d="M30 92 Q34 45 28 12 Q48 50 46 92Z" fill="#2A9D8F"/><path d="M46 92 Q52 50 62 22 Q64 58 62 92Z" fill="#52B788"/><path d="M60 92 Q70 60 88 38 Q80 66 80 92Z" fill="#2A9D8F"/><line x1="8" y1="92" x2="92" y2="92"/></g>`,
+ oak:`<g ${O}><path d="M43 92 L45 60 L55 60 L57 92Z" fill="#8B5E3C"/><circle cx="35" cy="45" r="20" fill="#2A9D8F"/><circle cx="65" cy="45" r="20" fill="#2A9D8F"/><circle cx="50" cy="28" r="22" fill="#52B788"/><circle cx="50" cy="52" r="16" fill="#52B788"/></g>`,
+ caterpillar:`<g ${O}><circle cx="18" cy="64" r="10" fill="#8AB17D"/><circle cx="34" cy="60" r="11" fill="#A7C957"/><circle cx="50" cy="64" r="11" fill="#8AB17D"/><circle cx="66" cy="60" r="11" fill="#A7C957"/><circle cx="82" cy="52" r="13" fill="#8AB17D"/><circle cx="86" cy="49" r="2.5" fill="#2B2D42"/><line x1="80" y1="40" x2="76" y2="30"/><line x1="88" y1="40" x2="92" y2="30"/></g>`,
+ grasshopper:`<g ${O}><path d="M40 60 L58 30 L74 72" fill="none" stroke-width="4"/><ellipse cx="46" cy="58" rx="32" ry="11" fill="#8AB17D"/><circle cx="80" cy="52" r="11" fill="#A7C957"/><circle cx="83" cy="49" r="2.5" fill="#2B2D42"/><line x1="78" y1="42" x2="70" y2="22"/><line x1="30" y1="68" x2="24" y2="84"/><line x1="44" y1="69" x2="42" y2="86"/></g>`,
+ rabbit:`<g ${O}><ellipse cx="62" cy="20" rx="6" ry="17" fill="#C9B8A6"/><ellipse cx="74" cy="22" rx="6" ry="16" fill="#C9B8A6"/><ellipse cx="46" cy="66" rx="30" ry="21" fill="#C9B8A6"/><circle cx="70" cy="46" r="15" fill="#C9B8A6"/><circle cx="18" cy="62" r="7" fill="#fff"/><circle cx="74" cy="43" r="2.5" fill="#2B2D42"/><circle cx="84" cy="49" r="2.5" fill="#E07A8A" stroke="none"/><ellipse cx="62" cy="85" rx="9" ry="4" fill="#C9B8A6"/></g>`,
+ mouse:`<g ${O}><path d="M22 66 Q6 66 8 84" fill="none"/><ellipse cx="46" cy="64" rx="26" ry="17" fill="#A8A8B3"/><circle cx="66" cy="42" r="10" fill="#F4A6B7"/><ellipse cx="74" cy="60" rx="15" ry="11" fill="#A8A8B3"/><circle cx="76" cy="56" r="2.5" fill="#2B2D42"/><circle cx="89" cy="61" r="2.5" fill="#2B2D42"/></g>`,
+ bluetit:`<g ${O}><path d="M22 66 L8 72 L20 54Z" fill="#219EBC"/><ellipse cx="46" cy="62" rx="27" ry="22" fill="#FFD60A"/><path d="M28 56 Q44 44 60 62 Q44 76 28 56Z" fill="#219EBC"/><circle cx="64" cy="38" r="15" fill="#fff"/><path d="M50 34 Q64 18 78 34Z" fill="#219EBC"/><circle cx="68" cy="39" r="2.5" fill="#2B2D42"/><path d="M78 40 L88 43 L78 46Z" fill="#2B2D42"/><line x1="42" y1="84" x2="40" y2="94"/><line x1="52" y1="84" x2="54" y2="94"/></g>`,
+ hawk:`<g ${O}><path d="M50 50 Q30 20 4 26 Q22 40 26 56Z" fill="#8B5E3C"/><path d="M50 50 Q70 20 96 26 Q78 40 74 56Z" fill="#8B5E3C"/><ellipse cx="50" cy="60" rx="14" ry="22" fill="#C9A27A"/><path d="M42 80 L50 96 L58 80Z" fill="#8B5E3C"/><circle cx="50" cy="38" r="11" fill="#C9A27A"/><circle cx="46" cy="36" r="2.2" fill="#2B2D42"/><circle cx="54" cy="36" r="2.2" fill="#2B2D42"/><path d="M47 42 L50 50 L53 42Z" fill="#FFB703"/></g>`,
+ frog:`<g ${O}><ellipse cx="50" cy="64" rx="34" ry="20" fill="#52B788"/><circle cx="34" cy="40" r="11" fill="#52B788"/><circle cx="66" cy="40" r="11" fill="#52B788"/><circle cx="34" cy="39" r="5" fill="#fff"/><circle cx="66" cy="39" r="5" fill="#fff"/><circle cx="34" cy="39" r="2.4" fill="#2B2D42"/><circle cx="66" cy="39" r="2.4" fill="#2B2D42"/><path d="M36 62 Q50 72 64 62" fill="none"/><path d="M18 78 L8 88 M82 78 L92 88" /></g>`,
+ snake:`<g ${O}><path d="M10 80 Q25 55 40 72 Q55 90 66 64 Q74 44 84 40" fill="none" stroke="#2B2D42" stroke-width="16"/><path d="M10 80 Q25 55 40 72 Q55 90 66 64 Q74 44 84 40" fill="none" stroke="#8AB17D" stroke-width="10"/><ellipse cx="85" cy="38" rx="11" ry="8" fill="#8AB17D"/><circle cx="88" cy="35" r="2.2" fill="#2B2D42"/><path d="M95 40 L100 42" stroke="#E63946"/></g>`,
+ fox:`<g ${O}><path d="M18 18 L36 40 L64 40 L82 18 L80 50 Q70 80 50 88 Q30 80 20 50Z" fill="#F4A261"/><path d="M30 58 Q40 64 50 88 Q60 64 70 58 Q60 70 50 72 Q40 70 30 58Z" fill="#fff"/><circle cx="38" cy="50" r="3" fill="#2B2D42"/><circle cx="62" cy="50" r="3" fill="#2B2D42"/><circle cx="50" cy="84" r="4" fill="#2B2D42"/></g>`,
+ mushroom:`<g ${O}><path d="M40 56 L36 90 L64 90 L60 56Z" fill="#FFF3D6"/><path d="M10 58 Q12 18 50 16 Q88 18 90 58Z" fill="#E63946"/><circle cx="34" cy="38" r="5" fill="#fff"/><circle cx="58" cy="30" r="6" fill="#fff"/><circle cx="72" cy="46" r="4" fill="#fff"/></g>`,
+ bacteria:`<g ${O}><rect x="10" y="22" width="44" height="18" rx="9" fill="#C77DFF"/><rect x="44" y="52" width="46" height="18" rx="9" fill="#C77DFF" transform="rotate(-20 67 61)"/><rect x="14" y="66" width="36" height="16" rx="8" fill="#C77DFF" transform="rotate(25 32 74)"/><path d="M54 30 Q62 26 68 32" fill="none"/></g>`,
+ algae:`<g ${O}><rect x="6" y="20" width="88" height="70" rx="14" fill="#8ECAE6"/><circle cx="30" cy="44" r="8" fill="#2A9D8F"/><circle cx="56" cy="38" r="6" fill="#52B788"/><circle cx="70" cy="62" r="9" fill="#2A9D8F"/><circle cx="36" cy="70" r="6" fill="#52B788"/><circle cx="52" cy="58" r="4" fill="#2A9D8F"/></g>`,
+ smallfish:`<g ${O}><path d="M22 52 L6 36 L8 68Z" fill="#8ECAE6"/><ellipse cx="50" cy="52" rx="30" ry="16" fill="#8ECAE6"/><circle cx="68" cy="48" r="3" fill="#2B2D42"/><path d="M40 40 Q46 52 40 64" fill="none"/></g>`,
+ bigfish:`<g ${O}><path d="M20 50 L2 28 L4 74Z" fill="#457B9D"/><ellipse cx="52" cy="50" rx="40" ry="24" fill="#457B9D"/><circle cx="74" cy="42" r="4" fill="#fff"/><circle cx="75" cy="42" r="2" fill="#2B2D42"/><path d="M80 58 L92 54 M82 58 L86 62 L88 57" fill="none"/><path d="M40 30 Q50 20 60 28" fill="#457B9D"/></g>`,
+ heron:`<g ${O}><line x1="42" y1="70" x2="38" y2="96"/><line x1="52" y1="70" x2="56" y2="96"/><ellipse cx="44" cy="60" rx="24" ry="14" fill="#A8A8B3"/><path d="M60 54 Q72 40 62 28 Q56 18 66 12" fill="none" stroke="#2B2D42" stroke-width="9"/><path d="M60 54 Q72 40 62 28 Q56 18 66 12" fill="none" stroke="#DADDE2" stroke-width="4"/><circle cx="68" cy="12" r="7" fill="#DADDE2"/><path d="M74 10 L96 14 L74 16Z" fill="#FFB703"/><circle cx="69" cy="10" r="1.8" fill="#2B2D42"/></g>`,
+ cow:`<g ${O}><rect x="14" y="36" width="58" height="34" rx="12" fill="#fff"/><path d="M26 40 Q34 36 36 48 Q28 54 24 46Z" fill="#2B2D42"/><path d="M50 56 Q60 52 62 62 Q54 68 48 62Z" fill="#2B2D42"/><line x1="22" y1="70" x2="22" y2="88"/><line x1="34" y1="70" x2="34" y2="88"/><line x1="54" y1="70" x2="54" y2="88"/><line x1="66" y1="70" x2="66" y2="88"/><rect x="66" y="26" width="24" height="28" rx="10" fill="#fff"/><ellipse cx="80" cy="50" rx="11" ry="7" fill="#F4A6B7"/><circle cx="74" cy="36" r="2.4" fill="#2B2D42"/><path d="M68 26 L64 18 M88 26 L92 18" /></g>`,
+ wheat:`<g ${O}><line x1="50" y1="94" x2="50" y2="20"/>${[0,1,2,3].map(i=>`<ellipse cx="42" cy="${28+i*14}" rx="7" ry="5" fill="#FFB703" transform="rotate(-30 42 ${28+i*14})"/><ellipse cx="58" cy="${28+i*14}" rx="7" ry="5" fill="#FFB703" transform="rotate(30 58 ${28+i*14})"/>`).join('')}<ellipse cx="50" cy="16" rx="5" ry="7" fill="#FFB703"/></g>`,
+ person:`<g ${O}><rect x="30" y="46" width="40" height="46" rx="14" fill="#219EBC"/><circle cx="50" cy="28" r="16" fill="#F4C7A1"/><circle cx="44" cy="27" r="2.2" fill="#2B2D42"/><circle cx="56" cy="27" r="2.2" fill="#2B2D42"/><path d="M44 34 Q50 39 56 34" fill="none"/></g>`,
+ cheese:`<g ${O}><path d="M10 70 L90 70 L90 40 L10 56Z" fill="#FFD60A"/><path d="M10 56 L70 30 L90 40" fill="#FFE680"/><circle cx="34" cy="60" r="4" fill="#E9B800"/><circle cx="64" cy="56" r="5" fill="#E9B800"/></g>`
+};
+function svgIcon(n,s){return `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 100 100">${ICON[n]}</svg>`}
+const IMG={};
+for(const k in ICON){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${ICON[k]}</svg>`);IMG[k]=im}
+document.getElementById('brandIco').innerHTML=svgIcon('oak',30);
+
+/* ============ AUDIO (soft) ============ */
+let AC=null;
+function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=ok?660:220;g.gain.value=.0001;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);if(ok)o.frequency.setValueAtTime(880,t+.12);o.start(t);o.stop(t+.32)}catch(e){}}
+
+/* ============ SCALING + NAV ============ */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720)*0.98;stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;const seen=new Set();
+const dots=document.getElementById('dots');
+slides.forEach((_,i)=>{const d=document.createElement('span');d.title='Slide '+(i+1);d.onclick=()=>go(i);dots.appendChild(d)});
+const hooks={};
+function go(i){if(i<0||i>=slides.length)return;slides[cur].classList.remove('active');cur=i;seen.add(i);slides[i].classList.add('active');
+ [...dots.children].forEach((d,j)=>{d.className=j===i?'on':(seen.has(j)?'done':'')});
+ document.getElementById('count').textContent=`${i+1} / ${slides.length}`;
+ document.getElementById('prevBtn').disabled=i===0;document.getElementById('nextBtn').disabled=i===slides.length-1;
+ const n=document.getElementById('notes');n.innerHTML='<h4>📋 Teacher notes – slide '+(i+1)+'</h4>'+slides[i].dataset.notes;
+ if(hooks[i])hooks[i]();}
+document.getElementById('prevBtn').onclick=()=>go(cur-1);
+document.getElementById('nextBtn').onclick=()=>go(cur+1);
+document.getElementById('notesBtn').onclick=()=>{const n=document.getElementById('notes');n.style.display=n.style.display==='block'?'none':'block'};
+document.getElementById('fsBtn').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+
+/* ============ 1 TITLE ART ============ */
+(function(){
+ const chain=['sun','grass','rabbit','fox'],names=['Sun','Grass','Rabbit','Fox'];
+ let s=`<svg width="560" height="520" viewBox="0 0 560 520">`;
+ const pts=[[280,70],[120,210],[280,340],[440,460]];
+ // paths
+ for(let i=0;i<3;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];const id='tp'+i;
+  s+=`<path id="${id}" d="M${x1} ${y1} L${x2} ${y2}" stroke="#2B2D42" stroke-width="4" stroke-dasharray="10 8" fill="none"/>`;
+  const n=[8,4,2][i];
+  for(let k=0;k<n;k++)s+=`<circle r="${7-i*1.5}" fill="#FFD60A" stroke="#2B2D42" stroke-width="2"><animateMotion dur="2.6s" repeatCount="indefinite" begin="-${(k*2.6/n).toFixed(2)}s"><mpath href="#${id}"/></animateMotion></circle>`;
+ }
+ pts.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="58" fill="#fff" stroke="#2B2D42" stroke-width="3"/><g transform="translate(${x-42} ${y-44}) scale(.84)">${ICON[chain[i]]}</g><text x="${x+(i===1?-2:0)}" y="${y+80}" text-anchor="middle" font-weight="800" font-size="20" fill="#2B2D42">${names[i]}</text>`});
+ s+=`<text x="430" y="200" font-size="17" fill="#6C757D" font-weight="700">fewer gold dots</text><text x="430" y="222" font-size="17" fill="#6C757D" font-weight="700">at each step…</text><text x="430" y="244" font-size="17" fill="#6C757D" font-weight="700">why? 🤔</text></svg>`;
+ document.getElementById('titleArt').innerHTML=s;
+})();
+
+/* ============ 2 STARTER ============ */
+(function(){
+ const opts=[['The soil',0],['Water',0],['The Sun',1],['The air',0]];
+ const box=document.getElementById('starterOpts'),fb=document.getElementById('starterFb'),tb=document.getElementById('traceBtn');
+ opts.forEach(([t,ok])=>{const b=document.createElement('button');b.className='btn opt';b.textContent=t;b.onclick=()=>{
+   [...box.children].forEach(c=>c.disabled=true);
+   if(ok){b.classList.add('right');fb.innerHTML='<span class="ok">✔ Yes! Plants capture light energy from the Sun.</span>';beep(1)}
+   else{b.classList.add('wrong');[...box.children][2].classList.add('right');fb.innerHTML='<span class="no">Not quite – plants take in water and minerals, but the <u>energy</u> comes from the Sun.</span>';beep(0)}
+   tb.disabled=false};box.appendChild(b)});
+ const chains=[[['sun','Sun'],['wheat','Wheat (bread)'],['person','You']],[['sun','Sun'],['grass','Grass'],['cow','Cow (cheese)'],['person','You']]];
+ tb.onclick=()=>{tb.disabled=true;const area=document.getElementById('traceArea');area.innerHTML='';
+  let delay=0;
+  chains.forEach((ch,ci)=>{const row=document.createElement('div');row.className='row';row.style.cssText='align-items:center;gap:6px;margin:10px 0';area.appendChild(row);
+   ch.forEach((o,i)=>{if(i){const a=document.createElement('div');a.className='arrow';a.textContent='→';a.style.opacity=0;row.appendChild(a);setTimeout(()=>{a.style.transition='.4s';a.style.opacity=1},delay);delay+=250}
+    const d=document.createElement('div');d.style.cssText='text-align:center;font-weight:700;font-size:15px;opacity:0;transform:scale(.6);transition:.4s';d.innerHTML=svgIcon(o[0],92)+'<br>'+o[1];row.appendChild(d);setTimeout(()=>{d.style.opacity=1;d.style.transform='none'},delay);delay+=350})});
+  const msg=document.createElement('div');msg.className='bubble';msg.style.cssText='margin-top:14px;opacity:0;transition:.5s';msg.innerHTML='☀️ <b>Light energy</b> → stored as <b>chemical energy</b> in plants → passed along when organisms are eaten. These are <b>food chains</b>!';area.appendChild(msg);setTimeout(()=>msg.style.opacity=1,delay+200)};
+})();
+
+/* ============ 3 SORTER ============ */
+(function(){
+ const L=[['grass','Grass','P','Grass makes its own food by photosynthesis.'],['rabbit','Rabbit','C','A rabbit eats plants – it is a herbivore (primary consumer).'],['mushroom','Mushroom','D','Fungi like mushrooms break down dead leaves and wood.'],['oak','Oak tree','P','Trees photosynthesise – they are producers.'],['fox','Fox','C','A fox eats other animals – a carnivore.'],['bacteria','Soil bacteria','D','Many bacteria break down dead material and waste.'],['algae','Algae','P','Algae photosynthesise in water – producers of ponds and seas.'],['caterpillar','Caterpillar','C','Caterpillars eat leaves – herbivores.'],['hawk','Hawk','C','A hawk is a top carnivore.'],['frog','Frog','C','Frogs eat insects – a carnivore.']];
+ let i=0,score=0,tries=0;const card=document.getElementById('sortCard'),fb=document.getElementById('sortFb'),nx=document.getElementById('sortNext'),sc=document.getElementById('sortScore');
+ const btns=[...document.querySelectorAll('.catbtn')];
+ function show(){if(i>=L.length){card.innerHTML='<div style="font-size:60px">🏆</div>Done!';fb.innerHTML=`You scored <b>${score} / ${L.length}</b>. <button class="btn sm" id="sortAgain">Play again</button>`;document.getElementById('sortAgain').onclick=()=>{i=0;score=0;tries=0;sc.textContent='Score 0 / 0';show()};btns.forEach(b=>b.disabled=true);nx.style.display='none';return}
+  card.innerHTML=svgIcon(L[i][0],160)+'<div>'+L[i][1]+'</div>';fb.innerHTML='';nx.style.display='none';btns.forEach(b=>{b.disabled=false;b.classList.remove('right','wrong')})}
+ btns.forEach(b=>b.onclick=()=>{const it=L[i],ok=b.dataset.cat===it[2];tries++;if(ok)score++;beep(ok);
+  b.classList.add(ok?'right':'wrong');if(!ok)btns.find(x=>x.dataset.cat===it[2]).classList.add('right');
+  fb.innerHTML=(ok?'<span class="ok">✔ Correct! </span>':'<span class="no">✘ Not quite. </span>')+it[3];btns.forEach(x=>x.disabled=true);
+  sc.textContent=`Score ${score} / ${tries}`;nx.style.display='inline-block'});
+ btns.forEach(b=>b.classList.add('opt'));btns.forEach(b=>b.style.width='210px');
+ nx.onclick=()=>{i++;show()};show();
+})();
+
+/* ============ 4 CHAIN EXPLORER ============ */
+(function(){
+ const C=[['oak','Oak leaves','Producer','Trophic level 1','Makes glucose by photosynthesis using light energy. All the energy in this chain enters here.'],
+  ['caterpillar','Caterpillar','Primary consumer','Trophic level 2','A <b>herbivore</b> – eats the oak leaves. Gets energy stored in the leaves.'],
+  ['bluetit','Blue tit','Secondary consumer','Trophic level 3','A <b>carnivore</b> here – eats caterpillars. It is also prey for the hawk.'],
+  ['hawk','Sparrowhawk','Tertiary consumer','Trophic level 4','The <b>top predator</b> (apex predator) – nothing eats it in this chain.']];
+ const row=document.getElementById('chainRow'),info=document.getElementById('chainInfo');const col=['#2A9D8F','#FFB703','#F4A261','#E63946'];
+ C.forEach((c,i)=>{if(i){const a=document.createElement('div');a.className='earrow';a.textContent='→';a.onclick=()=>{clear();a.classList.add('on');info.innerHTML=`<b>Arrow: ${C[i-1][1]} → ${c[1]}</b><br>Read it as “<b>${C[i-1][1].toLowerCase()} is eaten by ${c[1].toLowerCase()}</b>”. The arrow points to the <b>eater</b> – it shows the direction the <span class="hl">energy flows</span>.`};row.appendChild(a)}
+  const d=document.createElement('div');d.className='org';d.innerHTML=svgIcon(c[0],140)+`<div class="nm">${c[1]}</div><div class="pill" style="background:${col[i]};color:${i===0||i===3?'#fff':'#2B2D42'};margin-top:4px">${c[2]}</div>`;
+  d.onclick=()=>{clear();d.classList.add('on');info.innerHTML=`<b style="font-size:20px">${c[1]}</b> &nbsp;<span class="pill">${c[3]}</span> <span class="pill">${c[2]}</span><br><div style="margin-top:6px">${c[4]}</div>`};row.appendChild(d)});
+ function clear(){row.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+})();
+
+/* ============ 5 CHAIN BUILDER ============ */
+(function(){
+ const CH=[{n:'Field',o:[['grass','Grass'],['rabbit','Rabbit'],['fox','Fox']]},
+  {n:'Meadow',o:[['grass','Grass'],['grasshopper','Grasshopper'],['frog','Frog'],['snake','Snake'],['hawk','Hawk']]},
+  {n:'Pond',o:[['algae','Algae'],['smallfish','Small fish'],['bigfish','Pike'],['heron','Heron']]}];
+ const LV=['Producer','Primary consumer','Secondary consumer','Tertiary consumer','Quaternary consumer'];
+ let ch=0,placed=[],order=[];const slotsEl=document.getElementById('slots'),tray=document.getElementById('tray'),fb=document.getElementById('chainFb'),cb=document.getElementById('chalBtns');
+ CH.forEach((c,i)=>{const b=document.createElement('button');b.className='btn sm'+(i===0?' sel':'');b.textContent=`Challenge ${i+1}: ${c.n}`;b.onclick=()=>{[...cb.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ch=i;setup()};cb.appendChild(b)});
+ function setup(){const o=CH[ch].o;placed=new Array(o.length).fill(null);order=o.map((_,i)=>i);do{order.sort(()=>Math.random()-.5)}while(order.every((v,i)=>v===i));fb.innerHTML='';render()}
+ function render(){const o=CH[ch].o;slotsEl.innerHTML='';tray.innerHTML='';
+  placed.forEach((p,i)=>{if(i){const a=document.createElement('div');a.className='arrow';a.style.marginTop='50px';a.textContent='→';slotsEl.appendChild(a)}
+   const s=document.createElement('div');s.className='slot'+(p!=null?' filled':'');s.innerHTML=p!=null?svgIcon(o[p][0],92)+o[p][1]:`<span style="color:#b9ae95;font-size:30px">${i+1}</span>`;
+   s.onclick=()=>{if(placed[i]!=null){placed[i]=null;fb.innerHTML='';render()}};slotsEl.appendChild(s)});
+  order.forEach(k=>{const t=document.createElement('div');t.className='tcard'+(placed.includes(k)?' used':'');t.innerHTML=svgIcon(o[k][0],84)+o[k][1];
+   t.onclick=()=>{const e=placed.indexOf(null);if(e<0)return;placed[e]=k;render()};tray.appendChild(t)})}
+ document.getElementById('checkChain').onclick=()=>{if(placed.includes(null)){fb.innerHTML='<span class="no">Fill every box first.</span>';return}
+  const ss=[...slotsEl.querySelectorAll('.slot')];let all=true;placed.forEach((p,i)=>{const ok=p===i;all=all&&ok;ss[i].classList.add(ok?'good':'bad')});beep(all);
+  if(all){ss.forEach((s,i)=>{const l=document.createElement('div');l.className='lv';l.textContent=LV[i];s.appendChild(l)});fb.innerHTML='<span class="ok">✔ Perfect! Energy flows from the producer to the top consumer.</span>'}
+  else fb.innerHTML='<span class="no">Red boxes are in the wrong place. Hint: start with the organism that makes its own food.</span>'};
+ document.getElementById('resetChain').onclick=setup;setup();
+})();
+
+/* ============ 6 FOOD WEB ============ */
+(function(){
+ const N={grass:{n:'Grass',ic:'grass',x:190,y:390},oak:{n:'Oak tree',ic:'oak',x:500,y:390},rabbit:{n:'Rabbit',ic:'rabbit',x:90,y:235},mouse:{n:'Mouse',ic:'mouse',x:330,y:235},caterpillar:{n:'Caterpillar',ic:'caterpillar',x:590,y:235},bluetit:{n:'Blue tit',ic:'bluetit',x:560,y:85},fox:{n:'Fox',ic:'fox',x:150,y:85},hawk:{n:'Hawk',ic:'hawk',x:380,y:75}};
+ const E=[['grass','rabbit'],['grass','mouse'],['oak','mouse'],['oak','caterpillar'],['caterpillar','bluetit'],['rabbit','fox'],['mouse','fox'],['mouse','hawk'],['bluetit','hawk']];
+ const svg=document.getElementById('webSvg'),info=document.getElementById('webInfo');let removed=null,flow=false;
+ const preyOf=k=>E.filter(e=>e[1]===k).map(e=>e[0]),predOf=k=>E.filter(e=>e[0]===k).map(e=>e[1]);
+ function draw(){let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#2B2D42"/></marker></defs>`;
+  E.forEach(([a,b],i)=>{const A=N[a],B=N[b];const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),r=46;const x1=A.x+dx/L*r,y1=A.y+dy/L*r,x2=B.x-dx/L*(r+4),y2=B.y-dy/L*(r+4);
+   const off=removed&&(a===removed||b===removed);s+=`<path id="we${i}" d="M${x1} ${y1} L${x2} ${y2}" stroke="${off?'#ccc':'#2B2D42'}" stroke-width="3" ${off?'stroke-dasharray="6 6"':''} marker-end="url(#ah)" fill="none"/>`;
+   if(flow&&!off)for(let k=0;k<2;k++)s+=`<circle r="6" fill="#FFD60A" stroke="#2B2D42" stroke-width="1.5"><animateMotion dur="2s" begin="-${k}s" repeatCount="indefinite"><mpath href="#we${i}"/></animateMotion></circle>`});
+  const eff=removed?effects(removed):{};
+  for(const k in N){const o=N[k],gone=k===removed;s+=`<g class="node" data-k="${k}" opacity="${gone?.35:1}"><circle class="bgc" cx="${o.x}" cy="${o.y}" r="44" fill="#fff" stroke="#2B2D42" stroke-width="3"/><g transform="translate(${o.x-34} ${o.y-36}) scale(.68)">${ICON[o.ic]}</g><text x="${o.x}" y="${o.y+62}" text-anchor="middle" font-weight="800" font-size="16" fill="#2B2D42" stroke="#fff" stroke-width="6" paint-order="stroke">${o.n}</text>`;
+   if(gone)s+=`<path d="M${o.x-30} ${o.y-30} L${o.x+30} ${o.y+30} M${o.x+30} ${o.y-30} L${o.x-30} ${o.y+30}" stroke="#E63946" stroke-width="7" stroke-linecap="round"/>`;
+   if(eff[k]){const b=eff[k].badge,c=b.startsWith('▲')?'#1b7f6e':b==='?'?'#7B2CBF':'#c0392b';s+=`<g><circle cx="${o.x+38}" cy="${o.y-36}" r="18" fill="${c}" stroke="#2B2D42" stroke-width="2"/><text x="${o.x+38}" y="${o.y-30}" text-anchor="middle" font-size="${b.length>1?13:17}" font-weight="900" fill="#fff">${b}</text></g>`}
+   s+='</g>'}
+  svg.innerHTML=s;svg.querySelectorAll('.node').forEach(g=>g.onclick=()=>remove(g.dataset.k))}
+ function effects(x){const R={};const add=(k,b,t)=>{if(k===x)return;R[k]=R[k]||{b:[],t:[]};R[k].b.push(b);R[k].t.push(t)};
+  preyOf(x).forEach(p=>add(p,'▲',`<b>${N[p].n}</b> ▲ – fewer are eaten by the ${N[x].n.toLowerCase()}.`));
+  predOf(x).forEach(q=>{const other=preyOf(q).filter(z=>z!==x);
+   if(!other.length)add(q,'▼▼',`<b>${N[q].n}</b> ▼▼ – it loses its <u>only</u> food. It may starve or move away.`);
+   else{add(q,'▼',`<b>${N[q].n}</b> ▼ – it loses one food source, but can still eat ${other.map(z=>N[z].n.toLowerCase()).join(' and ')}.`);
+    other.forEach(z=>add(z,'▼',`<b>${N[z].n}</b> ▼ – the ${N[q].n.toLowerCase()} may eat <u>more</u> of them instead.`))}});
+  for(const k in R){const u=R[k].b.some(b=>b.startsWith('▲')),d=R[k].b.some(b=>b.startsWith('▼'));R[k].badge=(u&&d)?'?':(R[k].b.includes('▼▼')?'▼▼':R[k].b[0])}
+  return R}
+ function remove(k){if(removed===k)return reset();removed=k;const R=effects(k);let h=`<b style="font-size:19px">❌ ${N[k].n} removed</b><br>`;
+  if(!Object.keys(R).length)h+='No direct effects shown.';
+  for(const z in R){h+=R[z].t.map(t=>`<div class="reason">${t}</div>`).join('');if(R[z].badge==='?')h+=`<div class="reason" style="color:#7B2CBF">❓ <b>${N[z].n}</b>: two effects pull in opposite directions – hard to predict!</div>`}
+  if(N[k].ic==='grass'||N[k].ic==='oak')h+='<div class="reason">🌱 Removing a <b>producer</b> cuts off energy for everything that depends on it.</div>';
+  h+='<div class="reason" style="margin-top:8px;color:#555">Tap the same species again to bring it back.</div>';info.innerHTML=h;draw()}
+ function reset(){removed=null;info.innerHTML='👆 Tap a species to remove it from the web.<br><br><b>Tip:</b> try the <b>mouse</b> or the <b>caterpillar</b>.';draw()}
+ document.getElementById('webReset').onclick=reset;
+ document.getElementById('webFlow').onclick=e=>{flow=!flow;e.target.classList.toggle('sel',flow);draw()};
+ draw();
+})();
+
+/* ============ 7 ENERGY FLOW SIM ============ */
+(function(){
+ const cv=document.getElementById('efCanvas'),ctx=cv.getContext('2d');ctx.scale(2,2);const W=1192,H=330;
+ const CH=[['grass','Grass','Producer'],['grasshopper','Grasshopper','Primary consumer'],['frog','Frog','Secondary consumer'],['snake','Snake','Tertiary consumer'],['hawk','Hawk','Quaternary consumer']];
+ let levels=4,eff=10,playing=false,parts=[],tick=0;const E0=10000;
+ const nodeX=i=>110+i*(W-220)/(levels-1),nodeY=118;
+ function fmt(v){return v>=10?Math.round(v).toLocaleString('en-US'):v>=1?v.toFixed(1):v.toFixed(2)}
+ function spawn(){if(parts.length>300)return;parts.push({lv:0,t:0,st:'go',x:nodeX(0),y:nodeY,vx:0,vy:0,a:1,dec:false,jit:(Math.random()-.5)*26})}
+ function step(){if(playing){for(let k=0;k<3;k++)spawn()}tick++;
+  for(const p of parts){if(p.st==='go'){p.t+=.016;const x1=nodeX(p.lv),x2=nodeX(p.lv+1);
+    if(p.t>=.45&&!p.dec){p.dec=true;if(Math.random()>eff/100){p.st=Math.random()<.6?'heat':'waste';p.vx=(Math.random()-.5)*.6;p.vy=p.st==='heat'?-1.4:1.2}}
+    if(p.st==='go'){p.x=x1+(x2-x1)*p.t;p.y=nodeY+Math.sin(p.t*Math.PI)*p.jit;if(p.t>=1){p.lv++;p.t=0;p.dec=false;if(p.lv>=levels-1){p.st='done';p.a=1}}}}
+   else if(p.st==='heat'){p.x+=p.vx+Math.sin(tick*.15+p.jit)*.8;p.y+=p.vy;p.a-=.012}
+   else if(p.st==='waste'){p.x+=p.vx;p.y+=p.vy;if(p.y>H-24){p.vy=0;p.vx=0;p.a-=.02}}
+   else if(p.st==='done'){p.a-=.04}}
+  parts=parts.filter(p=>p.a>0)}
+ function draw(){ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#F3E9DD';ctx.fillRect(0,H-34,W,34);ctx.fillStyle='#8D6E63';ctx.font='bold 15px system-ui';ctx.textAlign='left';ctx.fillText('🍄 Decomposers: faeces, dead bodies, parts not eaten',14,H-12);
+  ctx.fillStyle='#E63946';ctx.textAlign='right';ctx.fillText('🔥 heat from respiration & movement ↑',W-14,22);
+  for(let i=0;i<levels-1;i++){const x1=nodeX(i)+52,x2=nodeX(i+1)-52;ctx.strokeStyle='#2B2D42';ctx.lineWidth=3;ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(x1,nodeY);ctx.lineTo(x2,nodeY);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#2B2D42';ctx.beginPath();ctx.moveTo(x2+6,nodeY);ctx.lineTo(x2-8,nodeY-8);ctx.lineTo(x2-8,nodeY+8);ctx.fill();
+   const lost=E0*Math.pow(eff/100,i)*(1-eff/100);ctx.fillStyle='#E63946';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('−'+fmt(lost)+' kJ lost',(x1+x2)/2,nodeY-24)}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.st==='heat'?'#E63946':p.st==='waste'?'#8D6E63':'#FFD60A';ctx.strokeStyle='#2B2D42';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,p.st==='go'||p.st==='done'?5:4,0,7);ctx.fill();if(p.st==='go')ctx.stroke()}ctx.globalAlpha=1;
+  const cols=['#2A9D8F','#FFB703','#F4A261','#E63946','#7B2CBF'];
+  for(let i=0;i<levels;i++){const x=nodeX(i),c=CH[i],e=E0*Math.pow(eff/100,i);
+   ctx.fillStyle='#fff';ctx.strokeStyle=cols[i];ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,nodeY,48,0,7);ctx.fill();ctx.stroke();
+   if(IMG[c[0]].complete)ctx.drawImage(IMG[c[0]],x-36,nodeY-38,72,72);
+   ctx.fillStyle='#2B2D42';ctx.textAlign='center';ctx.font='bold 17px system-ui';ctx.fillText(c[1],x,nodeY+68);ctx.font='13px system-ui';ctx.fillText('Level '+(i+1)+' · '+c[2],x,nodeY+85);
+   const bh=Math.max(2,56*e/E0),bb=H-40;ctx.fillStyle='#FFD60A';ctx.strokeStyle='#2B2D42';ctx.lineWidth=2;ctx.fillRect(x-14,bb-bh,28,bh);ctx.strokeRect(x-14,bb-bh,28,bh);
+   ctx.font='bold 17px system-ui';ctx.textAlign='left';ctx.fillStyle='#2B2D42';ctx.fillText(fmt(e)+' kJ',x+22,bb-4);ctx.textAlign='center'}
+ }
+ function loop(){step();if(slides[6].classList.contains('active'))draw();requestAnimationFrame(loop)}
+ const pb=document.getElementById('efPlay');pb.onclick=()=>{playing=!playing;pb.textContent=playing?'⏸ Pause':'▶ Play'};
+ const sl=document.getElementById('efEff');sl.oninput=()=>{eff=+sl.value;document.getElementById('efEffV').textContent=eff+'%';
+  const top=E0*Math.pow(eff/100,levels-1);document.getElementById('efInfo').innerHTML=`At <b>${eff}%</b> efficiency, the ${CH[levels-1][1].toLowerCase()} at level ${levels} gets only <b>${fmt(top)} kJ</b> of the 10,000 kJ stored in the grass. Even at the best efficiencies (~20%), very little reaches the top.`};
+ document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-lv]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');levels=+b.dataset.lv;parts=[];sl.oninput()});
+ const opts=[['about 5,000 kJ',0],['about 1,000 kJ',0],['about 100 kJ',1],['about 10 kJ',0]],box=document.getElementById('efOpts'),fb=document.getElementById('efFb');
+ opts.forEach(([t,ok],i)=>{const b=document.createElement('button');b.className='btn sm';b.textContent=t;b.onclick=()=>{[...box.children].forEach(c=>c.disabled=true);b.classList.add(ok?'right':'wrong');if(!ok)box.children[2].classList.add('right');beep(ok);
+  fb.innerHTML=(ok?'<span class="ok">✔ Yes! </span>':'<span class="no">Not quite. </span>')+'10,000 → 1,000 (grasshopper) → <b>100 kJ</b> (frog). Press ▶ Play to watch it happen!'};box.appendChild(b)});
+ loop();
+})();
+
+/* ============ 8 WHERE DOES IT GO ============ */
+(function(){
+ document.getElementById('rabbitArt').innerHTML=`<div style="display:flex;align-items:center;gap:10px">${svgIcon('grass',110)}<span class="arrow">→</span>${svgIcon('rabbit',150)}<div class="pill" style="font-size:18px">100 kJ eaten</div></div>`;
+ const g=document.getElementById('guessR');g.oninput=()=>document.getElementById('guessV').textContent=g.value+' kJ';
+ const S=[['Undigested food & urine',60,'#8D6E63','💩 <b>60 kJ – lost in faeces and urine.</b> Rabbits cannot digest all the tough <b>cellulose</b> in grass. This energy passes to <b>decomposers</b>.'],
+  ['Respiration → heat & movement',30,'#E63946','🔥 <b>30 kJ – used in respiration.</b> Energy released is used for <b>moving</b>, keeping <b>warm</b> and other life processes. It ends up lost as <b>heat</b> to the surroundings.'],
+  ['Growth',10,'#2A9D8F','🌱 <b>10 kJ – stored in new body tissue (growth).</b> Only this energy can be passed on to the <b>fox</b> that eats the rabbit. That is the <span class="hl">10% rule</span>!']];
+ const bar=document.getElementById('stackBar'),info=document.getElementById('segInfo');
+ document.getElementById('revealR').onclick=()=>{bar.innerHTML='';S.forEach(s=>{const d=document.createElement('div');d.className='seg';d.style.background=s[2];d.style.width='0%';d.textContent=s[0]+' · '+s[1]+' kJ';d.onclick=()=>info.innerHTML=s[3];bar.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.width=s[1]+'%'))});
+  const v=+g.value,fb=document.getElementById('guessFb');const ok=Math.abs(v-10)<=5;beep(ok);
+  fb.innerHTML=ok?`<span class="ok">✔ Great guess (${v} kJ)! The answer is 10 kJ.</span>`:`<span class="no">You guessed ${v} kJ – the answer is only <b>10 kJ</b>!</span>`;info.innerHTML='👆 Tap each coloured part of the bar to find out where the energy went.'};
+})();
+
+/* ============ 9 PYRAMIDS ============ */
+(function(){
+ const D={grass:{lv:[['grass','Grass'],['rabbit','Rabbits'],['fox','Fox']],num:[100000,20,1],bio:[500,30,6],en:[10000,1000,100],
+   txt:{num:'🌾 <b>Grassland – numbers.</b> Many grass plants, fewer rabbits, one fox. It looks like a normal <b>pyramid</b>.',bio:'🌾 <b>Grassland – biomass.</b> 500 kg of grass supports 30 kg of rabbits and only 6 kg of fox. Biomass gets <b>smaller</b> at each level.',en:'🌾 <b>Grassland – energy.</b> Only about 10% passes up each level. An energy pyramid is <b>always</b> this shape.'}},
+  oak:{lv:[['oak','Oak tree'],['caterpillar','Caterpillars'],['bluetit','Blue tits'],['hawk','Sparrowhawk']],num:[1,10000,50,1],bio:[2000,15,0.55,0.2],en:[10000,1000,100,10],
+   txt:{num:'🌳 <b>Oak tree – numbers.</b> <span class="hl">Not a pyramid!</span> One oak tree feeds 10,000 caterpillars. A pyramid of numbers ignores how <b>big</b> each organism is.',bio:'🌳 <b>Oak tree – biomass.</b> Now it <b>is</b> a pyramid! The one oak has a huge mass (2,000 kg) compared with 15 kg of caterpillars.',en:'🌳 <b>Oak tree – energy.</b> Energy still decreases about 10× at each level, whatever the numbers look like.'}}};
+ const U={num:'',bio:' kg',en:' kJ'},LBL={num:'Number of organisms',bio:'Dry biomass',en:'Energy per year'};
+ let eco='grass',pt='num';const svg=document.getElementById('pyrSvg'),info=document.getElementById('pyrInfo');const cols=['#2A9D8F','#FFB703','#F4A261','#E63946'];
+ function draw(){const d=D[eco],v=d[pt],n=v.length;const lg=v.map(x=>Math.log10(x)),mn=Math.min(...lg),mx=Math.max(...lg);
+  const bh=Math.min(80,330/n),base=380;let s=`<text x="360" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#2B2D42">${LBL[pt]}</text>`;
+  v.forEach((x,i)=>{const w=mx===mn?400:110+(lg[i]-mn)/(mx-mn)*450,y=base-(i+1)*bh,X=360-w/2;
+   s+=`<g style="cursor:pointer" data-i="${i}"><rect x="${X}" y="${y}" width="${w}" height="${bh-6}" rx="8" fill="${cols[i]}" stroke="#2B2D42" stroke-width="3"><animate attributeName="width" from="0" to="${w}" dur=".5s"/><animate attributeName="x" from="360" to="${X}" dur=".5s"/></rect>
+   <g transform="translate(${X-64} ${y+(bh-6)/2-28}) scale(.56)">${ICON[d.lv[i][0]]}</g>
+   ${(()=>{const lab=`${d.lv[i][1]}: ${x.toLocaleString('en-US')}${U[pt]}`,fits=lab.length*9.5<w-16;return fits?`<text x="360" y="${y+(bh-6)/2+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${i===0||i===3?'#fff':'#2B2D42'}">${lab}</text>`:`<text x="${X+w+10}" y="${y+(bh-6)/2+6}" font-size="16" font-weight="800" fill="#2B2D42">${lab}</text>`})()}</g>`});
+  svg.innerHTML=s;info.innerHTML=d.txt[pt]}
+ document.querySelectorAll('[data-eco]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-eco]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');eco=b.dataset.eco;draw()});
+ document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pt]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pt=b.dataset.pt;draw()});
+ draw();
+})();
+
+/* ============ 10 CALCULATE ============ */
+(function(){
+ const q=document.getElementById('calcQ'),inp=document.getElementById('calcIn'),fb=document.getElementById('calcFb'),unit=document.getElementById('calcUnit'),ht=document.getElementById('calcHintT');let ans=0,hint='',score=0;
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const chains=[['grass','rabbit','fox','eagle'],['algae','water flea','small fish','heron'],['oak leaves','caterpillar','blue tit','sparrowhawk'],['grass','grasshopper','frog','snake']];
+ function make(){fb.innerHTML='';inp.value='';ht.style.display='none';const c=pick(chains);
+  if(Math.random()<.5){const below=pick([2000,5000,8000,12000,20000,25000]),e=pick([5,8,10,12,15,20]),above=below*e/100;ans=e;unit.textContent='%';
+   q.innerHTML=`The ${c[0]} contains <b>${below.toLocaleString('en-US')} kJ</b>. The ${c[1]} population gets <b>${above.toLocaleString('en-US')} kJ</b>.<br>What is the efficiency of energy transfer?`;hint=`${above.toLocaleString('en-US')} ÷ ${below.toLocaleString('en-US')} × 100`}
+  else{const start=pick([10000,20000,30000,50000]),n=pick([3,4]);ans=start*Math.pow(.1,n-1);unit.textContent='kJ';
+   q.innerHTML=`The ${c[0]} contains <b>${start.toLocaleString('en-US')} kJ</b>. About <b>10%</b> passes on at each step.<br>How much energy reaches the <b>${c[n-1]}</b> (level ${n})?<br><span style="font-size:16px;color:#555">${c.slice(0,n).join(' → ')}</span>`;
+   hint=`Divide by 10 for each arrow: there ${n-1===1?'is':'are'} ${n-1} arrows.`}}
+ document.getElementById('calcCheck').onclick=()=>{const v=parseFloat(inp.value.replace(/,/g,''));if(isNaN(v)){fb.innerHTML='<span class="no">Type a number first.</span>';return}
+  const ok=Math.abs(v-ans)<=Math.max(.01,ans*.01);beep(ok);if(ok){score++;document.getElementById('calcScore').textContent=score+' correct'}
+  fb.innerHTML=ok?`<span class="ok">✔ Correct! ${ans.toLocaleString('en-US')} ${unit.textContent}</span>`:`<span class="no">✘ Not yet – try again or press 💡 Hint.</span>`};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('calcCheck').click()});
+ document.getElementById('calcNew').onclick=make;
+ document.getElementById('calcHint').onclick=()=>{ht.textContent='💡 '+hint;ht.style.display='block'};
+ document.getElementById('shortBtn').onclick=()=>document.getElementById('shortAns').style.display='block';
+ make();
+})();
+
+/* ============ 11 FARM ============ */
+(function(){
+ const art=document.getElementById('farmArt'),info=document.getElementById('farmInfo');
+ function people(n){let s='';for(let i=0;i<n;i++)s+=`<span class="person" style="animation:fadein .3s ${i*.06}s both">${svgIcon('person',54)}</span>`;return s}
+ function show(m){document.querySelectorAll('[data-farm]').forEach(b=>b.classList.toggle('sel',b.dataset.farm===m));
+  if(m==='a'){art.innerHTML=`<div style="display:flex;align-items:center;gap:8px">${svgIcon('wheat',90)}${svgIcon('wheat',90)}<span class="arrow">→</span><div style="flex:1">${people(10)}</div></div><div class="big" style="margin-top:14px">Food chain: <b>wheat → human</b> &nbsp;(2 levels)</div>`;
+   info.innerHTML='🌾 Eating the plants directly: only <b>one</b> energy transfer. The field can feed about <b>10 people</b>.'}
+  else{art.innerHTML=`<div style="display:flex;align-items:center;gap:8px">${svgIcon('wheat',90)}${svgIcon('wheat',90)}<span class="arrow">→</span>${svgIcon('cow',110)}<span class="arrow">→</span><div style="flex:1">${people(1)}</div></div><div class="big" style="margin-top:14px">Food chain: <b>wheat → cow → human</b> &nbsp;(3 levels)</div>`;
+   info.innerHTML='🐄 Feeding the wheat to cattle first adds an <b>extra step</b>. About 90% of the energy is lost in the cow (heat, movement, waste). The same field feeds only about <b>1 person</b>.'}}
+ document.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>show(b.dataset.farm));show('a');
+})();
+
+/* ============ 12 QUIZ ============ */
+(function(){
+ const Q=[['In a food chain, what do the arrows show?',['What the animal is afraid of','The direction energy flows (“is eaten by”)','Which animal is bigger','Where the animal lives'],1,'The arrow points to the eater – it shows the direction of energy flow.'],
+  ['Grass contains 50,000 kJ. Rabbits get 5,000 kJ. What is the efficiency?',['5%','50%','10%','1%'],2,'5,000 ÷ 50,000 × 100 = 10%.'],
+  ['Which of these is NOT a way energy is lost between trophic levels?',['Heat from respiration','Undigested food in faeces','Photosynthesis','Movement'],2,'Photosynthesis is how energy ENTERS the food chain, in producers.'],
+  ['One oak tree feeds 10,000 caterpillars. Why is its pyramid of biomass still a pyramid?',['The oak tree has a huge mass','Caterpillars are producers','Biomass ignores the tree','Caterpillars weigh more than the tree'],0,'One oak tree (~2,000 kg) has far more biomass than all the caterpillars together.'],
+  ['Why do food chains rarely have more than 4–5 levels?',['Animals get bored','There is not enough energy left at the top','Plants stop growing','Decomposers eat the top predators'],1,'About 90% of the energy is lost at each step, so too little is left for another level.'],
+  ['Which organisms break down dead leaves and recycle nutrients?',['Producers','Herbivores','Decomposers','Carnivores'],2,'Decomposers such as fungi and bacteria.']];
+ let i=0,sc=0;const t=document.getElementById('qText'),o=document.getElementById('qOpts'),fb=document.getElementById('qFb'),nx=document.getElementById('qNext');
+ function show(){if(i>=Q.length){t.innerHTML=`🏁 Finished! You scored ${sc} / ${Q.length}.`;o.innerHTML='';fb.innerHTML=sc>=5?'<span class="ok">Excellent work! 🌟</span>':'Go back over the slides you found tricky.';nx.textContent='Try again ↺';nx.style.display='inline-block';document.getElementById('qNum').textContent='Done';return}
+  document.getElementById('qNum').textContent=`Question ${i+1} of ${Q.length}`;document.getElementById('qScore').textContent=`Score ${sc}`;t.textContent=Q[i][0];o.innerHTML='';fb.innerHTML='';nx.style.display='none';nx.textContent='Next question ▶';
+  Q[i][1].forEach((a,k)=>{const b=document.createElement('button');b.className='btn opt';b.textContent=String.fromCharCode(65+k)+'.  '+a;b.onclick=()=>{[...o.children].forEach(c=>c.disabled=true);const ok=k===Q[i][2];if(ok)sc++;beep(ok);b.classList.add(ok?'right':'wrong');o.children[Q[i][2]].classList.add('right');
+   fb.innerHTML=(ok?'<span class="ok">✔ Correct! </span>':'<span class="no">✘ Not quite. </span>')+Q[i][3];document.getElementById('qScore').textContent=`Score ${sc}`;nx.style.display='inline-block'};o.appendChild(b)})}
+ nx.onclick=()=>{if(i>=Q.length){i=0;sc=0}else i++;show()};show();
+})();
+
+go(0);
+</script>
+</body>
+</html>

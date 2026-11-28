@@ -92,6 +92,19 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
+"code": "11",
+"title": "Energy transfer, food chains and biomass",
+"res": [
+{
+"type": "interactive",
+"label": "Interactive presentation",
+"href": "simulations/grade8/11-energy-transfer-food-chains.html"
+}
+],
+"gradeLabel": "Grade 8",
+"page": "grade8.html"
+},
+{
 "code": "1",
 "title": "Leaf structure",
 "res": [
