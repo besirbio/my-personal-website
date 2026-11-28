@@ -11,6 +11,24 @@
     });
   }
 
+
+  // Dropdown menus in the main navigation
+  var drops = document.querySelectorAll('.nav-drop');
+  drops.forEach(function (d) {
+    var b = d.querySelector('.nav-drop-btn');
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = !d.classList.contains('open');
+      drops.forEach(function (o) { o.classList.remove('open'); o.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false'); });
+      d.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+    });
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.nav-drop')) drops.forEach(function (o) { o.classList.remove('open'); o.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drops.forEach(function (o) { o.classList.remove('open'); o.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false'); }); });
+
+  // Close the mobile menu after choosing a link on the same page
+  if (nav && toggle) nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = 'Menu'; }); });
+
   // Year in footer
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
