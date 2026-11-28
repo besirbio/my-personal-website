@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ARIZONA — Menyja | Pica, Tosta, Kafe</title>
+  <meta name="description" content="Menyja dixhitale e ARIZONA: pica, tosta e sanduiçe, kafe, pije dhe lëngje të shtrydhura fresk.">
+  <meta name="theme-color" content="#171717">
+  <meta name="color-scheme" content="light">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ARIZONA — Pizza. Toast. Coffee.">
+  <meta property="og:description" content="Made fresh. Made with love. The ARIZONA digital menu.">
+  <meta property="og:image" content="https://besirbio.github.io/my-personal-website/arizona/images/logo-512.webp">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "ARIZONA",
+    "servesCuisine": ["Pizza", "Sandwiches", "Coffee", "Juices"],
+    "priceRange": "MKD",
+    "slogan": "Made fresh. Made with love."
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#menu">Menu</a>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <div class="topbar">
+      <a class="brand" href="#top" aria-label="ARIZONA">
+        <img src="images/logo-256.png" alt="" width="40" height="40">
+        <span class="brand-word">ARIZONA</span>
+      </a>
+      <div class="lang" role="group" data-i18n-aria="languageLabel" aria-label="Gjuha" id="lang-switch"></div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-logo">
+          <img src="images/logo-512.webp" alt="Arizona logo" width="512" height="512" fetchpriority="high">
+        </div>
+        <p class="eyebrow" data-i18n="eyebrow">Pica · Tost · Kafe</p>
+        <h1 class="headline">
+          <span data-i18n="heroLine1">Përgatitur fresk.</span>
+          <span class="accent" data-i18n="heroLine2">Përgatitur me dashuri.</span>
+        </h1>
+        <p class="subtitle" data-i18n="heroSubtitle">Mirë se vini në Arizona.</p>
+        <a class="btn-primary" href="#menu">
+          <span data-i18n="exploreMenu">Shiko menynë</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </a>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="pizza-disc">
+          <img id="hero-pizza" alt="" width="1100" height="1100">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ CATEGORY NAV ============ -->
+  <nav class="catnav" id="catnav" data-i18n-aria="menuNavLabel" aria-label="Kategoritë e menysë">
+    <div class="catnav-track" id="catnav-track"></div>
+  </nav>
+
+  <!-- ============ MENU ============ -->
+  <main id="menu" tabindex="-1">
+    <noscript><p class="noscript">Ju lutemi aktivizoni JavaScript për të parë menynë. · Please enable JavaScript to view the menu.</p></noscript>
+    <div id="menu-sections"></div>
+    <p class="prices-note" data-i18n="pricesNote">Çmimet janë në denarë maqedonas (MKD).</p>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo-256.png" alt="" width="88" height="88" loading="lazy">
+        <div>
+          <p class="footer-word">ARIZONA</p>
+          <p class="footer-tagline" data-i18n="footerTagline">Pica. Tost. Kafe.</p>
+        </div>
+      </div>
+      <ul class="info" id="info-list"></ul>
+      <p class="footer-closing" data-i18n="footerClosing">Faleminderit që zgjodhët Arizona.</p>
+      <p class="footer-copy">© <span id="year"></span> ARIZONA</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" type="button" data-i18n-aria="backToTop" aria-label="Kthehu lart">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <script src="js/translations.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
