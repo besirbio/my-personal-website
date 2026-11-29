@@ -486,3 +486,13 @@ p { margin: 0 0 1em; }
 .socials a.ig-pill { display: inline-flex; align-items: center; gap: 8px; color: #fff; border: 0; padding: 10px 17px; background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); font-weight: 600; }
 .socials a.ig-pill:hover { color: #fff; filter: brightness(1.08); }
 @media (max-width: 720px) { .nav > a.nav-ig { margin: 12px 0 0; padding: 12px; justify-content: center; border: 1px solid rgba(255,255,255,.35); } }
+
+/* Instagram always visible */
+.nav > a.nav-ig { background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); border-color: transparent; font-weight: 600; box-shadow: 0 6px 18px -6px rgba(238,42,123,.6); }
+.nav > a.nav-ig:hover { filter: brightness(1.1); }
+.header-ig { display: none; }
+@media (max-width: 720px) {
+  .site-header .wrap { gap: 10px; }
+  .header-ig { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-left: auto; border-radius: 12px; color: #fff; background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); box-shadow: 0 6px 18px -6px rgba(238,42,123,.6); flex: none; }
+  .header-ig + .nav-toggle { margin-left: 4px; }
+}
