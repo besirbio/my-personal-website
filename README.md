@@ -25,3 +25,9 @@ All pages are generated from one file, `tools/build.py`. The lesson list for eac
 3. Run `python3 tools/build.py` from the repository folder and commit.
 
 This updates the grade page, the lesson counts and the search on the study page together.
+
+## Security
+
+- After adding or changing any page, run `python3 tools/harden.py`. It adds the security policy (Content-Security-Policy and Referrer-Policy) to every page and points d3, markmap and three.js at the copies in `assets/vendor/` instead of a public CDN.
+- New pages must not load scripts from other websites: put the library in `assets/vendor/` instead.
+- Never put an API key or password in any file here. This repository is public, and the full history can be read by anyone.

@@ -6,7 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function displayMessage(sender, message) {
         const messageElement = document.createElement('div');
         messageElement.classList.add('message', sender);
-        messageElement.innerHTML = `<p>${message}</p>`;
+        const p = document.createElement('p');
+        p.textContent = String(message ?? ''); // text only, never parsed as HTML
+        messageElement.appendChild(p);
         chatBox.appendChild(messageElement);
         chatBox.scrollTop = chatBox.scrollHeight;
     }
