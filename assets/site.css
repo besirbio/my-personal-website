@@ -475,3 +475,14 @@ p { margin: 0 0 1em; }
 .scope-band-title b { font-family: var(--sans); font-weight: 600; font-size: .85rem; color: rgba(255,255,255,.65); margin-left: 6px; }
 .scope-band-note { font-size: .86rem; color: rgba(255,255,255,.78); }
 @media (max-width: 560px) { .scope-band-note { display: none; } }
+
+/* BioBesir Instagram */
+.ig-icon { width: 20px; height: 20px; flex: none; vertical-align: -4px; }
+.nav > a.nav-ig { gap: 8px; padding: 9px 12px; margin-left: 6px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; color: #fff; }
+.nav > a.nav-ig:hover { background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); border-color: transparent; }
+.nav-ig-text { font-size: .92rem; }
+.ig-link { display: inline-flex; align-items: center; gap: 7px; }
+.ig-link .ig-icon { width: 16px; height: 16px; }
+.socials a.ig-pill { display: inline-flex; align-items: center; gap: 8px; color: #fff; border: 0; padding: 10px 17px; background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); font-weight: 600; }
+.socials a.ig-pill:hover { color: #fff; filter: brightness(1.08); }
+@media (max-width: 720px) { .nav > a.nav-ig { margin: 12px 0 0; padding: 12px; justify-content: center; border: 1px solid rgba(255,255,255,.35); } }
