@@ -1166,12 +1166,17 @@ window.MATERIALS = [
 },
 {
 "code": "7",
-"title": "Aerobic (cellular) respiration",
+"title": "Glycolysis",
 "res": [
 {
 "type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade13/7. Aerobic (cellular) respiration .pdf"
+"label": "Textbook",
+"href": "pdfs/grade13/7. Glycolysis.pdf"
+},
+{
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade13/7-glycolysis-in-3-stages.html"
 },
 {
 "type": "video",
@@ -1184,12 +1189,17 @@ window.MATERIALS = [
 },
 {
 "code": "8",
-"title": "Cell cycle, mitosis and meiosis",
+"title": "The link reaction and the Krebs cycle",
 "res": [
 {
 "type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade13/8. Cell Cycle, Mitosis and Meiosis.pdf"
+"label": "Textbook",
+"href": "pdfs/grade13/8. The Link Reaction and the Krebs Cycle.pdf"
+},
+{
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade13/8-krebs-cycle-notebook.html"
 }
 ],
 "gradeLabel": "Grade 13",
@@ -1197,6 +1207,65 @@ window.MATERIALS = [
 },
 {
 "code": "9",
+"title": "The electron transport chain",
+"res": [
+{
+"type": "textbook",
+"label": "Textbook",
+"href": "pdfs/grade13/9. The Electron Transport Chain.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lab",
+"href": "simulations/grade13/9-electron-transport-chain-lab.html"
+}
+],
+"gradeLabel": "Grade 13",
+"page": "grade13.html"
+},
+{
+"code": "10",
+"title": "Anaerobic respiration: releasing energy without oxygen",
+"res": [
+{
+"type": "textbook",
+"label": "Textbook",
+"href": "pdfs/grade13/10. Anaerobic Respiration - Releasing Energy Without Oxygen.pdf"
+},
+{
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade13/10-life-without-oxygen.html"
+}
+],
+"gradeLabel": "Grade 13",
+"page": "grade13.html"
+},
+{
+"code": "11",
+"title": "Mitosis and meiosis",
+"res": [
+{
+"type": "textbook",
+"label": "Textbook",
+"href": "pdfs/grade13/11. Mitosis and Meiosis.pdf"
+},
+{
+"type": "interactive",
+"label": "Cell division simulation",
+"href": "simulations/grade13/11-cell-division-mitosis-meiosis.html"
+},
+{
+"type": "interactive",
+"label": "Nondisjunction & Down syndrome",
+"href": "simulations/grade13/11-nondisjunction-down-syndrome.html"
+}
+],
+"gradeLabel": "Grade 13",
+"page": "grade13.html"
+},
+{
+"code": "12",
 "title": "DNA and ATP",
 "res": [
 {
@@ -1209,7 +1278,7 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
-"code": "10",
+"code": "13",
 "title": "DNA replication",
 "res": [
 {

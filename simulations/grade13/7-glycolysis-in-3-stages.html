@@ -1,0 +1,343 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Glycolysis in 3 Stages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: the teacher's notebook page brought to life — stage tabs, one ruled-paper board, controls + energy counters, then the matching note card. Single light "paper" look by design. */
+:root{
+  color-scheme:light;
+  --page:#E4EBDA; --paper:#FFFFFF; --ink:#22272D; --muted:#5E6670; --line:#D2D9CB; --soft:#F2F5EE;
+  --carbon:#EE7F1F; --gain:#1F9A50; --use:#2366D1; --nad:#7A48C8; --phos:#F4C430; --arrow:#3A4047;
+  --f-hand:"Kalam", "Segoe Print", cursive; --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+:focus-visible{outline:3px solid var(--use);outline-offset:2px}
+header{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-hand);font-weight:700;font-size:clamp(34px,5vw,50px)}
+h1 span{color:var(--carbon)}
+
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tab small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tab b{font-family:var(--f-hand);font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .bar{height:4px;border-radius:2px;background:var(--soft);margin-top:4px;overflow:hidden}
+.tab .bar i{display:block;height:100%;width:0;background:var(--arrow)}
+.tab.on{border-color:var(--arrow);box-shadow:0 0 0 1px var(--arrow)}
+
+.board{background:var(--paper);border-radius:6px;box-shadow:0 1px 0 #C9D1C0,0 10px 24px -14px rgba(40,50,30,.35);overflow:hidden}
+.board canvas{display:block;width:100%;height:auto}
+
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:var(--arrow)}
+.btn:disabled{opacity:.38;cursor:default}
+.btn.go{background:var(--arrow);border-color:var(--arrow);color:#fff}
+.btn[aria-pressed="true"]{background:#E4ECF7;border-color:var(--use);color:#123E86}
+.btn.nudge{animation:nudge 1.4s infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 5px rgba(58,64,71,.18)}}
+.spacer{flex:1}
+
+.counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ctr{background:var(--paper);border:1px solid var(--line);border-left-width:6px;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctr span{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ctr b{font-family:var(--f-mono);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.ctr.use{border-left-color:var(--use)} .ctr.use b{color:var(--use)}
+.ctr.gain{border-left-color:var(--gain)} .ctr.gain b{color:var(--gain)}
+.ctr.nad{border-left-color:var(--nad)} .ctr.nad b{color:var(--nad)}
+.ctr.net{border-left-color:var(--arrow)} .ctr.net b.pos{color:var(--gain)} .ctr.net b.neg{color:#B83A2E}
+.ctr.bump b{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.3)}}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card.full{grid-template-columns:1fr}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{font-family:var(--f-hand);font-size:clamp(26px,3.2vw,34px)}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.notes{background:#F6FAEE;border:1px solid #DCE6CB;border-radius:10px;padding:12px 16px;background-image:repeating-linear-gradient(transparent 0 31px,#DCE7F3 31px 32px);font-family:var(--f-hand);font-size:20px;line-height:32px}
+.notes p{margin:0}
+.say{max-width:62ch}
+.key{background:#FFF8DD;border:2px solid var(--phos);border-radius:10px;padding:10px 14px;font-weight:700}
+
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{background:var(--soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.q .qt{font-weight:700}
+.opt{border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;text-align:left;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--arrow)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--gain);background:#E7F6EC}
+.opt.wrong{border-color:#C0453A;background:#FBEAE8}
+.fb{font-size:15px;border-radius:8px;padding:6px 10px}
+.fb.ok{background:#E7F6EC;color:#14522E} .fb.no{background:#FBEAE8;color:#7A2219}
+.final{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#EEF4FB;border:2px solid var(--use);border-radius:12px;padding:12px 16px}
+.final b{font-family:var(--f-hand);font-size:26px}
+.score{font-family:var(--f-mono);font-weight:700}
+
+@media (max-width:860px){.card{grid-template-columns:1fr}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}.quiz{grid-template-columns:1fr}}
+@media (max-width:600px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.ctr b{font-size:26px}.spacer{display:none}}
+@media (prefers-reduced-motion:reduce){.ctr.bump b,.btn.nudge{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Biology · Aerobic respiration · Stage 1</span>
+    <h1>Glycolysis: <span>splitting of sugar</span></h1>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Lesson parts"></nav>
+
+  <div class="board"><canvas id="cv" aria-label="Glycolysis animation"></canvas></div>
+
+  <div class="controls">
+    <button class="btn" id="b-prev">◀ Back</button>
+    <button class="btn go" id="b-play">❚❚ Pause</button>
+    <button class="btn" id="b-replay">↻ Replay</button>
+    <button class="btn" id="b-next">Next ▶</button>
+    <span class="spacer"></span>
+    <button class="btn" id="b-slow" aria-pressed="false">🐢 Slow motion</button>
+    <button class="btn" id="b-sound" aria-pressed="true">♪ Sound</button>
+  </div>
+
+  <div class="counters" aria-live="polite">
+    <div class="ctr use" id="k-spent"><span>ATP spent</span><b>0</b></div>
+    <div class="ctr gain" id="k-made"><span>ATP made</span><b>0</b></div>
+    <div class="ctr nad" id="k-nadh"><span>NADH made</span><b>0</b></div>
+    <div class="ctr net" id="k-net"><span>Net ATP</span><b>0</b></div>
+  </div>
+
+  <section class="card" id="card" aria-live="polite"></section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const W=1000,H=640;
+const C={carbon:'#EE7F1F',carbonD:'#B95A0B',gain:'#1F9A50',use:'#2366D1',nad:'#7A48C8',phos:'#F4C430',phosD:'#B8900A',phosT:'#3D2E00',arrow:'#3A4047',ink:'#22272D',muted:'#68707A',bond:'#9EA7B1',adp:'#8C949D',rule:'#E3ECF6',margin:'#F2B8B5'};
+const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.max(0,Math.min(1,x)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+const win=(t,a,b)=>ease(cl((t-a)/(b-a)));
+function bez(a,b,s,lift){if(!lift)return[lerp(a[0],b[0],s),lerp(a[1],b[1],s)];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-lift,u=1-s;return[u*u*a[0]+2*u*s*mx+s*s*b[0],u*u*a[1]+2*u*s*my+s*s*b[1]];}
+function keyed(t,K){if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++){if(t<=K[i][0]){const a=K[i-1],b=K[i];return lerp(a[1],b[1],ease((t-a[0])/(b[0]-a[0])));}}return K[K.length-1][1];}
+
+/* ---------- canvas basics ---------- */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let scale=1,dpr=1;
+function resize(){const w=cv.parentElement.clientWidth;dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);cv.style.height=(w*H/W)+'px';scale=w/W;}
+new ResizeObserver(resize).observe(cv.parentElement);resize();
+const F={A:'"Atkinson Hyperlegible", sans-serif',K:'"Kalam", cursive',M:'"JetBrains Mono", monospace'};
+function T(s,x,y,o){o=o||{};const a=o.a==null?1:o.a;if(a<=0)return;ctx.save();ctx.globalAlpha*=a;ctx.font=(o.w||700)+' '+(o.s||20)+'px '+F[o.f||'K'];ctx.fillStyle=o.c||C.ink;ctx.textAlign=o.al||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
+function tw(s,size,f){ctx.save();ctx.font='700 '+size+'px '+F[f||'K'];const w=ctx.measureText(s).width;ctx.restore();return w;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circ(x,y,r,f,s,lw){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw||2;ctx.stroke();}}
+function head(x,y,ang,col,sz){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-sz,-sz*.6);ctx.lineTo(0,0);ctx.lineTo(-sz,sz*.6);ctx.stroke();ctx.restore();}
+function arrow(x1,y1,x2,y2,o){o=o||{};const p=o.p==null?1:o.p;if(p<=0)return;const ex=lerp(x1,x2,p),ey=lerp(y1,y2,p);ctx.save();ctx.globalAlpha*=(o.a==null?1:o.a);ctx.strokeStyle=o.c||C.arrow;ctx.lineWidth=o.lw||3;ctx.lineCap='round';if(o.dash)ctx.setLineDash(o.dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);head(ex,ey,Math.atan2(y2-y1,x2-x1),o.c||C.arrow,13);ctx.restore();}
+function loop(cx,cy,rx,ry,p,col){if(p<=0)return;ctx.save();ctx.strokeStyle=col||C.ink;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();const n=60,a0=-2.2;for(let i=0;i<=n*p;i++){const a=a0+i/n*Math.PI*2*1.1;const x=cx+rx*(1+.05*Math.sin(3*a))*Math.cos(a),y=cy+ry*(1+.06*Math.cos(2*a))*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.restore();}
+function underline(x1,x2,y,p,col){if(p<=0)return;ctx.save();ctx.strokeStyle=col||C.ink;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y);ctx.quadraticCurveTo((x1+x2)/2,y+4,lerp(x1,x2,p),y-1);ctx.stroke();ctx.restore();}
+function paper(){ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,W,H);ctx.strokeStyle=C.rule;ctx.lineWidth=1.2;ctx.beginPath();for(let y=40;y<H;y+=36){ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();ctx.strokeStyle=C.margin;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(52,0);ctx.lineTo(52,H);ctx.stroke();}
+function bond(p,q,a,lw){if(a<=0)return;ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle=C.bond;ctx.lineWidth=lw||6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore();}
+function cAtom(x,y,r,a){if(a<=0)return;ctx.save();ctx.globalAlpha*=a;circ(x,y,r,C.carbon,C.carbonD,2.5);T('C',x,y+1,{s:r*.95,f:'A',c:'#fff'});ctx.restore();}
+function pAtom(x,y,r,a,glow,now){if(a<=0)return;ctx.save();ctx.globalAlpha*=a;if(glow){ctx.save();ctx.globalAlpha*=.3+.2*Math.sin((now||0)/180);circ(x,y,r+12,C.phos);ctx.restore();}circ(x,y,r,C.phos,C.phosD,2.5);T('P',x,y+1,{s:r*.95,f:'A',c:C.phosT});ctx.restore();}
+function coin(x,y,label,col,dots,a,r){if(a<=0)return;r=r||24;ctx.save();ctx.globalAlpha*=a;circ(x,y,r,col,'rgba(0,0,0,.18)',2);T(label,x,y-3,{s:r*.55,f:'A',c:'#fff'});for(let i=0;i<dots;i++)circ(x-(dots-1)*6+i*12,y+r*.5,4.2,C.phos,C.phosD,1);ctx.restore();}
+function pill(x,y,label,col,a,w){if(a<=0)return;w=w||86;ctx.save();ctx.globalAlpha*=a;ctx.fillStyle=col;rr(x-w/2,y-15,w,30,15);ctx.fill();T(label,x,y+1,{s:15,f:'A',c:'#fff'});ctx.restore();}
+function caption(s,a){if(!s||a<=0)return;const w=Math.min(900,tw(s,22)+40);ctx.save();ctx.globalAlpha*=a;ctx.fillStyle='rgba(34,39,45,.88)';rr(500-w/2,598,w,34,10);ctx.fill();ctx.restore();T(s,500,616,{s:22,c:'#fff',a});}
+function heading(s,p){T(s,70,34,{s:28,al:'left',c:C.ink,a:ss(0,.4,p)});}
+
+/* hexagon of 6 carbons (k0 left, k1 upper-left … k5 lower-left) */
+function hexPts(cx,cy,r,rot){return[180,120,60,0,-60,-120].map(d=>{const a=(d*Math.PI/180)+(rot||0);return[cx+r*Math.cos(a),cy-r*Math.sin(a)];});}
+function pOut(pts,k,cx,cy,d){const p=pts[k],dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy);return[p[0]+dx/l*d,p[1]+dy/l*d];}
+function drawHex(cx,cy,r,o){o=o||{};const pts=hexPts(cx,cy,r,o.rot);const n=o.n==null?6:o.n;
+ for(let k=0;k<6;k++){const j=(k+1)%6;if(k<n&&j<n||(k===5&&n===6))bond(pts[k],pts[j],1);}
+ if(o.P){[1,2].forEach(k=>{const q=pOut(pts,k,cx,cy,40);bond(pts[k],q,o.P);pAtom(q[0],q[1],17,o.P);});}
+ pts.forEach((p,k)=>{const a=o.pop?ss(o.pop[k],o.pop[k]+.25,o.t):1;cAtom(p[0],p[1],19,a);});
+ if(o.label)T(o.label,cx,cy+1,{s:22,a:o.la==null?1:o.la});return pts;}
+
+/* ---------- stages ---------- */
+const NAMES=['Big picture','1. Energy investment','2. Splitting','3. Energy payoff','Final balance','Check yourself'];
+const DUR=[10,10,9,15,10,4];
+
+function s0(t){heading('Aerobic respiration starts with glycolysis',t);
+ drawHex(230,215,72,{t,pop:[.4,.7,1,1.3,1.6,1.9],label:'Glucose',la:ss(2.1,2.5,t)});
+ T('6 carbon atoms',230,320,{s:20,c:C.carbonD,a:ss(2.2,2.6,t)});
+ [['location: cytoplasm',2.8],['process: glycolysis',3.4],['meaning: splitting of sugar',4.0]].forEach(([s,a],k)=>T(s,90,400+k*36,{s:24,al:'left',a:ss(a,a+.4,t)}));
+ T('glyco = sugar · lysis = splitting',90,520,{s:18,al:'left',c:C.muted,a:ss(4.6,5,t)});
+ T('Aerobic respiration',740,104,{s:30,a:ss(4.6,5,t)});underline(615,865,124,win(t,4.9,5.4));
+ const items=['1. Glycolysis','2. Citric acid cycle (Krebs cycle)','3. Electron transport chain','4. Oxidative phosphorylation'];
+ items.forEach((s,k)=>{const a=ss(5.2+k*.45,5.6+k*.45,t);const y=170+k*52;if(k===0&&t>7.2){ctx.save();ctx.globalAlpha=ss(7.2,7.6,t);ctx.fillStyle='rgba(238,127,31,.14)';rr(585,y-21,180,42,10);ctx.fill();ctx.strokeStyle=C.carbon;ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+  T(s,600,y,{s:23,al:'left',a:a*(k===0||t<7.2?1:.55),c:k===0?C.ink:C.ink});});
+ const ta=ss(7.6,8,t);T('in the cytoplasm',780,170,{s:16,c:C.carbonD,al:'left',a:ta});T('in the mitochondria',925,248,{s:16,c:C.muted,al:'center',a:ta});
+ if(t>7.6){ctx.save();ctx.globalAlpha=ta;ctx.strokeStyle=C.muted;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(925,226);ctx.lineTo(925,232);ctx.stroke();ctx.restore();}
+ if(t>8){const p=win(t,8,8.8);ctx.save();ctx.strokeStyle=C.carbon;ctx.lineWidth=3;ctx.setLineDash([8,7]);ctx.beginPath();const a=[315,190],b=[580,172];for(let i=0;i<=30*p;i++){const q=bez(a,b,i/30,60);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.stroke();ctx.restore();if(p>=1)head(580,172,0.15,C.carbon,13);T('today',450,118,{s:20,c:C.carbonD,a:ss(8.6,9,t)});}
+ ['Energy investment','Splitting','Energy payoff'].forEach((s,k)=>{const a=ss(8.8+k*.3,9.1+k*.3,t);T((k+1)+'. '+s,640+k*0,400+k*44,{s:22,al:'left',a,c:[C.use,C.carbonD,C.gain][k]});});
+ T('Glycolysis has 3 stages:',620,360,{s:18,al:'left',c:C.muted,a:ss(8.6,8.9,t)});
+ caption(t<4.6?'Glucose has 6 carbon atoms':t<7.6?'Glycolysis is the first of 4 stages of aerobic respiration':'It happens in the cytoplasm, and has 3 stages',ss(.3,.6,t));
+ return{spent:0,made:0,nadh:0};}
+
+function s1(t,now){heading('1. Energy investment: the cell spends 2 ATP',t);
+ // reaction arrows (like the notes)
+ arrow(500,232,500,372,{p:win(t,.2,.9)});
+ arrow(310,300,690,300,{p:win(t,.6,1.3),c:C.arrow});
+ T('2 ATP',255,300,{s:26,c:C.use,a:ss(.6,1,t)});T('2 ADP',755,300,{s:26,c:C.use,a:ss(4.6,5,t)});
+ // molecule
+ const my=keyed(t,[[0,150],[5,150],[7,455]]);const rot=Math.sin(cl((t-5)/2)*Math.PI*3)*.12*(t>5&&t<7?1:0);
+ const pts=hexPts(500,my,60,rot);
+ for(let k=0;k<6;k++)bond(pts[k],pts[(k+1)%6],1);
+ // phosphates from ATP
+ const coins=[0,1].map(k=>{const x=keyed(t,[[0,235+0],[1,235],[3,440+k*120],[4.5,440+k*120],[6,720+k*60]]);return[x,300];});
+ [0,1].forEach(k=>{const tgtK=k?2:1;const attach=pOut(pts,tgtK,500,my,40);const s=win(t,3,4);let p;if(t<3)p=[coins[k][0],coins[k][1]-28];else if(t<4)p=bez([coins[k][0],coins[k][1]-28],attach,s,50);else p=attach;
+  if(t>=3)bond(pts[tgtK],p,ss(3.8,4,t));pAtom(p[0],p[1],t<3?9:17,t<1?ss(.8,1,t):1,t>=3&&t<4.3,now);});
+ coins.forEach((c,k)=>coin(c[0],c[1],t<3.4?'ATP':'ADP',C.use,t<3?2:2,ss(.8,1.2,t),26));
+ pts.forEach(p=>cAtom(p[0],p[1],19,1));
+ T(t<5?'Glucose (6C)':'',345,150,{s:24,al:'right',a:1-ss(4.8,5,t)});
+ T('Fructose-1,6-bisphosphate (6C)',500,556,{s:26,a:ss(7,7.4,t)});
+ if(t>5&&t<7)T('rearranged…',600,my,{s:18,c:C.muted,al:'left',a:ss(5,5.3,t)*(1-ss(6.6,7,t))});
+ [['✶ The cell uses ATP',7.4],['✶ Phosphate groups are added',8],['✶ This activates the molecule',8.6]].forEach(([s,a],k)=>T(s,640,405+k*40,{s:22,al:'left',a:ss(a,a+.4,t)}));
+ caption(t<1?'Glucose (6 carbons) enters glycolysis':t<4.5?'Each ATP gives a phosphate group to the sugar':t<7?'ATP becomes ADP · glucose is rearranged':'2 phosphates activate the molecule',ss(.2,.5,t));
+ return{spent:t>=4?2:0,made:0,nadh:0};}
+
+function s2(t,now){heading('2. Splitting (lysis)',t);
+ const hx=500,hy=165,r=60;const pts=hexPts(hx,hy,r);const Pk=[1,2],Pp=Pk.map(k=>pOut(pts,k,hx,hy,40));
+ // target chains: left = P,k1,k0,k5 ; right = k4,k3,k2,P
+ const TL={P:[205,440],1:[275,440],0:[345,440],5:[415,440]},TR={4:[585,440],3:[655,440],2:[725,440],P:[795,440]};
+ const s=win(t,2.6,5.2);const pos={};[0,1,5].forEach(k=>pos[k]=bez(pts[k],TL[k],s,30));[2,3,4].forEach(k=>pos[k]=bez(pts[k],TR[k],s,30));
+ const pL=bez(Pp[0],TL.P,s,30),pR=bez(Pp[1],TR.P,s,30);
+ const cut=1-ss(2.4,2.7,t);
+ [[0,1],[2,3],[3,4],[5,0]].forEach(([a,b])=>bond(pos[a],pos[b],1));bond(pos[1],pos[2],cut);bond(pos[4],pos[5],cut);
+ bond(pos[1],pL,1);bond(pos[2],pR,1);pAtom(pL[0],pL[1],17,1);pAtom(pR[0],pR[1],17,1);
+ for(const k in pos)cAtom(pos[k][0],pos[k][1],19,1);
+ T('Fructose-1,6-bisphosphate (6C)',500,72,{s:26,a:1-ss(4.6,5,t)});
+ const ca=ss(1.4,1.7,t)*(1-ss(2.8,3.2,t));if(ca>0){ctx.save();ctx.globalAlpha=ca;ctx.strokeStyle='#C0453A';ctx.lineWidth=3;ctx.setLineDash([9,7]);ctx.beginPath();ctx.moveTo(500,90);ctx.lineTo(500,240);ctx.stroke();ctx.restore();T('✂ split in half',560,250,{s:22,c:'#C0453A',al:'left',a:ca});}
+ arrow(455,250,350,385,{p:win(t,3,4),a:ss(3,3.2,t)});arrow(545,250,650,385,{p:win(t,3,4),a:ss(3,3.2,t)});
+ T('6C = 3C + 3C',500,330,{s:34,c:C.carbonD,a:ss(5.4,5.8,t)});
+ T('G3P (3C)',310,494,{s:26,a:ss(5.2,5.6,t)});T('G3P (3C)',690,494,{s:26,a:ss(5.2,5.6,t)});
+ T('2 × G3P (Glyceraldehyde-3-phosphate)',500,552,{s:26,c:C.ink,a:ss(6,6.5,t)});
+ caption(t<1.4?'The activated 6-carbon molecule is ready':t<5.2?'It is split (lysis) into two halves':'2 × G3P, each with 3 carbons and 1 phosphate',ss(.2,.5,t));
+ return{spent:2,made:0,nadh:0};}
+
+function chain(cx,cy,hasP,pa,now,glow){const xs=[cx-48,cx-18,cx+12];for(let i=0;i<2;i++)bond([xs[i],cy],[xs[i+1],cy],1,5);if(pa>0){bond([xs[2],cy],[cx+42,cy],pa,5);pAtom(cx+42,cy,12,pa,glow,now);}xs.forEach(x=>cAtom(x,cy,13,1));}
+function s3(t,now){heading('3. Energy payoff: producing ATP and NADH',t);
+ const my=keyed(t,[[0,112],[1.4,112],[2.3,230],[5,230],[5.8,340],[8.1,340],[8.9,432],[12,432],[12.8,515]]);
+ // main arrow + side reactions
+ ctx.save();ctx.globalAlpha=.25;arrow(500,145,500,540,{});ctx.restore();arrow(500,145,500,540,{p:cl((my-112)/403)});
+ T('2 G3P (3C each)',500,68,{s:28,a:ss(.1,.5,t)});
+ const rows=[[230,'2 NAD⁺',C.nad,1.8],[340,'2 ADP',C.adp,5.4],[432,'2 ADP',C.adp,8.5]];
+ rows.forEach(([y,l,c,a])=>{T(l,150,y,{s:26,c,a:ss(a-.6,a-.2,t)});arrow(220,y,730,y,{p:win(t,a-.4,a+.4),a:.9});});
+ // molecule card
+ ctx.save();ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='#C9D1D9';ctx.lineWidth=2;rr(424,my-44,152,88,14);ctx.fill();ctx.stroke();ctx.restore();
+ const lostP=ss(9.7,9.9,t);const glow=t>6.2&&t<6.8||t>9.3&&t<9.9;
+ chain(500,my-20,true,1-lostP,now,glow);chain(500,my+20,true,1-lostP,now,glow);
+ // NAD row
+ [0,1].forEach(k=>{const y=230+(k?18:-18);const x=keyed(t,[[0,250],[2.4,250],[3.2,380],[4.1,380],[4.9,770]]);const isH=t>=4.1;pill(x,y,isH?'NADH':'NAD⁺',C.nad,ss(1.4,1.8,t),80);
+  const s=cl((t-3.3)/.8);if(s>0&&s<1){for(let j=0;j<2;j++){const q=bez([480,230],[x+30,y],cl(s-j*.15),40-k*80);circ(q[0],q[1],6,C.nad);T(j?'H':'e⁻',q[0],q[1]-13,{s:13,f:'A',c:C.nad});}}});
+ loop(775,230,78,46,win(t,4.9,5.5),C.nad);T('2 NADH',890,230,{s:26,c:C.nad,a:ss(5.2,5.6,t),al:'left'});
+ // ADP rows
+ [[340,5.6],[432,8.7]].forEach(([y,t0],r)=>{[0,1].forEach(k=>{const yy=y+(k?16:-16);const x=keyed(t,[[0,250],[t0+.3,250],[t0+1,385],[t0+1.6,385],[t0+2.3,760]]);const made=t>=t0+1.6;
+   if(ss(t0-.6,t0-.2,t)>0)coin(x,yy,made?'ATP':'ADP',made?C.gain:C.adp,0,ss(t0-.6,t0-.2,t),17);
+   const s=cl((t-(t0+1))/.6);if(s>0&&s<1){const q=bez([500+42,my+(k?20:-20)],[x+14,yy],ease(s),r?-30:30);pAtom(q[0],q[1],11,1,true,now);}});
+  T('2 ATP',790,y,{s:24,c:C.gain,a:ss(t0+2.3,t0+2.6,t),al:'left'});});
+ // bracket + 4 ATP
+ const bp=win(t,11.1,11.6);if(bp>0){ctx.save();ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';ctx.globalAlpha=bp;ctx.beginPath();ctx.moveTo(872,322);ctx.quadraticCurveTo(892,322,890,350);ctx.quadraticCurveTo(890,384,906,386);ctx.quadraticCurveTo(890,388,890,420);ctx.quadraticCurveTo(892,450,872,450);ctx.stroke();ctx.restore();}
+ T('4 ATP',948,386,{s:28,c:C.gain,a:ss(11.5,11.8,t)});loop(948,386,46,30,win(t,11.7,12.3),C.gain);
+ T('2 Pyruvate (3C each)',500,578,{s:28,c:C.carbonD,a:ss(12.8,13.2,t)});
+ caption(t<1.4?'Two G3P molecules (3 carbons each) enter the payoff':t<5.2?'Electrons and hydrogens are transferred to NAD⁺, producing NADH':t<8.4?'ATP is also produced: 2 ADP → 2 ATP':t<11.1?'…and 2 more: 2 ADP → 2 ATP':t<12.6?'2 + 2 = 4 ATP produced':'What is left: 2 pyruvate, 3 carbons each',ss(.2,.5,t));
+ return{spent:2,made:t>=10.3?4:t>=7.2?2:0,nadh:t>=4.1?2:0};}
+
+function s4(t,now){heading('Final ATP balance',t);underline(70,330,58,win(t,.2,.8));
+ T('ATP produced',90,130,{s:26,al:'left',a:ss(.4,.8,t)});T('4',330,130,{s:30,c:C.gain,a:ss(.4,.8,t)});
+ T('ATP consumed',90,180,{s:26,al:'left',a:ss(1.8,2.2,t)});T('− 2',330,180,{s:30,c:C.use,a:ss(1.8,2.2,t)});
+ underline(80,360,212,win(t,5.6,6.1));T('Net ATP',90,250,{s:30,al:'left',a:ss(6,6.4,t)});T('2',330,250,{s:36,c:C.gain,a:ss(6,6.4,t)});loop(330,250,30,26,win(t,6.4,7),C.gain);
+ // coins visual
+ const gx=[470,550,630,710],cancel=win(t,3.6,4.8),gone=ss(4.8,5.2,t);
+ gx.forEach((x,k)=>{const a=ss(.6+k*.25,.9+k*.25,t);const dead=k<2;const al=dead?a*(1-gone):a;const xx=dead?x:lerp(x,k===2?510:590,win(t,5.4,6.2));coin(xx,380,'ATP',C.gain,0,al,30);});
+ [0,1].forEach(k=>{const a=ss(2+k*.3,2.3+k*.3,t);const x=gx[k],y=lerp(480,380,cancel);coin(x,y,'ATP',C.use,0,a*(1-gone),30);});
+ if(t>4.6&&t<5.6){[0,1].forEach(k=>{const s=cl((t-4.6)/1);for(let j=0;j<6;j++){const ang=j*Math.PI/3;circ(gx[k]+Math.cos(ang)*40*s,380+Math.sin(ang)*40*s,5*(1-s),C.adp);}});}
+ T('made',400,380,{s:18,c:C.gain,al:'right',a:ss(.6,1,t)*(1-gone)});T('spent',400,480,{s:18,c:C.use,al:'right',a:ss(2,2.4,t)*(1-gone)});
+ T('= 2 ATP net gain',550,470,{s:34,c:C.gain,a:ss(6.2,6.6,t)});
+ T('NADH',830,100,{s:30,a:ss(7,7.4,t)});underline(775,885,122,win(t,7.2,7.6));
+ pill(830,190,'NADH',C.nad,ss(7.4,7.8,t),90);pill(830,236,'NADH',C.nad,ss(7.7,8.1,t),90);T('Net: 2',830,300,{s:30,c:C.nad,a:ss(8.2,8.6,t)});
+ caption(t<3.6?'4 ATP produced, 2 ATP consumed':t<6?'The 2 ATP spent cancel 2 of the 4 made':'Net gain: 2 ATP and 2 NADH per glucose',ss(.2,.5,t));
+ return{spent:2,made:4,nadh:2};}
+
+function s5(t){heading('Glycolysis in one line',t);const a=ss(.2,.8,t);
+ drawHex(150,250,52,{});T('Glucose (6C)',150,340,{s:22,a});
+ arrow(225,250,330,250,{a});
+ chain(430,225,false,0,0);chain(430,275,false,0,0);T('2 Pyruvate (3C)',415,340,{s:22,a});
+ T('+',520,250,{s:36,a});coin(590,250,'ATP',C.gain,0,a,28);coin(650,250,'ATP',C.gain,0,a,28);T('2 ATP (net)',620,340,{s:22,c:C.gain,a});
+ T('+',710,250,{s:36,a});pill(800,232,'NADH',C.nad,a,90);pill(800,270,'NADH',C.nad,a,90);T('2 NADH',800,340,{s:22,c:C.nad,a});
+ const b=ss(1,1.6,t);T('cytoplasm · spend 2 ATP · split 6C → 3C + 3C · make 4 ATP + 2 NADH',500,440,{s:22,c:C.muted,a:b});
+ T('Answer the questions below ↓',500,520,{s:30,c:C.use,a:ss(1.6,2.2,t)});
+ return{spent:2,made:4,nadh:2};}
+const DRAW=[s0,s1,s2,s3,s4,s5];
+
+/* ---------- lesson text ---------- */
+const NOTES=[
+ {title:'The big picture',notes:['Aerobic respiration: 1. Glycolysis · 2. Citric acid cycle (Krebs cycle) · 3. Electron transport chain · 4. Oxidative phosphorylation','location: cytoplasm','process: glycolysis','meaning: splitting of sugar'],
+  say:'Glycolysis is the first of the four stages of aerobic respiration. It happens in the cytoplasm and splits one glucose molecule (6 carbon atoms) into smaller molecules. Glycolysis itself does not use oxygen.',key:'Glyco = sugar, lysis = splitting.'},
+ {title:'1. Energy investment',notes:['→ the cell spends 2 ATP','Glucose → fructose-1,6-bisphosphate (2 ATP → 2 ADP)','✶ The cell uses ATP','✶ Phosphate groups are added','✶ This activates the molecule'],
+  say:'Each ATP gives one phosphate group to the sugar and becomes ADP. With a phosphate group at each end, the molecule is "activated" and ready to be split. The cell spends energy first so it can earn more later.',key:'2 ATP spent · 2 phosphate groups added.'},
+ {title:'2. Splitting (lysis)',notes:['Fructose-1,6-bisphosphate (splitting or lysis)','↓','2 × G3P (glyceraldehyde-3-phosphate)'],
+  say:'The 6-carbon molecule is split in half. Each half is G3P, with 3 carbon atoms and one phosphate group. No carbon is lost: 6C = 3C + 3C.',key:'1 molecule (6C) → 2 × G3P (3C each).'},
+ {title:'3. Energy payoff: producing ATP and NADH',notes:['2 G3P (3C each)','2 NAD⁺ → 2 NADH','2 ADP → 2 ATP, 2 ADP → 2 ATP } 4 ATP','↓ 2 pyruvate (3C each)','Electrons and hydrogens are transferred to NAD⁺, producing NADH. ATP is also produced.'],
+  say:'As each G3P is broken down, energy is released. Electrons and hydrogens are passed to NAD⁺, making NADH. Phosphate groups are passed to ADP, making ATP: 2 + 2 = 4 ATP. What is left at the end is 2 pyruvate.',key:'2 NADH and 4 ATP produced · 2 pyruvate (3C each) left.'},
+ {title:'Final ATP balance',notes:['ATP produced 4','ATP consumed −2','Net ATP 2','NADH net 2'],
+  say:'The cell made 4 ATP but had already spent 2, so the net gain is 2 ATP. It also made 2 NADH, which carry electrons to the electron transport chain later.',key:'Total ATP made = 4, but NET ATP = 2. Do not confuse them!'}];
+const QUIZ=[
+ ['Where does glycolysis take place?',['Mitochondria','Cytoplasm','Nucleus'],1,'Glycolysis happens in the cytoplasm.'],
+ ['What does "glycolysis" mean?',['Making sugar','Splitting of sugar','Burning oxygen'],1,'Glyco = sugar, lysis = splitting.'],
+ ['How many ATP does the cell spend in energy investment?',['1','2','4'],1,'The cell spends 2 ATP to add 2 phosphate groups.'],
+ ['Fructose-1,6-bisphosphate is split into…',['2 × G3P (3C each)','6 × CO₂','1 pyruvate (6C)'],0,'6 carbons → 3 + 3: two G3P molecules.'],
+ ['Electrons and hydrogens are transferred to…',['ADP, making ATP','NAD⁺, making NADH','Glucose'],1,'NAD⁺ accepts electrons and hydrogens and becomes NADH.'],
+ ['What is the NET ATP gain of glycolysis?',['4','2','0'],1,'4 produced − 2 consumed = 2 net ATP.']];
+
+/* ---------- state ---------- */
+let stage=0,st=0,paused=false,speed=1,lastT=performance.now(),cnt={spent:-1,made:-1,nadh:-1};
+const qa={};
+const $=id=>document.getElementById(id);
+const tabs=$('tabs');NAMES.forEach((n,k)=>{const b=document.createElement('button');b.className='tab';b.innerHTML=`<small>${k===0?'Start':k===5?'Quiz':'Part '+k}</small><b>${n}</b><span class="bar"><i></i></span>`;b.onclick=()=>go(k);tabs.appendChild(b);});
+function setCtr(c){if(c.spent===cnt.spent&&c.made===cnt.made&&c.nadh===cnt.nadh)return;const up=(id,v,txt,cls)=>{const el=$(id),b=el.querySelector('b');if(b.textContent!==txt){b.textContent=txt;if(cls!=null)b.className=cls;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}};
+ if(c.spent>cnt.spent&&cnt.spent>=0)sfx('spend');if(c.made>cnt.made&&cnt.made>=0)sfx('earn');if(c.nadh>cnt.nadh&&cnt.nadh>=0)sfx('nadh');
+ const n=c.made-c.spent;up('k-spent',0,String(c.spent));up('k-made',0,String(c.made));up('k-nadh',0,String(c.nadh));up('k-net',0,(n>0?'+':n<0?'−':'')+Math.abs(n),n>0?'pos':n<0?'neg':'');cnt=c;}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastT)/1000);lastT=now;if(!paused)st+=dt*speed;
+ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);paper();const t=Math.min(st,DUR[stage]+.5);const c=DRAW[stage](t,now);setCtr(c);
+ if(paused){ctx.save();ctx.fillStyle='rgba(34,39,45,.8)';rr(W-130,12,116,32,8);ctx.fill();ctx.restore();T('❚❚ PAUSED',W-72,29,{s:14,f:'M',c:'#fff'});}
+ const u=cl(st/DUR[stage]);[...tabs.children].forEach((b,k)=>{b.querySelector('i').style.width=(k<stage?100:k===stage?u*100:0)+'%';b.classList.toggle('on',k===stage);});
+ $('b-next').classList.toggle('nudge',u>=1&&stage<5&&!paused);}
+requestAnimationFrame(frame);
+
+/* ---------- card ---------- */
+const card=$('card');
+function renderCard(){if(stage===5){card.className='card full';let sc=0,n=0;QUIZ.forEach((q,k)=>{if(qa[k]!=null){n++;if(qa[k]===q[2])sc++;}});
+  card.innerHTML=`<div class="col"><h2>Check yourself</h2><p class="score">Score: ${sc} / ${QUIZ.length}</p><div class="quiz">${QUIZ.map((q,k)=>{const d=qa[k]!=null;return`<div class="q"><p class="qt">${k+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button class="opt${d&&j===q[2]?' right':''}${d&&j===qa[k]&&j!==q[2]?' wrong':''}" data-q="${k}" data-o="${j}" ${d?'disabled':''}>${o}</button>`).join('')}${d?`<p class="fb ${qa[k]===q[2]?'ok':'no'}">${qa[k]===q[2]?'Correct! ':'Not quite. '}${q[3]}</p>`:''}</div>`;}).join('')}</div>
+  ${n===QUIZ.length?`<div class="final"><b>Final score: ${sc} / ${QUIZ.length}</b><button class="btn go" id="b-again">↻ Try again</button></div>`:''}</div>`;
+  const ag=$('b-again');if(ag)ag.onclick=()=>{for(const k in qa)delete qa[k];renderCard();};return;}
+ const s=NOTES[stage];card.className='card';
+ card.innerHTML=`<div class="col"><span class="lbl">From the notes</span><h2>${s.title}</h2><div class="notes">${s.notes.map(n=>`<p>${n}</p>`).join('')}</div></div>
+ <div class="col"><span class="lbl">What it means</span><p class="say">${s.say}</p><p class="key">Remember: ${s.key}</p></div>`;}
+card.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const k=+b.dataset.q,o=+b.dataset.o;qa[k]=o;sfx(o===QUIZ[k][2]?'right':'wrong');renderCard();});
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,t0,d,type,g){if(!AC||!soundOn)return;const o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime+t0);v.gain.setValueAtTime(0,AC.currentTime+t0);v.gain.linearRampToValueAtTime(g||.12,AC.currentTime+t0+.02);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);o.connect(v).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05);}
+function sfx(n){({spend:()=>{tone(520,0,.15,'triangle');tone(330,.12,.3,'triangle')},earn:()=>{tone(988,0,.12);tone(1319,.1,.3);tone(1568,.2,.35,'sine',.07)},nadh:()=>{tone(523,0,.3,'sine',.09);tone(784,.12,.4,'sine',.09)},right:()=>{tone(784,0,.1);tone(1047,.1,.25)},wrong:()=>tone(220,0,.25,'triangle',.1)})[n]?.();}
+
+/* ---------- controls ---------- */
+function go(k){if(k<0||k>5)return;ac();stage=k;st=0;paused=false;cnt={spent:-1,made:-1,nadh:-1};renderCard();ui();}
+function ui(){$('b-prev').disabled=stage===0;$('b-next').disabled=stage===5;$('b-play').textContent=paused?'▶ Play':'❚❚ Pause';}
+$('b-prev').onclick=()=>go(stage-1);$('b-next').onclick=()=>go(stage+1);$('b-replay').onclick=()=>go(stage);
+$('b-play').onclick=()=>{ac();if(!paused&&st>=DUR[stage]){go(stage);return;}paused=!paused;ui();};
+$('b-slow').onclick=()=>{speed=speed<1?1:.4;$('b-slow').setAttribute('aria-pressed',speed<1);};
+$('b-sound').onclick=()=>{soundOn=!soundOn;$('b-sound').setAttribute('aria-pressed',soundOn);ac();};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(stage+1);else if(e.key==='ArrowLeft')go(stage-1);else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();paused=!paused;ui();}});
+go(0);
+})();
+</script>
+
+</body></html>

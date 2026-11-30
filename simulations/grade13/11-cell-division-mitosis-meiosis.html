@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Division: Mitosis &amp; Meiosis</title>
+<style>
+:root{--out:#2B2D42;--bg:#FAF8F3;--nuc:#7B2CBF;--pat:#3A86FF;--muted:#5c5f73;--line:#e6e1d6;--navy:#14213D;--gold:#FFD60A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--out);font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:800}
+header .sub{opacity:.75;font-size:14px}
+.tabs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid #ffffff66;background:transparent;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px}
+.tab.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;padding:14px 18px;max-width:1600px;margin:0 auto}
+.left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage{background:#fff;border:2px solid var(--out);border-radius:16px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:2px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--out);background:#fff;cursor:pointer;padding:0}
+.dot.done{background:#d6c4ef}.dot.on{background:var(--nuc);transform:scale(1.3)}
+.stitle{font-weight:800;font-size:17px}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.c{border:2px solid var(--out);background:#fff;border-radius:10px;padding:7px 11px;font-size:15px;font-weight:700;cursor:pointer;color:var(--out);font-family:inherit}
+.c:hover{background:#f3eefb}.c.on{background:var(--nuc);color:#fff}
+.info{background:#fff;border:2px solid var(--out);border-radius:16px;padding:16px 20px}
+.info h2{margin:0 0 8px;font-size:21px}
+.info ul{margin:6px 0 8px 0;padding-left:22px;font-size:17px;line-height:1.5}
+.info li{margin:3px 0}
+.terms{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.term{background:#f3eefb;border:1.5px solid #c9b2e8;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:#4a1a7a}
+.box{margin-top:12px;border:2px dashed var(--nuc);border-radius:12px;padding:12px 14px;background:#fbf8ff}
+.box h4{margin:0 0 8px;font-size:16px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:2px solid var(--out);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--out)}
+.opt:hover{background:#f3eefb}.opt.ok{background:#d8f3dc;border-color:#2A9D8F}.opt.no{background:#ffe3e3;border-color:#E63946}
+.fb{margin-top:8px;font-size:15px;font-weight:600}
+.q{margin-bottom:14px}.q p{margin:0 0 6px;font-weight:700}
+.score{font-weight:800;font-size:16px;margin-top:4px}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:2px solid var(--out);border-radius:14px;padding:12px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cnts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:6px 9px}
+.cnt b{display:block;font-size:23px;line-height:1.15}
+.cnt span{font-size:12px;color:var(--muted);font-weight:600}
+.cnt.fl b{animation:fl .9s}
+@keyframes fl{0%{color:#FF006E;transform:scale(1.25)}100%{color:var(--out);transform:none}}
+.lg{display:flex;align-items:center;gap:9px;font-size:14px;margin:5px 0}
+.sw{width:30px;height:12px;border-radius:6px;border:2px solid var(--out);flex:none}
+.hint{font-size:13px;color:var(--muted);line-height:1.4}
+.pop{position:absolute;max-width:300px;background:#fff;border:2px solid var(--out);border-radius:12px;padding:10px 12px;box-shadow:0 8px 22px #0003;font-size:14px;line-height:1.4;display:none;z-index:5}
+.pop b{display:block;font-size:15px;margin-bottom:4px;color:var(--nuc)}
+.pop .x{position:absolute;right:6px;top:2px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--out)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-weight:800;font-size:13px}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Cell Division: Mitosis &amp; Meiosis</h1><div class="sub">Biology · 4th year gymnasium · interactive simulation</div></div>
+  <div class="tabs">
+    <button class="tab on" data-l="mito">Lesson 1 · Mitosis</button>
+    <button class="tab" data-l="meio">Lesson 2 · Meiosis</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="left">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="pop" id="pop"><button class="x" id="popx">×</button><b id="popt"></b><div id="popb"></div></div>
+      <div class="bar">
+        <div class="dots" id="dots"></div>
+        <div class="stitle" id="stitle"></div>
+        <div class="ctrl">
+          <button class="c" id="prev" title="Previous step (←)">◀ Back</button>
+          <button class="c" id="replay" title="Replay this step">↺ Replay</button>
+          <button class="c" id="auto" title="Auto-play all steps (Space)">⏵ Auto</button>
+          <button class="c" id="next" title="Next step (→)">Next ▶</button>
+          <select class="c" id="speed" title="Animation speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+  </div>
+  <div class="side">
+    <div class="card"><h3>Counters <span id="per">(per cell)</span></h3><div class="cnts" id="cnts"></div></div>
+    <div class="card"><h3>Key</h3>
+      <div class="lg"><span class="sw" style="background:#7B2CBF"></span>Maternal chromosome (from mother)</div>
+      <div class="lg"><span class="sw" style="background:#3A86FF"></span>Paternal chromosome (from father)</div>
+      <div class="lg"><span class="sw" style="background:#F4A261"></span>Cell membrane</div>
+      <div class="lg"><span class="sw" style="background:#8d93a0;height:4px"></span>Spindle fibres (microtubules)</div>
+      <div class="lg"><span class="sw" style="background:#ADB5BD"></span>Centrosome (2 centrioles)</div>
+      <div class="hint" style="margin-top:6px">Model cell: <b>2n = 4</b> — a long pair (A) and a short pair (B). Humans: 2n = 46.</div>
+    </div>
+    <div class="card"><h3>Tools</h3>
+      <div class="row">
+        <button class="c on" id="lab">🏷 Labels</button>
+        <button class="c" id="say">🔊 Read aloud</button>
+        <button class="c on" id="snd">🔈 Sound</button>
+        <button class="c" id="fs">⛶ Full screen</button>
+      </div>
+      <p class="hint">Click any structure in the picture (chromosome, centrosome, spindle, nucleus…) for an explanation. Keys: ← → steps, Space auto-play.</p>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= basics ================= */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=1200,H=640;
+function fit(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+fit();
+const K={out:'#2B2D42',mem:'#F4A261',cyt:'#FFF3D6',nuc:'#7B2CBF',mat:'#7B2CBF',pat:'#3A86FF',spin:'#8d93a0',gold:'#FFD60A',pink:'#FF006E',green:'#2A9D8F',wall:'#8AB17D',red:'#E63946',navy:'#14213D',cen:'#ADB5BD'};
+const PI=Math.PI,D2R=PI/180;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+function angTo(a,b,t){let d=((b-a)%(2*PI)+3*PI)%(2*PI)-PI;return a+d*t;}
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;}}
+let hits=[];const hit=(x,y,r,key)=>hits.push({x,y,r,key});
+let showLabels=true;
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function ln(p,q){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
+function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*PI);}
+function pill(txt,x,y,o={}){const s=o.size||16;ctx.save();ctx.globalAlpha=o.alpha??1;ctx.font=`700 ${s}px system-ui,sans-serif`;const w=ctx.measureText(txt).width+20,h=s+12;ctx.fillStyle=o.bg||'#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.stroke();ctx.fillStyle=o.fg||K.out;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);ctx.restore();}
+function label(txt,x,y,tx,ty,a=1){if(!showLabels||a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.out;ctx.lineWidth=1.6;ln([x,y],[tx,ty]);ctx.fillStyle=K.out;circ(x,y,4);ctx.fill();ctx.restore();pill(txt,tx,ty,{alpha:a,size:15});}
+function badge(txt){ctx.save();ctx.font='800 16px system-ui,sans-serif';const w=ctx.measureText(txt).width+28;ctx.fillStyle=K.navy;rr(12,10,w,32,16);ctx.fill();ctx.fillStyle=K.gold;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,26,27);ctx.restore();}
+function text(t,x,y,o={}){ctx.save();ctx.globalAlpha=o.alpha??1;ctx.font=`${o.w||600} ${o.size||16}px system-ui,sans-serif`;ctx.fillStyle=o.col||K.out;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore();}
+function wrap(t,x,y,maxW,lh,o={}){ctx.save();ctx.font=`${o.w||500} ${o.size||16}px system-ui,sans-serif`;ctx.fillStyle=o.col||K.out;ctx.globalAlpha=o.alpha??1;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';const words=t.split(' ');let line='';for(const wd of words){const test=line?line+' '+wd:wd;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=wd;}else line=test;}ctx.fillText(line,x,y);ctx.restore();return y+lh;}
+function arrow(x1,y1,x2,y2,a=1,lab,col=K.out){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;const an=Math.atan2(y2-y1,x2-x1);ln([x1,y1],[x2-Math.cos(an)*10,y2-Math.sin(an)*10]);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(an-.45)*16,y2-Math.sin(an-.45)*16);ctx.lineTo(x2-Math.cos(an+.45)*16,y2-Math.sin(an+.45)*16);ctx.closePath();ctx.fill();ctx.restore();if(lab)text(lab,(x1+x2)/2,(y1+y2)/2-16,{align:'center',w:700,size:15,alpha:a,col:'#4a1a7a'});}
+
+/* ================= drawing primitives ================= */
+function cells(list,o={}){const mw=o.mw??9;ctx.save();ctx.globalAlpha=o.alpha??1;
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);ctx.strokeStyle=K.out;ctx.lineWidth=2*(mw+2.5);ctx.stroke();}
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);ctx.strokeStyle=K.mem;ctx.lineWidth=2*mw;ctx.stroke();}
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);const g=ctx.createRadialGradient(c.x-c.rx*.3,c.y-c.ry*.3,10,c.x,c.y,Math.max(c.rx,c.ry));g.addColorStop(0,'#FFF9EA');g.addColorStop(1,K.cyt);ctx.fillStyle=g;ctx.fill();}
+ ctx.restore();for(const c of list)hit(c.x,c.y,Math.min(c.rx,c.ry)+8,'cell');}
+function mito(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=K.red;ctx.strokeStyle=K.out;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,20,10,0,0,2*PI);ctx.fill();ctx.stroke();ctx.strokeStyle='#ffd1d5';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-13,0);for(let i=-13;i<=13;i+=5)ctx.lineTo(i,(i/5|0)%2?4:-4);ctx.stroke();ctx.restore();}
+function decor(cx,cy,rx,ry){for(const a of [235,305,55,125])mito(cx+Math.cos(a*D2R)*rx*.8,cy+Math.sin(a*D2R)*ry*.8,a*D2R+PI/2);}
+function nucleus(x,y,r,env=1,fill=1){if(fill>.01){ctx.save();ctx.globalAlpha=.13*fill;ctx.fillStyle=K.nuc;circ(x,y,r);ctx.fill();ctx.restore();}
+ if(env>.01){ctx.save();ctx.globalAlpha=Math.min(1,env*1.2);ctx.strokeStyle=K.nuc;ctx.lineWidth=4;if(env<.98)ctx.setLineDash([4+16*env,4+22*(1-env)]);circ(x,y,r);ctx.stroke();ctx.restore();hit(x+r*.7,y-r*.7,22,'nucleus');}}
+function nucleolus(x,y,r,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#5A189A';ctx.strokeStyle=K.out;ctx.lineWidth=2;circ(x,y,r);ctx.fill();ctx.stroke();ctx.restore();if(a>.3)hit(x,y,r+4,'nucleolus');}
+function centro(x,y,a=1,rays=0,s=1){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;if(rays>0){ctx.strokeStyle=K.spin;ctx.lineWidth=1.5;for(let i=0;i<16;i++){const an=i/16*2*PI;ctx.beginPath();ctx.moveTo(x+Math.cos(an)*11*s,y+Math.sin(an)*11*s);ctx.lineTo(x+Math.cos(an)*(11+28*rays)*s,y+Math.sin(an)*(11+28*rays)*s);ctx.stroke();}}
+ ctx.fillStyle=K.cen;ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x-10*s,y-4*s,20*s,8*s,3*s);ctx.fill();ctx.stroke();rr(x-4*s,y-10*s,8*s,20*s,3*s);ctx.fill();ctx.stroke();ctx.restore();hit(x,y,18*s,'centrosome');}
+function polar(p1,p2,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a*.85;ctx.strokeStyle=K.spin;ctx.lineWidth=1.6;const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ for(const k of [-2.3,-1.3,1.3,2.3]){ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.quadraticCurveTo(mx+nx*k*L*.12,my+ny*k*L*.12,p2[0],p2[1]);ctx.stroke();}ctx.restore();hit(mx+nx*L*.28,my+ny*L*.28,14,'spindle');}
+function kf(p,q,g=1,a=1){if(a<=.02||g<=.01)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.spin;ctx.lineWidth=2.2;ln(p,[lerp(p[0],q[0],g),lerp(p[1],q[1],g)]);ctx.restore();hit(lerp(p[0],q[0],.5*g),lerp(p[1],q[1],.5*g),11,'spindle');}
+function plate(x1,y1,x2,y2,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.gold;ctx.lineWidth=4;ctx.setLineDash([10,9]);ln([x1,y1],[x2,y2]);ctx.restore();hit((x1+x2)/2+(x2-x1)*.35,(y1+y2)/2+(y2-y1)*.35,14,'plate');}
+
+/* chromosome: two sister chromatids (X). d=[chromatid0,chromatid1] each {col,tip:{col,frac}} */
+function chromo(x,y,ang,L,w,d,o={}){const a=o.alpha??1;if(a<=.02)return;const u=[Math.cos(ang),Math.sin(ang)],n=[-u[1],u[0]];const off=w*.5*(o.gap??1),sp=w*(o.spread??.45),a1=L*.42,a2=L*.58;const ch=[];
+ for(let k=0;k<2;k++){const s=k?1:-1;const c=[x+n[0]*s*off,y+n[1]*s*off];ch.push({c,up:[x-u[0]*a1+n[0]*s*(off+sp),y-u[1]*a1+n[1]*s*(off+sp)],dn:[x+u[0]*a2+n[0]*s*(off+sp),y+u[1]*a2+n[1]*s*(off+sp)],d:d[k]});}
+ ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle=K.out;ctx.lineWidth=w+4;for(const q of ch){ln(q.c,q.up);ln(q.c,q.dn);}
+ for(const q of ch)paintArms(q,w);
+ ctx.fillStyle=K.out;circ(x,y,w*.45);ctx.fill();ctx.restore();
+ hit(x,y,L*.42,o.key||'chromosome');hit(x,y,w*.75,'centromere');}
+function paintArms(q,w){ctx.lineCap='round';ctx.strokeStyle=q.d.col;ctx.lineWidth=w;ln(q.c,q.up);ln(q.c,q.dn);
+ if(q.d.tip){const f=q.d.tip.frac,p=[lerp(q.dn[0],q.c[0],f),lerp(q.dn[1],q.c[1],f)];ctx.strokeStyle=q.d.tip.col;ctx.lineCap='butt';ln(p,q.dn);ctx.fillStyle=q.d.tip.col;circ(q.dn[0],q.dn[1],w/2);ctx.fill();ctx.lineCap='round';}
+ ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=w*.22;ln([lerp(q.c[0],q.up[0],.25),lerp(q.c[1],q.up[1],.25)],[lerp(q.c[0],q.up[0],.8),lerp(q.c[1],q.up[1],.8)]);}
+/* single chromatid; dir = direction of movement, arms trail behind as bend → 1 */
+function single(x,y,ang,dir,L,w,d,bend=0,o={}){const a=o.alpha??1;if(a<=.02)return;const tr=dir+PI,b1=angTo(ang+PI,tr,bend*.78),b2=angTo(ang,tr,bend*.78);
+ const q={c:[x,y],up:[x+Math.cos(b1)*L*.42,y+Math.sin(b1)*L*.42],dn:[x+Math.cos(b2)*L*.58,y+Math.sin(b2)*L*.58],d};
+ ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle=K.out;ctx.lineWidth=w+4;ln(q.c,q.up);ln(q.c,q.dn);paintArms(q,w);ctx.fillStyle=K.out;circ(x,y,w*.42);ctx.fill();ctx.restore();hit(x,y,L*.38,o.key||'single');}
+function makeSquig(seed,r,n=44){const R=rng(seed);let x=(R()-.5)*r,y=(R()-.5)*r,a=R()*6.28;const p=[];for(let i=0;i<n;i++){a+=(R()-.5)*1.7;x+=Math.cos(a)*9;y+=Math.sin(a)*9;const dd=Math.hypot(x,y);if(dd>r){x*=r/dd;y*=r/dd;a+=PI;}p.push([x,y]);}return p;}
+function squig(p,cx,cy,col,a,sc){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx+p[0][0]*sc,cy+p[0][1]*sc);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;ctx.quadraticCurveTo(cx+p[i][0]*sc,cy+p[i][1]*sc,cx+mx*sc,cy+my*sc);}ctx.stroke();ctx.restore();}
+function inset(x,y,w,h,title){ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x,y,w,h,14);ctx.fill();ctx.stroke();ctx.restore();text(title,x+w/2,y+20,{align:'center',w:800,size:15});}
+
+/* ================= model chromosomes ================= */
+const CH=[{id:'AM',pair:'A',hom:'M',L:84},{id:'AP',pair:'A',hom:'P',L:84},{id:'BM',pair:'B',hom:'M',L:54},{id:'BP',pair:'B',hom:'P',L:54}];
+const WCH=14;
+const SQ=CH.map((c,i)=>makeSquig(17+i*31,98));
+let crossover=true;const flip={A:false,B:false},flipVis={A:0,B:0};
+const colOf=h=>h==='M'?K.mat:K.pat;
+const plain=c=>[{col:colOf(c.hom)},{col:colOf(c.hom)}];
+function cts(c){const b=colOf(c.hom);let d0={col:b},d1={col:b};if(crossover&&c.pair==='A'){if(c.hom==='M')d0={col:K.mat,tip:{col:K.pat,frac:.45}};else d1={col:K.pat,tip:{col:K.mat,frac:.45}};}return[d0,d1];}
+function chromatin(cx,cy,a,dbl=0,sc=1){if(a<=.02)return;CH.forEach((c,i)=>{squig(SQ[i],cx,cy,colOf(c.hom),a,sc);if(dbl>.02)squig(SQ[i],cx+4*sc,cy+3*sc,colOf(c.hom),a*dbl,sc);});hit(cx+SQ[0][12][0]*sc,cy+SQ[0][12][1]*sc,26*sc,'chromatin');hit(cx,cy,30*sc,'chromatin');}
+
+/* ---------- mitosis geometry ---------- */
+const PRO=[[-55,-40,.6],[50,-52,1.9],[-42,52,2.6],[58,42,1.2]];
+const PLATE=[213,379,462,296];
+const POLE0=[[390,330],[810,330]];
+function centroPath(p){const aL=lerp(-95,-180,p)*D2R,aR=lerp(-85,0,p)*D2R,r=lerp(172,210,p);return[[600+Math.cos(aL)*r,330+Math.sin(aL)*r],[600+Math.cos(aR)*r,330+Math.sin(aR)*r]];}
+function mPos(i,f){const p=PRO[i];return[lerp(600+p[0],600,f),lerp(330+p[1],PLATE[i],f),angTo(p[2],PI/2,f)];}
+
+/* ================= scenes: shared pieces ================= */
+function drawInterphase(t,tag){
+ badge(tag+' · Interphase');
+ cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);
+ nucleus(600,330,130,1,1);nucleolus(640,360,22,1);
+ const rep=seg(t,.25,.7);chromatin(600,330,1,rep,1);
+ const sp=seg(t,.55,.85);if(sp<=0)centro(600,160);else{centro(lerp(600,585,sp),lerp(160,159,sp));centro(lerp(600,615,sp),159);}
+ const ph=t<.25?0:t<.7?1:2;['G1 · growth','S · DNA replication','G2 · preparation'].forEach((s,i)=>pill(s,410+i*190,608,{bg:i===ph?K.gold:'#fff',size:15}));
+ inset(940,150,225,330,'One chromosome');
+ const a=seg(t,.3,.6);
+ single(1052,320,PI/2,0,140,20,{col:K.mat},0,{alpha:1-a,key:'chromatin'});
+ chromo(1052,320,PI/2,140,20,[{col:K.mat},{col:K.mat}],{alpha:a});
+ text(a<.5?'1 chromatid':'2 sister chromatids',1052,425,{align:'center',w:800});
+ text(a<.5?'1 DNA molecule':'identical copies',1052,450,{align:'center',size:14,col:'#5c5f73'});
+ if(a>.5&&showLabels){label('centromere',1052,320,1052,196,a);}
+ label('Nuclear envelope',600-92,330-92,200,130);label('Chromatin (DNA)',600+SQ[1][20][0],330+SQ[1][20][1],200,300);
+ label('Nucleolus',640,360,220,450);label('Centrosome',600,160,780,70);label('Cell membrane',600-250*.72,330+225*.72,190,560);
+}
+const mitoCnt=(o)=>Object.assign({cells:'1',ploidy:'2n',chr:'4',cht:'2',dna:'4c',biv:'—'},o);
+
+/* ================= MITOSIS scenes ================= */
+const MITO=[
+{title:'The cell cycle',
+ html:`<ul><li>The <b>cell cycle</b> = <b>interphase</b> (G1, S, G2) + <b>M phase</b> (mitosis + cytokinesis).</li><li>Interphase takes about <b>90 %</b> of the cycle — the cell is very active, not "resting".</li><li><b>G1</b>: growth · <b>S</b>: DNA replication · <b>G2</b>: preparation for division. Non-dividing cells (neurons) leave to <b>G0</b>.</li><li><b>Checkpoints</b> (G1, G2, spindle) stop the cycle if something is wrong. Losing this control → <b>cancer</b>.</li></ul><p class="hint">👆 Click each segment of the wheel.</p>`,
+ terms:['interphase','G1','S phase','G2','G0','checkpoint','M phase'],
+ cnt:mitoCnt({cht:'1 → 2',dna:'2c → 4c'}),
+ draw(t){badge('MITOSIS · The cell cycle');const cx=430,cy=335,R=215,r=105;const S=[['G1',.40,'#8ECAE6'],['S',.30,'#C77DFF'],['G2',.20,'#7fd1c3'],['M',.10,'#F4A261']];let a0=-PI/2;
+  const mk=-PI/2+(t*2*PI);
+  S.forEach(([k,f,col])=>{const a1=a0+f*2*PI,on=mk>=a0&&mk<a1;ctx.beginPath();ctx.arc(cx,cy,R+(on?8:0),a0,a1);ctx.arc(cx,cy,r,a1,a0,true);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=K.out;ctx.lineWidth=3;ctx.stroke();const am=(a0+a1)/2,rm=(R+r)/2,tx=cx+Math.cos(am)*rm,ty=cy+Math.sin(am)*rm;text(k,tx,ty,{align:'center',w:900,size:k==='M'?26:32});hit(tx,ty,42,k);a0=a1;});
+  // checkpoints
+  for(const [an,lab] of [[-PI/2+.4*2*PI,'G1 checkpoint'],[-PI/2+.9*2*PI,'G2 checkpoint'],[-PI/2+.96*2*PI,'']]){const x=cx+Math.cos(an)*(R+4),y=cy+Math.sin(an)*(R+4);ctx.save();ctx.translate(x,y);ctx.rotate(an);ctx.fillStyle=K.red;ctx.strokeStyle=K.out;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<8;i++){const q=i/8*2*PI+PI/8;ctx.lineTo(Math.cos(q)*12,Math.sin(q)*12);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();hit(x,y,16,'checkpoint');}
+  // centre
+  circ(cx,cy,r-4);ctx.fillStyle='#fff';ctx.fill();text('Interphase',cx,cy-14,{align:'center',w:800,size:19});text('≈ 90 % of time',cx,cy+12,{align:'center',size:15,col:'#5c5f73'});
+  // marker
+  const mx=cx+Math.cos(mk)*(R+30),my=cy+Math.sin(mk)*(R+30);ctx.save();ctx.fillStyle=K.gold;ctx.strokeStyle=K.out;ctx.lineWidth=2.5;circ(mx,my,12);ctx.fill();ctx.stroke();ctx.restore();
+  // G0
+  arrow(cx+R+6,cy-40,708,cy-60);ctx.save();ctx.fillStyle='#e9ecef';ctx.strokeStyle=K.out;ctx.lineWidth=3;circ(745,cy-70,38);ctx.fill();ctx.stroke();ctx.restore();text('G0',745,cy-70,{align:'center',w:900,size:24});hit(745,cy-70,40,'G0');text('non-dividing',745,cy-18,{align:'center',size:14,col:'#5c5f73'});
+  pill('Interphase = G1 + S + G2',cx+70,612,{size:15});pill('M phase = mitosis + cytokinesis',cx-60,52,{size:15,bg:'#FFE8D6'});
+  // right panel: chromosome through the cycle
+  inset(845,80,330,520,'One chromosome through the cycle');
+  squig(SQ[0],930,190,K.mat,1,.38);text('G1',1000,175,{w:900,size:20});text('1 chromatid, uncoiled',1000,200,{size:14});
+  chromo(925,345,PI/2,74,9,[{col:K.mat},{col:K.mat}],{spread:.25,gap:.9});text('after S',1000,330,{w:900,size:20});text('2 sister chromatids',1000,355,{size:14});
+  chromo(925,500,PI/2,82,16,[{col:K.mat},{col:K.mat}]);text('M phase',1000,485,{w:900,size:20});text('condensed, visible',1000,510,{size:14});
+  arrow(925,232,925,290,1);arrow(925,395,925,445,1);
+ }},
+{title:'Interphase – DNA replication',
+ html:`<ul><li>In interphase DNA is spread out as <b>chromatin</b>.</li><li>In <b>S phase</b> each DNA molecule is copied (semi-conservative replication) → every chromosome now has <b>two identical sister chromatids</b> joined at the <b>centromere</b>.</li><li>The <b>centrosome</b> also duplicates.</li><li>DNA amount doubles (<b>2c → 4c</b>) but the <b>chromosome number stays 2n = 4</b>.</li></ul>`,
+ terms:['chromatin','sister chromatids','centromere','centrosome','2c → 4c'],
+ cnt:mitoCnt({cht:['1','2'],dna:['2c','4c']}),
+ predict:{q:'During S phase, what happens to the chromosome number of the cell (2n = 4)?',opts:['It doubles: 4 → 8','It stays 4 – only the amount of DNA doubles','It halves: 4 → 2'],ok:1,why:'Each chromosome is copied into two sister chromatids that stay joined, so we still count 4 chromosomes – but each now carries 2 DNA molecules (4c).'},
+ draw(t){drawInterphase(t,'MITOSIS');}},
+{title:'Prophase',
+ html:`<ul><li><b>Chromatin condenses</b> (supercoils) into short, thick, visible <b>chromosomes</b>, each made of 2 sister chromatids.</li><li>The <b>nucleolus disappears</b>.</li><li>The two <b>centrosomes move to opposite poles</b>; the <b>spindle</b> of microtubules starts to form between them.</li></ul>`,
+ terms:['condensation','spindle','centrosome','poles'],cnt:mitoCnt({}),
+ draw(t){badge('MITOSIS · Prophase');const c=seg(t,.05,.75),p=seg(t,.1,.9);
+  cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);
+  const cp=centroPath(p);polar(cp[0],cp[1],p*.9);
+  nucleus(600,330,130,1,1);nucleolus(640,360,22,1-seg(t,.2,.6));chromatin(600,330,1-c,1,1);
+  CH.forEach((ch,i)=>chromo(600+PRO[i][0],330+PRO[i][1],PRO[i][2],ch.L*(.55+.45*c),WCH*(.45+.55*c),plain(ch),{alpha:c}));
+  centro(cp[0][0],cp[0][1],1,p);centro(cp[1][0],cp[1][1],1,p);
+  label('Condensed chromosome',600+PRO[0][0],330+PRO[0][1],200,140,c);label('Centrosome → pole',cp[0][0],cp[0][1],190,420,1);label('Spindle forming',600,272,600,70,p);label('Nuclear envelope (still intact)',600+92,330+92,960,560);
+  label('Nucleolus disappears',640,360,990,250,1-seg(t,.3,.7));
+ }},
+{title:'Prometaphase',
+ html:`<ul><li>The <b>nuclear envelope breaks down</b> into small vesicles.</li><li>A protein structure, the <b>kinetochore</b>, forms on each side of every centromere.</li><li><b>Kinetochore microtubules</b> from opposite poles attach to the two sister chromatids.</li><li>Chromosomes start moving toward the middle of the cell.</li></ul>`,
+ terms:['nuclear envelope breakdown','kinetochore','kinetochore microtubules'],cnt:mitoCnt({}),
+ draw(t){badge('MITOSIS · Prometaphase');const env=1-seg(t,0,.45),f=seg(t,.35,1)*.55,g=seg(t,.15,.6);
+  cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);polar(POLE0[0],POLE0[1],1);nucleus(600,330,130,env,env);
+  CH.forEach((ch,i)=>{const [x,y,a]=mPos(i,f);const n=[-Math.sin(a),Math.cos(a)];const k0=[x-n[0]*7,y-n[1]*7],k1=[x+n[0]*7,y+n[1]*7];const L0=k0[0]<k1[0]?k0:k1,R0=k0[0]<k1[0]?k1:k0;kf(POLE0[0],L0,g);kf(POLE0[1],R0,g);chromo(x,y,a,ch.L,WCH,plain(ch));});
+  centro(...POLE0[0],1,1);centro(...POLE0[1],1,1);
+  label('Nuclear envelope breaks down',600-92,330-92,250,90,env);label('Kinetochore microtubule',lerp(390,600,.45),lerp(330,mPos(0,f)[1],.45),230,560,g);label('Kinetochore',mPos(1,f)[0],mPos(1,f)[1],960,560,g);
+ }},
+{title:'Metaphase',
+ html:`<ul><li>Chromosomes line up <b>single file</b> at the <b>metaphase plate</b> (equator of the cell).</li><li>Sister chromatids of each chromosome are attached to <b>opposite poles</b>.</li><li>The <b>spindle checkpoint</b> waits until every kinetochore is attached.</li><li>Chromosomes are most condensed → the best stage to count them and make a <b>karyotype</b>.</li></ul>`,
+ terms:['metaphase plate','single file','spindle checkpoint','karyotype'],cnt:mitoCnt({}),
+ draw(t){badge('MITOSIS · Metaphase');const f=lerp(.55,1,seg(t,0,.7));
+  cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);polar(POLE0[0],POLE0[1],1);plate(600,120,600,540,seg(t,.5,.9));
+  CH.forEach((ch,i)=>{const [x,y,a]=mPos(i,f);kf(POLE0[0],[x-7,y]);kf(POLE0[1],[x+7,y]);chromo(x,y,a,ch.L,WCH,plain(ch));});
+  centro(...POLE0[0],1,1);centro(...POLE0[1],1,1);
+  label('Metaphase plate (equator)',600,135,600,62,seg(t,.5,.9));label('Spindle pole',390,330,200,200);label('Sister chromatids',607,PLATE[2]+20,990,560,seg(t,.4,.8));label('Kinetochore fibres',710,PLATE[3]+10,990,120,1);
+ }},
+{title:'Anaphase',
+ html:`<ul><li>The enzyme <b>separase</b> cuts the <b>cohesin</b> proteins holding sister chromatids together.</li><li><b>Sister chromatids separate</b> — from now on each one is a separate <b>chromosome</b>.</li><li>Kinetochore microtubules <b>shorten</b> and pull them to <b>opposite poles</b>, centromere first (V-shape).</li><li><b>Polar microtubules</b> lengthen and push the poles apart → the cell elongates. The cell briefly has <b>8 chromosomes</b>.</li></ul>`,
+ terms:['separase','cohesin','sister chromatids separate','V-shape','polar microtubules'],
+ cnt:mitoCnt({chr:['4','8'],cht:['2','1']}),
+ predict:{q:'In anaphase of mitosis, what is pulled to each pole?',opts:['Whole chromosomes, each with 2 chromatids','One sister chromatid from every chromosome','One chromosome from each homologous pair'],ok:1,why:'Sister chromatids separate, so each pole gets one copy of every chromosome → both new nuclei get identical genetic information.'},
+ draw(t){badge('MITOSIS · Anaphase');const s=seg(t,.1,.95),b=seg(t,.05,.4);const pd=lerp(210,250,s),P=[[600-pd,330],[600+pd,330]];
+  cells([{x:600,y:330,rx:lerp(250,295,s),ry:lerp(225,205,s)}]);polar(P[0],P[1],1);
+  CH.forEach((ch,i)=>{const y=lerp(PLATE[i],330+(PLATE[i]-330)*.6,s);const xl=lerp(593,600-190,s),xr=lerp(607,600+190,s);kf(P[0],[xl,y]);kf(P[1],[xr,y]);
+   single(xl,y,PI/2,PI,ch.L,WCH,{col:colOf(ch.hom)},b);single(xr,y,PI/2,0,ch.L,WCH,{col:colOf(ch.hom)},b);});
+  centro(...P[0],1,1);centro(...P[1],1,1);
+  const y0=lerp(PLATE[0],330+(PLATE[0]-330)*.6,s);label('Separated chromatids = chromosomes',lerp(593,410,s),y0,260,70,seg(t,.3,.6));label('Kinetochore fibres shorten',lerp(600,410,s*.5)-40,lerp(PLATE[2],330+(PLATE[2]-330)*.6,s)-4,250,600,seg(t,.3,.6));label('Polar fibres push poles apart',600,330-62,900,70,seg(t,.3,.6));
+ }},
+{title:'Telophase',
+ html:`<ul><li>Chromosomes arrive at the poles and <b>decondense</b> back into chromatin.</li><li>A <b>nuclear envelope re-forms</b> around each set; <b>nucleoli reappear</b>.</li><li>The <b>spindle disassembles</b>.</li><li>Result: <b>two genetically identical nuclei</b> in one cell — mitosis (division of the nucleus) is complete.</li></ul>`,
+ terms:['decondensation','nuclear envelope re-forms','nucleolus reappears'],
+ cnt:mitoCnt({chr:'4 + 4',cht:'1',dna:'4c'}),
+ draw(t){badge('MITOSIS · Telophase');const env=seg(t,.1,.6),dc=seg(t,.35,.95),sp=1-seg(t,0,.5);const d=lerp(0,40,t);
+  cells([{x:600-d,y:330,rx:lerp(295,260,t),ry:lerp(205,200,t)},{x:600+d,y:330,rx:lerp(295,260,t),ry:lerp(205,200,t)}]);
+  const P=[[350,330],[850,330]];polar(P[0],P[1],sp);
+  for(const sgn of[-1,1]){const nx=600+sgn*190;nucleus(nx,330,88,env,env);chromatin(nx,330,dc,0,.62);nucleolus(nx+sgn*20,352,14,seg(t,.6,1));
+   CH.forEach((ch,i)=>{const y=330+(PLATE[i]-330)*.6;single(lerp(600+sgn*190,nx,0),lerp(y,330+(y-330)*.7,dc),PI/2,sgn>0?0:PI,ch.L*(1-.3*dc),WCH*(1-.4*dc),{col:colOf(ch.hom)},1-.6*dc,{alpha:1-dc});});
+   const cx=lerp(600+sgn*250,600+sgn*200,seg(t,0,.6)),cy=lerp(330,215,seg(t,0,.6));centro(cx,cy,1,sp);}
+  label('Nuclear envelope re-forms',600-190-62,330-62,250,80,env);label('Chromosomes decondense',600+190,330,940,590,1);label('Spindle breaks down',600,330-55,600,600,sp);
+ }},
+{title:'Cytokinesis',
+ html:`<ul><li><b>Cytokinesis</b> = division of the cytoplasm (it usually overlaps telophase).</li><li><b>Animal cells</b>: a <b>contractile ring</b> of actin and myosin forms a <b>cleavage furrow</b> that pinches the cell in two.</li><li><b>Plant cells</b>: Golgi vesicles build a <b>cell plate</b> in the middle → new cell wall.</li><li>Result: <b>2 diploid (2n) daughter cells, genetically identical</b> to the parent cell.</li></ul>`,
+ terms:['cleavage furrow','actin & myosin','cell plate','2 identical cells'],
+ cnt:mitoCnt({cells:['1','2'],cht:'1',dna:['4c','2c']}),
+ draw(t){badge('MITOSIS · Cytokinesis');const e=seg(t,0,.9),d=lerp(40,230,e),rx=lerp(260,195,e),ry=lerp(200,195,e);
+  cells([{x:600-d,y:330,rx,ry},{x:600+d,y:330,rx,ry}]);
+  for(const sgn of[-1,1]){const nx=lerp(600+sgn*190,600+sgn*d,e);nucleus(nx,330,lerp(88,80,e),1,1);chromatin(nx,330,1,0,.6);nucleolus(nx+sgn*20,352,14,1);centro(nx,lerp(215,200,e),1,0);}
+  // furrow
+  if(d<rx){const wy=330-ry*Math.sqrt(1-(d/rx)**2);ctx.save();ctx.fillStyle=K.pink;for(const yy of[wy+6,660-wy-6]){circ(600,yy,6);ctx.fill();}ctx.restore();hit(600,wy+6,18,'furrow');label('Cleavage furrow (actin + myosin ring)',600,wy+6,600,60,1-seg(t,.75,.9));}
+  label('Daughter cell 1 · 2n = 4',600-d,330+ry*.75,250,610,seg(t,.7,1));label('Daughter cell 2 · 2n = 4',600+d,330+ry*.75,950,610,seg(t,.7,1));
+  // plant inset
+  inset(1010,20,175,170,'Plant cell');ctx.save();ctx.fillStyle='#eaf4e4';ctx.strokeStyle=K.wall;ctx.lineWidth=8;rr(1030,50,135,125,8);ctx.fill();ctx.stroke();ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(1026,46,143,133,10);ctx.stroke();ctx.restore();
+  const cp=seg(t,.1,.9);ctx.save();ctx.fillStyle=K.wall;ctx.strokeStyle=K.out;ctx.lineWidth=1.5;for(let i=0;i<7;i++){const y=60+i*17;if(cp<.6){circ(1097,y,4+3*cp);ctx.fill();ctx.stroke();}}if(cp>=.6){ctx.globalAlpha=(cp-.6)/.4;rr(1092,54,10,118,4);ctx.fill();ctx.stroke();}ctx.restore();
+  for(const x of[1062,1132]){ctx.save();ctx.globalAlpha=.25;ctx.fillStyle=K.nuc;circ(x,112,18);ctx.fill();ctx.restore();}
+  hit(1097,112,26,'cellplate');text('cell plate',1097,205,{align:'center',w:800,size:14,col:'#4d7a3d'});
+ }},
+{title:'Summary & check',
+ html:`<ul><li>Mitosis = <b>one division</b> → <b>2 cells</b>, both <b>2n</b> and <b>genetically identical</b> to the parent.</li><li>Phases: <b>P</b>rophase → <b>P</b>rometaphase → <b>M</b>etaphase → <b>A</b>naphase → <b>T</b>elophase (+ cytokinesis). Memory hook: <b>"PPMAT"</b>.</li><li>Roles: <b>growth</b>, <b>repair</b> and replacement of cells, <b>asexual reproduction</b>.</li></ul>`,
+ terms:['PPMAT','2n → 2n','identical cells'],cnt:mitoCnt({cells:'2',cht:'1',dna:'2c'}),
+ quiz:[
+  {q:'At which stage do chromosomes line up single file at the equator?',opts:['Prophase','Metaphase','Anaphase','Telophase'],ok:1,why:'Metaphase – chromosomes align on the metaphase plate.'},
+  {q:'A human cell (2n = 46) divides by mitosis. The result is…',opts:['2 cells with 23 chromosomes','4 cells with 23 chromosomes','2 cells with 46 chromosomes, identical to the parent','2 cells with 92 chromosomes'],ok:2,why:'Mitosis keeps the chromosome number: 2n → 2n, identical cells.'},
+  {q:'When is DNA replicated?',opts:['Prophase','S phase of interphase','Anaphase','G2 phase'],ok:1,why:'S = synthesis. DNA content doubles from 2c to 4c.'},
+  {q:'What separates in anaphase of mitosis?',opts:['Homologous chromosomes','Sister chromatids','Centrioles only','Nucleoli'],ok:1,why:'Cohesin is cut and sister chromatids move to opposite poles.'},
+  {q:'How do plant cells perform cytokinesis?',opts:['Cleavage furrow','Cell plate from Golgi vesicles','They do not divide the cytoplasm','Contractile vacuole'],ok:1,why:'The rigid wall prevents pinching, so a cell plate forms a new wall.'}],
+ draw(t){badge('MITOSIS · Summary');const a=seg(t,0,.3),b=seg(t,.25,.6),c=seg(t,.55,.9);
+  miniCell(220,330,140,CH.map(ch=>({type:'x',d:plain(ch),L:ch.L})),{alpha:a});pill('Parent cell · 2n = 4',220,510,{alpha:a});
+  arrow(380,300,500,200,b,'');arrow(380,360,500,460,b,'');text('mitosis',430,330,{align:'center',w:800,size:18,alpha:b,col:'#4a1a7a'});
+  miniCell(600,180,110,CH.map(ch=>({type:'s',d:{col:colOf(ch.hom)},L:ch.L})),{alpha:b});miniCell(600,470,110,CH.map(ch=>({type:'s',d:{col:colOf(ch.hom)},L:ch.L})),{alpha:b});
+  pill('2n = 4 · identical',600,312,{alpha:b,bg:K.gold,size:15});
+  inset(790,70,385,500,'Why mitosis matters');let y=125;for(const s of['🌱 Growth of a multicellular organism from one zygote','🩹 Repair of wounds and replacement of old cells (skin, blood, gut lining)','🧬 Asexual reproduction (yeast budding, plant cuttings)','⚠️ Uncontrolled mitosis (failed checkpoints) → tumour / cancer'])y=wrap(s,815,y,340,26,{size:17,alpha:c})+14;
+ }}
+];
+
+/* ================= MEIOSIS geometry ================= */
+const BIVC={A:[560,300],B:[655,368]};const PC={A:[600,250],B:[600,425]};
+const isLeft=(ch)=>ch.hom===(flip[ch.pair]?'P':'M');
+function rot(v,f){return[v[0]*Math.cos(f)-v[1]*Math.sin(f),v[0]*Math.sin(f)+v[1]*Math.cos(f)];}
+function bivPlace(ch,center,phi){const off=rot([ch.hom==='M'?-16:16,0],phi);return[center[0]+off[0],center[1]+off[1],PI/2+phi];}
+const leftCell=()=>CH.filter(isLeft),rightCell=()=>CH.filter(c=>!isLeft(c));
+const angI=ch=>PI/2+(flip[ch.pair]?PI:0);
+const MII_OFF={A:[-48,0],B:[50,0]};const TI_OFF={A:-48,B:52};
+const meiCnt=(o)=>Object.assign({cells:'1',ploidy:'2n',chr:'4',cht:'2',dna:'4c',biv:'0'},o);
+
+function miniCell(x,y,r,items,o={}){const a=o.alpha??1;if(a<=.02)return;ctx.save();ctx.globalAlpha=a;cells([{x,y,rx:r,ry:r}],{mw:Math.max(4,r/20)});ctx.globalAlpha=a*.12;ctx.fillStyle=K.nuc;circ(x,y,r*.62);ctx.fill();ctx.restore();
+ const sc=r/190,n=items.length,spc=Math.min(r*.46,(r*1.25)/Math.max(1,n));items.forEach((it,i)=>{const xx=x+(i-(n-1)/2)*spc;if(it.type==='x')chromo(xx,y,PI/2,it.L*sc*1.35,Math.max(6,WCH*sc*1.25),it.d,{alpha:a,spread:.3});else single(xx,y,PI/2,0,it.L*sc*1.5,Math.max(6,WCH*sc*1.4),it.d,0,{alpha:a});});}
+
+/* ================= MEIOSIS scenes ================= */
+const MEIO=[
+{title:'Why do we need meiosis?',
+ html:`<ul><li>In <b>sexual reproduction</b> two <b>gametes</b> fuse. If they were diploid, the chromosome number would double every generation.</li><li><b>Meiosis</b> halves the number: <b>2n = 46 → n = 23</b> in humans. <b>Fertilisation</b> restores 2n in the <b>zygote</b>.</li><li>It happens only in the <b>gonads</b>: testes (spermatogenesis) and ovaries (oogenesis).</li><li>Body cells have <b>homologous pairs</b> — one chromosome from the mother, one from the father.</li></ul>`,
+ terms:['gamete','haploid n','diploid 2n','fertilisation','zygote','homologous chromosomes'],
+ cnt:meiCnt({cht:'1',dna:'2c',biv:'—'}),
+ draw(t){badge('MEIOSIS · Why do we need it?');const r=[seg(t,0,.25),seg(t,.2,.45),seg(t,.4,.65),seg(t,.6,.85),seg(t,.8,1)];
+  for(const [y,who] of[[190,'Body cell of the father'],[480,'Body cell of the mother']]){miniCell(170,y,78,[],{alpha:r[0]});text('2n = 46',170,y,{align:'center',w:900,size:24,alpha:r[0]});pill(who,170,y+108,{alpha:r[0],size:14});}
+  arrow(262,190,400,190,r[1],'meiosis');arrow(262,480,390,480,r[1],'meiosis');
+  // sperm
+  ctx.save();ctx.globalAlpha=r[1];ctx.strokeStyle=K.out;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=40;i++){const x=440+i*2.2,y=190+Math.sin(i*.45+t*20)*7;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.fillStyle='#8ECAE6';ctx.beginPath();ctx.ellipse(536,190,32,22,0,0,2*PI);ctx.fill();ctx.stroke();ctx.restore();text('n = 23',536,190,{align:'center',w:900,size:15,alpha:r[1]});pill('Sperm',536,240,{alpha:r[1],size:14});hit(536,190,30,'gamete');
+  ctx.save();ctx.globalAlpha=r[1];ctx.fillStyle='#FFE8D6';ctx.strokeStyle=K.out;ctx.lineWidth=3;circ(500,480,72);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(123,44,191,.15)';circ(500,480,30);ctx.fill();ctx.restore();text('n = 23',500,480,{align:'center',w:900,size:18,alpha:r[1]});pill('Egg cell',500,575,{alpha:r[1],size:14});hit(500,480,60,'gamete');
+  arrow(580,215,745,305,r[2]);arrow(575,455,745,360,r[2]);text('fertilisation',650,330,{align:'center',w:800,size:16,alpha:r[2],col:'#4a1a7a'});
+  miniCell(820,330,72,[],{alpha:r[2]});text('2n = 46',820,330,{align:'center',w:900,size:22,alpha:r[2]});pill('Zygote',820,430,{alpha:r[2],size:14});hit(820,330,70,'zygote');
+  arrow(900,330,975,330,r[3],'mitosis');
+  if(r[3]>.02){for(const [dx,dy] of[[0,0],[-26,-20],[26,-20],[-30,16],[30,16],[0,-38],[0,36]])miniCell(1060+dx*1.3,330+dy*1.3,22,[],{alpha:r[3]});pill('Embryo · all cells 2n',1060,430,{alpha:r[3],size:14});}
+  // model
+  if(r[4]>.02){inset(700,40,300,150,'Our model cell: 2n = 4');ctx.save();ctx.globalAlpha=r[4];CH.forEach((ch,i)=>chromo(745+i*40+(i>1?25:0),118,PI/2,ch.L*.7,10,plain(ch)));ctx.restore();text('pair A',785,172,{align:'center',size:13,w:700,alpha:r[4]});text('pair B',890,172,{align:'center',size:13,w:700,alpha:r[4]});hit(785,118,40,'homolog');hit(890,118,40,'homolog');}
+ }},
+{title:'Interphase – DNA replication',
+ html:`<ul><li>Before meiosis, the cell passes through interphase just like before mitosis.</li><li>In <b>S phase</b> DNA is replicated <b>once</b> → each chromosome = <b>2 sister chromatids</b>.</li><li>Then come <b>two divisions</b> (meiosis I and meiosis II) <b>without another replication</b> — that is how the number is halved.</li></ul>`,
+ terms:['S phase','one replication','two divisions'],cnt:meiCnt({cht:['1','2'],dna:['2c','4c']}),
+ draw(t){drawInterphase(t,'MEIOSIS');}},
+{title:'Prophase I – synapsis',
+ html:`<ul><li>Chromosomes condense, as in mitosis.</li><li>New in meiosis: <b>homologous chromosomes find each other</b> and pair up gene by gene — <b>synapsis</b>.</li><li>Each pair = a <b>bivalent</b> (<b>tetrad</b>) = 2 chromosomes = <b>4 chromatids</b>.</li><li>Nuclear envelope breaks down; spindle forms. Prophase I is the <b>longest</b> phase of meiosis.</li></ul>`,
+ terms:['synapsis','homologous pair','bivalent','tetrad'],cnt:meiCnt({biv:['0','2']}),
+ draw(t){badge('MEIOSIS I · Prophase I – synapsis');const c=seg(t,0,.45),f=seg(t,.35,.9),p=seg(t,.1,.95),env=1-seg(t,.6,1);
+  cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);const cp=centroPath(p);polar(cp[0],cp[1],p*.9);
+  nucleus(600,330,130,env,env);nucleolus(640,360,22,1-seg(t,.15,.5));chromatin(600,330,1-c,1,1);
+  CH.forEach((ch,i)=>{const [bx,by]=BIVC[ch.pair],tx=bx+(ch.hom==='M'?-16:16);const x=lerp(600+PRO[i][0],tx,f),y=lerp(330+PRO[i][1],by,f),a=angTo(PRO[i][2],PI/2,f);
+   chromo(x,y,a,ch.L*(.55+.45*c),WCH*(.45+.55*c),plain(ch),{alpha:c,spread:lerp(.45,.12,f),key:f>.8?'bivalent':'chromosome'});});
+  centro(cp[0][0],cp[0][1],1,p);centro(cp[1][0],cp[1][1],1,p);
+  label('Bivalent A (4 chromatids)',BIVC.A[0]-30,BIVC.A[1]-20,220,130,seg(t,.75,1));label('Bivalent B',BIVC.B[0]+30,BIVC.B[1]+10,990,560,seg(t,.75,1));label('Homologues pairing',600,300,600,62,seg(t,.35,.7)*(1-seg(t,.8,.95)));
+ }},
+{title:'Prophase I – crossing over',
+ html:`<ul><li>Inside a bivalent, <b>non-sister chromatids</b> (one maternal, one paternal) break at the same point and <b>exchange segments</b>.</li><li>The crossing point is a <b>chiasma</b> (plural chiasmata).</li><li>Result: <b>recombinant chromatids</b> with <b>new combinations of alleles</b> (A b and a B).</li><li>Crossing over is a major source of <b>genetic variation</b>.</li></ul>`,
+ terms:['non-sister chromatids','chiasma','recombination','alleles'],cnt:meiCnt({biv:'2'}),
+ extra:()=>`<div class="box"><h4>Try it</h4><button class="c ${crossover?'on':''}" id="xo">${crossover?'✔ Crossing over ON':'✖ Crossing over OFF'}</button><p class="hint" style="margin:8px 0 0">Switch it off and compare the four gametes at the end of meiosis II.</p></div>`,
+ bind(){const b=document.getElementById('xo');if(b)b.onclick=()=>{crossover=!crossover;renderInfo();T=0;};},
+ draw(t){badge('MEIOSIS I · Prophase I – crossing over');
+  // mini cell + zoom lines
+  cells([{x:120,y:560,rx:62,ry:62}],{mw:4});CH.forEach(ch=>{const [bx,by]=BIVC[ch.pair];chromo(120+(bx-600)*.28+(ch.hom==='M'?-4:4),560+(by-330)*.28,PI/2,ch.L*.28,5,plain(ch),{spread:.1});});
+  ctx.save();ctx.strokeStyle='#adb5bd';ctx.lineWidth=2;ctx.setLineDash([6,6]);ln([110,540],[326,230]);ln([110,540],[326,430]);ctx.restore();
+  const cx=600,cy=330;ctx.save();ctx.fillStyle=K.cyt;ctx.strokeStyle=K.out;ctx.lineWidth=4;circ(cx,cy,292);ctx.fill();ctx.stroke();ctx.restore();text('zoom ×3: bivalent A',cx,58,{align:'center',w:800,size:15,col:'#5c5f73'});
+  const w=38,top=190,cen=290,bot=440,yb=bot-.45*(bot-cen);const X=[-78,-38,38,78];const base=[K.mat,K.mat,K.pat,K.pat];const m=crossover?seg(t,.35,.7):0;
+  const brk=crossover?seg(t,.2,.35)*(1-seg(t,.4,.5)):0;
+  ctx.save();ctx.lineCap='round';
+  X.forEach((dx,i)=>{const inner=i===1||i===2,end=inner?yb:bot;ctx.strokeStyle=K.out;ctx.lineWidth=w+4;ln([cx+dx,top],[cx+dx,end]);ctx.strokeStyle=base[i];ctx.lineWidth=w;ln([cx+dx,top],[cx+dx,end]);});
+  const tips=[{x:lerp(-38,38,m),col:K.mat,let:'B'},{x:lerp(38,-38,m),col:K.pat,let:'b'}];
+  for(const tp of tips){ctx.lineCap='butt';ctx.strokeStyle=K.out;ctx.lineWidth=w+4;ln([cx+tp.x,yb],[cx+tp.x,bot]);ctx.fillStyle=K.out;circ(cx+tp.x,bot,w/2+2);ctx.fill();}
+  for(const tp of tips){ctx.lineCap='butt';ctx.strokeStyle=tp.col;ctx.lineWidth=w;ln([cx+tp.x,yb],[cx+tp.x,bot]);ctx.fillStyle=tp.col;circ(cx+tp.x,bot,w/2);ctx.fill();}
+  ctx.restore();
+  // centromeres
+  for(const s of[-1,1]){ctx.save();ctx.fillStyle=K.out;ctx.beginPath();ctx.ellipse(cx+s*58,cen,30,11,0,0,2*PI);ctx.fill();ctx.restore();hit(cx+s*58,cen,24,'centromere');}
+  // alleles
+  const al=(x,y,l)=>{ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;circ(x,y,13);ctx.fill();ctx.stroke();ctx.restore();text(l,x,y+1,{align:'center',w:900,size:16});hit(x,y,14,'allele');};
+  X.forEach((dx,i)=>{al(cx+dx,228,i<2?'A':'a');if(i===0)al(cx+dx,410,'B');if(i===3)al(cx+dx,410,'b');});
+  for(const tp of tips)al(cx+tp.x,410,tp.let);
+  if(brk>.02){ctx.save();ctx.globalAlpha=brk;ctx.strokeStyle=K.gold;ctx.lineWidth=5;for(const dx of[-38,38]){ctx.beginPath();ctx.moveTo(cx+dx-24,yb-6);ctx.lineTo(cx+dx-8,yb+6);ctx.lineTo(cx+dx+8,yb-6);ctx.lineTo(cx+dx+24,yb+6);ctx.stroke();}ctx.restore();}
+  const ch=crossover?seg(t,.7,.85):0;if(ch>.02){ctx.save();ctx.globalAlpha=ch;ctx.strokeStyle=K.gold;ctx.lineWidth=5;circ(cx,yb,24+3*Math.sin(performance.now()/200));ctx.stroke();ctx.restore();hit(cx,yb,26,'chiasma');}
+  hit(cx-38,330,22,'recombinant');hit(cx+38,330,22,'recombinant');
+  pill('maternal',cx-58,480,{bg:K.mat,fg:'#fff',size:14});pill('paternal',cx+58,480,{bg:K.pat,fg:'#fff',size:14});
+  label('Sister chromatids',cx-78,250,215,200,1);label('Non-sister chromatids',cx,250,995,170,1);label('Centromere',cx+80,cen,995,290,1);
+  label('Chiasma (crossover point)',cx+24,yb,995,400,ch);label('Recombinant chromatids',cx-38,yb+40,230,330,crossover?seg(t,.75,.95):0);
+  if(!crossover)pill('Crossing over is OFF – all chromatids stay parental',cx,590,{bg:'#ffe3e3',size:15});
+  else pill(m>.99?'New allele combinations:  A b   and   a B':'Watch the inner (non-sister) chromatids…',cx,590,{bg:m>.99?K.gold:'#fff',size:15});
+ }},
+{title:'Metaphase I – independent assortment',
+ html:`<ul><li><b>Bivalents</b> (pairs!) line up at the metaphase plate — not single file as in mitosis.</li><li>Both chromatids of one homologue attach to the <b>same pole</b>; the other homologue faces the opposite pole.</li><li>Which homologue faces which pole is <b>random</b> for every pair → <b>independent assortment</b>.</li><li>Possible combinations = <b>2ⁿ</b>. Our model: 2² = 4. Humans: 2²³ ≈ <b>8.4 million</b>!</li></ul>`,
+ terms:['bivalents at equator','independent assortment','2ⁿ combinations'],cnt:meiCnt({biv:'2'}),
+ predict:{q:'How do the chromosomes line up in Metaphase I?',opts:['Single file, exactly like mitosis','In homologous pairs (bivalents), one homologue on each side of the equator','They do not line up at all'],ok:1,why:'In Metaphase I whole bivalents sit on the equator; each homologue faces one pole.'},
+ extra:()=>`<div class="box"><h4>Independent assortment – flip a pair</h4><div class="row"><button class="c" id="fA">↻ Flip pair A</button><button class="c" id="fB">↻ Flip pair B</button></div><p id="combo" style="margin:8px 0 0;font-size:15px"></p></div>`,
+ bind(){const up=()=>{const e=document.getElementById('combo');if(!e)return;const s=p=>flip[p]?'<span class="chip" style="background:#3A86FF">paternal</span>':'<span class="chip" style="background:#7B2CBF">maternal</span>';e.innerHTML=`Left pole gets: A ${s('A')} + B ${s('B')}<br><span class="hint">Arrangement ${1+(flip.A?1:0)+(flip.B?2:0)} of 4 — each is equally likely.</span>`;};
+  document.getElementById('fA').onclick=()=>{flip.A=!flip.A;up();beep(520);};document.getElementById('fB').onclick=()=>{flip.B=!flip.B;up();beep(620);};up();},
+ draw(t){badge('MEIOSIS I · Metaphase I');const f=seg(t,0,.6),g=seg(t,.2,.7);
+  cells([{x:600,y:330,rx:250,ry:225}]);decor(600,330,250,225);polar(POLE0[0],POLE0[1],1);plate(600,120,600,540,seg(t,.5,.9));
+  CH.forEach(ch=>{const phi=flipVis[ch.pair]*PI;const c=[lerp(BIVC[ch.pair][0],PC[ch.pair][0],f),lerp(BIVC[ch.pair][1],PC[ch.pair][1],f)];const [x,y,a]=bivPlace(ch,c,phi);
+   kf(x<600?POLE0[0]:POLE0[1],[x,y],g);chromo(x,y,a,ch.L,WCH,cts(ch),{spread:.12,key:'bivalent'});});
+  centro(...POLE0[0],1,1);centro(...POLE0[1],1,1);
+  label('Bivalents on the equator',600,PC.A[1]-45,600,62,seg(t,.5,.9));label('Each homologue → one pole',500,PC.B[1],230,590,g);label('Spindle pole',810,330,990,200,1);
+ }},
+{title:'Anaphase I',
+ html:`<ul><li><b>Homologous chromosomes separate</b> and move to opposite poles.</li><li><b>Sister chromatids stay together</b> — the centromeres do not split.</li><li>This is the <b>reduction division</b>: each pole receives only <b>one chromosome of every pair</b> (2n → n).</li></ul>`,
+ terms:['homologues separate','reduction division','centromeres intact'],cnt:meiCnt({biv:['2','0']}),
+ predict:{q:'What separates in Anaphase I?',opts:['Sister chromatids','Homologous chromosomes (each still with 2 chromatids)','Nothing – the cell just divides'],ok:1,why:'Homologues separate; sister chromatids remain joined until Anaphase II. This halves the chromosome number.'},
+ draw(t){badge('MEIOSIS I · Anaphase I');const s=seg(t,.1,.95);const pd=lerp(210,245,s),P=[[600-pd,330],[600+pd,330]];
+  cells([{x:600,y:330,rx:lerp(250,290,s),ry:lerp(225,210,s)}]);polar(P[0],P[1],1);
+  CH.forEach(ch=>{const L=isLeft(ch),y0=PC[ch.pair][1],x=lerp(600+(L?-16:16),600+(L?-175:175),s),y=lerp(y0,lerp(y0,330,.35),s);kf(L?P[0]:P[1],[x,y]);chromo(x,y,angI(ch),ch.L,WCH,cts(ch),{spread:lerp(.12,.45,s)});});
+  centro(...P[0],1,1);centro(...P[1],1,1);
+  label('Homologues separate',600-lerp(16,175,s),lerp(PC.A[1],lerp(PC.A[1],330,.35),s)-30,260,70,seg(t,.3,.6));label('Sister chromatids still joined',600+lerp(16,175,s),lerp(PC.B[1],395,s),960,590,seg(t,.4,.7));
+ }},
+{title:'Telophase I & cytokinesis',
+ html:`<ul><li>Two cells form. Each is <b>haploid (n = 2)</b>: one chromosome of each pair.</li><li>But each chromosome <b>still has two chromatids</b> — and after crossing over they are <b>no longer identical</b>.</li><li>A short <b>interkinesis</b> may follow — <b>no DNA replication</b> happens here!</li></ul>`,
+ terms:['haploid','interkinesis','no replication'],cnt:meiCnt({cells:['1','2'],ploidy:['2n','n'],chr:['4','2'],dna:['4c','2c'],biv:'0'}),
+ predict:{q:'After Meiosis I, each new cell is…',opts:['Diploid (2n), like the parent','Haploid (n), but each chromosome still has 2 chromatids','Haploid (n) with single-chromatid chromosomes'],ok:1,why:'Meiosis I separated homologues, so the cells are haploid – but sister chromatids are still joined.'},
+ draw(t){badge('MEIOSIS I · Telophase I & cytokinesis');const e=seg(t,0,.9),d=lerp(0,270,e);
+  cells([{x:600-d,y:330,rx:lerp(290,180,e),ry:lerp(210,195,e)},{x:600+d,y:330,rx:lerp(290,180,e),ry:lerp(210,195,e)}]);polar([355,330],[845,330],1-seg(t,0,.4));
+  CH.forEach(ch=>{const L=isLeft(ch),sg=L?-1:1,y0=lerp(PC[ch.pair][1],330,.35),cx=600+sg*d;const x=lerp(600+sg*175,cx,e),y=lerp(y0,330+TI_OFF[ch.pair],e);chromo(x,y,angI(ch),ch.L,WCH,cts(ch));});
+  for(const sg of[-1,1]){const cx=600+sg*d;nucleus(cx,330,95,seg(t,.5,.9)*.6,seg(t,.5,.9)*.6);centro(lerp(600+sg*245,cx,e),lerp(330,175,e),1,1-seg(t,0,.5));}
+  pill('n = 2',600-d,560,{bg:K.gold,alpha:seg(t,.7,1)});pill('n = 2',600+d,560,{bg:K.gold,alpha:seg(t,.7,1)});
+  label('Chromosome = 2 chromatids',600-d,330+TI_OFF.A,600,90,seg(t,.75,1));
+ }},
+{title:'Prophase II & Metaphase II',
+ html:`<ul><li>Meiosis II happens in <b>both cells</b> and looks like <b>mitosis</b> in a haploid cell.</li><li>Prophase II: new spindles form (perpendicular to the first).</li><li>Metaphase II: chromosomes line up <b>single file</b> at the equator; sister chromatids attach to <b>opposite poles</b>.</li></ul>`,
+ terms:['meiosis II ≈ mitosis','single file','haploid cells'],cnt:meiCnt({cells:'2',ploidy:'n',chr:'2',dna:'2c',biv:'0'}),
+ draw(t){badge('MEIOSIS II · Prophase II & Metaphase II');const f=seg(t,.3,.9),g=seg(t,.45,.9),p=seg(t,0,.6),ry=lerp(195,210,p);
+  for(const [cx,list] of[[330,leftCell()],[870,rightCell()]]){cells([{x:cx,y:330,rx:180,ry}]);nucleus(cx,330,95,.6*(1-seg(t,0,.35)),.6*(1-seg(t,0,.35)));
+   const tp=[cx+Math.cos(lerp(-90,-90,p)*D2R)*0,lerp(175,160,p)],an=lerp(-80,90,p)*D2R,bp=[cx+Math.cos(an)*lerp(155,170,p)*.9,330+Math.sin(an)*lerp(155,170,p)];tp[0]=cx;
+   polar(tp,bp,p);plate(cx-150,330,cx+150,330,seg(t,.6,.95));
+   list.forEach(ch=>{const a=angTo(angI(ch),angI(ch)-PI/2,f);const x=lerp(cx,cx+MII_OFF[ch.pair][0],f),y=lerp(330+TI_OFF[ch.pair],330,f);const n=[-Math.sin(a),Math.cos(a)];
+    for(const s of[-1,1]){const k=[x+n[0]*s*7,y+n[1]*s*7];kf(k[1]<330?tp:bp,k,g);}chromo(x,y,a,ch.L,WCH,cts(ch));});
+   centro(...tp,1,p);centro(...bp,1,p);}
+  label('Single file at the equator',330+60,330,600,70,seg(t,.7,1));label('New spindle',870,250,600,590,seg(t,.4,.8));
+ }},
+{title:'Anaphase II',
+ html:`<ul><li>Centromeres split: <b>sister chromatids separate</b> and move to opposite poles — like anaphase of mitosis.</li><li>Each cell temporarily has 4 single-chromatid chromosomes.</li><li>Look at the colours: after crossing over, the two "sisters" are <b>not identical</b> any more.</li></ul>`,
+ terms:['sister chromatids separate','centromere splits'],cnt:meiCnt({cells:'2',ploidy:'n',chr:['2','4'],cht:['2','1'],dna:'2c',biv:'0'}),
+ draw(t){badge('MEIOSIS II · Anaphase II');const s=seg(t,.1,.95),b=seg(t,.05,.4);
+  for(const [cx,list] of[[330,leftCell()],[870,rightCell()]]){const ry=lerp(210,220,s);cells([{x:cx,y:330,rx:180,ry}]);const tp=[cx,330-lerp(165,185,s)],bp=[cx,330+lerp(165,185,s)];polar(tp,bp,1);
+   list.forEach(ch=>{const a=angI(ch)-PI/2,n=[-Math.sin(a),Math.cos(a)],d=cts(ch),x0=cx+MII_OFF[ch.pair][0];
+    [0,1].forEach(k=>{const s0=k?1:-1,sy=Math.sign(n[1]*s0),x=lerp(x0,cx+(x0-cx)*.75,s),y=lerp(330+sy*7,330+sy*125,s);kf(sy<0?tp:bp,[x,y]);single(x,y,a,sy<0?-PI/2:PI/2,ch.L,WCH,d[k],b);});});
+   centro(...tp,1,1);centro(...bp,1,1);}
+  label('Sister chromatids separate',330-48,330-lerp(7,125,s),600,70,seg(t,.3,.6));
+ }},
+{title:'Telophase II & cytokinesis',
+ html:`<ul><li>Nuclear envelopes re-form and both cells divide.</li><li>Result: <b>4 haploid cells (n)</b> with <b>single-chromatid chromosomes</b>.</li><li><b>All 4 are genetically different</b> because of <b>crossing over</b> + <b>independent assortment</b> (+ random fertilisation later).</li><li>Males: 4 sperm cells. Females: <b>1 egg + 3 polar bodies</b> (unequal cytoplasm division).</li></ul><p class="hint">🔁 Go back to Prophase I or Metaphase I, change crossing over or flip a pair, then return here — the gametes change!</p>`,
+ terms:['4 haploid gametes','genetic variation','polar bodies'],cnt:meiCnt({cells:['2','4'],ploidy:'n',chr:['4','2'],cht:'1',dna:['2c','1c'],biv:'0'}),
+ draw(t){badge('MEIOSIS II · Telophase II & cytokinesis');const e=seg(t,0,.9),dy=lerp(40,150,e),rx=lerp(180,128,e),ry=lerp(180,122,e),sc=lerp(1,.8,e);let gi=0;
+  for(const [cx,list] of[[330,leftCell()],[870,rightCell()]]){cells([{x:cx,y:330-dy,rx,ry},{x:cx,y:330+dy,rx,ry}]);
+   for(const sg of[-1,1]){nucleus(cx,330+sg*dy,72,seg(t,.5,.9),seg(t,.5,.9));}
+   list.forEach(ch=>{const a=angI(ch)-PI/2,n=[-Math.sin(a),Math.cos(a)],d=cts(ch),x0=cx+MII_OFF[ch.pair][0];
+    [0,1].forEach(k=>{const s0=k?1:-1,sy=Math.sign(n[1]*s0);const xs=cx+(x0-cx)*.75,xe=cx+(ch.pair==='A'?-24:24);single(lerp(xs,xe,e),lerp(330+sy*125,330+sy*dy-6,e),angTo(a,PI/2,e),sy<0?-PI/2:PI/2,ch.L*sc,WCH*sc,d[k],lerp(1,0,e),{key:'gamete'});});});
+   for(const sg of[-1,1]){gi++;pill('Gamete '+gi,cx<600?100:1100,330+sg*dy,{alpha:seg(t,.7,1),size:15});pill('n = 2',cx<600?100:1100,330+sg*dy+34,{alpha:seg(t,.7,1),size:13,bg:K.gold});}}
+  pill(crossover?'4 haploid cells – all genetically different':'4 haploid cells – 2 different types (no crossing over)',600,330,{bg:'#fff',alpha:seg(t,.75,1),size:15});
+ }},
+{title:'When meiosis goes wrong: nondisjunction',
+ html:`<ul><li><b>Nondisjunction</b>: homologues (in anaphase I) or sister chromatids (in anaphase II) <b>fail to separate</b>.</li><li>Gametes get <b>n + 1</b> or <b>n − 1</b> chromosomes → after fertilisation: <b>aneuploidy</b>.</li><li><b>Trisomy 21</b> (Down syndrome, 47 chromosomes); <b>Turner syndrome</b> (45, X); <b>Klinefelter syndrome</b> (47, XXY).</li><li>The risk rises with the <b>age of the mother</b>.</li></ul>`,
+ terms:['nondisjunction','aneuploidy','trisomy 21','monosomy'],cnt:{cells:'—',ploidy:'—',chr:'—',cht:'—',dna:'—',biv:'—'},
+ draw(t){badge('MEIOSIS · Nondisjunction');const A=seg(t,0,.45),B=seg(t,.4,.85),C=seg(t,.8,1);
+  const pM={col:K.mat},pP={col:K.pat};
+  const row=(y,a,nd,title)=>{if(a<=.02)return;text(title,40,y-120,{w:800,size:18,alpha:a});
+   miniCell(150,y,70,[{type:'x',d:[pM,pM],L:84},{type:'x',d:[pP,pP],L:84}],{alpha:a});
+   arrow(230,y,300,y,a,'MI');
+   const top=nd?[{type:'x',d:[pM,pM],L:84},{type:'x',d:[pP,pP],L:84}]:[{type:'x',d:[pM,pM],L:84}],bot=nd?[]:[{type:'x',d:[pP,pP],L:84}];
+   miniCell(370,y-62,52,top,{alpha:a});miniCell(370,y+62,52,bot,{alpha:a});
+   arrow(430,y-62,520,y-62,a,'MII');arrow(430,y+62,520,y+62,a,'MII');
+   const g=[[590,y-100],[690,y-100],[590,y+24+0],[690,y+24]];
+   const gt=nd?[[pM,pP],[pM,pP],[],[]]:[[pM],[pM],[pP],[pP]];const lab=nd?['n+1','n+1','n−1','n−1']:['n','n','n','n'];
+   g.forEach(([gx,gy],i)=>{miniCell(gx,gy+38,38,gt[i].map(d=>({type:'s',d,L:84})),{alpha:a});text(lab[i],gx,gy+90,{align:'center',w:900,size:16,alpha:a,col:nd&&i>1?K.red:nd?'#c2410c':K.out});});
+   if(nd){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.red;ctx.lineWidth=4;circ(370,y-62,60);ctx.stroke();ctx.restore();text('pair did not separate!',370,y-136,{align:'center',w:800,size:14,col:K.red,alpha:a});}};
+  row(190,A,false,'Normal meiosis');row(482,B,true,'Nondisjunction in meiosis I');hit(370,420,60,'nondisjunction');
+  inset(790,330,385,280,'After fertilisation (+ normal gamete n)');let y=390;for(const s of['n + 1  +  n  →  2n + 1  =  trisomy','e.g. trisomy 21 – Down syndrome (47)','n − 1  +  n  →  2n − 1  =  monosomy','e.g. Turner syndrome (45, X)'])y=wrap(s,810,y,350,26,{size:16,w:s.startsWith('e.g')?500:800,alpha:C})+16;
+  inset(790,60,385,240,'Normal gametes');wrap('Each gamete receives exactly one chromosome of every pair → n. In humans n = 23.',810,115,350,26,{size:16,alpha:A});
+ }},
+{title:'Mitosis vs meiosis – summary & check',
+ html:`<ul><li><b>Mitosis</b>: 1 division → 2 identical diploid cells (growth, repair).</li><li><b>Meiosis</b>: 2 divisions → 4 genetically different haploid cells (gametes).</li><li>Key "meiosis-only" events: <b>synapsis</b>, <b>crossing over</b>, <b>bivalents at the equator</b>, <b>separation of homologues</b>.</li></ul>`,
+ terms:['2 vs 4 cells','2n vs n','identical vs different'],cnt:{cells:'—',ploidy:'—',chr:'—',cht:'—',dna:'—',biv:'—'},
+ quiz:[
+  {q:'When does crossing over happen?',opts:['Metaphase II','Prophase I, between non-sister chromatids of homologues','Anaphase I, between sister chromatids','Interphase'],ok:1,why:'Crossing over occurs in prophase I within each bivalent.'},
+  {q:'In which division is the chromosome number halved?',opts:['Meiosis I','Meiosis II','Mitosis','Fertilisation'],ok:0,why:'Homologues separate in anaphase I – the reduction division.'},
+  {q:'How many chromosomes are in a human egg cell?',opts:['46','23','92','22'],ok:1,why:'Gametes are haploid: n = 23.'},
+  {q:'Independent assortment alone can give how many chromosome combinations in human gametes?',opts:['46','23²','2²³ ≈ 8.4 million','4'],ok:2,why:'Each of 23 pairs can face either pole: 2²³ = 8 388 608.'},
+  {q:'Which statement about meiosis is FALSE?',opts:['It forms 4 haploid cells','It includes synapsis','It produces two cells identical to the parent','It takes place in the gonads'],ok:2,why:'That describes mitosis.'},
+  {q:'A gamete with n + 1 chromosomes fertilises a normal egg. The zygote has…',opts:['monosomy','trisomy','a normal chromosome number','triploidy (3n)'],ok:1,why:'n + 1 + n = 2n + 1 → one chromosome three times (trisomy).'}],
+ draw(t){badge('Mitosis vs meiosis');const a=seg(t,0,.4),b=seg(t,.3,.7),c=seg(t,.5,1);
+  text('MITOSIS',30,82,{w:900,size:20,alpha:a,col:'#4a1a7a'});
+  miniCell(100,190,62,CH.map(ch=>({type:'x',d:plain(ch),L:ch.L})),{alpha:a});arrow(170,190,240,190,a);
+  for(const yy of[130,250])miniCell(300,yy,52,CH.map(ch=>({type:'s',d:{col:colOf(ch.hom)},L:ch.L})),{alpha:a});text('2 × 2n · identical',300,318,{w:800,size:15,alpha:a,align:'center'});
+  text('MEIOSIS',30,350,{w:900,size:20,alpha:b,col:'#4a1a7a'});
+  miniCell(100,465,62,CH.map(ch=>({type:'x',d:plain(ch),L:ch.L})),{alpha:b});arrow(170,465,215,465,b);
+  miniCell(262,410,42,[{type:'x',d:[{col:K.mat},{col:K.mat,tip:{col:K.pat,frac:.45}}],L:84},{type:'x',d:plain(CH[3]),L:54}],{alpha:b});miniCell(262,525,42,[{type:'x',d:[{col:K.pat},{col:K.pat,tip:{col:K.mat,frac:.45}}].reverse(),L:84},{type:'x',d:plain(CH[2]),L:54}],{alpha:b});
+  arrow(310,465,345,465,b);
+  const gs=[[{col:K.mat},{col:K.pat}],[{col:K.mat,tip:{col:K.pat,frac:.45}},{col:K.pat}],[{col:K.pat,tip:{col:K.mat,frac:.45}},{col:K.mat}],[{col:K.pat},{col:K.mat}]];
+  gs.forEach((g,i)=>miniCell(385+(i%2)*62,410+(i>1?110:0)+ (i%2?28:0),30,[{type:'s',d:g[0],L:84},{type:'s',d:g[1],L:54}],{alpha:b}));text('4 × n · all different',380,605,{w:800,size:15,alpha:b});
+  // table
+  const X0=560,cw=[190,200,220],rows=[['','Mitosis','Meiosis'],['Divisions','1','2 (meiosis I + II)'],['Daughter cells','2','4'],['Chromosome number','2n → 2n','2n → n'],['Genetically','identical to parent','all different'],['Synapsis & crossing over','no','yes (prophase I)'],['Metaphase alignment','single file','pairs (I), single file (II)'],['Where (humans)','body (somatic) cells','testes & ovaries'],['Role','growth, repair, asexual repr.','gametes, variation']];
+  ctx.save();ctx.globalAlpha=c;rows.forEach((r,i)=>{const y=62+i*62;let x=X0;r.forEach((cell,j)=>{ctx.fillStyle=i===0?K.navy:(j===0?'#f3eefb':'#fff');ctx.strokeStyle=K.out;ctx.lineWidth=1.5;ctx.fillRect(x,y,cw[j],62);ctx.strokeRect(x,y,cw[j],62);x+=cw[j];});});ctx.restore();
+  rows.forEach((r,i)=>{const y=62+i*62;let x=X0;r.forEach((cell,j)=>{const lines=[];ctx.font=`${i===0||j===0?800:500} 15px system-ui`;let ln2='';for(const wd of cell.split(' ')){const tt=ln2?ln2+' '+wd:wd;if(ctx.measureText(tt).width>cw[j]-18&&ln2){lines.push(ln2);ln2=wd;}else ln2=tt;}lines.push(ln2);lines.forEach((l,k)=>text(l,x+10,y+31+(k-(lines.length-1)/2)*19,{size:15,w:i===0||j===0?800:500,col:i===0?(j===0?'#fff':K.gold):K.out,alpha:c}));x+=cw[j];});});
+ }}
+];
+
+const LESS={mito:{name:'Lesson 1 · Mitosis',sc:MITO},meio:{name:'Lesson 2 · Meiosis',sc:MEIO}};
+const GL={
+cell:['Cell membrane & cytoplasm','The phospholipid membrane (orange) encloses the cytoplasm. In cytokinesis the membrane pinches in to divide the cytoplasm between the daughter cells.'],
+nucleus:['Nucleus & nuclear envelope','A double membrane with pores around the DNA. It breaks down in prometaphase so spindle fibres can reach the chromosomes, and re-forms in telophase.'],
+nucleolus:['Nucleolus','Makes ribosomal RNA and ribosome subunits. It disappears in prophase and reappears in telophase.'],
+chromatin:['Chromatin','DNA wound around histone proteins, loosely spread through the nucleus during interphase so genes can be read and copied.'],
+chromosome:['Chromosome','A condensed DNA molecule (+ proteins). After S phase it consists of two identical sister chromatids joined at the centromere.'],
+single:['Chromatid → chromosome','Once sister chromatids separate, each one is counted as an independent chromosome with one DNA molecule.'],
+centromere:['Centromere & kinetochore','The centromere is the constricted region joining sister chromatids. The kinetochore — a protein complex on it — is where spindle microtubules attach.'],
+centrosome:['Centrosome','Microtubule-organising centre; in animal cells it contains two centrioles. It duplicates in interphase, and the two centrosomes become the spindle poles.'],
+spindle:['Spindle fibres','Microtubules made of tubulin. Kinetochore fibres move chromosomes; polar fibres overlap at the equator, push the poles apart and lengthen the cell.'],
+plate:['Metaphase plate','An imaginary plane at the equator of the cell, equally distant from both poles, where chromosomes (mitosis, meiosis II) or bivalents (meiosis I) line up.'],
+bivalent:['Bivalent (tetrad)','A pair of synapsed homologous chromosomes: 2 chromosomes = 4 chromatids. Forms only in prophase I of meiosis.'],
+chiasma:['Chiasma (pl. chiasmata)','The visible point where non-sister chromatids have crossed over and exchanged DNA segments. It also holds homologues together until anaphase I.'],
+recombinant:['Recombinant chromatid','A chromatid that carries a mix of maternal and paternal DNA after crossing over — a new combination of alleles.'],
+allele:['Alleles','Different versions of the same gene at the same locus. A/a and B/b sit at matching positions on homologous chromosomes.'],
+furrow:['Cleavage furrow','In animal cells a contractile ring of actin and myosin filaments tightens just under the membrane and pinches the cell in two.'],
+cellplate:['Cell plate (plants)','Plant cells cannot pinch because of the rigid wall. Golgi vesicles fuse at the equator to build a cell plate, which becomes the new cell wall.'],
+gamete:['Gamete','A haploid sex cell (sperm or egg). In humans n = 23. Each gamete from meiosis carries a unique combination of alleles.'],
+zygote:['Zygote','The diploid cell (2n) formed when sperm and egg fuse at fertilisation. It divides by mitosis to form the embryo.'],
+homolog:['Homologous chromosomes','Same size, same centromere position, same genes in the same order — one from the mother (purple), one from the father (blue). They may carry different alleles.'],
+nondisjunction:['Nondisjunction','Homologues (meiosis I) or sister chromatids (meiosis II) fail to separate. Gametes get n+1 or n−1 chromosomes → aneuploidy after fertilisation.'],
+checkpoint:['Cell-cycle checkpoint','Control points (G1, G2/M, spindle checkpoint) where proteins such as cyclins, CDKs and p53 decide whether the cycle may continue. Failure → uncontrolled division (cancer).'],
+G1:['G1 phase','First gap: the cell grows and makes proteins and organelles. G1 checkpoint: is the cell big enough and is the DNA undamaged?'],
+S:['S phase','Synthesis: DNA replication. Each chromosome is copied into two sister chromatids. DNA content: 2c → 4c.'],
+G2:['G2 phase','Second gap: further growth and synthesis of proteins needed for division (e.g. tubulin). G2 checkpoint: is replication complete and correct?'],
+M:['M phase','Mitosis (prophase, prometaphase, metaphase, anaphase, telophase) + cytokinesis. The shortest part of the cycle.'],
+G0:['G0 phase','A resting, non-dividing state. Mature neurons and muscle cells stay in G0; some cells (e.g. liver cells) can re-enter the cycle.']
+};
+
+/* ================= state & UI ================= */
+let L='mito',I=0,T=0,auto=false,hold=0,speed=1,sound=true;
+const answered={};
+const visited={mito:new Set([0]),meio:new Set([0])};
+const sc=()=>LESS[L].sc[I];
+const gated=()=>{const s=sc();return s.predict&&answered[L+I]===undefined;};
+let AC=null;function beep(f=660,d=.12,type='sine'){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+function renderDots(){const d=document.getElementById('dots');d.innerHTML='';LESS[L].sc.forEach((s,i)=>{const b=document.createElement('button');b.className='dot'+(i===I?' on':visited[L].has(i)?' done':'');b.title=(i+1)+'. '+s.title;b.onclick=()=>go(i);d.appendChild(b);});document.getElementById('stitle').textContent=`${I+1}/${LESS[L].sc.length} · ${sc().title}`;}
+function renderInfo(){const s=sc();let h=`<h2>${s.title}</h2>`;
+ if(s.predict&&answered[L+I]===undefined){h+=`<div class="box"><h4>🤔 Predict first: ${s.predict.q}</h4><div class="opts">${s.predict.opts.map((o,i)=>`<button class="opt" data-p="${i}">${o}</button>`).join('')}</div><div class="row"><button class="c" id="skip" style="font-size:13px">Skip → show me</button></div></div>`;}
+ else{h+=s.html+`<div class="terms">${s.terms.map(x=>`<span class="term">${x}</span>`).join('')}</div>`;
+  if(s.predict){const a=answered[L+I],ok=a===s.predict.ok;h+=`<div class="box"><h4>Your prediction: ${a>=0?s.predict.opts[a]:'(skipped)'}</h4><div class="fb" style="color:${ok?'#2A9D8F':'#c2410c'}">${a<0?'':ok?'✅ Correct! ':'❌ Not quite. '}${s.predict.why}</div></div>`;}
+  if(s.extra)h+=s.extra();
+  if(s.quiz)h+=`<div class="box"><h4>✅ Quick check (${s.quiz.length} questions)</h4>${s.quiz.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q.q}</p><div class="opts">${q.opts.map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" id="fb${qi}"></div></div>`).join('')}<div class="score" id="score"></div></div>`;}
+ const info=document.getElementById('info');info.innerHTML=h;
+ info.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{answered[L+I]=+b.dataset.p;const ok=+b.dataset.p===s.predict.ok;beep(ok?880:220,.2,ok?'sine':'triangle');T=0;renderInfo();});
+ const sk=document.getElementById('skip');if(sk)sk.onclick=()=>{answered[L+I]=-1;T=0;renderInfo();};
+ if(s.quiz){const got={};info.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,oi=+b.dataset.o,q=s.quiz[qi];if(got[qi]!==undefined)return;got[qi]=oi===q.ok;info.querySelectorAll(`[data-q="${qi}"]`).forEach(x=>{if(+x.dataset.o===q.ok)x.classList.add('ok');else if(x===b)x.classList.add('no');});document.getElementById('fb'+qi).innerHTML=(oi===q.ok?'✅ ':'❌ ')+q.why;beep(oi===q.ok?880:220,.2);const n=Object.keys(got).length;if(n===s.quiz.length)document.getElementById('score').textContent=`Score: ${Object.values(got).filter(Boolean).length} / ${n} ${Object.values(got).every(Boolean)?'🎉':''}`;});}
+ if(s.bind&&!(s.predict&&answered[L+I]===undefined))s.bind();}
+const CN=[['cells','Cells'],['ploidy','Ploidy'],['chr','Chromosomes / cell'],['cht','Chromatids / chromosome'],['dna','DNA / cell'],['biv','Bivalents']];
+let lastCnt={};
+function renderCnt(force){const s=sc(),tt=T;const el=document.getElementById('cnts');if(force||!el.children.length){el.innerHTML=CN.map(([k,n])=>`<div class="cnt" id="c_${k}"><b>–</b><span>${n}</span></div>`).join('');lastCnt={};}
+ for(const [k] of CN){let v=s.cnt[k];if(Array.isArray(v))v=tt<.4?v[0]:v[1];if(lastCnt[k]!==v){const box=document.getElementById('c_'+k);box.querySelector('b').textContent=v;if(lastCnt[k]!==undefined){box.classList.remove('fl');void box.offsetWidth;box.classList.add('fl');}lastCnt[k]=v;}}}
+function go(i){const n=LESS[L].sc.length;if(i<0||i>=n)return;I=i;T=0;hold=0;visited[L].add(i);flipVis.A=flip.A?1:0;flipVis.B=flip.B?1:0;hidePop();renderDots();renderInfo();renderCnt(true);beep(560,.08);if(speaking)speak();}
+function setLesson(l){L=l;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.l===l));go(0);}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setLesson(b.dataset.l));
+document.getElementById('prev').onclick=()=>go(I-1);document.getElementById('next').onclick=()=>go(I+1);
+document.getElementById('replay').onclick=()=>{T=0;hold=0;};
+const autoB=document.getElementById('auto');autoB.onclick=()=>{auto=!auto;autoB.classList.toggle('on',auto);autoB.textContent=auto?'⏸ Pause':'⏵ Auto';};
+document.getElementById('speed').onchange=e=>speed=+e.target.value;
+const labB=document.getElementById('lab');labB.onclick=()=>{showLabels=!showLabels;labB.classList.toggle('on',showLabels);};
+const sndB=document.getElementById('snd');sndB.onclick=()=>{sound=!sound;sndB.classList.toggle('on',sound);};
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+let speaking=false;const sayB=document.getElementById('say');
+function speak(){try{speechSynthesis.cancel();const tmp=document.createElement('div');tmp.innerHTML=sc().html;const u=new SpeechSynthesisUtterance(sc().title+'. '+tmp.textContent.replace(/→/g,' to ').replace(/2n/g,'2 n').replace(/≈/g,'about'));u.lang='en-GB';u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+sayB.onclick=()=>{speaking=!speaking;sayB.classList.toggle('on',speaking);if(speaking)speak();else try{speechSynthesis.cancel();}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(I+1);else if(e.key==='ArrowLeft')go(I-1);else if(e.key===' '){e.preventDefault();autoB.click();}});
+/* popups */
+const pop=document.getElementById('pop');function hidePop(){pop.style.display='none';}document.getElementById('popx').onclick=hidePop;
+function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const hs=[...hits].sort((a,b)=>a.r-b.r);return{h:hs.find(h=>Math.hypot(h.x-x,h.y-y)<h.r),cx:e.clientX-r.left,cy:e.clientY-r.top,rw:r.width};}
+cv.addEventListener('click',e=>{const p=pick(e);if(!p.h||!GL[p.h.key]){hidePop();return;}const [tt,b]=GL[p.h.key];document.getElementById('popt').textContent=tt;document.getElementById('popb').textContent=b;pop.style.display='block';pop.style.left=Math.min(p.cx+12,p.rw-310)+'px';pop.style.top=Math.max(6,p.cy-20)+'px';beep(740,.06);});
+cv.addEventListener('mousemove',e=>{const p=pick(e);cv.style.cursor=p.h&&GL[p.h.key]?'pointer':'default';});
+/* loop */
+const DUR=6;let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!gated())T=Math.min(1,T+dt*speed/DUR);
+ for(const p of['A','B']){const tg=flip[p]?1:0;if(flipVis[p]!==tg){flipVis[p]+=Math.sign(tg-flipVis[p])*dt/.8;if(Math.abs(flipVis[p]-tg)<.02)flipVis[p]=tg;}}
+ if(auto){if(gated()){}else if(T>=1){hold+=dt*speed;if(hold>4){if(I<LESS[L].sc.length-1)go(I+1);else autoB.click();}}}
+ hits=[];ctx.clearRect(0,0,W,H);ctx.fillStyle='#FAF8F3';ctx.fillRect(0,0,W,H);
+ try{sc().draw(ease(T)===ease(T)?T:T);}catch(err){console.error(err);}
+ if(gated()){ctx.save();ctx.fillStyle='rgba(250,248,243,.55)';ctx.fillRect(0,0,W,H);ctx.restore();pill('🤔 Make your prediction below, then watch!',600,330,{bg:K.gold,size:20});}
+ renderCnt(false);
+ requestAnimationFrame(frame);}
+setLesson('mito');requestAnimationFrame(frame);
+</script>
+</body>
+</html>

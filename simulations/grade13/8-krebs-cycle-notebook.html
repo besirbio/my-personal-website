@@ -1,0 +1,508 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Krebs Cycle Notebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: the teacher's notebook page is the stage (graph paper, blue ink drawn live); a side panel holds step text, prediction, tally. */
+:root{
+  --desk:#E7E2D8; --paper:#FCFCF9; --grid:#D7DEEA; --ink:#26318E; --ink-soft:#5A63A8;
+  --ui:#FFFFFF; --ui-2:#F4F3EE; --text:#1E2233; --muted:#666B7D; --line:#D9D5CB;
+  --hl-nadh:#B9A4FF; --hl-co2:#C5CBD3; --hl-atp:#9FE3B4; --hl-fadh:#FFD978;
+  --nadh:#6A46D4; --co2:#5F6B78; --atp:#178A4B; --fadh:#A86E00;
+  --carbon:#1E2233; --acetyl:#D2551F; --oxy:#D64541; --elec:#E5A800; --coa:#2C6FB7; --water:#2F8FD0;
+  --on-color:#FFFFFF; --hl-op:.55;
+  --f-hand:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  --f-ui:"Source Sans 3",ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#101219; --paper:#1A1E2A; --grid:#2A3142; --ink:#AFC0FF; --ink-soft:#8592C6;
+  --ui:#171A24; --ui-2:#1F2330; --text:#E6E8F0; --muted:#9AA0B4; --line:#2C3242;
+  --hl-nadh:#6A4FD0; --hl-co2:#55606E; --hl-atp:#1E7A47; --hl-fadh:#9A6E10;
+  --nadh:#A992FF; --co2:#A5AFBA; --atp:#4FD18A; --fadh:#F0B43A;
+  --carbon:#E6E8F0; --acetyl:#FF8A55; --oxy:#FF7066; --elec:#FFD24A; --coa:#5A9BE6; --water:#4BA8E8;
+  --on-color:#101219; --hl-op:.6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#101219; --paper:#1A1E2A; --grid:#2A3142; --ink:#AFC0FF; --ink-soft:#8592C6;
+  --ui:#171A24; --ui-2:#1F2330; --text:#E6E8F0; --muted:#9AA0B4; --line:#2C3242;
+  --hl-nadh:#6A4FD0; --hl-co2:#55606E; --hl-atp:#1E7A47; --hl-fadh:#9A6E10;
+  --nadh:#A992FF; --co2:#A5AFBA; --atp:#4FD18A; --fadh:#F0B43A;
+  --carbon:#E6E8F0; --acetyl:#FF8A55; --oxy:#FF7066; --elec:#FFD24A; --coa:#5A9BE6; --water:#4BA8E8;
+  --on-color:#101219; --hl-op:.6; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--desk);color:var(--text);font-family:var(--f-ui);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:4px}
+h1{font-family:var(--f-hand);font-weight:700;font-size:clamp(2.4rem,7vw,3.4rem);line-height:1;margin:0;color:var(--ink);text-wrap:balance}
+.sub{color:var(--muted);max-width:64ch}
+.main{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.main > *{min-width:0}
+
+.paper{background:var(--paper);border-radius:4px 10px 10px 4px;box-shadow:0 1px 0 var(--line),0 10px 28px -14px rgba(0,0,0,.35);position:relative;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;padding:10px 12px 0}
+.tab{font-family:var(--f-hand);font-size:1.25rem;font-weight:600;border:1.5px solid var(--grid);background:transparent;color:var(--ink-soft);border-radius:8px 8px 0 0;padding:2px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#nb{width:100%;height:auto;display:block}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--ui);border-top:1px solid var(--line);border-radius:0 0 10px 4px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dock .count{font-family:var(--f-hand);font-size:1.3rem;color:var(--ink);margin-right:auto;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{border:1.5px solid var(--line);background:var(--ui-2);color:var(--text);border-radius:10px;padding:8px 14px;font-weight:600}
+.btn.main-btn{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.panel{background:var(--ui);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+@media (min-width:900px){.panel{position:sticky;top:calc(14px + env(safe-area-inset-top,0px))}}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.panel h2{font-family:var(--f-hand);font-size:2rem;font-weight:700;line-height:1.05;margin:0;color:var(--ink);text-wrap:balance}
+.note{margin:0}
+.predict{background:var(--ui-2);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--ink)}
+.predict b{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.answer{font-family:var(--f-hand);font-size:1.45rem;color:var(--ink);line-height:1.2}
+.linkbtn{align-self:flex-start;background:none;border:0;color:var(--ink);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.lbox h3{margin:0;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums}
+.chip{font-size:.82rem;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--on-color)}
+.c-nadh{background:var(--nadh)} .c-co2{background:var(--co2)} .c-atp{background:var(--atp)} .c-fadh{background:var(--fadh)}
+.val{font-family:var(--f-hand);font-size:1.6rem;font-weight:700;color:var(--ink);line-height:1;transition:transform .25s}
+.val.bump{transform:scale(1.35)}
+.glucose{border:2px dashed var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.glucose .answer{font-size:1.6rem}
+.timeline{display:flex;flex-wrap:wrap;gap:5px}
+.tl{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--grid);background:var(--ui-2);color:var(--muted);font-size:.8rem;font-weight:700;display:grid;place-items:center;padding:0}
+.tl.done{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tl.next{border-color:var(--ink);color:var(--ink)}
+.small{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Krebs Cycle Notebook</h1>
+  <p class="sub">Your notebook page, brought to life: glycolysis, the link reaction and the Krebs cycle drawn step by step, with the carbons moving along each arrow.</p>
+</header>
+
+<div class="main">
+  <div class="paper">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab1" aria-selected="true">Page 1 · Link reaction</button>
+      <button class="tab" role="tab" id="tab2" aria-selected="false">Page 2 · Krebs cycle</button>
+    </div>
+    <svg id="nb" viewBox="0 0 600 590" role="img" aria-label="Notebook diagram of the link reaction and Krebs cycle"></svg>
+    <div class="dock">
+      <span class="count" id="count">Step 0 / 14</span>
+      <button class="btn" id="back" aria-label="Previous step">◀ Back</button>
+      <button class="btn main-btn" id="next">Next ▶</button>
+      <button class="btn" id="auto">Auto-play</button>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <span class="eyebrow" id="eye">Before we start</span>
+    <h2 id="title">Glucose is waiting</h2>
+    <p class="note" id="note">Press <b>Next</b> to draw each step of the notebook page. Each new arrow is inked live, and a bubble of carbon atoms travels along it.</p>
+    <div class="predict" id="predict">
+      <b>Ask the class first</b>
+      <span id="q"></span>
+      <button class="linkbtn" id="showA">Show answer</button>
+      <span class="answer" id="a" hidden></span>
+    </div>
+    <div class="ledger">
+      <div class="lbox"><h3>Link reaction (2 pyruvate)</h3>
+        <div class="row"><span class="chip c-nadh">NADH</span><span class="val" id="L-NADH">0</span></div>
+        <div class="row"><span class="chip c-co2">CO₂</span><span class="val" id="L-CO2">0</span></div>
+      </div>
+      <div class="lbox"><h3>Krebs cycle (one turn)</h3>
+        <div class="row"><span class="chip c-nadh">NADH</span><span class="val" id="K-NADH">0</span></div>
+        <div class="row"><span class="chip c-co2">CO₂</span><span class="val" id="K-CO2">0</span></div>
+        <div class="row"><span class="chip c-atp">ATP</span><span class="val" id="K-ATP">0</span></div>
+        <div class="row"><span class="chip c-fadh">FADH₂</span><span class="val" id="K-FADH2">0</span></div>
+      </div>
+    </div>
+    <div class="glucose" id="perGlu" hidden>
+      <b>Per glucose (cycle turns twice)</b>
+      <span class="small">Link reaction: 2 NADH, 2 CO₂ · Krebs × 2: 6 NADH, 4 CO₂, 2 ATP, 2 FADH₂</span>
+      <span class="answer">8 NADH · 6 CO₂ · 2 ATP · 2 FADH₂</span>
+    </div>
+    <div class="legend"><span><i style="background:var(--carbon)"></i>carbon</span><span><i style="background:var(--acetyl)"></i>carbon from acetyl-CoA</span><span><i style="background:var(--oxy)"></i>oxygen</span><span><i style="background:var(--elec)"></i>electrons</span><span>① ② ③ numbered circles = carbon atoms in each molecule symbol</span></div>
+    <div>
+      <span class="eyebrow">Jump to a step</span>
+      <div class="timeline" id="tl" style="margin-top:6px"></div>
+    </div>
+    <div class="row" style="gap:8px;justify-content:flex-start">
+      <button class="btn" id="replay">↻ Replay step</button>
+      <button class="btn" id="speed">Speed: Normal</button>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,a={},p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+let SPEED=1, uid=0;
+const D=ms=>reduce?0:ms*SPEED;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const wait=ms=>new Promise(r=>setTimeout(r,D(ms)));
+function tween(ms,fn,lin=false){return new Promise(res=>{const d=D(ms);if(d<=5){fn(1);return res();}const t0=performance.now();
+  function f(n){const t=Math.max(0,Math.min(1,(n-t0)/d));fn(lin?t:ease(t));t<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+let actx=null;function tone(f,d=.12){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+
+/* ---------- svg scaffold ---------- */
+const S=$('#nb');
+const defs=mk('defs',{},S);
+const pat=mk('pattern',{id:'grid',width:20,height:20,patternUnits:'userSpaceOnUse'},defs);
+mk('path',{d:'M20 0 L0 0 0 20',fill:'none',stroke:'var(--grid)','stroke-width':1},pat);
+const flt=mk('filter',{id:'rough',x:'-5%',y:'-5%',width:'110%',height:'110%'},defs);
+mk('feTurbulence',{type:'fractalNoise',baseFrequency:'0.035',numOctaves:2,seed:4,result:'n'},flt);
+mk('feDisplacementMap',{in:'SourceGraphic',in2:'n',scale:2.2},flt);
+mk('rect',{x:-50,y:-50,width:700,height:900,fill:'var(--paper)'},S);
+mk('rect',{x:-50,y:-50,width:700,height:900,fill:'url(#grid)'},S);
+const H={1:590,2:720};
+const pages={};
+[1,2].forEach(p=>{const g=mk('g',{},S);pages[p]={g,hl:mk('g',{},g),ink:mk('g',{filter:reduce?'':'url(#rough)'},g),mol:mk('g',{},g),fx:mk('g',{},g)};});
+let curPage=1;
+function showPage(p){curPage=p;S.setAttribute('viewBox',`0 0 600 ${H[p]}`);
+  [1,2].forEach(k=>pages[k].g.style.visibility=k===p?'visible':'hidden');
+  $('#tab1').setAttribute('aria-selected',p===1);$('#tab2').setAttribute('aria-selected',p===2);}
+$('#tab1').onclick=()=>showPage(1);$('#tab2').onclick=()=>showPage(2);
+
+/* ---------- ink primitives ---------- */
+const ids={};
+const HLC={nadh:'var(--hl-nadh)',co2:'var(--hl-co2)',atp:'var(--hl-atp)',fadh:'var(--hl-fadh)'};
+function boxPath(x,y,w,h,r=0){
+  if(r) return `M${x+r} ${y} L${x+w-r} ${y+1} Q${x+w} ${y} ${x+w} ${y+r} L${x+w+1} ${y+h-r} Q${x+w} ${y+h} ${x+w-r} ${y+h} L${x+r} ${y+h-1} Q${x} ${y+h} ${x} ${y+h-r} L${x-1} ${y+r} Q${x} ${y} ${x+r+3} ${y-1}`;
+  return `M${x-3} ${y+1} L${x+w+2} ${y-1} L${x+w} ${y+h+2} L${x+1} ${y+h} L${x} ${y-3}`;
+}
+async function drawPath(el,anim){
+  const len=el.getTotalLength();
+  if(!anim) return;
+  el.style.strokeDasharray=len;el.style.strokeDashoffset=len;
+  await tween(Math.max(260,len*3.2),u=>el.style.strokeDashoffset=len*(1-u),true);
+  el.style.strokeDasharray='';el.style.strokeDashoffset='';
+}
+function arrowHead(path,parent){
+  const L=path.getTotalLength(),p1=path.getPointAtLength(L),p0=path.getPointAtLength(Math.max(0,L-8));
+  const a=Math.atan2(p1.y-p0.y,p1.x-p0.x),s=10;
+  const l=[p1.x-s*Math.cos(a-0.45),p1.y-s*Math.sin(a-0.45)],r=[p1.x-s*Math.cos(a+0.45),p1.y-s*Math.sin(a+0.45)];
+  return mk('path',{d:`M${l[0]} ${l[1]} L${p1.x} ${p1.y} L${r[0]} ${r[1]}`,fill:'none',stroke:'var(--ink)','stroke-width':2.3,'stroke-linecap':'round','stroke-linejoin':'round'},parent);
+}
+const ledger={L:{NADH:0,CO2:0},K:{NADH:0,CO2:0,ATP:0,FADH2:0}};
+function renderLedger(bumpKey){
+  for(const s in ledger)for(const k in ledger[s]){const e=$(`#${s}-${k}`);e.textContent=ledger[s][k];if(bumpKey===`${s}-${k}`){e.classList.add('bump');setTimeout(()=>e.classList.remove('bump'),260);}}
+}
+async function drawItem(it,anim,page){
+  const L=pages[page];
+  if(it.t==='do'){ if(anim) await it.f(L); return; }
+  if(it.t==='mol'){ await drawMol(it,anim,L); return; }
+  if(it.t==='text'){
+    const t=mk('text',{x:it.x,y:it.y,'font-family':'var(--f-hand)','font-size':it.z||26,'font-weight':it.w||600,fill:'var(--ink)','text-anchor':it.mid?'middle':'start'},L.ink);
+    t.textContent=it.s; if(it.id) ids[it.id]=t;
+    if(anim){const bb=t.getBBox();const cid='c'+(++uid);const cp=mk('clipPath',{id:cid},defs);
+      const r=mk('rect',{x:bb.x-3,y:bb.y-6,width:0,height:bb.height+12},cp);t.setAttribute('clip-path',`url(#${cid})`);
+      await tween(Math.max(220,it.s.length*50),u=>r.setAttribute('width',(bb.width+6)*u),true);t.removeAttribute('clip-path');cp.remove();}
+    return;
+  }
+  if(it.t==='path'||it.t==='box'||it.t==='oval'){
+    const d=it.t==='path'?it.d:boxPath(it.x,it.y,it.w,it.h,it.t==='oval'?22:0);
+    const p=mk('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':it.t==='path'?2.3:2.1,'stroke-linecap':'round','stroke-linejoin':'round'},L.ink);
+    if(it.id) ids[it.id]=p;
+    await drawPath(p,anim);
+    if(it.arrow) arrowHead(p,L.ink);
+    return;
+  }
+  if(it.t==='hl'){
+    const r=mk('rect',{x:it.x,y:it.y,width:anim?0:it.w,height:it.h,rx:4,fill:HLC[it.c],transform:`rotate(-1.2 ${it.x} ${it.y})`},L.hl);
+    r.style.opacity='var(--hl-op)';
+    if(anim) await tween(380,u=>r.setAttribute('width',it.w*u));
+    if(it.gain){const [s,k,n]=it.gain;ledger[s][k]+=n;renderLedger(`${s}-${k}`);if(anim)tone({NADH:740,CO2:330,ATP:990,FADH2:620}[k]);}
+  }
+}
+
+
+/* ---------- molecule symbols: circled numbers are carbon atoms ---------- */
+async function drawMol(o,anim,L){
+  const k=o.k||1.38;const g=mk('g',{transform:`translate(${o.x} ${o.y}) scale(${k}) translate(${-o.x} ${-o.y})`},L.mol);const A=[],B=[];
+  if(o.ring){const r=15;for(let k=0;k<6;k++){const a=(-90+60*k)*Math.PI/180;A.push({x:o.x+r*Math.cos(a),y:o.y+r*Math.sin(a),l:k===0?'O':null});}
+    for(let k=0;k<6;k++)B.push([k,(k+1)%6,1]);A.push({x:A[5].x-15,y:A[5].y-13});B.push([5,6,1]);}
+  else{for(let i=0;i<o.n;i++)A.push({x:o.x+i*16,y:o.y+(i%2?-7:0)});
+    for(let i=0;i<o.n-1;i++)B.push([i,i+1,(o.dbl||[]).includes(i)?2:1]);}
+  if(o.br!==undefined){const q=A[o.br];A.push({x:q.x,y:q.y+(o.brUp?-18:18)});B.push([o.br,A.length-1,1]);}
+  const subs=(o.subs||[]).map(sb=>{const q=A[sb.on];return {from:q,x:q.x,y:q.y+sb.dir*18,t:sb.t,d:sb.d||1};});
+  const line=(x1,y1,x2,y2,sh1,sh2,col)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
+    return mk('path',{d:`M${x1+ux*sh1} ${y1+uy*sh1} L${x2-ux*sh2} ${y2-uy*sh2}`,stroke:col||'var(--ink)','stroke-width':1.7,'stroke-linecap':'round',fill:'none'},g);};
+  const bond=(a,b,order,sh1,sh2)=>{const out=[];if(order===2){const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l*2.3,ny=dx/l*2.3;
+      out.push(line(a.x+nx,a.y+ny,b.x+nx,b.y+ny,sh1,sh2),line(a.x-nx,a.y-ny,b.x-nx,b.y-ny,sh1,sh2));}else out.push(line(a.x,a.y,b.x,b.y,sh1,sh2));return out;};
+  const paths=[];
+  B.forEach(([i,j,ord])=>paths.push(...bond(A[i],A[j],ord,A[i].l?6:7.5,A[j].l?6:7.5)));
+  subs.forEach(sb=>paths.push(...bond(sb.from,{x:sb.x,y:sb.y},sb.d,7.5,7)));
+  let coaEnd=null;
+  if(o.coa){const q=A[o.n-1];coaEnd={x:q.x+17,y:q.y};paths.push(line(q.x,q.y,coaEnd.x,coaEnd.y,7.5,0));}
+  if(anim)await Promise.all(paths.map(pp=>{const len=pp.getTotalLength();pp.style.strokeDasharray=len;pp.style.strokeDashoffset=len;
+    return tween(320,u=>pp.style.strokeDashoffset=len*(1-u),true);}));
+  const lbl=(x,y,t,sz=13,anchor='middle',col='var(--ink)')=>{const e=mk('text',{x,y,'text-anchor':anchor,'font-family':'var(--f-hand)','font-size':sz,'font-weight':700,fill:col},g);e.textContent=t;return e;};
+  const nodes=[];let cn=0;
+  A.forEach((a,i)=>{
+    if(a.l){nodes.push(lbl(a.x,a.y+4.5,a.l,14));return;}
+    cn++;const col=(o.ac||[]).includes(i)?'var(--acetyl)':'var(--ink)';
+    const c=mk('g',{},g);mk('circle',{cx:a.x,cy:a.y,r:7.2,fill:'var(--paper)',stroke:col,'stroke-width':1.7},c);
+    const t=mk('text',{x:a.x,y:a.y+4,'text-anchor':'middle','font-family':'var(--f-hand)','font-size':12.5,'font-weight':700,fill:col},c);t.textContent=cn;
+    nodes.push(c);});
+  subs.forEach(sb=>nodes.push(lbl(sb.x+(sb.t==='OH'?3:0),sb.y+4.5,sb.t,13.5)));
+  if(coaEnd)nodes.push(lbl(coaEnd.x+1,coaEnd.y+4.5,'S‑CoA',13.5,'start','var(--coa)'));
+  if(anim){nodes.forEach(n=>n.setAttribute('opacity',0));for(const n of nodes){await tween(90,u=>n.setAttribute('opacity',u));}}
+}
+
+/* ---------- movers ---------- */
+function token(L,dots){
+  const g=mk('g',{},L.fx);
+  mk('circle',{r:20,fill:'var(--paper)',stroke:'var(--ink)','stroke-width':2.4},g);
+  const dg=mk('g',{},g);
+  g.setDots=(arr,rot=0)=>{g.dots=arr;dg.innerHTML='';const n=arr.length;
+    arr.forEach((ty,i)=>{let x=0,y=0;if(n>1){const r=n<=3?8:n<=4?9:11.5;const a=-Math.PI/2+i*2*Math.PI/n+rot;x=r*Math.cos(a);y=r*Math.sin(a);}
+      mk('circle',{cx:x,cy:y,r:4.6,fill:ty==='a'?'var(--acetyl)':'var(--carbon)'},dg);});};
+  g.setDots(dots);
+  g.at=(x,y,s=1)=>{g.pos=[x,y];g.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);};
+  return g;
+}
+function pt(id,u){const p=ids[id],L=p.getTotalLength(),q=p.getPointAtLength(L*u);return [q.x,q.y];}
+async function along(g,id,u0=0,u1=1,ms=1100,rot=false){await tween(ms,u=>{const [x,y]=pt(id,lerp(u0,u1,u));g.at(x,y);if(rot)g.setDots(g.dots,u*Math.PI);});}
+async function fade(g,ms=300){await tween(ms,u=>g.setAttribute('opacity',1-u));g.remove();}
+async function pop(g){const [x,y]=g.pos;await tween(360,u=>g.at(x,y,1+Math.sin(u*Math.PI)*.28));}
+async function co2Fly(L,from,branch){
+  const g=mk('g',{},L.fx);
+  const o1=mk('circle',{cx:-10,cy:0,r:0,fill:'var(--oxy)'},g),o2=mk('circle',{cx:10,cy:0,r:0,fill:'var(--oxy)'},g);
+  mk('circle',{r:5.5,fill:'var(--carbon)'},g);
+  const s=pt(branch,0);
+  await tween(450,u=>g.setAttribute('transform',`translate(${lerp(from[0],s[0],u)} ${lerp(from[1],s[1],u)})`));
+  await tween(900,u=>{const [x,y]=pt(branch,u);g.setAttribute('transform',`translate(${x} ${y})`);o1.setAttribute('r',5.5*Math.min(1,u*1.6));o2.setAttribute('r',5.5*Math.min(1,u*1.6));});
+  await wait(250);
+  await tween(400,u=>g.setAttribute('opacity',1-u));g.remove();
+}
+async function electrons(L,from,branch){
+  const es=[0,1].map(()=>mk('circle',{r:4,fill:'var(--elec)',stroke:'var(--paper)','stroke-width':1},L.fx));
+  const s=pt(branch,0);
+  await tween(450,u=>es.forEach((e,k)=>{e.setAttribute('cx',lerp(from[0],s[0],u)+(k?5:-5));e.setAttribute('cy',lerp(from[1],s[1],u));}));
+  await tween(900,u=>es.forEach((e,k)=>{const [x,y]=pt(branch,Math.max(0,u-k*.12)/(1-k*.12));e.setAttribute('cx',x);e.setAttribute('cy',y);}));
+  es.forEach(e=>e.remove());
+}
+function pillG(L,text,color){
+  const g=mk('g',{},L.fx);const w=text.length*8+18;
+  mk('rect',{x:-w/2,y:-12,width:w,height:24,rx:8,fill:color},g);
+  const t=mk('text',{x:0,y:4.5,'text-anchor':'middle','font-family':'var(--f-ui)','font-size':12,'font-weight':700,fill:'var(--on-color)'},g);t.textContent=text;
+  g.at=(x,y)=>g.setAttribute('transform',`translate(${x} ${y})`);return g;
+}
+async function pillAlong(g,id,ms=1000){await tween(ms,u=>{const [x,y]=pt(id,u);g.at(x,y);});}
+async function flashBox(id){const p=ids[id];await tween(700,u=>p.setAttribute('stroke-width',2.1+Math.sin(u*Math.PI)*3));}
+
+/* ---------- steps ---------- */
+let tk=null;
+const T=(x,y,s,z,o={})=>Object.assign({t:'text',x,y,s,z},o);
+const P=(id,d,arrow=true)=>({t:'path',id,d,arrow});
+const DO=f=>({t:'do',f});
+const STEPS=[
+ {page:1,eye:'Glycolysis',title:'Glucose splits into two pyruvates',
+  q:'Glucose has 6 carbons. Glycolysis splits it in two. How many carbons does each pyruvate have?',
+  a:'3 carbons each: 6C → 3C + 3C',
+  note:'In the cytoplasm, glycolysis splits one glucose (6C) into two pyruvate molecules (3C each). Watch the six carbons divide into two groups of three.',
+  items:[T(50,100,'Glucose',36,{w:700}),{t:'mol',ring:1,x:104,y:156},
+   P('gly1','M170 90 C 222 80, 272 58, 335 48'),P('gly2','M170 96 C 222 106, 272 125, 335 132'),
+   DO(async L=>{const a=token(L,['c','c','c','c','c','c']);a.at(...pt('gly1',0));await pop(a);
+     const b=token(L,['c','c','c']);a.setDots(['c','c','c']);b.at(...pt('gly2',0));
+     await Promise.all([along(a,'gly1',0,1,1300),along(b,'gly2',0,1,1300)]);await Promise.all([fade(a),fade(b)]);}),
+   T(212,148,'Glycolysis',24),
+   T(345,56,'Pyruvate',32),T(478,56,'3C',28),{t:'mol',n:3,x:522,y:54,subs:[{on:1,dir:-1,t:'O',d:2}]},T(345,140,'Pyruvate',32),T(478,140,'3C',28),{t:'mol',n:3,x:522,y:138,subs:[{on:1,dir:-1,t:'O',d:2}]}]},
+ {page:1,eye:'Link reaction · 1',title:'Pyruvate enters the mitochondrial matrix',
+  q:'Where does pyruvate go next?',a:'Into the mitochondrial matrix',
+  note:'Pyruvate is carried from the cytoplasm into the matrix of the mitochondrion. This is where the link reaction and the Krebs cycle happen.',
+  items:[T(40,212,'Pyruvate',32),{t:'mol',n:3,x:62,y:238,subs:[{on:1,dir:1,t:'O',d:2}]},P('into','M152 204 L 348 204'),
+   DO(async L=>{const a=token(L,['c','c','c']);a.at(...pt('into',0));await along(a,'into',0,1,1400);await fade(a);}),
+   T(356,212,'mitochondrial matrix',27)]},
+ {page:1,eye:'Link reaction · 2',title:'Decarboxylation: CO₂ is removed',
+  q:'Pyruvate (3C) loses one carbon as CO₂. How many carbons are left? How many CO₂ for two pyruvates?',
+  a:'2 carbons left · 2 CO₂ per glucose',
+  note:'One carbon is cut off and leaves as carbon dioxide. Removing CO₂ is called decarboxylation. Two pyruvates per glucose means CO₂ × 2.',
+  items:[T(40,300,'Pyruvate',32),{t:'mol',n:3,x:62,y:326,subs:[{on:1,dir:1,t:'O',d:2}]},P('link','M152 292 L 452 292'),P('dec','M236 294 C 240 314, 246 324, 250 336'),
+   DO(async L=>{tk=token(L,['c','c','c']);tk.at(...pt('link',0));await along(tk,'link',0,.28,900);
+     const from=[...tk.pos];tk.setDots(['c','c']);await co2Fly(L,from,'dec');}),
+   {t:'hl',c:'co2',x:230,y:346,w:56,h:28,gain:['L','CO2',2]},T(234,368,'CO₂',28),T(292,364,'×2',22),
+   T(192,400,'decarboxylation',24),
+   DO(async()=>{if(tk){await fade(tk);tk=null;}})]},
+ {page:1,eye:'Link reaction · 3',title:'Oxidation: NAD⁺ becomes NADH',
+  q:'Electrons and hydrogen are removed from the 2C group. NAD⁺ accepts them. What does it become?',
+  a:'NADH (× 2 per glucose)',
+  note:'The two-carbon group is oxidised. NAD⁺ picks up 2 electrons and H⁺ and becomes NADH. NADH will carry these electrons to the electron transport chain.',
+  items:[T(248,248,'NAD⁺',26),P('nad','M270 256 C 288 282, 345 282, 372 252'),T(300,322,'oxidation',24),
+   DO(async L=>{tk=token(L,['c','c']);tk.at(...pt('link',.28));await along(tk,'link',.28,.5,700);await electrons(L,tk.pos,'nad');}),
+   {t:'hl',c:'nadh',x:378,y:228,w:70,h:30,gain:['L','NADH',2]},T(382,250,'NADH',28),T(458,248,'×2',22),
+   DO(async()=>{if(tk){await fade(tk);tk=null;}})]},
+ {page:1,eye:'Link reaction · 4',title:'Coenzyme A joins: acetyl-CoA',
+  q:'What joins the 2-carbon acetyl group to make acetyl-CoA?',a:'Coenzyme A',
+  note:'Coenzyme A attaches to the acetyl group, forming acetyl-CoA (2C). Two pyruvates give two acetyl-CoA. Acetyl-CoA is ready to enter the Krebs cycle.',
+  items:[T(362,404,'Coenzyme A',26),P('coa','M420 380 C 420 346, 430 318, 446 298'),
+   DO(async L=>{tk=token(L,['c','c']);tk.at(...pt('link',.5));const c=pillG(L,'CoA','var(--coa)');c.at(...pt('coa',0));
+     await Promise.all([along(tk,'link',.5,.86,1000),pillAlong(c,'coa',1000)]);c.remove();
+     tk.setDots(['a','a']);await pop(tk);await along(tk,'link',.86,1,400);}),
+   {t:'box',id:'acBox',x:456,y:256,w:114,h:128},T(513,282,'Acetyl',28,{mid:1}),T(513,306,'CoA',28,{mid:1}),T(513,330,'2C',26,{mid:1}),{t:'mol',n:2,x:468,y:362,ac:[0,1],subs:[{on:1,dir:1,t:'O',d:2}],coa:1},T(575,300,'×2',22),
+   DO(async()=>{if(tk){await fade(tk);tk=null;}}),
+   P('brace','M30 352 C 26 466, 120 462, 300 468 C 480 462, 566 468, 556 400',false),P('tick','M300 468 L 300 484',false),
+   T(300,514,'Link reaction ×2',30,{mid:1,w:700}),
+   T(40,566,'Acetyl CoA is ready to enter the Krebs cycle…',27)]},
+ {page:2,eye:'Krebs cycle · 1',title:'Acetyl-CoA + oxaloacetate → citrate',
+  q:'Acetyl-CoA brings 2 carbons and oxaloacetate has 4. How many carbons does citrate have?',a:'6 carbons (2C + 4C). CoA is released.',
+  note:'The 2C acetyl group joins 4C oxaloacetate to make 6C citrate. Coenzyme A is released and can be reused. The orange dots are the carbons from acetyl-CoA.',
+  items:[T(30,42,'The Krebs cycle · mitochondrial matrix',26,{w:700}),
+   {t:'box',id:'oaa',x:230,y:150,w:140,h:58},T(300,176,'Oxaloacetate',28,{mid:1}),T(300,200,'4C',24,{mid:1}),{t:'mol',n:4,x:286,y:238,subs:[{on:1,dir:1,t:'O',d:2}]},
+   T(392,94,'Acetyl-CoA',26),T(430,118,'2C',22),{t:'mol',n:2,x:476,y:120,ac:[0,1],subs:[{on:1,dir:1,t:'O',d:2}],coa:1},P('acin','M414 124 C 402 136, 390 144, 376 152'),
+   DO(async L=>{const o=token(L,['c','c','c','c']);o.at(300,179);await pop(o);
+     const a=token(L,['a','a']);a.at(...pt('acin',0));await along(a,'acin',0,1,900);
+     await tween(500,u=>a.at(lerp(pt('acin',1)[0],372,u),lerp(pt('acin',1)[1],190,u)));
+     await tween(500,u=>o.at(lerp(300,372,u),lerp(179,190,u)));a.remove();
+     o.setDots(['c','c','c','c','a','a']);tk=o;await pop(o);}),
+   P('oac','M372 190 C 420 200, 450 215, 458 236'),P('coaout','M406 196 C 440 180, 470 170, 505 166'),
+   DO(async L=>{const c=pillG(L,'CoA','var(--coa)');c.at(...pt('coaout',0));await Promise.all([pillAlong(c,'coaout',900),along(tk,'oac',0,1,1100)]);c.remove();}),
+   T(510,172,'CoA',24),
+   {t:'oval',id:'cit',x:400,y:240,w:120,h:54},T(460,263,'Citrate',28,{mid:1}),T(460,286,'6C',24,{mid:1}),{t:'mol',n:5,x:304,y:292,br:2,brUp:1,ac:[0,1],subs:[{on:2,dir:1,t:'OH'}]},
+   DO(async()=>{if(tk){await fade(tk);tk=null;}})]},
+ {page:2,eye:'Krebs cycle · 2',title:'Citrate → isocitrate',
+  q:'Citrate is rearranged into isocitrate. Is any carbon lost?',a:'No. Still 6C, just a new shape (isomerization).',
+  note:'Citrate is rearranged into isocitrate. The atoms change position but no carbon is lost. This is an isomerization reaction.',
+  items:[P('c2i','M460 298 L 460 330'),
+   DO(async L=>{tk=token(L,['c','c','c','c','a','a']);tk.at(...pt('c2i',0));await along(tk,'c2i',0,1,1300,true);await fade(tk);tk=null;}),
+   {t:'oval',x:392,y:334,w:136,h:54},T(460,357,'Isocitrate',28,{mid:1}),T(460,380,'6C',24,{mid:1}),{t:'mol',n:5,x:290,y:368,br:2,brUp:1,ac:[0,1],subs:[{on:3,dir:1,t:'OH'}]}]},
+ {page:2,eye:'Krebs cycle · 3',title:'First CO₂ and first NADH',
+  q:'Isocitrate (6C) loses one carbon. What is the new molecule, and what is released?',a:'α-Ketoglutarate (5C) + CO₂ + NADH',
+  note:'One carbon leaves as CO₂ and NAD⁺ picks up electrons to become NADH. 6C becomes 5C. Notice the CO₂ does not come from the orange acetyl carbons.',
+  items:[P('i2k','M460 390 L 460 446'),P('b1','M462 402 C 478 404, 492 404, 506 402'),T(380,422,'NAD⁺',24),P('b2','M424 414 C 448 420, 472 430, 506 432'),
+   DO(async L=>{tk=token(L,['c','c','c','c','a','a']);tk.at(...pt('i2k',0));await along(tk,'i2k',0,.35,700);
+     const f=[...tk.pos];tk.setDots(['c','c','c','a','a']);await co2Fly(L,f,'b1');}),
+   {t:'hl',c:'co2',x:508,y:386,w:50,h:26,gain:['K','CO2',1]},T(512,406,'CO₂',26),
+   DO(async L=>{await electrons(L,tk.pos,'b2');}),
+   {t:'hl',c:'nadh',x:508,y:420,w:68,h:26,gain:['K','NADH',1]},T(512,440,'NADH',26),
+   DO(async()=>{await along(tk,'i2k',.35,1,600);await fade(tk);tk=null;}),
+   {t:'box',x:372,y:450,w:176,h:54},T(460,473,'α-Ketoglutarate',26,{mid:1}),T(460,496,'5C',24,{mid:1}),{t:'mol',n:5,x:268,y:486,ac:[0,1],subs:[{on:3,dir:-1,t:'O',d:2}]}]},
+ {page:2,eye:'Krebs cycle · 4',title:'Second CO₂ and second NADH',
+  q:'α-Ketoglutarate (5C) loses another carbon. What forms, and what is released?',a:'Succinyl-CoA (4C) + CO₂ + NADH',
+  note:'Another carbon leaves as CO₂ and another NADH is made. Carbon balance: 6C → 5C → 4C. Two CO₂ are released per turn.',
+  items:[P('k2s','M440 506 C 420 538, 392 560, 368 578'),P('b3','M430 520 C 455 524, 480 526, 506 526'),
+   T(316,524,'NAD⁺',24),P('b4','M362 518 C 400 532, 445 552, 506 558'),
+   DO(async L=>{tk=token(L,['c','c','c','a','a']);tk.at(...pt('k2s',0));await along(tk,'k2s',0,.25,600);
+     const f=[...tk.pos];tk.setDots(['c','c','a','a']);await co2Fly(L,f,'b3');}),
+   {t:'hl',c:'co2',x:508,y:512,w:50,h:26,gain:['K','CO2',1]},T(512,532,'CO₂',26),
+   DO(async L=>{await electrons(L,tk.pos,'b4');}),
+   {t:'hl',c:'nadh',x:508,y:546,w:68,h:26,gain:['K','NADH',1]},T(512,566,'NADH',26),
+   DO(async()=>{await along(tk,'k2s',.25,1,700);await fade(tk);tk=null;}),
+   {t:'box',x:256,y:580,w:110,h:84},T(311,605,'Succinyl',26,{mid:1}),T(311,629,'CoA',26,{mid:1}),T(311,653,'4C',24,{mid:1}),{t:'mol',n:4,x:234,y:688,ac:[0,1],subs:[{on:3,dir:1,t:'O',d:2}],coa:1}]},
+ {page:2,eye:'Krebs cycle · 5',title:'ATP is made directly',
+  q:'Succinyl-CoA becomes succinate. Which energy molecule is made directly in this step?',a:'ATP (or GTP), from ADP + Pᵢ',
+  note:'Energy released here joins ADP and phosphate to make one ATP directly. This is substrate-level phosphorylation. In some cells GTP is made instead.',
+  items:[P('s2s','M256 614 C 215 602, 192 586, 174 568'),T(212,632,'ADP',24),P('b5','M206 600 C 204 622, 196 640, 182 654'),
+   DO(async L=>{tk=token(L,['c','c','a','a']);tk.at(...pt('s2s',0));await along(tk,'s2s',0,.4,700);
+     const sp=mk('path',{d:'M0 -9 L4 -2 L10 0 L4 2 L0 9 L-4 2 L-10 0 L-4 -2 Z',fill:'var(--elec)'},L.fx);
+     await tween(900,u=>{const [x,y]=pt('b5',u);sp.setAttribute('transform',`translate(${x} ${y}) rotate(${u*200}) scale(${.7+u*.6})`);});sp.remove();}),
+   {t:'hl',c:'atp',x:126,y:662,w:56,h:30,gain:['K','ATP',1]},T(130,686,'ATP',30),
+   DO(async()=>{await along(tk,'s2s',.4,1,600);await fade(tk);tk=null;}),
+   {t:'box',x:52,y:512,w:120,h:54},T(112,535,'Succinate',26,{mid:1}),T(112,558,'4C',24,{mid:1}),{t:'mol',n:4,x:190,y:536,ac:[0,1]}]},
+ {page:2,eye:'Krebs cycle · 6',title:'FAD becomes FADH₂',
+  q:'Succinate becomes fumarate. Which electron carrier picks up electrons here?',a:'FAD → FADH₂',
+  note:'Succinate is converted to fumarate. FAD accepts electrons and hydrogen and becomes FADH₂, another electron carrier like NADH.',
+  items:[P('su2f','M112 512 L 112 456'),T(128,494,'FAD',24),P('b6','M124 484 C 104 480, 88 480, 74 482'),
+   DO(async L=>{tk=token(L,['c','c','a','a']);tk.at(...pt('su2f',0));await along(tk,'su2f',0,.5,600);await electrons(L,tk.pos,'b6');}),
+   {t:'hl',c:'fadh',x:4,y:466,w:66,h:28,gain:['K','FADH2',1]},T(6,488,'FADH₂',25),
+   DO(async()=>{await along(tk,'su2f',.5,1,500);await fade(tk);tk=null;}),
+   {t:'box',x:52,y:398,w:120,h:54},T(112,421,'Fumarate',26,{mid:1}),T(112,444,'4C',24,{mid:1}),{t:'mol',n:4,x:190,y:430,ac:[0,1],dbl:[1]}]},
+ {page:2,eye:'Krebs cycle · 7',title:'Water is added: malate',
+  q:'What is added to fumarate to form malate?',a:'Water (H₂O). Still 4C.',
+  note:'A water molecule is added to fumarate, forming malate. The number of carbons stays at four.',
+  items:[P('f2m','M112 398 L 112 342'),T(8,380,'H₂O',26),P('b7','M52 372 C 72 368, 90 362, 106 356'),
+   DO(async L=>{tk=token(L,['c','c','a','a']);tk.at(...pt('f2m',0));await along(tk,'f2m',0,.6,700);
+     const w=pillG(L,'H₂O','var(--water)');await pillAlong(w,'b7',900);w.remove();await pop(tk);
+     await along(tk,'f2m',.6,1,400);await fade(tk);tk=null;}),
+   {t:'box',x:52,y:286,w:120,h:54},T(112,309,'Malate',26,{mid:1}),T(112,332,'4C',24,{mid:1}),{t:'mol',n:4,x:190,y:318,ac:[0,1],subs:[{on:1,dir:1,t:'OH'}]}]},
+ {page:2,eye:'Krebs cycle · 8',title:'Oxaloacetate is back',
+  q:'Malate is converted back into which molecule? What else is made?',a:'Oxaloacetate (4C) + NADH',
+  note:'Malate becomes oxaloacetate and a third NADH is made. We are back at the 4C molecule we started with, so a new acetyl-CoA can enter and the cycle repeats.',
+  items:[P('m2o','M130 286 C 150 238, 180 202, 226 186'),T(74,230,'NAD⁺',24),P('b8','M118 236 C 140 240, 165 246, 198 252'),
+   DO(async L=>{tk=token(L,['c','c','a','a']);tk.at(...pt('m2o',0));await along(tk,'m2o',0,.35,700);await electrons(L,tk.pos,'b8');}),
+   {t:'hl',c:'nadh',x:200,y:240,w:68,h:28,gain:['K','NADH',1]},T(204,262,'NADH',26),
+   DO(async()=>{await along(tk,'m2o',.35,1,800);await Promise.all([flashBox('oaa'),pop(tk)]);await fade(tk);tk=null;})]},
+ {page:2,eye:'Net gain',title:'Net gain from one turn',
+  q:'Add up the products of one turn of the Krebs cycle.',a:'3 NADH · 1 ATP · 2 CO₂ · 1 FADH₂',
+  note:'One turn makes 3 NADH, 1 ATP, 2 CO₂ and 1 FADH₂. Each glucose gives two acetyl-CoA, so the cycle turns twice per glucose.',
+  items:[T(392,612,'Net gain',30,{w:700}),P('ul','M388 620 L 590 618',false),
+   {t:'hl',c:'nadh',x:388,y:628,w:86,h:26},T(392,648,'3 NADH',26),
+   {t:'hl',c:'atp',x:506,y:628,w:66,h:26},T(510,648,'1 ATP',26),
+   {t:'hl',c:'co2',x:388,y:656,w:66,h:26},T(392,676,'2 CO₂',26),
+   {t:'hl',c:'fadh',x:388,y:684,w:92,h:26},T(392,704,'1 FADH₂',26)]}
+];
+
+/* ---------- controller ---------- */
+let shown=0, busy=false, autoOn=false, answered=false;
+function clearAll(){[1,2].forEach(p=>{pages[p].hl.innerHTML='';pages[p].ink.innerHTML='';pages[p].fx.innerHTML='';pages[p].mol.innerHTML='';});
+  for(const s in ledger)for(const k in ledger[s])ledger[s][k]=0;tk=null;}
+async function showUpTo(n){clearAll();for(let i=0;i<n;i++)for(const it of STEPS[i].items)await drawItem(it,false,STEPS[i].page);
+  shown=n;renderLedger();showPage(n>=6?2:1);renderUI();}
+async function runStep(i){
+  busy=true;renderUI();const s=STEPS[i];showPage(s.page);
+  setInfo(i,true);
+  for(const it of s.items)await drawItem(it,true,s.page);
+  shown=i+1;busy=false;renderUI();
+}
+function setInfo(i,running){
+  const s=STEPS[i];
+  $('#eye').textContent=`Step ${i+1} · ${s.eye}`;$('#title').textContent=s.title;$('#note').textContent=s.note;
+}
+function renderUI(){
+  $('#count').textContent=`Step ${shown} / ${STEPS.length}`;
+  $('#back').disabled=busy||shown===0;$('#next').disabled=busy||shown>=STEPS.length;
+  $('#replay').disabled=busy||shown===0;$('#restart').disabled=busy;
+  $('#auto').textContent=autoOn?'Pause':'Auto-play';$('#auto').disabled=shown>=STEPS.length&&!autoOn;
+  document.querySelectorAll('.tl').forEach((b,i)=>{b.classList.toggle('done',i<shown);b.classList.toggle('next',i===shown);b.disabled=busy;});
+  $('#predict').hidden=busy||shown>=STEPS.length;
+  if(!busy){
+    if(shown>0) setInfo(shown-1);
+    else{$('#eye').textContent='Before we start';$('#title').textContent='Glucose is waiting';$('#note').innerHTML='Press <b>Next</b> to draw each step of the notebook page. Each new arrow is inked live, and a bubble of carbon atoms travels along it.';}
+    const pr=$('#predict');
+    if(shown<STEPS.length){pr.hidden=false;$('#q').textContent='Up next: '+STEPS[shown].q;$('#a').textContent=STEPS[shown].a;$('#a').hidden=true;$('#showA').hidden=false;}
+    else pr.hidden=true;
+    $('#perGlu').hidden=shown<STEPS.length;
+  }
+}
+$('#showA').onclick=()=>{$('#a').hidden=false;$('#showA').hidden=true;};
+$('#next').onclick=()=>{if(!busy&&shown<STEPS.length)runStep(shown);};
+$('#back').onclick=()=>{if(!busy&&shown>0)showUpTo(shown-1);};
+$('#replay').onclick=async()=>{if(busy||!shown)return;const i=shown-1;await showUpTo(i);runStep(i);};
+$('#restart').onclick=()=>{if(!busy){autoOn=false;showUpTo(0);}};
+$('#speed').onclick=e=>{SPEED=SPEED===1?1.8:SPEED===1.8?.6:1;e.target.textContent='Speed: '+(SPEED===1?'Normal':SPEED>1?'Slow':'Fast');};
+$('#auto').onclick=async()=>{
+  if(autoOn){autoOn=false;renderUI();return;}
+  autoOn=true;renderUI();
+  while(autoOn&&shown<STEPS.length){if(!busy)await runStep(shown);if(autoOn&&shown<STEPS.length)await wait(1400);}
+  autoOn=false;renderUI();
+};
+$('#tl').innerHTML=STEPS.map((s,i)=>`<button class="tl" title="${s.title}" aria-label="Go to step ${i+1}: ${s.title}">${i+1}</button>`).join('');
+document.querySelectorAll('.tl').forEach((b,i)=>b.onclick=()=>{if(!busy)showUpTo(i+1);});
+
+const start=()=>{showPage(1);showUpTo(0);};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);
+})();
+</script>
+
+</body></html>

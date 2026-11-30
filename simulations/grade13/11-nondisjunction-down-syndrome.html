@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nondisjunction &amp; Down Syndrome</title>
+<style>
+:root{--out:#2B2D42;--bg:#FAF8F3;--nuc:#7B2CBF;--pat:#3A86FF;--muted:#5c5f73;--line:#e6e1d6;--navy:#14213D;--gold:#FFD60A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--out);font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:800}
+header .sub{opacity:.75;font-size:14px}
+.tabs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid #ffffff66;background:transparent;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px}
+.tab.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;padding:14px 18px;max-width:1600px;margin:0 auto}
+.left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage{background:#fff;border:2px solid var(--out);border-radius:16px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:2px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--out);background:#fff;cursor:pointer;padding:0}
+.dot.done{background:#d6c4ef}.dot.on{background:var(--nuc);transform:scale(1.3)}
+.stitle{font-weight:800;font-size:17px}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.c{border:2px solid var(--out);background:#fff;border-radius:10px;padding:7px 11px;font-size:15px;font-weight:700;cursor:pointer;color:var(--out);font-family:inherit}
+.c:hover{background:#f3eefb}.c.on{background:var(--nuc);color:#fff}
+.info{background:#fff;border:2px solid var(--out);border-radius:16px;padding:16px 20px}
+.info h2{margin:0 0 8px;font-size:21px}
+.info ul{margin:6px 0 8px 0;padding-left:22px;font-size:17px;line-height:1.5}
+.info li{margin:3px 0}
+.terms{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.term{background:#f3eefb;border:1.5px solid #c9b2e8;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:#4a1a7a}
+.box{margin-top:12px;border:2px dashed var(--nuc);border-radius:12px;padding:12px 14px;background:#fbf8ff}
+.box h4{margin:0 0 8px;font-size:16px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:2px solid var(--out);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--out)}
+.opt:hover{background:#f3eefb}.opt.ok{background:#d8f3dc;border-color:#2A9D8F}.opt.no{background:#ffe3e3;border-color:#E63946}
+.fb{margin-top:8px;font-size:15px;font-weight:600}
+.q{margin-bottom:14px}.q p{margin:0 0 6px;font-weight:700}
+.score{font-weight:800;font-size:16px;margin-top:4px}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:2px solid var(--out);border-radius:14px;padding:12px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cnts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:6px 9px}
+.cnt b{display:block;font-size:19px;line-height:1.2}
+.cnt span{font-size:12px;color:var(--muted);font-weight:600}
+.cnt.fl b{animation:fl .9s}
+@keyframes fl{0%{color:#FF006E;transform:scale(1.25)}100%{color:var(--out);transform:none}}
+.lg{display:flex;align-items:center;gap:9px;font-size:14px;margin:5px 0}
+.sw{width:30px;height:12px;border-radius:6px;border:2px solid var(--out);flex:none}
+.hint{font-size:13px;color:var(--muted);line-height:1.4}
+.pop{position:absolute;max-width:300px;background:#fff;border:2px solid var(--out);border-radius:12px;padding:10px 12px;box-shadow:0 8px 22px #0003;font-size:14px;line-height:1.4;display:none;z-index:5}
+.pop b{display:block;font-size:15px;margin-bottom:4px;color:var(--nuc)}
+.pop .x{position:absolute;right:6px;top:2px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--out)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-weight:800;font-size:13px}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Nondisjunction &amp; Down Syndrome</h1><div class="sub">Biology · 4th year gymnasium · follows "Cell Division: Mitosis &amp; Meiosis"</div></div>
+</header>
+<div class="wrap">
+  <div class="left">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="pop" id="pop"><button class="x" id="popx">×</button><b id="popt"></b><div id="popb"></div></div>
+      <div class="bar">
+        <div class="dots" id="dots"></div>
+        <div class="stitle" id="stitle"></div>
+        <div class="ctrl">
+          <button class="c" id="prev" title="Previous step (←)">◀ Back</button>
+          <button class="c" id="replay" title="Replay this step">↺ Replay</button>
+          <button class="c" id="auto" title="Auto-play all steps (Space)">⏵ Auto</button>
+          <button class="c" id="next" title="Next step (→)">Next ▶</button>
+          <select class="c" id="speed" title="Animation speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+  </div>
+  <div class="side">
+    <div class="card"><h3>Counters <span id="per">(cell in focus)</span></h3><div class="cnts" id="cnts"></div></div>
+    <div class="card"><h3>Key</h3>
+      <div class="lg"><span class="sw" style="background:#7B2CBF"></span>Mother's chromosome 21 – copy 1</div>
+      <div class="lg"><span class="sw" style="background:#E0559B"></span>Mother's chromosome 21 – copy 2</div>
+      <div class="lg"><span class="sw" style="background:#3A86FF"></span>Father's chromosome 21</div>
+      <div class="lg"><span class="sw" style="background:#F4A261"></span>Cell membrane</div>
+      <div class="lg"><span class="sw" style="background:#FFD60A"></span>Cohesin (chromosome "glue")</div>
+      <div class="hint" style="margin-top:6px">Colours show where each chromosome comes from – real chromosomes are not coloured.</div>
+    </div>
+    <div class="card"><h3>Tools</h3>
+      <div class="row">
+        <button class="c on" id="lab">🏷 Labels</button>
+        <button class="c" id="say">🔊 Read aloud</button>
+        <button class="c on" id="snd">🔈 Sound</button>
+        <button class="c" id="fs">⛶ Full screen</button>
+      </div>
+      <p class="hint">Click chromosomes, cells and gametes for explanations. Keys: ← → steps, Space auto-play.</p>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= basics ================= */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=1200,H=640;
+function fit(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+fit();
+const K={out:'#2B2D42',mem:'#F4A261',cyt:'#FFF3D6',nuc:'#7B2CBF',mat:'#7B2CBF',pat:'#3A86FF',spin:'#8d93a0',gold:'#FFD60A',pink:'#FF006E',green:'#2A9D8F',wall:'#8AB17D',red:'#E63946',navy:'#14213D',cen:'#ADB5BD'};
+const PI=Math.PI,D2R=PI/180;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+function angTo(a,b,t){let d=((b-a)%(2*PI)+3*PI)%(2*PI)-PI;return a+d*t;}
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;}}
+let hits=[];const hit=(x,y,r,key)=>hits.push({x,y,r,key});
+let showLabels=true;
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function ln(p,q){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
+function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*PI);}
+function pill(txt,x,y,o={}){const s=o.size||16;ctx.save();ctx.globalAlpha=o.alpha??1;ctx.font=`700 ${s}px system-ui,sans-serif`;const w=ctx.measureText(txt).width+20,h=s+12;ctx.fillStyle=o.bg||'#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.stroke();ctx.fillStyle=o.fg||K.out;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);ctx.restore();}
+function label(txt,x,y,tx,ty,a=1){if(!showLabels||a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.out;ctx.lineWidth=1.6;ln([x,y],[tx,ty]);ctx.fillStyle=K.out;circ(x,y,4);ctx.fill();ctx.restore();pill(txt,tx,ty,{alpha:a,size:15});}
+function badge(txt){ctx.save();ctx.font='800 16px system-ui,sans-serif';const w=ctx.measureText(txt).width+28;ctx.fillStyle=K.navy;rr(12,10,w,32,16);ctx.fill();ctx.fillStyle=K.gold;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,26,27);ctx.restore();}
+function text(t,x,y,o={}){ctx.save();ctx.globalAlpha=o.alpha??1;ctx.font=`${o.w||600} ${o.size||16}px system-ui,sans-serif`;ctx.fillStyle=o.col||K.out;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore();}
+function wrap(t,x,y,maxW,lh,o={}){ctx.save();ctx.font=`${o.w||500} ${o.size||16}px system-ui,sans-serif`;ctx.fillStyle=o.col||K.out;ctx.globalAlpha=o.alpha??1;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';const words=t.split(' ');let line='';for(const wd of words){const test=line?line+' '+wd:wd;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=wd;}else line=test;}ctx.fillText(line,x,y);ctx.restore();return y+lh;}
+function arrow(x1,y1,x2,y2,a=1,lab,col=K.out){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;const an=Math.atan2(y2-y1,x2-x1);ln([x1,y1],[x2-Math.cos(an)*10,y2-Math.sin(an)*10]);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(an-.45)*16,y2-Math.sin(an-.45)*16);ctx.lineTo(x2-Math.cos(an+.45)*16,y2-Math.sin(an+.45)*16);ctx.closePath();ctx.fill();ctx.restore();if(lab)text(lab,(x1+x2)/2,(y1+y2)/2-16,{align:'center',w:700,size:15,alpha:a,col:'#4a1a7a'});}
+
+/* ================= drawing primitives ================= */
+function cells(list,o={}){const mw=o.mw??9;ctx.save();ctx.globalAlpha=o.alpha??1;
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);ctx.strokeStyle=K.out;ctx.lineWidth=2*(mw+2.5);ctx.stroke();}
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);ctx.strokeStyle=K.mem;ctx.lineWidth=2*mw;ctx.stroke();}
+ for(const c of list){ctx.beginPath();ctx.ellipse(c.x,c.y,c.rx,c.ry,0,0,2*PI);const g=ctx.createRadialGradient(c.x-c.rx*.3,c.y-c.ry*.3,10,c.x,c.y,Math.max(c.rx,c.ry));g.addColorStop(0,'#FFF9EA');g.addColorStop(1,K.cyt);ctx.fillStyle=g;ctx.fill();}
+ ctx.restore();for(const c of list)hit(c.x,c.y,Math.min(c.rx,c.ry)+8,'cell');}
+function mito(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=K.red;ctx.strokeStyle=K.out;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,20,10,0,0,2*PI);ctx.fill();ctx.stroke();ctx.strokeStyle='#ffd1d5';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-13,0);for(let i=-13;i<=13;i+=5)ctx.lineTo(i,(i/5|0)%2?4:-4);ctx.stroke();ctx.restore();}
+function decor(cx,cy,rx,ry){for(const a of [235,305,55,125])mito(cx+Math.cos(a*D2R)*rx*.8,cy+Math.sin(a*D2R)*ry*.8,a*D2R+PI/2);}
+function nucleus(x,y,r,env=1,fill=1){if(fill>.01){ctx.save();ctx.globalAlpha=.13*fill;ctx.fillStyle=K.nuc;circ(x,y,r);ctx.fill();ctx.restore();}
+ if(env>.01){ctx.save();ctx.globalAlpha=Math.min(1,env*1.2);ctx.strokeStyle=K.nuc;ctx.lineWidth=4;if(env<.98)ctx.setLineDash([4+16*env,4+22*(1-env)]);circ(x,y,r);ctx.stroke();ctx.restore();hit(x+r*.7,y-r*.7,22,'nucleus');}}
+function nucleolus(x,y,r,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#5A189A';ctx.strokeStyle=K.out;ctx.lineWidth=2;circ(x,y,r);ctx.fill();ctx.stroke();ctx.restore();if(a>.3)hit(x,y,r+4,'nucleolus');}
+function centro(x,y,a=1,rays=0,s=1){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;if(rays>0){ctx.strokeStyle=K.spin;ctx.lineWidth=1.5;for(let i=0;i<16;i++){const an=i/16*2*PI;ctx.beginPath();ctx.moveTo(x+Math.cos(an)*11*s,y+Math.sin(an)*11*s);ctx.lineTo(x+Math.cos(an)*(11+28*rays)*s,y+Math.sin(an)*(11+28*rays)*s);ctx.stroke();}}
+ ctx.fillStyle=K.cen;ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x-10*s,y-4*s,20*s,8*s,3*s);ctx.fill();ctx.stroke();rr(x-4*s,y-10*s,8*s,20*s,3*s);ctx.fill();ctx.stroke();ctx.restore();hit(x,y,18*s,'centrosome');}
+function polar(p1,p2,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a*.85;ctx.strokeStyle=K.spin;ctx.lineWidth=1.6;const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ for(const k of [-2.3,-1.3,1.3,2.3]){ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.quadraticCurveTo(mx+nx*k*L*.12,my+ny*k*L*.12,p2[0],p2[1]);ctx.stroke();}ctx.restore();hit(mx+nx*L*.28,my+ny*L*.28,14,'spindle');}
+function kf(p,q,g=1,a=1){if(a<=.02||g<=.01)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.spin;ctx.lineWidth=2.2;ln(p,[lerp(p[0],q[0],g),lerp(p[1],q[1],g)]);ctx.restore();hit(lerp(p[0],q[0],.5*g),lerp(p[1],q[1],.5*g),11,'spindle');}
+function plate(x1,y1,x2,y2,a){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.gold;ctx.lineWidth=4;ctx.setLineDash([10,9]);ln([x1,y1],[x2,y2]);ctx.restore();hit((x1+x2)/2+(x2-x1)*.35,(y1+y2)/2+(y2-y1)*.35,14,'plate');}
+
+/* chromosome: two sister chromatids (X). d=[chromatid0,chromatid1] each {col,tip:{col,frac}} */
+function chromo(x,y,ang,L,w,d,o={}){const a=o.alpha??1;if(a<=.02)return;const u=[Math.cos(ang),Math.sin(ang)],n=[-u[1],u[0]];const off=w*.5*(o.gap??1),sp=w*(o.spread??.45),a1=L*(o.cen??.42),a2=L-a1;const ch=[];
+ for(let k=0;k<2;k++){const s=k?1:-1;const c=[x+n[0]*s*off,y+n[1]*s*off];ch.push({c,up:[x-u[0]*a1+n[0]*s*(off+sp),y-u[1]*a1+n[1]*s*(off+sp)],dn:[x+u[0]*a2+n[0]*s*(off+sp),y+u[1]*a2+n[1]*s*(off+sp)],d:d[k]});}
+ ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle=K.out;ctx.lineWidth=w+4;for(const q of ch){ln(q.c,q.up);ln(q.c,q.dn);}
+ for(const q of ch)paintArms(q,w);
+ ctx.fillStyle=K.out;circ(x,y,w*.45);ctx.fill();ctx.restore();
+ hit(x,y,L*.42,o.key||'chromosome');hit(x,y,w*.75,'centromere');}
+function paintArms(q,w){ctx.lineCap='round';ctx.strokeStyle=q.d.col;ctx.lineWidth=w;ln(q.c,q.up);ln(q.c,q.dn);
+ if(q.d.tip){const f=q.d.tip.frac,p=[lerp(q.dn[0],q.c[0],f),lerp(q.dn[1],q.c[1],f)];ctx.strokeStyle=q.d.tip.col;ctx.lineCap='butt';ln(p,q.dn);ctx.fillStyle=q.d.tip.col;circ(q.dn[0],q.dn[1],w/2);ctx.fill();ctx.lineCap='round';}
+ ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=w*.22;ln([lerp(q.c[0],q.up[0],.25),lerp(q.c[1],q.up[1],.25)],[lerp(q.c[0],q.up[0],.8),lerp(q.c[1],q.up[1],.8)]);}
+/* single chromatid; dir = direction of movement, arms trail behind as bend → 1 */
+function single(x,y,ang,dir,L,w,d,bend=0,o={}){const a=o.alpha??1;if(a<=.02)return;const tr=dir+PI,b1=angTo(ang+PI,tr,bend*.78),b2=angTo(ang,tr,bend*.78);
+ const q={c:[x,y],up:[x+Math.cos(b1)*L*(o.cen??.42),y+Math.sin(b1)*L*(o.cen??.42)],dn:[x+Math.cos(b2)*L*(1-(o.cen??.42)),y+Math.sin(b2)*L*(1-(o.cen??.42))],d};
+ ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle=K.out;ctx.lineWidth=w+4;ln(q.c,q.up);ln(q.c,q.dn);paintArms(q,w);ctx.fillStyle=K.out;circ(x,y,w*.42);ctx.fill();ctx.restore();hit(x,y,L*.38,o.key||'single');}
+function makeSquig(seed,r,n=44){const R=rng(seed);let x=(R()-.5)*r,y=(R()-.5)*r,a=R()*6.28;const p=[];for(let i=0;i<n;i++){a+=(R()-.5)*1.7;x+=Math.cos(a)*9;y+=Math.sin(a)*9;const dd=Math.hypot(x,y);if(dd>r){x*=r/dd;y*=r/dd;a+=PI;}p.push([x,y]);}return p;}
+function squig(p,cx,cy,col,a,sc){if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx+p[0][0]*sc,cy+p[0][1]*sc);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;ctx.quadraticCurveTo(cx+p[i][0]*sc,cy+p[i][1]*sc,cx+mx*sc,cy+my*sc);}ctx.stroke();ctx.restore();}
+function inset(x,y,w,h,title){ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x,y,w,h,14);ctx.fill();ctx.stroke();ctx.restore();text(title,x+w/2,y+20,{align:'center',w:800,size:15});}
+
+/* ================= model chromosomes ================= */
+const CH=[{id:'AM',pair:'A',hom:'M',L:84},{id:'AP',pair:'A',hom:'P',L:84},{id:'BM',pair:'B',hom:'M',L:54},{id:'BP',pair:'B',hom:'P',L:54}];
+const WCH=14;
+const SQ=CH.map((c,i)=>makeSquig(17+i*31,98));
+let crossover=true;const flip={A:false,B:false},flipVis={A:0,B:0};
+const colOf=h=>h==='M'?K.mat:K.pat;
+const plain=c=>[{col:colOf(c.hom)},{col:colOf(c.hom)}];
+function cts(c){const b=colOf(c.hom);let d0={col:b},d1={col:b};if(crossover&&c.pair==='A'){if(c.hom==='M')d0={col:K.mat,tip:{col:K.pat,frac:.45}};else d1={col:K.pat,tip:{col:K.mat,frac:.45}};}return[d0,d1];}
+function chromatin(cx,cy,a,dbl=0,sc=1){if(a<=.02)return;CH.forEach((c,i)=>{squig(SQ[i],cx,cy,colOf(c.hom),a,sc);if(dbl>.02)squig(SQ[i],cx+4*sc,cy+3*sc,colOf(c.hom),a*dbl,sc);});hit(cx+SQ[0][12][0]*sc,cy+SQ[0][12][1]*sc,26*sc,'chromatin');hit(cx,cy,30*sc,'chromatin');}
+
+/* ---------- mitosis geometry ---------- */
+const PRO=[[-55,-40,.6],[50,-52,1.9],[-42,52,2.6],[58,42,1.2]];
+const PLATE=[213,379,462,296];
+const POLE0=[[390,330],[810,330]];
+function centroPath(p){const aL=lerp(-95,-180,p)*D2R,aR=lerp(-85,0,p)*D2R,r=lerp(172,210,p);return[[600+Math.cos(aL)*r,330+Math.sin(aL)*r],[600+Math.cos(aR)*r,330+Math.sin(aR)*r]];}
+function mPos(i,f){const p=PRO[i];return[lerp(600+p[0],600,f),lerp(330+p[1],PLATE[i],f),angTo(p[2],PI/2,f)];}
+
+/* ================= NONDISJUNCTION & DOWN SYNDROME ================= */
+const C1='#7B2CBF',C2='#E0559B',CF='#3A86FF',CEN=.18,W21=13,L21=58;
+const dd=c=>({col:c});
+function x21(x,y,col,o={}){chromo(x,y,PI/2,o.L||L21,o.w||W21,[dd(col),dd(col)],{cen:o.cen??CEN,spread:o.spread??.35,alpha:o.alpha,key:o.key||'c21'});}
+function s21(x,y,col,o={}){single(x,y,PI/2,o.dir??0,o.L||L21,o.w||W21,dd(col),o.bend||0,{cen:o.cen??CEN,alpha:o.alpha,key:o.key||'c21'});}
+let KAR=true;const LAB={mode:'mi',sel:-1,log:{tri:0,mono:0,norm:0}};let AGE=30;
+
+/* ---------- meiosis flow (one chromosome pair) ---------- */
+const FP={x:190,y:330,r:112},FA={x:505,y:195,r:86},FB={x:505,y:465,r:86};
+const FG=[{x:830,y:110},{x:830,y:252},{x:830,y:408},{x:830,y:550}],GR=58;
+function gamSets(mode){return mode==='mi'?[[C1,C2],[C1,C2],[],[]]:mode==='mii'?[[C1,C1],[],[C2],[C2]]:[[C1],[C1],[C2],[C2]];}
+const offs=(n,i,sp=18)=>(i-(n-1)/2)*sp;
+function gLabel(n){return n===1?['n = 23  ✓','#d8f3dc']:n===2?['n + 1 = 24','#ffe3e3']:['n − 1 = 22','#ffe3e3'];}
+function drawFlow(t,mode){
+ const a=seg(t,.1,.22),b=seg(t,.47,.58),m1=seg(t,.14,.44),m2=seg(t,.52,.86);
+ cells([{x:FP.x,y:FP.y,rx:FP.r,ry:FP.r}]);pill('Oocyte · 2n = 46',FP.x,FP.y+FP.r+30,{size:14});
+ cells([{x:FA.x,y:FA.y,rx:FA.r,ry:FA.r},{x:FB.x,y:FB.y,rx:FB.r,ry:FB.r}],{alpha:a});
+ cells(FG.map(g=>({x:g.x,y:g.y,rx:GR,ry:GR})),{alpha:b,mw:6});
+ arrow(FP.x+FP.r+14,FP.y-46,FA.x-FA.r-14,FA.y+34,a);arrow(FP.x+FP.r+14,FP.y+46,FB.x-FB.r-14,FB.y-34,a);
+ text('Meiosis I',350,330,{align:'center',w:800,size:16,col:'#4a1a7a',alpha:a});
+ for(const [c,g1,g2] of [[FA,0,1],[FB,2,3]]){arrow(c.x+c.r+10,c.y-28,FG[g1].x-GR-12,FG[g1].y+10,b);arrow(c.x+c.r+10,c.y+28,FG[g2].x-GR-12,FG[g2].y-10,b);}
+ text('Meiosis II',690,330,{align:'center',w:800,size:16,col:'#4a1a7a',alpha:b});
+ const H=[{col:C1,s:[FP.x-16,FP.y]},{col:C2,s:[FP.x+16,FP.y]}];
+ H[0].e=mode==='mi'?[FA.x-16,FA.y]:[FA.x,FA.y];H[1].e=mode==='mi'?[FA.x+16,FA.y]:[FB.x,FB.y];
+ if(t<.52){H.forEach(h=>x21(lerp(h.s[0],h.e[0],m1),lerp(h.s[1],h.e[1],m1),h.col));}
+ else{
+  const route=mode==='mi'?[[0,1],[0,1]]:mode==='mii'?[[0,0],[2,3]]:[[0,1],[2,3]];
+  const per=[[],[],[],[]];H.forEach((h,hi)=>route[hi].forEach((gi,k)=>per[gi].push({col:h.col,from:[h.e[0]+(k?7:-7),h.e[1]]})));
+  per.forEach((list,gi)=>list.forEach((c,i)=>{const tx=FG[gi].x+offs(list.length,i),ty=FG[gi].y;const dir=Math.atan2(ty-c.from[1],tx-c.from[0]);
+   s21(lerp(c.from[0],tx,m2),lerp(c.from[1],ty,m2),c.col,{dir,bend:Math.sin(PI*m2)*.8,L:L21*lerp(1,.85,m2),w:W21*lerp(1,.85,m2)});}));
+  const fin=seg(t,.86,.96);gamSets(mode).forEach((s,gi)=>{const [txt,bg]=gLabel(s.length);pill(txt,FG[gi].x+GR+78,FG[gi].y,{bg,alpha:fin,size:15});hit(FG[gi].x,FG[gi].y,GR,'gamete');});
+ }
+ if(mode==='mi'){const r=seg(t,.3,.42);if(r>.02){ctx.save();ctx.globalAlpha=r;ctx.strokeStyle=K.red;ctx.lineWidth=5;circ(FA.x,FA.y,FA.r+16);ctx.stroke();ctx.restore();pill('Homologues did NOT separate',FA.x,FA.y-FA.r-30,{bg:'#ffe3e3',alpha:r,size:14});if(t<.52)text('no chromosome 21',FB.x,FB.y,{align:'center',w:700,size:14,col:K.red,alpha:r});}}
+ if(mode==='mii'){const r=seg(t,.62,.74);if(r>.02){ctx.save();ctx.globalAlpha=r;ctx.strokeStyle=K.red;ctx.lineWidth=5;circ(FG[0].x,FG[0].y,GR+14);ctx.stroke();ctx.restore();pill('Sister chromatids did NOT separate',FA.x,FA.y-FA.r-30,{bg:'#ffe3e3',alpha:r,size:14});}}
+ text('Only chromosome 21 is shown',FP.x,600,{align:'center',size:13,col:'#5c5f73'});
+ hit(FP.x,FP.y,FP.r,'oocyte');
+}
+const cntFlow=(c,tot,kar,res)=>({c21:c,tot,kar,res});
+
+/* ---------- karyotype ---------- */
+const KS=[249,243,198,190,181,171,159,145,138,134,135,133,114,107,102,90,83,80,59,64,47,51];
+const ACRO=[13,14,15,21,22];
+const ROWS=[[1,2,3,4,5],[6,7,8,9,10,11,12],[13,14,15,16,17,18],[19,20,21,22,'X']];
+const ROWY=[125,262,385,500];
+function karyo(trisomy,alpha=1){
+ ROWS.forEach((row,ri)=>{const groups=row.map(id=>{const n=id===21&&trisomy?3:2;return{id,n,w:n*19};});const total=groups.reduce((s,g)=>s+g.w,0);const gap=(1060-total)/(groups.length-1||1);let x=70;
+  groups.forEach(g=>{const size=g.id==='X'?156:KS[g.id-1];const L=14+size*.3,cen=ACRO.includes(g.id)?.14:.42;const cols=g.n===3?[C1,C2,CF]:[C1,CF];
+   if(g.id===21){window.K21=[x+(g.n-1)*9.5,ROWY[ri]];}if(g.id===21&&trisomy){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=K.gold;ctx.lineWidth=3;ctx.setLineDash([6,5]);rr(x-14,ROWY[ri]-34,g.w+10,86,10);ctx.stroke();ctx.restore();}
+   cols.forEach((c,i)=>chromo(x+i*19,ROWY[ri],PI/2,L,8,[dd(c),dd(c)],{cen,spread:.25,alpha,key:g.id===21?'c21':'karyotype'}));
+   text(String(g.id),x+(g.n-1)*9.5,ROWY[ri]+L*(1-cen)+16,{align:'center',size:13,w:700,col:g.id===21?'#b45309':'#5c5f73',alpha});
+   x+=g.w+gap;});});
+}
+
+/* ---------- scenes ---------- */
+const ND=[
+{title:'What is Down syndrome?',
+ html:`<ul><li><b>Down syndrome</b> is the most common chromosome condition in newborns. In about <b>95 %</b> of cases the cause is <b>trisomy 21</b>: three copies of chromosome 21 instead of two.</li><li>The karyotype is <b>47, XX, +21</b> (girl) or <b>47, XY, +21</b> (boy).</li><li>The extra chromosome was discovered by <b>Jérôme Lejeune</b> in <b>1959</b>; the condition is named after <b>John Langdon Down</b>, who described it in 1866.</li><li>The extra copy of the genes on chromosome 21 changes development: some degree of learning disability, low muscle tone, typical facial features, and about half of babies have a <b>heart defect</b>. Abilities vary greatly from person to person.</li></ul>`,
+ terms:['trisomy 21','karyotype','47, XX, +21','aneuploidy'],
+ extra:()=>`<div class="box"><h4>Compare</h4><div class="row"><button class="c ${KAR?'':'on'}" id="k0">Typical karyotype 46, XX</button><button class="c ${KAR?'on':''}" id="k1">Down syndrome 47, XX, +21</button></div></div>`,
+ bind(){document.getElementById('k0').onclick=()=>{KAR=false;renderInfo();beep(520);};document.getElementById('k1').onclick=()=>{KAR=true;renderInfo();beep(640);};},
+ cnt:{c21:()=>KAR?'3':'2',tot:()=>KAR?'47':'46',kar:()=>KAR?'47, XX, +21':'46, XX',res:()=>KAR?'Trisomy 21':'Typical'},
+ draw(t){badge('Karyotype · '+(KAR?'47, XX, +21':'46, XX'));karyo(KAR,seg(t,0,.3));
+  if(KAR&&window.K21)label('Three copies of chromosome 21 = trisomy 21',K21[0],K21[1]+30,K21[0]+60,575,seg(t,.3,.5));
+  pill(KAR?'47 chromosomes':'46 chromosomes',1060,28,{bg:KAR?'#ffe3e3':'#d8f3dc',size:15});
+  text('Purple / pink = from the mother · blue = from the father (colours for teaching only)',600,622,{align:'center',size:13,col:'#5c5f73'});}},
+{title:'Normal meiosis: chromosome 21',
+ html:`<ul><li>Follow only <b>chromosome 21</b> in a mother's egg-forming cell (oocyte). She has two copies: <b>purple</b> and <b>pink</b>.</li><li><b>Meiosis I</b>: the two <b>homologues separate</b> – one to each cell.</li><li><b>Meiosis II</b>: the <b>sister chromatids separate</b>.</li><li>Every gamete gets <b>exactly one</b> chromosome 21 → <b>n = 23</b>.</li></ul><p class="hint">In women only one of these cells becomes the egg; the others are small polar bodies. The rules for chromosome 21 are the same.</p>`,
+ terms:['homologues separate (MI)','sister chromatids separate (MII)','n = 23'],
+ cnt:cntFlow('1','23','n','all 4 normal'),draw(t){badge('Normal meiosis');drawFlow(t,'normal');}},
+{title:'Nondisjunction in meiosis I',
+ html:`<ul><li><b>Nondisjunction</b> = chromosomes <b>fail to separate</b> ("dis-junction" = separation).</li><li>Here the two <b>homologues of chromosome 21 stay together</b> in anaphase I and go to the same cell.</li><li>After meiosis II: <b>two gametes with two copies</b> (n + 1 = 24) and <b>two gametes with none</b> (n − 1 = 22).</li><li>Note: the two copies in an n + 1 gamete are <b>different</b> (purple + pink) – one from each homologue.</li></ul>`,
+ terms:['nondisjunction','n + 1','n − 1','all 4 gametes abnormal'],
+ predict:{q:'The homologues of chromosome 21 fail to separate in meiosis I. How many of the four gametes will have the wrong number of chromosome 21?',opts:['None – meiosis II will correct it','Two of them','All four'],ok:2,why:'Both homologues go to one cell, so that cell makes two n + 1 gametes and the other cell makes two n − 1 gametes.'},
+ cnt:cntFlow('2 or 0','24 or 22','n+1 / n−1','4 of 4 abnormal'),draw(t){badge('Nondisjunction · meiosis I');drawFlow(t,'mi');}},
+{title:'Nondisjunction in meiosis II',
+ html:`<ul><li>Meiosis I is normal – the homologues separate.</li><li>In meiosis II, the <b>sister chromatids</b> of one chromosome 21 <b>stay together</b>.</li><li>Result: <b>two normal gametes</b>, <b>one n + 1</b> and <b>one n − 1</b>.</li><li>Here the two copies in the n + 1 gamete are <b>identical</b> (purple + purple). Geneticists use this difference to find out in which division the error happened.</li></ul>`,
+ terms:['sister chromatids','2 normal + 2 abnormal','identical copies'],
+ predict:{q:'Now meiosis I is normal, but one pair of sister chromatids fails to separate in meiosis II. How many gametes will be abnormal?',opts:['One','Two','Four'],ok:1,why:'Only the cell with the error makes abnormal gametes: one n + 1 and one n − 1. The other cell divides normally.'},
+ cnt:cntFlow('1, 2 or 0','23 / 24 / 22','n, n+1, n−1','2 of 4 abnormal'),draw(t){badge('Nondisjunction · meiosis II');drawFlow(t,'mii');}},
+{title:'Fertilisation → trisomy 21',
+ html:`<ul><li>An egg with <b>two</b> chromosomes 21 (n + 1 = 24) is fertilised by a normal sperm (n = 23).</li><li>The zygote has <b>47 chromosomes</b> with <b>three copies of chromosome 21</b>: <b>trisomy 21</b>.</li><li>The zygote then divides by <b>mitosis</b>, which copies the chromosomes exactly – so <b>every cell of the body</b> has 47 chromosomes.</li><li>An n − 1 egg would give a zygote with only one chromosome 21 (<b>monosomy 21</b>, 45) – this embryo does not survive.</li></ul>`,
+ terms:['zygote','trisomy 21','mitosis copies the error','monosomy'],
+ predict:{q:'An egg with 24 chromosomes is fertilised by a normal sperm. How many chromosomes will the zygote have?',opts:['46','47','48'],ok:1,why:'24 + 23 = 47 → trisomy (2n + 1).'},
+ cnt:{c21:['2 + 1','3'],tot:['24 + 23','47'],kar:'47, XX, +21',res:'Trisomy 21'},
+ draw(t){badge('Fertilisation');const a=seg(t,0,.35),f=seg(t,.35,.5),dv=seg(t,.55,1);
+  const ex=320,ey=330;const zA=1-f;
+  ctx.save();ctx.globalAlpha=zA*0+1;ctx.restore();
+  // egg
+  ctx.save();ctx.fillStyle='#FFE8D6';ctx.strokeStyle=K.out;ctx.lineWidth=3;circ(ex,ey,125);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(123,44,191,.12)';circ(ex,ey,62);ctx.fill();ctx.restore();hit(ex,ey,120,'egg');
+  pill(f>.5?'Zygote · 47 chromosomes':'Egg · n + 1 = 24',ex,ey+155,{bg:f>.5?'#ffe3e3':'#fff',size:15});
+  x21(ex-lerp(18,42,f),ey,C1);x21(ex+lerp(18,0,f),ey,C2);
+  // sperm
+  const sx=lerp(40,ex-118,a),sy=lerp(560,ey+40,a);
+  if(f<1){ctx.save();ctx.globalAlpha=1-f;ctx.strokeStyle=K.out;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=30;i++){const xx=sx-28-i*2.6,yy=sy+i*1.4+Math.sin(i*.5+performance.now()/90)*5;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();ctx.fillStyle='#8ECAE6';ctx.beginPath();ctx.ellipse(sx,sy,28,19,-.45,0,2*PI);ctx.fill();ctx.stroke();ctx.restore();hit(sx,sy,26,'sperm');
+   if(a<1)pill('Sperm · n = 23',sx+20,sy+40,{size:13,alpha:1-a});}
+  x21(lerp(sx,ex+42,f),lerp(sy,ey,f),CF,{L:lerp(30,L21,f),w:lerp(7,W21,f)});
+  // mitosis cascade
+  const st=[{x:640,n:2,r:40},{x:830,n:4,r:32},{x:1040,n:8,r:25}];
+  st.forEach((s,i)=>{const al=seg(dv,i/3,(i+1)/3);if(al<=.02)return;arrow(i?st[i-1].x+60:ex+140,ey,s.x-62,ey,al,'mitosis');
+   const pos=s.n===2?[[0,-44],[0,44]]:s.n===4?[[-32,-32],[32,-32],[-32,32],[32,32]]:[[-28,-58],[28,-58],[-54,-6],[0,-6],[54,-6],[-28,46],[28,46],[0,96]];
+   pos.forEach(([dx,dy])=>{cells([{x:s.x+dx,y:ey+dy,rx:s.r,ry:s.r}],{alpha:al,mw:3});[C1,C2,CF].forEach((c,k)=>x21(s.x+dx+(k-1)*s.r*.42,ey+dy,c,{L:s.r*.9,w:Math.max(4,s.r*.16),alpha:al}));});});
+  if(dv>.9)pill('Every body cell: 47 chromosomes (three × 21)',830,560,{bg:K.gold,size:15});
+ }},
+{title:'Nondisjunction lab',
+ html:`<ul><li>Choose where the error happens in the <b>mother's</b> meiosis.</li><li><b>Click one of her gametes</b> to use it as the egg. It will be fertilised by a normal sperm.</li><li>Predict the result before you click. Try every gamete in every mode!</li></ul>`,
+ terms:['trisomy','monosomy','normal'],
+ extra:()=>`<div class="box"><h4>Where does the error happen?</h4><div class="row">${[['none','No error'],['mi','Meiosis I'],['mii','Meiosis II']].map(([k,l])=>`<button class="c ${LAB.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div><p class="hint" style="margin:8px 0 0">Results so far – trisomy: <b>${LAB.log.tri}</b> · monosomy: <b>${LAB.log.mono}</b> · normal: <b>${LAB.log.norm}</b></p></div>`,
+ bind(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{LAB.mode=b.dataset.m;LAB.sel=-1;renderInfo();beep(560);});},
+ cnt:{c21:()=>LAB.sel<0?'–':String(labSet()[LAB.sel].length+1),tot:()=>LAB.sel<0?'–':String(45+labSet()[LAB.sel].length),kar:()=>LAB.sel<0?'–':['45, XX, −21','46, XX','47, XX, +21'][labSet()[LAB.sel].length],res:()=>LAB.sel<0?'choose an egg':['Monosomy 21','Normal','Trisomy 21'][labSet()[LAB.sel].length]},
+ draw(t){badge('Nondisjunction lab · '+({none:'no error',mi:'error in meiosis I',mii:'error in meiosis II'})[LAB.mode]);
+  const set=labSet(),GX=[110,250,390,530],GY=170;
+  text("Mother's gametes – click one to use it as the egg",320,70,{align:'center',w:800,size:16});
+  set.forEach((s,i)=>{cells([{x:GX[i],y:GY,rx:56,ry:56}],{mw:5});if(LAB.sel===i){ctx.save();ctx.strokeStyle=K.gold;ctx.lineWidth=5;circ(GX[i],GY,72);ctx.stroke();ctx.restore();}
+   s.forEach((c,k)=>s21(GX[i]+offs(s.length,k),GY,c,{L:46,w:10}));if(!s.length)text('none',GX[i],GY,{align:'center',size:13,col:'#5c5f73'});
+   const [txt,bg]=gLabel(s.length);pill(txt.replace('  ✓',''),GX[i],GY+82,{bg,size:13});
+   hits.push({x:GX[i],y:GY,r:62,key:'gamete',act:()=>{LAB.sel=i;T=0;const n=s.length+1;LAB.log[n===3?'tri':n===1?'mono':'norm']++;renderInfo();renderCnt(true);beep(n===2?880:330,.2);}});});
+  // sperm
+  const spx=170,spy=440;ctx.save();ctx.strokeStyle=K.out;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=30;i++){const xx=spx-30-i*2.6,yy=spy+Math.sin(i*.5+performance.now()/90)*5;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();ctx.fillStyle='#8ECAE6';ctx.beginPath();ctx.ellipse(spx,spy,32,22,0,0,2*PI);ctx.fill();ctx.stroke();ctx.restore();
+  s21(spx,spy,CF,{L:30,w:8});text("Father's sperm · n = 23 (one 21)",spx+30,spy+48,{align:'center',size:14,w:700});hit(spx,spy,30,'sperm');
+  arrow(600,330,700,330,1,'fertilisation');
+  const zx=910,zy=320;
+  if(LAB.sel<0){ctx.save();ctx.strokeStyle='#adb5bd';ctx.lineWidth=3;ctx.setLineDash([10,8]);circ(zx,zy,140);ctx.stroke();ctx.restore();text('Click an egg to fertilise it',zx,zy,{align:'center',w:700,size:17,col:'#5c5f73'});return;}
+  const m=seg(t,0,.55),s=set[LAB.sel];const n=s.length+1;
+  cells([{x:zx,y:zy,rx:140,ry:140}],{alpha:seg(t,0,.3)});hit(zx,zy,135,'zygote');
+  s.forEach((c,k)=>x21(lerp(GX[LAB.sel]+offs(s.length,k),zx+offs(n,k,48),m),lerp(GY,zy,m),c,{L:lerp(46,74,m),w:lerp(10,15,m)}));
+  x21(lerp(spx,zx+offs(n,n-1,48),m),lerp(spy,zy,m),CF,{L:lerp(30,74,m),w:lerp(8,15,m)});
+  const r=seg(t,.6,.75);const R=[['45, −21 · monosomy 21 → embryo not viable','#e9ecef'],['46 · normal number of chromosomes','#d8f3dc'],['47, +21 · trisomy 21 → Down syndrome','#ffe3e3']][n-1];
+  pill('Zygote',zx,zy-160,{alpha:r,size:15});pill(R[0],zx,zy+178,{bg:R[1],alpha:r,size:15});
+ }},
+{title:'Why does the mother\'s age matter?',
+ html:`<ul><li>About <b>88 %</b> of extra chromosomes 21 come from the <b>mother</b>, most from <b>meiosis I</b>.</li><li>A woman's oocytes <b>start meiosis I before she is born</b> – then they <b>pause</b> in prophase I. Each one finishes meiosis I only at <b>ovulation</b>, 12 to 50 years later.</li><li>While they wait, the <b>cohesin</b> proteins that hold chromosomes together slowly <b>weaken</b> – so errors in separation become more likely with age.</li><li>Most babies with Down syndrome are still born to mothers <b>under 35</b>, simply because younger women have more babies.</li></ul>`,
+ terms:['maternal age','oocyte arrest','cohesin','risk'],
+ extra:()=>`<div class="box"><h4>Mother's age: <span id="agev">${AGE}</span> years</h4><input type="range" id="age" min="20" max="45" value="${AGE}" style="width:100%"><p class="hint" style="margin:6px 0 0">Risk figures are approximate values for a baby born with Down syndrome.</p></div>`,
+ bind(){const r=document.getElementById('age');r.oninput=()=>{AGE=+r.value;document.getElementById('agev').textContent=AGE;renderCnt(false);};},
+ cnt:{c21:'—',tot:'—',kar:()=>`age ${AGE}`,res:()=>`≈ 1 in ${riskN(AGE)}`},
+ draw(t){badge('Maternal age effect');const a=seg(t,0,.4);
+  const X0=95,X1=600,Y0=95,Y1=420,ax=g=>X0+(g-20)/25*(X1-X0),ay=p=>Y1-p/3.6*(Y1-Y0);
+  ctx.save();ctx.strokeStyle='#e6e1d6';ctx.lineWidth=1;for(let p=0;p<=3.5;p+=.5){ln([X0,ay(p)],[X1,ay(p)]);}ctx.restore();
+  for(let p=0;p<=3;p+=1)text(p+' %',X0-12,ay(p),{align:'right',size:13,col:'#5c5f73'});
+  for(let g=20;g<=45;g+=5)text(String(g),ax(g),Y1+18,{align:'center',size:13,col:'#5c5f73'});
+  text("Mother's age (years)",(X0+X1)/2,Y1+42,{align:'center',size:14,w:700});text('Risk of Down syndrome',X0-10,Y0-22,{size:14,w:700});
+  ctx.save();ctx.strokeStyle=K.out;ctx.lineWidth=2;ln([X0,Y0-6],[X0,Y1]);ln([X0,Y1],[X1+8,Y1]);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.moveTo(ax(20),Y1);for(let g=20;g<=20+25*a;g+=.25)ctx.lineTo(ax(g),ay(100/riskNraw(g)));ctx.lineTo(ax(20+25*a),Y1);ctx.closePath();ctx.fillStyle='rgba(224,85,155,.18)';ctx.fill();
+  ctx.beginPath();for(let g=20;g<=20+25*a;g+=.25){const y=ay(100/riskNraw(g));g===20?ctx.moveTo(ax(g),y):ctx.lineTo(ax(g),y);}ctx.strokeStyle=C2;ctx.lineWidth=4;ctx.stroke();ctx.restore();
+  if(a>.99){const x=ax(AGE),y=ay(100/riskNraw(AGE));ctx.save();ctx.strokeStyle=K.out;ctx.setLineDash([5,5]);ln([x,Y1],[x,y]);ctx.restore();ctx.save();ctx.fillStyle=K.gold;ctx.strokeStyle=K.out;ctx.lineWidth=2.5;circ(x,y,9);ctx.fill();ctx.stroke();ctx.restore();
+   pill(`Age ${AGE}: about 1 in ${riskN(AGE)}`,Math.min(x+10,470),Math.max(y-34,Y0+10),{bg:K.gold,size:15});}
+  // origin bar
+  const bx=X0,by=520,bw=X1-X0+40;text('Where does the extra chromosome 21 come from?',bx,by-24,{w:800,size:14});
+  let xx=bx;const OR=[[.65,C1,'mother · meiosis I ≈ 65 %'],[.22,C2,'mother · meiosis II ≈ 22 %'],[.08,CF,'father ≈ 8 %'],[.05,'#adb5bd','after fertilisation ≈ 5 %']];
+  for(const [f,c] of OR){ctx.save();ctx.fillStyle=c;ctx.strokeStyle=K.out;ctx.lineWidth=1.5;ctx.fillRect(xx,by,bw*f,30);ctx.strokeRect(xx,by,bw*f,30);ctx.restore();xx+=bw*f;}
+  OR.forEach(([f,c,l],i)=>{const lx=bx+(i%2)*270,ly=by+50+(i>>1)*22;ctx.save();ctx.fillStyle=c;ctx.strokeStyle=K.out;ctx.lineWidth=1;ctx.fillRect(lx,ly-6,14,12);ctx.strokeRect(lx,ly-6,14,12);ctx.restore();text(l,lx+20,ly,{size:13,w:700});});
+  // oocyte waiting
+  inset(670,60,505,520,'Why age? Oocytes wait in meiosis I');
+  const st=[['Before birth','meiosis I starts, then pauses'],['Puberty → menopause','one oocyte resumes each month'],['Ovulation at age '+AGE,'meiosis I finishes now']];
+  st.forEach(([h,s],i)=>{const y=118+i*52;ctx.save();ctx.fillStyle=i===2?K.gold:'#f3eefb';ctx.strokeStyle=K.out;ctx.lineWidth=1.5;circ(700,y,11);ctx.fill();ctx.stroke();ctx.restore();text(h,722,y-8,{w:800,size:14});text(s,722,y+11,{size:13,col:'#5c5f73'});if(i<2){ctx.save();ctx.strokeStyle='#adb5bd';ctx.lineWidth=2;ln([700,y+12],[700,y+40]);ctx.restore();}});
+  const yrs=AGE;text(`waited ≈ ${yrs} years`,1060,170,{align:'center',w:800,size:15,col:'#b45309'});
+  const cx=920,cy=420,nAct=Math.max(1,Math.round(lerp(7,1,(AGE-20)/25)));
+  x21(cx-22,cy,C1,{L:170,w:24,cen:.2,spread:.12});x21(cx+22,cy,C2,{L:170,w:24,cen:.2,spread:.12});
+  for(const sx of[cx-22,cx+22])for(let i=0;i<7;i++){const y=cy-12+i*16;ctx.save();ctx.globalAlpha=i<nAct?1:.15;ctx.strokeStyle=K.gold;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(sx,y,15,5,0,0,2*PI);ctx.stroke();ctx.restore();hit(sx,y,8,'cohesin');}
+  text('gold rings = cohesin',cx+120,cy-40,{size:13,w:700,col:'#b45309'});text(nAct>4?'strong – holds well':nAct>2?'weakening':'weak – error more likely',cx+120,cy-18,{size:13,col:'#5c5f73'});
+ }},
+{title:'Three types of Down syndrome',
+ html:`<ul><li><b>Standard trisomy 21 (≈ 95 %)</b> – nondisjunction in meiosis; every cell has 47 chromosomes.</li><li><b>Translocation (≈ 4 %)</b> – the extra chromosome 21 is <b>attached to another chromosome</b> (often 14). The count is 46, but there are three copies of chromosome 21 material. It can be <b>inherited</b> from a parent who is a balanced carrier.</li><li><b>Mosaic (≈ 1–2 %)</b> – nondisjunction in <b>mitosis after fertilisation</b>: some cells have 46, others 47. Features are often milder.</li></ul>`,
+ terms:['standard trisomy','Robertsonian translocation','mosaicism'],
+ cnt:{c21:'3',tot:'47 / 46 / mix',kar:'—',res:'—'},
+ draw(t){badge('Types of Down syndrome');const P=[[30,'Standard trisomy 21','≈ 95 %'],[420,'Translocation','≈ 4 %'],[810,'Mosaic','≈ 1–2 %']];
+  P.forEach(([x,ti,pc],i)=>{const a=seg(t,i*.25,i*.25+.3);if(a<=.02)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x,60,360,540,16);ctx.fill();ctx.stroke();ctx.restore();
+   text(ti,x+180,92,{align:'center',w:800,size:18,alpha:a});pill(pc,x+180,124,{bg:K.gold,size:14,alpha:a});
+   if(i===0){[[C1,14],[CF,14]].forEach(([c],k)=>chromo(x+90+k*22,260,PI/2,86,11,[dd(c),dd(c)],{cen:.15,spread:.25,alpha:a}));text('14',x+101,350,{align:'center',size:13,alpha:a});
+    [C1,C2,CF].forEach((c,k)=>x21(x+220+k*22,262,c,{L:56,w:11,alpha:a}));text('21',x+242,330,{align:'center',size:13,alpha:a});pill('47 chromosomes',x+180,380,{size:14,alpha:a});
+    wrap('Nondisjunction in meiosis (usually in the egg). All cells have the extra 21.',x+180,440,320,24,{align:'center',size:15,alpha:a});}
+   if(i===1){chromo(x+92,262,PI/2,86,11,[dd(C1),dd(C1)],{cen:.15,spread:.25,alpha:a});
+    chromo(x+136,250,-PI/2,80,11,[dd(CF),dd(CF)],{cen:.08,spread:.15,alpha:a});x21(x+136,250,C2,{L:52,w:11,alpha:a,cen:.08,spread:.15});
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=K.red;ctx.lineWidth=2.5;ctx.setLineDash([5,4]);rr(x+116,168,40,140,10);ctx.stroke();ctx.restore();
+    text('14 + 21 fused',x+136,154,{align:'center',size:13,w:700,col:K.red,alpha:a});text('14',x+92,350,{align:'center',size:13,alpha:a});
+    [C1,CF].forEach((c,k)=>x21(x+230+k*22,262,c,{L:56,w:11,alpha:a}));text('21',x+241,330,{align:'center',size:13,alpha:a});pill('46 chromosomes',x+180,390,{size:14,alpha:a});
+    wrap('Count is normal, but chromosome 21 material is present three times. Can run in families.',x+180,450,320,24,{align:'center',size:15,alpha:a});}
+   if(i===2){const pos=[[-70,-50],[0,-60],[70,-50],[-80,20],[0,10],[80,20],[-40,85],[40,85]];pos.forEach(([dx,dy],k)=>{const tri=[0,2,4,7].includes(k);cells([{x:x+180+dx,y:260+dy,rx:32,ry:32}],{alpha:a,mw:3});(tri?[C1,C2,CF]:[C1,CF]).forEach((c,j,arr)=>x21(x+180+dx+(j-(arr.length-1)/2)*12,260+dy,c,{L:30,w:6,alpha:a}));});
+    pill('some cells 47, some 46',x+180,400,{size:14,alpha:a});wrap('Error in mitosis after fertilisation, so only part of the body\'s cells carry the extra 21.',x+180,455,320,24,{align:'center',size:15,alpha:a});}
+  });}},
+{title:'Other chromosome number disorders',
+ html:`<ul><li>Nondisjunction can affect other chromosomes too → <b>aneuploidy</b>.</li><li><b>Trisomy 13</b> (Patau) and <b>trisomy 18</b> (Edwards): severe; most babies do not survive the first year.</li><li>Sex chromosomes: <b>Turner</b> (45, X), <b>Klinefelter</b> (47, XXY), <b>triple X</b> (47, XXX) – usually milder.</li><li><b>Monosomy of an autosome</b> (e.g. 45, −21) is not viable.</li></ul>`,
+ terms:['aneuploidy','Patau','Edwards','Turner','Klinefelter'],cnt:{c21:'—',tot:'45 / 47',kar:'—',res:'—'},
+ draw(t){badge('Other aneuploidies');const X='#7B2CBF';
+  const cards=[['Patau syndrome','47, +13','trisomy 13 – severe; most do not survive the first year',[[54,.15,C1],[54,.15,C2],[54,.15,CF]],'13'],
+   ['Edwards syndrome','47, +18','trisomy 18 – severe heart and organ defects',[[48,.3,C1],[48,.3,C2],[48,.3,CF]],'18'],
+   ['Turner syndrome','45, X','girl with one X – short stature, usually infertile',[[80,.4,C1]],'X'],
+   ['Klinefelter syndrome','47, XXY','boy with an extra X – tall, reduced fertility',[[80,.4,C1],[80,.4,C2],[34,.3,CF]],'XXY'],
+   ['Triple X','47, XXX','girl with three X – often no symptoms',[[80,.4,C1],[80,.4,C2],[80,.4,CF]],'XXX']];
+  cards.forEach(([n,k,d,chs,lab],i)=>{const a=seg(t,i*.12,i*.12+.3);if(a<=.02)return;const x=18+i*234;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x,64,220,470,14);ctx.fill();ctx.stroke();ctx.restore();
+   text(n,x+110,94,{align:'center',w:800,size:16,alpha:a});pill(k,x+110,126,{bg:i<2?'#ffe3e3':'#E9F5EF',size:14,alpha:a});
+   chs.forEach(([L,cen,c],j)=>chromo(x+110+(j-(chs.length-1)/2)*26,250,PI/2,L,11,[dd(c),dd(c)],{cen,spread:.25,alpha:a,key:'karyotype'}));
+   text(lab,x+110,330,{align:'center',w:800,size:15,alpha:a});wrap(d,x+110,380,190,22,{align:'center',size:14,alpha:a});});
+  pill('Monosomy of any autosome (e.g. 45, −21) → embryo does not survive',600,575,{bg:'#e9ecef',size:15,alpha:seg(t,.7,.9)});}},
+{title:'Summary & check',
+ html:`<ul><li><b>Nondisjunction</b> = failure of homologues (meiosis I) or sister chromatids (meiosis II) to separate.</li><li>Error in <b>MI → all 4 gametes abnormal</b>; error in <b>MII → 2 of 4 abnormal</b>.</li><li>n + 1 gamete + normal gamete → <b>2n + 1 = 47 → trisomy</b>. Trisomy 21 = <b>Down syndrome</b>.</li><li>Risk rises with the <b>mother's age</b> because oocytes wait in meiosis I for decades and cohesin weakens.</li><li>Diagnosis: screening (blood test, ultrasound, NIPT) and confirmation by <b>karyotype</b> (amniocentesis or CVS). With support, education and medical care, people with Down syndrome lead active lives; many now live into their 60s.</li></ul>`,
+ terms:['nondisjunction','trisomy 21','47, +21','maternal age','karyotype'],cnt:{c21:'—',tot:'—',kar:'—',res:'—'},
+ quiz:[
+  {q:'Down syndrome is most often caused by…',opts:['a missing chromosome 21','three copies of chromosome 21','a mutation in one gene','an extra X chromosome'],ok:1,why:'≈ 95 % of cases are standard trisomy 21.'},
+  {q:'The karyotype of a girl with standard Down syndrome is…',opts:['46, XX','47, XX, +21','45, X','47, XXY'],ok:1,why:'47 chromosomes, two X, and an extra chromosome 21.'},
+  {q:'Nondisjunction in meiosis I produces…',opts:['4 normal gametes','2 normal + 1 n+1 + 1 n−1','2 n+1 and 2 n−1 gametes','4 n+1 gametes'],ok:2,why:'Both homologues go to one cell: all four gametes are abnormal.'},
+  {q:'Nondisjunction in meiosis II produces…',opts:['2 normal, 1 n+1, 1 n−1','4 abnormal gametes','4 normal gametes','only n−1 gametes'],ok:0,why:'Only the cell with the error makes abnormal gametes.'},
+  {q:'Why does the risk of Down syndrome increase with the mother\'s age?',opts:['Older eggs have more chromosomes','Oocytes stay paused in meiosis I for decades and cohesin weakens','Sperm quality falls','Mitosis becomes faster'],ok:1,why:'The longer the wait, the more likely chromosomes separate incorrectly.'},
+  {q:'A person with translocation Down syndrome has how many chromosomes?',opts:['45','46','47','48'],ok:1,why:'The extra 21 is attached to another chromosome, so the count is 46.'}],
+ draw(t){badge('Summary');const a=seg(t,0,.4),b=seg(t,.3,.7),c=seg(t,.6,1);
+  const box=(x,title,list,al,bg)=>{if(al<=.02)return;ctx.save();ctx.globalAlpha=al;ctx.fillStyle=bg;ctx.strokeStyle=K.out;ctx.lineWidth=2;rr(x,70,360,500,16);ctx.fill();ctx.stroke();ctx.restore();text(title,x+180,104,{align:'center',w:800,size:18,alpha:al});let y=150;list.forEach(s=>{y=wrap(s,x+24,y,312,24,{size:16,alpha:al})+10;});};
+  box(30,'1 · The error',['Homologues (MI) or sister chromatids (MII) fail to separate.','MI error → 4 of 4 gametes abnormal.','MII error → 2 of 4 gametes abnormal.'],a,'#f3eefb');
+  box(420,'2 · The result',['Egg n + 1 (24) + sperm n (23) → zygote 47.','Mitosis copies the extra 21 into every body cell.','Trisomy 21 = Down syndrome.'],b,'#ffe3e3');
+  box(810,'3 · Risk & types',['Risk rises with maternal age (≈ 1 in 1250 at 25 → ≈ 1 in 100 at 40).','Types: standard (95 %), translocation (4 %), mosaic (1–2 %).','Diagnosis: karyotype.'],c,'#E9F5EF');}}
+];
+const RISK=[[20,1500],[25,1250],[30,1000],[35,400],[40,100],[45,30]];
+function riskNraw(g){for(let i=0;i<RISK.length-1;i++){const [a1,n1]=RISK[i],[a2,n2]=RISK[i+1];if(g<=a2){const f=(g-a1)/(a2-a1);return Math.exp(lerp(Math.log(n1),Math.log(n2),f));}}return 30;}
+function riskN(g){const n=riskNraw(g);return n>200?Math.round(n/50)*50:n>60?Math.round(n/10)*10:Math.round(n);}
+function labSet(){return LAB.mode==='none'?gamSets('normal'):gamSets(LAB.mode);}
+const LESS={nd:{name:'Nondisjunction',sc:ND}};
+const GL={
+c21:['Chromosome 21','The smallest human chromosome, carrying a few hundred genes. Three copies of it (trisomy 21) cause Down syndrome.'],
+karyotype:['Karyotype','The set of chromosomes of a cell, arranged in pairs by size and centromere position. Written as e.g. 47, XX, +21.'],
+cell:['Cell','A cell in the gamete-forming pathway. Only chromosome 21 is drawn; real gametes carry 23 chromosomes.'],
+oocyte:['Oocyte','An egg-forming cell (2n = 46). Its meiosis I starts before birth and is paused until ovulation.'],
+gamete:['Gamete','A haploid sex cell. Normal: n = 23 with one chromosome 21. After nondisjunction: n + 1 = 24 or n − 1 = 22.'],
+egg:['Egg cell','Here an abnormal egg with two chromosomes 21 (n + 1 = 24).'],
+sperm:['Sperm cell','A normal sperm, n = 23, with one chromosome 21 from the father.'],
+zygote:['Zygote','The first cell of a new individual, formed at fertilisation. Its chromosome number is copied into every body cell by mitosis.'],
+cohesin:['Cohesin','A ring-shaped protein complex that holds chromosomes (sister chromatids) together until the right moment in meiosis. It slowly weakens in oocytes that wait for many years.'],
+single:['Chromosome 21 (one chromatid)','After meiosis II each gamete normally contains one single-chromatid chromosome 21.'],
+chromosome:['Chromosome','A condensed DNA molecule; here a replicated chromosome with two sister chromatids.'],
+centromere:['Centromere','Joins sister chromatids. Chromosome 21 is acrocentric – its centromere is near one end.']
+};
+
+/* ================= state & UI ================= */
+let L='mito',I=0,T=0,auto=false,hold=0,speed=1,sound=true;
+const answered={};
+const visited={nd:new Set([0])};
+const sc=()=>LESS[L].sc[I];
+const gated=()=>{const s=sc();return s.predict&&answered[L+I]===undefined;};
+let AC=null;function beep(f=660,d=.12,type='sine'){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+function renderDots(){const d=document.getElementById('dots');d.innerHTML='';LESS[L].sc.forEach((s,i)=>{const b=document.createElement('button');b.className='dot'+(i===I?' on':visited[L].has(i)?' done':'');b.title=(i+1)+'. '+s.title;b.onclick=()=>go(i);d.appendChild(b);});document.getElementById('stitle').textContent=`${I+1}/${LESS[L].sc.length} · ${sc().title}`;}
+function renderInfo(){const s=sc();let h=`<h2>${s.title}</h2>`;
+ if(s.predict&&answered[L+I]===undefined){h+=`<div class="box"><h4>🤔 Predict first: ${s.predict.q}</h4><div class="opts">${s.predict.opts.map((o,i)=>`<button class="opt" data-p="${i}">${o}</button>`).join('')}</div><div class="row"><button class="c" id="skip" style="font-size:13px">Skip → show me</button></div></div>`;}
+ else{h+=s.html+`<div class="terms">${s.terms.map(x=>`<span class="term">${x}</span>`).join('')}</div>`;
+  if(s.predict){const a=answered[L+I],ok=a===s.predict.ok;h+=`<div class="box"><h4>Your prediction: ${a>=0?s.predict.opts[a]:'(skipped)'}</h4><div class="fb" style="color:${ok?'#2A9D8F':'#c2410c'}">${a<0?'':ok?'✅ Correct! ':'❌ Not quite. '}${s.predict.why}</div></div>`;}
+  if(s.extra)h+=s.extra();
+  if(s.quiz)h+=`<div class="box"><h4>✅ Quick check (${s.quiz.length} questions)</h4>${s.quiz.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q.q}</p><div class="opts">${q.opts.map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}</div><div class="fb" id="fb${qi}"></div></div>`).join('')}<div class="score" id="score"></div></div>`;}
+ const info=document.getElementById('info');info.innerHTML=h;
+ info.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{answered[L+I]=+b.dataset.p;const ok=+b.dataset.p===s.predict.ok;beep(ok?880:220,.2,ok?'sine':'triangle');T=0;renderInfo();});
+ const sk=document.getElementById('skip');if(sk)sk.onclick=()=>{answered[L+I]=-1;T=0;renderInfo();};
+ if(s.quiz){const got={};info.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,oi=+b.dataset.o,q=s.quiz[qi];if(got[qi]!==undefined)return;got[qi]=oi===q.ok;info.querySelectorAll(`[data-q="${qi}"]`).forEach(x=>{if(+x.dataset.o===q.ok)x.classList.add('ok');else if(x===b)x.classList.add('no');});document.getElementById('fb'+qi).innerHTML=(oi===q.ok?'✅ ':'❌ ')+q.why;beep(oi===q.ok?880:220,.2);const n=Object.keys(got).length;if(n===s.quiz.length)document.getElementById('score').textContent=`Score: ${Object.values(got).filter(Boolean).length} / ${n} ${Object.values(got).every(Boolean)?'🎉':''}`;});}
+ if(s.bind&&!(s.predict&&answered[L+I]===undefined))s.bind();}
+const CN=[['c21','Copies of chr. 21'],['tot','Total chromosomes'],['kar','Karyotype'],['res','Result']];
+let lastCnt={};
+function renderCnt(force){const s=sc(),tt=T;const el=document.getElementById('cnts');if(force||!el.children.length){el.innerHTML=CN.map(([k,n])=>`<div class="cnt" id="c_${k}"><b>–</b><span>${n}</span></div>`).join('');lastCnt={};}
+ for(const [k] of CN){let v=s.cnt[k];if(typeof v==='function')v=v();if(Array.isArray(v))v=tt<.4?v[0]:v[1];if(lastCnt[k]!==v){const box=document.getElementById('c_'+k);box.querySelector('b').textContent=v;if(lastCnt[k]!==undefined){box.classList.remove('fl');void box.offsetWidth;box.classList.add('fl');}lastCnt[k]=v;}}}
+function go(i){const n=LESS[L].sc.length;if(i<0||i>=n)return;I=i;T=0;hold=0;visited[L].add(i);flipVis.A=flip.A?1:0;flipVis.B=flip.B?1:0;hidePop();renderDots();renderInfo();renderCnt(true);beep(560,.08);if(speaking)speak();}
+function setLesson(l){L=l;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.l===l));go(0);}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setLesson(b.dataset.l));
+document.getElementById('prev').onclick=()=>go(I-1);document.getElementById('next').onclick=()=>go(I+1);
+document.getElementById('replay').onclick=()=>{T=0;hold=0;};
+const autoB=document.getElementById('auto');autoB.onclick=()=>{auto=!auto;autoB.classList.toggle('on',auto);autoB.textContent=auto?'⏸ Pause':'⏵ Auto';};
+document.getElementById('speed').onchange=e=>speed=+e.target.value;
+const labB=document.getElementById('lab');labB.onclick=()=>{showLabels=!showLabels;labB.classList.toggle('on',showLabels);};
+const sndB=document.getElementById('snd');sndB.onclick=()=>{sound=!sound;sndB.classList.toggle('on',sound);};
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+let speaking=false;const sayB=document.getElementById('say');
+function speak(){try{speechSynthesis.cancel();const tmp=document.createElement('div');tmp.innerHTML=sc().html;const u=new SpeechSynthesisUtterance(sc().title+'. '+tmp.textContent.replace(/→/g,' to ').replace(/2n/g,'2 n').replace(/≈/g,'about'));u.lang='en-GB';u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+sayB.onclick=()=>{speaking=!speaking;sayB.classList.toggle('on',speaking);if(speaking)speak();else try{speechSynthesis.cancel();}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(I+1);else if(e.key==='ArrowLeft')go(I-1);else if(e.key===' '){e.preventDefault();autoB.click();}});
+/* popups */
+const pop=document.getElementById('pop');function hidePop(){pop.style.display='none';}document.getElementById('popx').onclick=hidePop;
+function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const hs=[...hits].sort((a,b)=>a.r-b.r);const ah=hs.filter(h=>h.act).find(h=>Math.hypot(h.x-x,h.y-y)<h.r);if(ah)return{h:ah,cx:e.clientX-r.left,cy:e.clientY-r.top,rw:r.width};return{h:hs.find(h=>h.w?Math.abs(h.x-x)<h.w/2&&Math.abs(h.y-y)<h.h/2:Math.hypot(h.x-x,h.y-y)<h.r),cx:e.clientX-r.left,cy:e.clientY-r.top,rw:r.width};}
+cv.addEventListener('click',e=>{const p=pick(e);if(p.h&&p.h.act){hidePop();p.h.act();return;}if(!p.h||!GL[p.h.key]){hidePop();return;}if(p.h.jump!==undefined){T=p.h.jump;hold=0;}const [tt,b]=GL[p.h.key];document.getElementById('popt').textContent=tt;document.getElementById('popb').textContent=b;pop.style.display='block';pop.style.left=Math.min(p.cx+12,p.rw-310)+'px';const ch=cv.getBoundingClientRect().height;pop.style.top=(p.cy>ch*.55?Math.max(6,p.cy-pop.offsetHeight-14):Math.max(6,p.cy-20))+'px';beep(740,.06);});
+let hoverKey=null;cv.addEventListener('mouseleave',()=>hoverKey=null);cv.addEventListener('mousemove',e=>{const p=pick(e);hoverKey=p.h?p.h.key:null;cv.style.cursor=p.h&&(GL[p.h.key]||p.h.act)?'pointer':'default';});
+/* loop */
+const DUR=6;let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!gated())T=Math.min(1,T+dt*speed/DUR);
+ for(const p of['A','B']){const tg=flip[p]?1:0;if(flipVis[p]!==tg){flipVis[p]+=Math.sign(tg-flipVis[p])*dt/.8;if(Math.abs(flipVis[p]-tg)<.02)flipVis[p]=tg;}}
+ if(auto){if(gated()){}else if(T>=1){hold+=dt*speed;if(hold>4){if(I<LESS[L].sc.length-1)go(I+1);else autoB.click();}}}
+ hits=[];ctx.clearRect(0,0,W,H);ctx.fillStyle='#FAF8F3';ctx.fillRect(0,0,W,H);
+ try{sc().draw(ease(T)===ease(T)?T:T);}catch(err){console.error(err);}
+ if(gated()){ctx.save();ctx.fillStyle='rgba(250,248,243,.55)';ctx.fillRect(0,0,W,H);ctx.restore();pill('🤔 Make your prediction below, then watch!',600,330,{bg:K.gold,size:20});}
+ renderCnt(false);
+ requestAnimationFrame(frame);}
+setLesson('nd');requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
