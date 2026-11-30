@@ -26,6 +26,8 @@ All pages are generated from one file, `tools/build.py`. The lesson list for eac
 
 This updates the grade page, the lesson counts and the search on the study page together.
 
+`build.py` only rewrites the lesson lists inside `<main>` of the study pages (grade pages, the study hub and `assets/materials.js`). The header, footer and BioBesir branding of every page, and the home page, CV, writing pages and mind maps, are edited by hand and are never overwritten. Run `python3 tools/build.py --mindmaps` only if you want to re-apply the back bar on the mind-map pages.
+
 ## Security
 
 - After adding or changing any page, run `python3 tools/harden.py`. It adds the security policy (Content-Security-Policy and Referrer-Policy) to every page and points d3, markmap and three.js at the copies in `assets/vendor/` instead of a public CDN.

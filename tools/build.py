@@ -3,7 +3,7 @@
 import html, json, os, re, sys
 from urllib.parse import quote
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SM = 'studying-materials/'
 E = html.escape
 
@@ -93,7 +93,19 @@ def page(path, title, desc, body, current=None, extra_head='', extra_js=''):
 </body>
 </html>
 '''
-    with open(os.path.join(ROOT, path), 'w', encoding='utf-8') as f:
+    target = os.path.join(ROOT, path)
+    # The header, footer and <head> of the live pages are edited by hand (BioBesir branding).
+    # Keep that shell and only swap what is inside <main>. A brand-new page borrows the shell of grade7.html.
+    shell_src = target if os.path.exists(target) else os.path.join(ROOT, SM + 'grade7.html')
+    if os.path.exists(shell_src):
+        shell = open(shell_src, encoding='utf-8').read()
+        a = shell.index('<main id="main">') + len('<main id="main">\n')
+        z = shell.index('\n</main>')
+        doc = shell[:a] + body + shell[z:]
+        if shell_src != target:
+            doc = re.sub(r'<title>.*?</title>', f'<title>{E(title.replace("Besir Zeneli", "BioBesir"))}</title>', doc, count=1, flags=re.S)
+            doc = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + E(desc), doc, count=1)
+    with open(target, 'w', encoding='utf-8') as f:
         f.write(doc)
 
 # =====================================================================
@@ -118,15 +130,16 @@ GRADES = [
      L('', 'From cells to organisms: organ systems working together', ('interactive', 'Virtual lab', 'simulations/grade7/4-body-teamwork-lab.html')),
   ])]},
  {'id': 'grade8', 'num': '8', 'label': 'Grade 8', 'mm_page': 'mindmappings8thgrade.html',
-  'intro': 'Plants as food factories: inside the leaf, chloroplasts and chlorophyll, photosynthesis, and how light intensity changes its rate.',
+  'intro': 'Plants as food factories: inside the leaf, chloroplasts and chlorophyll, photosynthesis, how light intensity changes its rate, and how energy flows through food chains.',
   'terms': [('Lessons', [
      L('6', 'Internal structure of the leaf', ('interactive', '3D simulation', 'simulations/grade8/6-leaf-structure-3d.html')),
      L('7', 'Chloroplast and chlorophyll', ('interactive', 'Interactive lab', 'simulations/grade8/7-chloroplast-chlorophyll-lab.html')),
      L('9', 'Photosynthesis: the plant’s food factory', ('interactive', 'Simulation', 'simulations/grade8/9-photosynthesis-food-factory.html')),
      L('10', 'Effect of light intensity on photosynthesis', ('interactive', 'Virtual lab', 'simulations/grade8/10-light-intensity-virtual-lab.html')),
+     L('11', 'Energy transfer, food chains and biomass', ('interactive', 'Interactive presentation', 'simulations/grade8/11-energy-transfer-food-chains.html')),
   ])]},
  {'id': 'grade9', 'num': '9', 'label': 'Grade 9', 'mm_page': 'mindmappings9thgrade.html',
-  'intro': 'Plants: how a leaf is built, chloroplasts and photosynthesis, flowers and pollination, the journey of a pollen grain, seed germination and seed dispersal.',
+  'intro': 'Plants: how a leaf is built, chloroplasts and photosynthesis, flowers and pollination, the journey of a pollen grain, seed germination, seed dispersal and asexual reproduction in plants.',
   'terms': [('Lessons', [
      L('1', 'Leaf structure', pdf('grade9', '1. Leaf Structure.pdf', 'Reading')),
      L('2', 'Chloroplasts and photosynthesis', pdf('grade9', '2. Chloroplast and Photosynthesis.pdf', 'Reading & worksheet')),
@@ -134,6 +147,7 @@ GRADES = [
      L('7', 'Pollen grains: structure and journey', pdf('grade9', '7. Pollen Grains - Structure and Journey.pdf', 'Textbook'), ('interactive', 'Interactive lab', 'simulations/grade9/7-pollen-grain-journey.html')),
      L('8', 'Seed germination', pdf('grade9', '8. Seed Germination.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade9/8-seed-germination.html')),
      L('9', 'Seed dispersal and its causes', pdf('grade9', '9. Seed Dispersal.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade9/9-seed-dispersal.html')),
+     L('10', 'Asexual reproduction in plants', ('interactive', 'Simulation', 'simulations/grade9/10-asexual-reproduction-clone-garden.html')),
   ])]},
  {'id': 'grade10', 'num': '10', 'label': 'Grade 10', 'mm_page': 'mindmappings10thgrade.html',
   'intro': 'The chemistry and structure of the cell, then the diversity of life from viruses to animals.',
@@ -209,15 +223,9 @@ GRADES = [
      L('17.2', 'Spermatogenesis', pdf('grade12', '17.2 Spermatogenesis.pdf')),
    ])]},
  {'id': 'grade13', 'num': '13', 'label': 'Grade 13', 'mm_page': 'mindmappings13thgrade.html',
-  'intro': 'Cell biology, energy (photosynthesis and respiration), DNA, and homeostasis — State Matura preparation.',
+  'intro': 'Cellular respiration, cell division, DNA and homeostasis — State Matura preparation.',
   'terms': [
    ('First semester', [
-     L('1', 'Prokaryotic cells', pdf('grade13', '1. Prokaryotic cell.pdf', 'Textbook')),
-     L('2', 'Eukaryotic cells', pdf('grade13', '2. Eukaryotic cell.pdf', 'Textbook')),
-     L('3', 'Viruses', pdf('grade13', '3. Viruses.pdf', 'Textbook')),
-     L('4', 'Levels of organisation: cells to organism', pdf('grade13', '4. Level Of Organization - Cells to Organism.pdf', 'Textbook')),
-     L('5', 'Cellular transport', pdf('grade13', '5. Cellular Transport.pdf', 'Textbook')),
-     L('6', 'Photosynthesis', pdf('grade13', '6. Photosynthesis - Textbook.pdf', 'Textbook'), ('slides', 'Slides (PowerPoint)', P('grade13', '6. Photosynthesis.pptx'))),
      L('7', 'Glycolysis', pdf('grade13', '7. Glycolysis.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/7-glycolysis-in-3-stages.html'), ('video', 'YouTube playlist', 'https://www.youtube.com/watch?v=7V2kRH0K8QU&list=PL3X4Gc6kV7xsm6VEUVNQYxuw3-XW24QLk&index=1')),
      L('8', 'The link reaction and the Krebs cycle', pdf('grade13', '8. The Link Reaction and the Krebs Cycle.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/8-krebs-cycle-notebook.html')),
      L('9', 'The electron transport chain', pdf('grade13', '9. The Electron Transport Chain.pdf', 'Textbook'), ('interactive', 'Interactive lab', 'simulations/grade13/9-electron-transport-chain-lab.html')),
@@ -367,7 +375,7 @@ def restyle_mindmaps():
         title = titles.get(fn, os.path.splitext(fn)[0].lstrip('M') if fn.startswith('M') and fn[1:2].isupper() else os.path.splitext(fn)[0])
         s = re.sub(r'<title>.*?</title>', f'<title>{E(title)} — mind map · {label[gid]}</title>', s, count=1, flags=re.S)
         head_inj = ('<!-- bb:start --><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600&display=swap" rel="stylesheet">'
-                    '<link rel="stylesheet" href="../assets/mindmap.css"><link rel="icon" type="image/png" href="../android-chrome-192x192.png"><!-- bb:end -->\n')
+                    '<link rel="stylesheet" href="../assets/mindmap.css"><link rel="icon" type="image/png" href="../android-chrome-192x192.png?v=2"><!-- bb:end -->\n')
         s = s.replace('</head>', head_inj + '</head>', 1)
         bar = (f'<!-- bb:start --><nav class="mm-bar" aria-label="Mind map navigation"><a class="mm-back" href="{gid}.html">← {label[gid]} lessons</a>'
                f'<span class="mm-title">{E(title)}</span><span class="mm-hint">Drag to move · scroll to zoom · click a dot to fold</span></nav><!-- bb:end -->\n')
@@ -945,11 +953,13 @@ def build_chat():
     page('chat.html', 'Biology chat — Besir Zeneli', 'Ask a Biology question.', body, extra_js='<script src="js/chat.js"></script>\n')
 
 if __name__ == '__main__':
-    build_home(); build_cv(); build_writings(); build_chat()
-    for e in ESSAYS:
-        build_essay(e, ESSAY_BODIES[e['file']])
+    # Only the study-material pages are generated from the GRADES list above.
+    # index.html, Portfolio.html, writings.html, essays, chat.html and the mind-map pages
+    # are now maintained by hand; their old builders (build_home, build_cv, ...) are kept
+    # for reference only. Pass --mindmaps to re-apply the mind-map bar/back links.
     for g in GRADES:
         build_grade(g)
-    build_hub(); build_redirects()
-    mm = restyle_mindmaps()
-    print('mind maps restyled:', len(mm))
+    build_hub()
+    if '--mindmaps' in sys.argv:
+        print('mind maps restyled:', len(restyle_mindmaps()))
+    print('study pages built:', len(GRADES) + 1)
