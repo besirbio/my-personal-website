@@ -1,7 +1,7 @@
 /* Generated list of every lesson, used by the search on the study page. */
 window.MATERIALS = [
 {
-"code": "",
+"code": "1",
 "title": "Microorganisms",
 "res": [
 {
@@ -14,7 +14,7 @@ window.MATERIALS = [
 "page": "grade7.html"
 },
 {
-"code": "",
+"code": "2",
 "title": "The human skeleton",
 "res": [
 {
@@ -27,7 +27,7 @@ window.MATERIALS = [
 "page": "grade7.html"
 },
 {
-"code": "",
+"code": "3",
 "title": "From cells to organisms: organ systems working together",
 "res": [
 {
@@ -40,7 +40,7 @@ window.MATERIALS = [
 "page": "grade7.html"
 },
 {
-"code": "6",
+"code": "1",
 "title": "Internal structure of the leaf",
 "res": [
 {
@@ -53,7 +53,7 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
-"code": "7",
+"code": "2",
 "title": "Chloroplast and chlorophyll",
 "res": [
 {
@@ -66,7 +66,7 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
-"code": "9",
+"code": "3",
 "title": "Photosynthesis: the plant’s food factory",
 "res": [
 {
@@ -79,7 +79,7 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
-"code": "10",
+"code": "4",
 "title": "Effect of light intensity on photosynthesis",
 "res": [
 {
@@ -92,7 +92,7 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
-"code": "11",
+"code": "5",
 "title": "Energy transfer, food chains and biomass",
 "res": [
 {
@@ -131,7 +131,7 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
-"code": "6",
+"code": "3",
 "title": "Flowering plants and pollination",
 "res": [
 {
@@ -144,7 +144,7 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
-"code": "7",
+"code": "4",
 "title": "Pollen grains: structure and journey",
 "res": [
 {
@@ -162,7 +162,7 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
-"code": "8",
+"code": "5",
 "title": "Seed germination",
 "res": [
 {
@@ -180,7 +180,7 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
-"code": "9",
+"code": "6",
 "title": "Seed dispersal and its causes",
 "res": [
 {
@@ -198,7 +198,7 @@ window.MATERIALS = [
 "page": "grade9.html"
 },
 {
-"code": "10",
+"code": "7",
 "title": "Asexual reproduction in plants",
 "res": [
 {
@@ -281,7 +281,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "7.1",
+"code": "6",
 "title": "Viruses",
 "res": [
 {
@@ -299,7 +299,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "7.2",
+"code": "7",
 "title": "Bacteria",
 "res": [
 {
@@ -317,7 +317,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "8.1",
+"code": "8",
 "title": "Bacteria in your life",
 "res": [
 {
@@ -335,7 +335,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "8.2",
+"code": "9",
 "title": "Protists",
 "res": [
 {
@@ -353,7 +353,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "9.1",
+"code": "10",
 "title": "Fungi",
 "res": [
 {
@@ -371,7 +371,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "9.2",
+"code": "11",
 "title": "Plants",
 "res": [
 {
@@ -389,7 +389,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "10.1",
+"code": "12",
 "title": "Seedless plants",
 "res": [
 {
@@ -407,7 +407,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "10.2",
+"code": "13",
 "title": "Seed plants",
 "res": [
 {
@@ -425,7 +425,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "11.1",
+"code": "14",
 "title": "Animals: general features",
 "res": [
 {
@@ -443,7 +443,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "11.2",
+"code": "15",
 "title": "Sponges, cnidarians, flatworms and roundworms",
 "res": [
 {
@@ -461,7 +461,7 @@ window.MATERIALS = [
 "page": "grade10.html"
 },
 {
-"code": "12.1",
+"code": "16",
 "title": "Molluscs and segmented worms",
 "res": [
 {
@@ -544,7 +544,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "5.2",
+"code": "6",
 "title": "Cellular transport: active and passive",
 "res": [
 {
@@ -562,7 +562,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "7.1",
+"code": "7",
 "title": "DNA",
 "res": [
 {
@@ -575,7 +575,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "7.2",
+"code": "8",
 "title": "DNA replication",
 "res": [
 {
@@ -588,7 +588,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "9.1",
+"code": "9",
 "title": "Chromosome structure",
 "res": [
 {
@@ -606,7 +606,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "9.2",
+"code": "10",
 "title": "Gene mutations",
 "res": [
 {
@@ -624,7 +624,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "10.1",
+"code": "11",
 "title": "Chromosomal mutations",
 "res": [
 {
@@ -642,7 +642,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "10.2",
+"code": "12",
 "title": "DNA extraction",
 "res": [
 {
@@ -655,7 +655,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "11.1",
+"code": "13",
 "title": "The cell cycle",
 "res": [
 {
@@ -673,7 +673,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "11.2",
+"code": "14",
 "title": "Mitosis",
 "res": [
 {
@@ -696,7 +696,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "12.1",
+"code": "15",
 "title": "Meiosis",
 "res": [
 {
@@ -714,7 +714,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "13.1",
+"code": "16",
 "title": "Mendelian genetics",
 "res": [
 {
@@ -727,7 +727,7 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "3.2",
+"code": "1",
 "title": "The integumentary system: inside the skin",
 "res": [
 {
@@ -740,7 +740,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "4",
+"code": "2",
 "title": "Nutrients",
 "res": [
 {
@@ -753,7 +753,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "5",
+"code": "3",
 "title": "The digestive system: the journey of a bite",
 "res": [
 {
@@ -766,7 +766,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "7.1",
+"code": "4",
 "title": "Digestive system disorders",
 "res": [
 {
@@ -779,7 +779,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "8",
+"code": "5",
 "title": "The heart and blood vessels",
 "res": [
 {
@@ -797,7 +797,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "9",
+"code": "6",
 "title": "Blood and the lymphatic system",
 "res": [
 {
@@ -820,7 +820,7 @@ window.MATERIALS = [
 "page": "grade12.html"
 },
 {
-"code": "7",
+"code": "1",
 "title": "Glycolysis",
 "res": [
 {
@@ -843,7 +843,7 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
-"code": "8",
+"code": "2",
 "title": "The link reaction and the Krebs cycle",
 "res": [
 {
@@ -861,7 +861,7 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
-"code": "9",
+"code": "3",
 "title": "The electron transport chain",
 "res": [
 {
@@ -879,7 +879,7 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
-"code": "10",
+"code": "4",
 "title": "Anaerobic respiration: releasing energy without oxygen",
 "res": [
 {
@@ -897,7 +897,7 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
-"code": "11",
+"code": "5",
 "title": "Mitosis and meiosis",
 "res": [
 {

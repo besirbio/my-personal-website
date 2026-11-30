@@ -227,6 +227,16 @@ GRADES = [
   ])]},
 ]
 
+# Lesson numbers shown on the site: 1, 2, 3 ... in order within each grade (across semesters).
+# The codes written in the lists above are ignored for display; file names keep their own numbers.
+for _g in GRADES:
+    if _g['num'].isdigit():
+        _n = 0
+        for _, _ls in _g['terms']:
+            for _l in _ls:
+                _n += 1
+                _l['code'] = str(_n)
+
 # extra mind-map files (duplicates) -> grade for back link
 EXTRA_MM = {}
 
