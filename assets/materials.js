@@ -297,12 +297,12 @@ window.MATERIALS = [
 },
 {
 "code": "1",
-"title": "Water, solutions and mixtures",
+"title": "Levels of organisation in the human body (cells, tissues, organs, organ systems)",
 "res": [
 {
 "type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/1. Water solutions and mixtures.pdf"
+"label": "Textbook chapter",
+"href": "pdfs/grade11/6. Levels of Organisation in the Human Body.pdf"
 }
 ],
 "gradeLabel": "Grade 11",
@@ -310,12 +310,17 @@ window.MATERIALS = [
 },
 {
 "code": "2",
-"title": "The building blocks of life",
+"title": "Homeostasis: keeping the body in balance",
 "res": [
 {
 "type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/2. The building blocks of life.pdf"
+"label": "Textbook chapter",
+"href": "pdfs/grade11/7. Homeostasis.pdf"
+},
+{
+"type": "interactive",
+"label": "Virtual lab",
+"href": "simulations/grade11/7-homeostasis-virtual-lab.html"
 }
 ],
 "gradeLabel": "Grade 11",
@@ -323,12 +328,17 @@ window.MATERIALS = [
 },
 {
 "code": "3",
-"title": "Tests for biological molecules (lab)",
+"title": "Digestive system 1: organs and functions",
 "res": [
 {
 "type": "textbook",
-"label": "Lab sheet",
-"href": "pdfs/grade11/3. Tests for Biological Molecules - Lab.pdf"
+"label": "Textbook chapter",
+"href": "pdfs/grade11/8. Digestive System - Organs and Functions.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lesson: The Journey of Food",
+"href": "simulations/grade11/8-journey-of-food-digestive-organs.html"
 }
 ],
 "gradeLabel": "Grade 11",
@@ -336,12 +346,17 @@ window.MATERIALS = [
 },
 {
 "code": "4",
-"title": "Prokaryotic cells",
+"title": "Digestive system 2: digestion, enzymes and absorption",
 "res": [
 {
 "type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/4. Prokaryotic cell.pdf"
+"label": "Textbook chapter",
+"href": "pdfs/grade11/9. Digestion, Enzymes and Absorption.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lesson: Breaking It Down",
+"href": "simulations/grade11/9-breaking-it-down-enzymes-absorption.html"
 }
 ],
 "gradeLabel": "Grade 11",
@@ -349,195 +364,17 @@ window.MATERIALS = [
 },
 {
 "code": "5",
-"title": "Eukaryotic cells",
+"title": "Blood, blood cells and blood vessels",
 "res": [
 {
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/5. Eukaryotic cell.pdf"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "6",
-"title": "Cellular transport: active and passive",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/5.2 Cellular Transport - Active and Passive.pdf"
+"type": "interactive",
+"label": "Interactive lesson (slides)",
+"href": "simulations/grade11/10-blood-interactive-lesson.html"
 },
 {
 "type": "interactive",
-"label": "PhET simulation",
-"href": "https://phet.colorado.edu/en/simulations/membrane-transport/about"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "7",
-"title": "DNA",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/7.1 - DNA.pdf"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "8",
-"title": "DNA replication",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/7.2 - DNA replication.pdf"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "9",
-"title": "Chromosome structure",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/9.1 Chromosome structure.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/chromosomestructure.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "10",
-"title": "Gene mutations",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/9.2 Gene Mutations.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/genemutations.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "11",
-"title": "Chromosomal mutations",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/10.1 Chromosomal Mutations.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/chromosomalmutation.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "12",
-"title": "DNA extraction",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/10.2 DNA extraction.pdf"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "13",
-"title": "The cell cycle",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/11.1 Cell Cycle.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/cellcycle.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "14",
-"title": "Mitosis",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/11.2 Mitosis-The-Process-of-Cell-Division.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/mitosis.html"
-},
-{
-"type": "interactive",
-"label": "Mitosis & meiosis simulation",
-"href": "https://labaids.s3.us-east-2.amazonaws.com/sgi-sims/mitosis-meiosis-sideways/index.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "15",
-"title": "Meiosis",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/12.1 Meiosis.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/meiosis.html"
-}
-],
-"gradeLabel": "Grade 11",
-"page": "grade11.html"
-},
-{
-"code": "16",
-"title": "Mendelian genetics",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade11/13.1 Mendelian_Genetics.pdf"
+"label": "Virtual lab",
+"href": "simulations/grade11/10-blood-virtual-lab.html"
 }
 ],
 "gradeLabel": "Grade 11",

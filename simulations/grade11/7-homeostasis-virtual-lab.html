@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeostasis Virtual Lab · Grade 11 Biology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6fa; --panel:#ffffff; --ink:#15263a; --muted:#5a6b7e; --line:#dbe3ec; --soft:#eef3f8;
+  --blue:#1f5fa8; --blue-l:#e3edf8; --teal:#0e8a8c; --teal-l:#ddf2f2; --orange:#e5752a; --orange-l:#fdeee2;
+  --red:#c63f36; --red-l:#fbe5e3; --green:#2f8a4e;
+  --r:14px; --shadow:0 1px 2px rgba(20,40,70,.05),0 6px 22px rgba(20,40,70,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+button{font-family:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1360px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:220px}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--teal));display:grid;place-items:center}
+.brand h1{font-size:16px;margin:0;line-height:1.15}
+.brand small{color:var(--muted);font-size:12px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:500;display:flex;gap:7px;align-items:center;transition:.2s}
+.tab .n{width:20px;height:20px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--muted)}
+.tab:hover{border-color:#b9c8d8}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.active .n{background:rgba(255,255,255,.2);color:#fff}
+main{max-width:1360px;margin:0 auto;padding:18px 20px 40px}
+.module{display:none;animation:fade .45s ease}
+.module.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mod-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 14px;flex-wrap:wrap}
+.mod-head .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.mod-head h2{margin:2px 0 0;font-size:24px;letter-spacing:-.01em}
+.mod-head p{margin:4px 0 0;color:var(--muted);max-width:760px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.panel-title h3{margin:0}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{border-color:#a9bbcf;background:#fafcfe}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#184f8d}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.orange:hover{background:#cf6420}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 11px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--blue-l);color:var(--blue)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ===== Module 1 ===== */
+.question{display:flex;gap:16px;align-items:center;background:linear-gradient(100deg,#fff 0%,#f2f8fd 100%);border-left:4px solid var(--orange)}
+.question .q{font-size:17px;font-weight:600}
+.question .ans{display:none;margin-top:8px;color:var(--ink);font-size:14px}
+.question.open .ans{display:block}
+.m1-grid{display:grid;grid-template-columns:1fr 300px 1fr;gap:16px;margin-top:16px;align-items:center}
+.m1-col{display:flex;flex-direction:column;gap:14px}
+.var-card{text-align:left;border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:14px 16px;cursor:pointer;box-shadow:var(--shadow);transition:.2s;position:relative;width:100%}
+.var-card:hover{transform:translateY(-2px);border-color:#b5c7da}
+.var-card.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,95,168,.15),var(--shadow)}
+.var-card .vc-top{display:flex;align-items:center;gap:10px}
+.var-card .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.var-card .lbl{font-weight:600;font-size:14px}
+.var-card .sub{font-size:12px;color:var(--muted)}
+.var-card .val{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:600;margin:8px 0 4px}
+.var-card .val small{font-size:13px;color:var(--muted);font-weight:500}
+.rangebar{position:relative;height:8px;border-radius:5px;background:linear-gradient(90deg,#f6d2cf 0%,#fbeee0 22%,var(--teal-l) 34%,var(--teal-l) 66%,#fbeee0 78%,#f6d2cf 100%)}
+.rangebar .ok{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--teal);border-right:1.5px solid var(--teal)}
+.rangebar .mk{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .5s}
+.rb-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.body-stage{position:relative;display:flex;justify-content:center}
+.body-stage svg{width:100%;max-width:280px;height:auto}
+.organ{opacity:.28;transition:opacity .35s}
+.organ.on{opacity:1}
+.organ-lbl{opacity:0;transition:opacity .35s;font-size:10px;font-weight:600;fill:var(--ink)}
+.organ.on .organ-lbl{opacity:1}
+.organ.on .pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.m1-bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dbox{border-radius:10px;padding:10px 12px;background:var(--soft);font-size:13.5px}
+.dbox>b:first-child{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.dbox.hi{background:var(--red-l)} .dbox.hi>b:first-child{color:var(--red)}
+.dbox.lo{background:var(--blue-l)} .dbox.lo>b:first-child{color:var(--blue)}
+.dbox.why{background:var(--teal-l);grid-column:1/-1} .dbox.why>b:first-child{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--orange-l);color:#a24c12}
+.enz-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:center}
+canvas{display:block;width:100%}
+.slider-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.slider-row label{font-size:13px;font-weight:600;min-width:120px}
+input[type=range]{flex:1;accent-color:var(--blue);height:24px}
+.readout{font-family:"IBM Plex Mono",monospace;font-weight:600;min-width:70px;text-align:right}
+.enz-msg{margin-top:8px;font-size:13.5px;padding:8px 10px;border-radius:9px;background:var(--soft)}
+
+/* ===== Module 2 ===== */
+.m2-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.loop-svg{width:100%;height:auto;display:block}
+.node rect{transition:.35s}
+.node{cursor:pointer}
+.node .nbox{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.node.cur .nbox{stroke:var(--orange);stroke-width:2.5;filter:drop-shadow(0 4px 10px rgba(229,117,42,.35))}
+.node.done .nbox{stroke:var(--teal);stroke-width:2}
+.node .ntitle{font-weight:700;font-size:14px;fill:var(--ink)}
+.node .nsub{font-size:11.5px;fill:var(--muted)}
+.node .nnum{font-size:11px;font-weight:700;fill:#fff}
+.node:hover .nbox{stroke:#9fb4ca}
+.arrow-path{fill:none;stroke:#c7d3e0;stroke-width:3}
+.arrow-path.lit{stroke:var(--orange)}
+.arrow-path.neg{stroke-dasharray:6 6}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.stage-card{border-radius:12px;background:var(--soft);padding:14px;min-height:150px}
+.stage-card .st-k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--orange)}
+.stage-card h4{margin:2px 0 6px;font-size:18px}
+.stage-card p{margin:0;font-size:14px}
+.progress{display:flex;gap:4px;margin:12px 0}
+.progress span{flex:1;height:5px;border-radius:3px;background:var(--line);transition:.3s}
+.progress span.on{background:var(--orange)}
+.mis{margin-top:10px;font-size:13px;padding:9px 11px;border-radius:9px;border:1px dashed #e4b48f;background:#fff9f3}
+.m2-side{display:flex;flex-direction:column;gap:14px}
+.skin-svg{width:100%;height:auto;display:block}
+
+/* ===== Module 3 ===== */
+.m3-grid{display:grid;grid-template-columns:290px 1fr 1fr;gap:16px}
+.ctrl-block{margin-bottom:14px}
+.ctrl-block input[type=range]{width:100%}
+.btn-col .btn{justify-content:center;text-align:center}
+.ctrl-block .cl{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.ctrl-block .cl span:last-child{font-family:"IBM Plex Mono",monospace;color:var(--blue)}
+.scale-lbls{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--soft);font-size:13px}
+.toggle .tt b{display:block;font-size:13px}
+.toggle .tt span{font-size:11.5px;color:var(--muted)}
+.sw{position:relative;width:40px;height:22px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:999px;background:#cfd9e4;cursor:pointer;transition:.2s}
+.sw i::after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--orange)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.stage3{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#eaf3fb,#f7fafc)}
+.stage3 svg{width:100%;height:auto;display:block}
+.status{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-weight:600;font-size:13.5px;margin-top:10px}
+.status .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.st-ok{background:var(--teal-l);color:#0a6668} .st-ok .dot{background:var(--teal)}
+.st-warn{background:var(--orange-l);color:#9b4610} .st-warn .dot{background:var(--orange)}
+.st-bad{background:var(--red-l);color:#9a2b24} .st-bad .dot{background:var(--red);animation:pulse 1s infinite}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meter{background:var(--soft);border-radius:10px;padding:8px 10px}
+.meter .ml{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.meter .bar{height:7px;border-radius:4px;background:#dde5ee;margin-top:5px;overflow:hidden;position:relative}
+.meter .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .3s}
+.meter .bar.center i{transition:left .3s,width .3s}
+.meter .bar.center::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1.5px;background:#9fb0c2}
+.m3-bottom{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.log{max-height:230px;overflow:auto;font-size:13px;margin:0;padding:0;list-style:none}
+.log li{padding:7px 0;border-bottom:1px solid var(--soft);display:flex;gap:10px}
+.log li .lt{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:12px;min-width:48px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.bignum{display:flex;gap:18px;flex-wrap:wrap}
+.bignum div{min-width:90px}
+.bignum b{display:block;font-family:"IBM Plex Mono",monospace;font-size:22px}
+.bignum span{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+@keyframes shiver{0%{transform:translate(0,0)}25%{transform:translate(-1.2px,.4px)}50%{transform:translate(1.1px,-.3px)}75%{transform:translate(-.8px,-.4px)}100%{transform:translate(0,0)}}
+.shivering{animation:shiver .09s infinite linear}
+@keyframes rise{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(-120px);opacity:0}}
+@keyframes waveup{from{stroke-dashoffset:0}to{stroke-dashoffset:-24}}
+.heatline{stroke-dasharray:6 6;animation:waveup 1s linear infinite}
+@keyframes ductflow{from{transform:translateY(0)}to{transform:translateY(-120px)}}
+
+/* ===== Module 4 ===== */
+.m4-grid{display:grid;grid-template-columns:290px 1fr;gap:16px}
+.m4-bottom{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.btn-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cond-list label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;font-size:13px}
+.cond-list label:has(input:checked){border-color:var(--blue);background:var(--blue-l)}
+.cond-list input{accent-color:var(--blue);margin-top:3px}
+.cond-list b{display:block}
+.cond-list span{font-size:11.5px;color:var(--muted)}
+.pathway{font-size:14px}
+.pathway .step{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.pathway .step .sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:700;flex:none;margin-top:1px}
+.hud{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.hud div b{display:block;font-family:"IBM Plex Mono",monospace;font-size:21px}
+.hud div span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+/* ===== Quiz ===== */
+.quiz{max-width:860px}
+.qcard{margin-bottom:14px}
+.qcard .qq{font-weight:600;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:7px;cursor:pointer;font-size:14px}
+.opt:hover{border-color:#a9bbcf}
+.opt.right{border-color:var(--teal);background:var(--teal-l)}
+.opt.wrong{border-color:var(--red);background:var(--red-l)}
+.qfb{font-size:13.5px;margin-top:4px;display:none;padding:9px 11px;border-radius:9px;background:var(--soft)}
+.qfb.show{display:block}
+.score{font-weight:700;font-size:15px}
+
+footer{max-width:1360px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px}
+
+@media (max-width:1100px){
+  .m3-grid{grid-template-columns:1fr 1fr}
+  .m3-grid>.ctrl-panel{grid-column:1/-1}
+  .m1-grid{grid-template-columns:1fr 240px 1fr}
+}
+@media (max-width:860px){
+  .m1-grid,.m1-bottom,.m2-grid,.m3-grid,.m3-bottom,.m4-grid,.m4-bottom,.enz-wrap{grid-template-columns:1fr}
+  .m1-grid .body-stage{order:-1}
+  .detail-grid{grid-template-columns:1fr}
+  nav.tabs{margin-left:0}
+  .tab .tl{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+      <div><h1>Homeostasis Virtual Lab</h1><small>Grade 11 Biology · Interactive simulation</small></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-m="m1"><span class="n">1</span><span class="tl">Homeostasis</span></button>
+      <button class="tab" data-m="m2"><span class="n">2</span><span class="tl">Negative feedback</span></button>
+      <button class="tab" data-m="m3"><span class="n">3</span><span class="tl">Thermoregulation lab</span></button>
+      <button class="tab" data-m="m4"><span class="n">4</span><span class="tl">Blood glucose lab</span></button>
+      <button class="tab" data-m="m5"><span class="n">✓</span><span class="tl">Check understanding</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= MODULE 1 ================= -->
+<section class="module active" id="m1">
+  <div class="mod-head">
+    <div>
+      <div class="kicker">Module 1</div>
+      <h2>Understanding homeostasis</h2>
+      <p><b>Homeostasis</b> is the maintenance of a relatively constant internal environment, despite changes in the external environment. The values below fluctuate slightly but stay inside a narrow range — a <i>dynamic equilibrium</i>. Select a variable to explore it.</p>
+    </div>
+  </div>
+
+  <div class="panel question" id="introQ">
+    <svg width="40" height="40" viewBox="0 0 40 40" style="flex:none"><circle cx="20" cy="20" r="19" fill="#fdeee2"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="700" fill="#e5752a">?</text></svg>
+    <div style="flex:1">
+      <div class="q">What would happen if the human body could no longer regulate its internal environment?</div>
+      <div class="ans">Body temperature, blood glucose, water balance and pH would drift with every change in diet, activity or surroundings. Enzymes would work too slowly or <b>denature</b>, cells would gain or lose water by <b>osmosis</b> and could burst or shrink, and cells would run short of glucose for <b>respiration</b>. Metabolic reactions would become uncontrolled. Organs would fail, and without treatment the person would die. Homeostasis keeps conditions stable so that cells can function <i>independently of the outside world</i>.</div>
+    </div>
+    <button class="btn orange" id="introBtn">Reveal answer</button>
+  </div>
+
+  <div class="m1-grid">
+    <div class="m1-col" id="m1-left"></div>
+    <div class="body-stage" id="m1-body"></div>
+    <div class="m1-col" id="m1-right"></div>
+  </div>
+
+  <div class="m1-bottom">
+    <div class="panel" id="m1-detail"></div>
+    <div class="panel">
+      <div class="panel-title"><h3>Why stable conditions matter: enzymes</h3>
+        <div class="seg" id="enzSeg"><button class="on" data-k="temp">Temperature</button><button data-k="ph">pH</button></div>
+      </div>
+      <div class="enz-wrap">
+        <canvas id="enzCurve" style="height:200px"></canvas>
+        <canvas id="enzMol" style="height:200px"></canvas>
+      </div>
+      <div class="slider-row"><label id="enzLbl">Temperature</label><input type="range" id="enzSlider" min="10" max="60" step="0.5" value="37"><span class="readout" id="enzVal">37 °C</span></div>
+      <div class="enz-msg" id="enzMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 2 ================= -->
+<section class="module" id="m2">
+  <div class="mod-head">
+    <div>
+      <div class="kicker">Module 2 · Core concept</div>
+      <h2>The negative feedback mechanism</h2>
+      <p>In <b>negative feedback</b>, a change away from the set point is detected and a response is produced that <b>reverses</b> the change, bringing the variable back towards the set point. Select any stage to see its function, or play the full mechanism.</p>
+    </div>
+    <div class="seg" id="scenSeg"><button class="on" data-s="hot">🔺 Body temperature rises</button><button data-s="cold">🔻 Body temperature falls</button></div>
+  </div>
+  <div class="m2-grid">
+    <div class="panel">
+      <svg class="loop-svg" id="loopSvg" viewBox="0 0 660 470"></svg>
+      <div class="ctrls">
+        <button class="btn primary" id="fbPlay">▶ PLAY FEEDBACK MECHANISM</button>
+        <button class="btn" id="fbPause" disabled>❚❚ Pause</button>
+        <button class="btn" id="fbPrev">◀ Step</button>
+        <button class="btn" id="fbNext">Step ▶</button>
+        <button class="btn" id="fbReplay">↺ Replay</button>
+      </div>
+    </div>
+    <div class="m2-side">
+      <div class="panel">
+        <div class="progress" id="fbProg"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="stage-card" id="stageCard"></div>
+        <div class="mis" id="fbMis" style="display:none"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Effector view: skin cross-section</h3><span class="tag" id="m2SkinTag">resting</span></div>
+        <div id="m2skin"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 3 ================= -->
+<section class="module" id="m3">
+  <div class="mod-head">
+    <div>
+      <div class="kicker">Module 3 · Experiment</div>
+      <h2>Thermoregulation laboratory</h2>
+      <p>Set the environmental temperature and the level of physical activity, then start the experiment. Watch how the hypothalamus adjusts the effectors to keep core body temperature near 37 °C, and find the conditions where homeostasis fails.</p>
+    </div>
+  </div>
+  <div class="m3-grid">
+    <div class="panel ctrl-panel">
+      <h3>Experimental conditions</h3>
+      <div class="ctrl-block">
+        <div class="cl"><span>Environmental temperature</span><span id="envVal">22 °C</span></div>
+        <input type="range" id="envSlider" min="-10" max="45" step="1" value="22">
+        <div class="scale-lbls"><span>−10 °C</span><span>45 °C</span></div>
+      </div>
+      <div class="ctrl-block">
+        <div class="cl"><span>Physical activity intensity</span><span id="actVal">Rest</span></div>
+        <input type="range" id="actSlider" min="0" max="100" step="5" value="0">
+        <div class="scale-lbls"><span>Rest</span><span>Walking</span><span>Sprinting</span></div>
+      </div>
+      <div class="toggle"><div class="tt"><b>Humid air (90 % humidity)</b><span>Sweat evaporates poorly</span></div><label class="sw"><input type="checkbox" id="humid"><i></i></label></div>
+      <div class="toggle"><div class="tt"><b>Infection (fever)</b><span>Hypothalamus set point raised to 39 °C</span></div><label class="sw"><input type="checkbox" id="fever"><i></i></label></div>
+      <div class="ctrls">
+        <button class="btn primary" id="t3Start">▶ Start simulation</button>
+        <button class="btn" id="t3Reset">↺ Reset experiment</button>
+      </div>
+      <div class="ctrls">
+        <span class="small muted">Speed</span>
+        <div class="seg" id="t3Speed"><button data-v="1">1×</button><button class="on" data-v="2">2×</button><button data-v="4">4×</button></div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Model assumes an adult in light clothing. 1 s of real time = 2 min of simulated time at 1×.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><h3>Subject</h3><span class="tag mono" id="t3Clock">t = 0 min</span></div>
+      <div class="stage3" id="t3Stage"></div>
+      <div class="status st-ok" id="t3Status"><span class="dot"></span><span>Ready: press Start</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><h3>Effectors (skin and muscles)</h3><span class="tag" id="t3SkinTag">neutral</span></div>
+      <div id="t3skin"></div>
+      <div class="meters">
+        <div class="meter"><div class="ml"><span>Skin arterioles</span><span id="mVaso">—</span></div><div class="bar center"><i id="bVaso" style="background:var(--red)"></i></div></div>
+        <div class="meter"><div class="ml"><span>Sweat secretion</span><span id="mSweat">0 %</span></div><div class="bar"><i id="bSweat" style="background:var(--teal)"></i></div></div>
+        <div class="meter"><div class="ml"><span>Shivering</span><span id="mShiv">0 %</span></div><div class="bar"><i id="bShiv" style="background:var(--blue)"></i></div></div>
+        <div class="meter"><div class="ml"><span>Metabolic heat</span><span id="mHeat">85 W</span></div><div class="bar"><i id="bHeat" style="background:var(--orange)"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="m3-bottom">
+    <div class="panel">
+      <div class="panel-title"><h3>Real-time core body temperature</h3>
+        <div class="legend"><span><i style="background:var(--orange)"></i>Core temperature</span><span><i style="background:var(--teal);opacity:.4;height:8px"></i>Normal range</span><span><i style="background:#8091a5"></i>Set point</span></div></div>
+      <canvas id="t3Chart" style="height:230px"></canvas>
+      <div class="panel-title" style="margin-top:14px"><h3>Heat balance</h3><div class="legend"><span><i style="background:var(--orange)"></i>Heat gained</span><span><i style="background:var(--blue)"></i>Heat lost</span></div></div>
+      <canvas id="t3Balance" style="height:92px"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><h3>Lab notebook</h3><span class="tag">auto-recorded</span></div>
+      <div class="bignum" style="margin-bottom:10px">
+        <div><span>Core</span><b id="nCore">37.0°</b></div>
+        <div><span>Skin</span><b id="nSkin">33.4°</b></div>
+        <div><span>Set point</span><b id="nSP">37.0°</b></div>
+      </div>
+      <ul class="log" id="t3Log"><li><span class="lt">—</span><span>Choose conditions and press <b>Start simulation</b>.</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE 4 ================= -->
+<section class="module" id="m4">
+  <div class="mod-head">
+    <div>
+      <div class="kicker">Module 4 · Experiment</div>
+      <h2>Blood glucose regulation laboratory</h2>
+      <p>Blood glucose is controlled by two hormones from the <b>islets of Langerhans</b> in the pancreas: <b style="color:var(--blue)">insulin</b> (β cells) lowers it, and <b style="color:var(--orange)">glucagon</b> (α cells) raises it. Feed the subject, make them exercise, and compare a healthy person with diabetes.</p>
+    </div>
+  </div>
+  <div class="m4-grid">
+    <div class="panel">
+      <h3>Interventions</h3>
+      <div class="btn-col">
+        <button class="btn teal" id="g4Snack">🍎 Small snack</button>
+        <button class="btn teal" id="g4Meal">🍝 Carbohydrate meal</button>
+        <button class="btn" id="g4Ex">🏃 Start exercise</button>
+        <button class="btn" id="g4Ins">💉 Inject insulin</button>
+      </div>
+      <h3 style="margin-top:16px">Subject</h3>
+      <div class="cond-list">
+        <label><input type="radio" name="cond" value="healthy" checked><div><b>Healthy</b><span>Normal pancreas and target cells</span></div></label>
+        <label><input type="radio" name="cond" value="t1"><div><b>Type 1 diabetes</b><span>β cells destroyed: no insulin secreted</span></div></label>
+        <label><input type="radio" name="cond" value="t2"><div><b>Type 2 diabetes</b><span>Target cells respond poorly to insulin</span></div></label>
+      </div>
+      <div class="ctrls">
+        <button class="btn primary" id="g4Start">❚❚ Pause</button>
+        <button class="btn" id="g4Reset">↺ Reset</button>
+        <div class="seg" id="g4Speed"><button data-v="1">1×</button><button class="on" data-v="2">2×</button><button data-v="4">4×</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="hud">
+        <div><span>Time of day</span><b id="gClock">07:00</b></div>
+        <div><span>Blood glucose</span><b id="gG">4.8 <small class="muted" style="font-size:12px">mmol/L</small></b></div>
+        <div><span style="color:var(--blue)">Insulin</span><b id="gI" style="color:var(--blue)">low</b></div>
+        <div><span style="color:var(--orange)">Glucagon</span><b id="gGn" style="color:var(--orange)">low</b></div>
+        <div><span>Liver glycogen</span><b id="gGly">60 %</b></div>
+      </div>
+      <canvas id="g4Scene" style="aspect-ratio:900/430"></canvas>
+      <div class="status st-ok" id="g4Status"><span class="dot"></span><span>Blood glucose within normal range</span></div>
+    </div>
+  </div>
+  <div class="m4-bottom">
+    <div class="panel">
+      <div class="panel-title"><h3>Blood glucose concentration (last 6 hours)</h3>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Glucose</span><span><i style="background:var(--blue)"></i>Insulin</span><span><i style="background:var(--orange)"></i>Glucagon</span></div></div>
+      <canvas id="g4Chart" style="height:240px"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><h3>Active pathway</h3><span class="tag" id="g4PathTag">balanced</span></div>
+      <div class="pathway" id="g4Path"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="module" id="m5">
+  <div class="mod-head">
+    <div>
+      <div class="kicker">Review</div>
+      <h2>Check your understanding</h2>
+      <p>Answer each question, then read the explanation. Use the simulations to test any answer you are unsure about.</p>
+    </div>
+    <div class="score" id="qScore">Score: 0 / 0</div>
+  </div>
+  <div class="quiz" id="quiz"></div>
+</section>
+</main>
+<footer>Values in the simulations are simplified models for teaching purposes; normal ranges follow standard secondary-school biology references.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const C={blue:"#1f5fa8",teal:"#0e8a8c",orange:"#e5752a",red:"#c63f36",ink:"#15263a",muted:"#5a6b7e",line:"#dbe3ec",soft:"#eef3f8"};
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;const W=Math.max(10,Math.round(r.width*d)),H=Math.max(10,Math.round(r.height*d));if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return{ctx:x,w:r.width,h:r.height}}
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return"#"+A.map((v,i)=>Math.round(lerp(v,B[i],clamp(t,0,1))).toString(16).padStart(2,"0")).join("")}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+/* ---------- shared SVG builders ---------- */
+const SKIN_N="#eecbb4", SKIN_HOT="#f2a08a", SKIN_COLD="#dcd6d6";
+function figureSVG(p,inner=""){
+  const limbs="M56,92 L43,168 L37,236 M144,92 L157,168 L163,236 M84,230 L81,330 L80,416 M116,230 L119,330 L120,416";
+  const torso="M70,74 Q100,66 130,74 L146,90 Q151,140 135,198 L139,234 Q100,250 61,234 L65,198 Q49,140 54,90 Z";
+  return `<g id="${p}-fig" style="--skin:${SKIN_N}">
+   <path d="${limbs}" fill="none" stroke="#b78a74" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="${limbs}" fill="none" stroke="var(--skin)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" style="transition:stroke .6s"/>
+   <rect x="89" y="54" width="22" height="26" rx="6" fill="var(--skin)" stroke="#b78a74" stroke-width="1.5" style="transition:fill .6s"/>
+   <path d="${torso}" fill="var(--skin)" stroke="#b78a74" stroke-width="1.5" style="transition:fill .6s"/>
+   <ellipse cx="100" cy="34" rx="23" ry="28" fill="var(--skin)" stroke="#b78a74" stroke-width="1.5" style="transition:fill .6s"/>
+   <path d="M100,92 L100,224" stroke="#b78a74" stroke-width=".8" opacity=".35" fill="none"/>
+   ${inner}</g>`;
+}
+function skinSVG(p){
+  return `<svg class="skin-svg" viewBox="0 0 340 236">
+  <defs>
+   <marker id="${p}-ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${C.orange}"/></marker>
+   <clipPath id="${p}-clip"><rect x="0" y="0" width="340" height="236" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#${p}-clip)">
+  <rect width="340" height="50" fill="#eaf3fb"/>
+  <rect y="50" width="340" height="26" fill="#f0cdb8"/>
+  ${Array.from({length:17},(_,i)=>`<rect x="${i*20+2}" y="53" width="17" height="9" rx="3" fill="#e9bea6"/><rect x="${i*20+12}" y="64" width="17" height="9" rx="3" fill="#e9bea6"/>`).join("")}
+  <rect y="76" width="340" height="160" fill="#f8e7dc"/>
+  <!-- hair & erector -->
+  <path d="M32,200 q-8,-30 2,-56 h12 q10,26 2,56z" fill="#ead2c2" stroke="#c89c84"/>
+  <line x1="40" y1="194" x2="40" y2="50" stroke="#5a4636" stroke-width="2.6"/>
+  <line id="${p}-erector" x1="47" y1="160" x2="92" y2="80" stroke="#d27a74" stroke-width="5" stroke-linecap="round"/>
+  <g id="${p}-hair" transform="rotate(-62 40 50)" style="transition:transform .8s"><line x1="40" y1="50" x2="40" y2="6" stroke="#5a4636" stroke-width="2.6" stroke-linecap="round"/></g>
+  <!-- arteriole + capillary -->
+  <path id="${p}-cap" d="M150,150 C150,96 160,86 180,86 C200,86 210,96 210,150" fill="none" stroke="#d1473d" stroke-width="5" stroke-linecap="round" style="transition:stroke-width .6s,opacity .6s"/>
+  <path id="${p}-shunt" d="M138,158 L222,158" fill="none" stroke="#b5372f" stroke-width="3" opacity=".5"/>
+  <path id="${p}-art" d="M0,158 L340,158" fill="none" stroke="#c0392b" stroke-width="9" style="transition:stroke-width .6s"/>
+  <!-- sweat gland -->
+  <path d="M262,214 c-14,0 -14,-12 0,-12 c14,0 14,-12 0,-12 c-14,0 -14,-12 0,-12 c12,0 14,-8 10,-10" fill="none" stroke="#3c8db3" stroke-width="5" stroke-linecap="round"/>
+  <line x1="272" y1="168" x2="272" y2="50" stroke="#3c8db3" stroke-width="3.2"/>
+  <g id="${p}-flow" opacity="0"><circle cx="272" cy="166" r="2.6" fill="#7cc3e6" style="animation:ductflow 1.4s linear infinite"/><circle cx="272" cy="166" r="2.6" fill="#7cc3e6" style="animation:ductflow 1.4s linear infinite .45s"/><circle cx="272" cy="166" r="2.6" fill="#7cc3e6" style="animation:ductflow 1.4s linear infinite .9s"/></g>
+  <ellipse id="${p}-drop" cx="272" cy="44" rx="9" ry="7" fill="#8fd0ef" stroke="#3c8db3" stroke-width="1" opacity="0" style="transition:opacity .6s"/>
+  <!-- heat arrows -->
+  <g id="${p}-heat" opacity="0" style="transition:opacity .6s">
+    <path class="heatline" d="M150,46 q6,-8 0,-16 q-6,-8 0,-16" stroke="${C.orange}" stroke-width="2.5" fill="none" marker-end="url(#${p}-ah)"/>
+    <path class="heatline" d="M180,46 q6,-8 0,-16 q-6,-8 0,-16" stroke="${C.orange}" stroke-width="2.5" fill="none" marker-end="url(#${p}-ah)"/>
+    <path class="heatline" d="M196,46 q6,-8 0,-16 q-6,-8 0,-16" stroke="${C.orange}" stroke-width="2.5" fill="none" marker-end="url(#${p}-ah)"/>
+  </g>
+  </g>
+  <g font-size="10" font-weight="600" fill="#3b4b5e">
+   <text x="8" y="14">Air</text><text x="8" y="70" fill="#7a4a35">Epidermis</text><text x="8" y="92">Dermis</text>
+   <text x="74" y="118" fill="#a24c47">Hair erector</text><text x="74" y="130" fill="#a24c47">muscle</text><text x="8" y="226" fill="#5a4636">Hair follicle</text>
+   <text x="216" y="110" fill="#a8352c">Capillary</text>
+   <text x="100" y="180" fill="#a8352c">Arteriole</text>
+   <text x="228" y="230" fill="#2b6f90">Sweat gland</text><text x="280" y="120" fill="#2b6f90">Duct</text>
+  </g>
+  </svg>`;
+}
+function setSkin(p,{v=0,s=0,hair=0,heat=0}){
+  const art=$(`#${p}-art`),cap=$(`#${p}-cap`);
+  art.setAttribute("stroke-width",(8+v*6).toFixed(1));
+  cap.setAttribute("stroke-width",(3.6+v*3).toFixed(1));
+  cap.setAttribute("opacity",(0.6+v*0.4).toFixed(2));
+  $(`#${p}-drop`).setAttribute("opacity",clamp(s*1.3,0,1).toFixed(2));
+  $(`#${p}-flow`).setAttribute("opacity",clamp(s*1.6,0,1).toFixed(2));
+  $(`#${p}-hair`).setAttribute("transform",`rotate(${lerp(-62,-14,hair).toFixed(1)} 40 50)`);
+  $(`#${p}-erector`).setAttribute("stroke-width",(4+hair*3).toFixed(1));
+  $(`#${p}-heat`).setAttribute("opacity",clamp(heat,0,1).toFixed(2));
+}
+
+/* ---------- Tabs & loop ---------- */
+let active="m1";
+$$(".tab").forEach(t=>t.onclick=()=>{
+  $$(".tab").forEach(x=>x.classList.toggle("active",x===t));
+  $$(".module").forEach(m=>m.classList.toggle("active",m.id===t.dataset.m));
+  active=t.dataset.m; window.scrollTo({top:0,behavior:"smooth"});
+  requestAnimationFrame(()=>{M1.draw&&M1.draw();T3.draw();G4.drawAll()});
+});
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(active==="m1")M1.tick(dt); if(active==="m2")FB.tick(dt); if(active==="m3")T3.tick(dt); if(active==="m4")G4.tick(dt);
+  requestAnimationFrame(loop)}
+window.addEventListener("resize",()=>{M1.draw();T3.draw();G4.drawAll()});
+
+/* =================== MODULE 1 =================== */
+const M1=(()=>{
+  const V={
+    temp:{name:"Core body temperature",sub:"Thermoregulation",unit:"°C",val:37.0,lo:36.5,hi:37.5,smin:35,smax:39,dp:1,col:C.orange,bg:"#fdeee2",
+      ico:'<path d="M14 4a3 3 0 0 0-6 0v9.5a5 5 0 1 0 6 0Z" fill="none" stroke="#e5752a" stroke-width="2"/><circle cx="11" cy="17" r="2.6" fill="#e5752a"/>',
+      organs:["brain","skin"],
+      why:"Enzymes in the body work fastest close to 37 °C. Stable temperature keeps the rate of metabolic reactions (such as respiration) predictable and prevents damage to proteins.",
+      high:"Above ~40 °C, hydrogen bonds in enzymes break, the active site changes shape and enzymes <b>denature</b> (heat stroke).",
+      low:"Below ~35 °C (hypothermia), molecules have less kinetic energy, so there are fewer enzyme–substrate collisions and metabolism slows dangerously.",
+      reg:["Hypothalamus (control centre)","Thermoreceptors","Sweat glands","Skin arterioles","Skeletal muscles"]},
+    glucose:{name:"Blood glucose concentration",sub:"Insulin and glucagon",unit:"mmol/L",val:5.0,lo:4.0,hi:7.0,smin:2,smax:10,dp:1,col:C.teal,bg:"#ddf2f2",
+      ico:'<path d="M11 3l7 4v8l-7 4-7-4V7z" fill="none" stroke="#0e8a8c" stroke-width="2"/><circle cx="11" cy="11" r="2.4" fill="#0e8a8c"/>',
+      organs:["pancreas","liver"],
+      why:"Glucose is the main respiratory substrate. All cells, and especially brain cells, need a steady supply to release energy (ATP) by respiration.",
+      high:"Glucose lowers the <b>water potential</b> of the blood, so water leaves cells by osmosis; above ~10 mmol/L glucose appears in the urine (hyperglycaemia).",
+      low:"Cells cannot release enough energy; brain cells are affected first, causing confusion, fainting and possibly coma (hypoglycaemia).",
+      reg:["Pancreas: islets of Langerhans","Insulin (β cells)","Glucagon (α cells)","Liver (glycogen store)"]},
+    water:{name:"Blood water balance",sub:"Osmoregulation",unit:"mOsm/kg",val:290,lo:285,hi:295,smin:270,smax:310,dp:0,col:C.blue,bg:"#e3edf8",
+      ico:'<path d="M11 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z" fill="none" stroke="#1f5fa8" stroke-width="2"/>',
+      organs:["brain","kidneys"],
+      why:"The solute concentration (water potential) of the blood plasma must match that of the cells so that water does not move into or out of cells by osmosis.",
+      high:"Blood too concentrated (dehydration): water leaves cells by osmosis and they shrink, so cell processes are disrupted.",
+      low:"Blood too dilute: water enters cells by osmosis and they swell. Red blood cells may burst (haemolysis).",
+      reg:["Osmoreceptors in hypothalamus","Pituitary gland (ADH)","Kidneys (collecting ducts)"]},
+    ph:{name:"Blood pH",sub:"Acid–base balance",unit:"",val:7.40,lo:7.35,hi:7.45,smin:7.1,smax:7.7,dp:2,col:"#7a52b3",bg:"#efe8f8",
+      ico:'<text x="11" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#7a52b3">pH</text><rect x="3" y="4" width="16" height="14" rx="3" fill="none" stroke="#7a52b3" stroke-width="2"/>',
+      organs:["lungs","kidneys","blood"],
+      why:"Enzymes and other proteins hold their 3D shape through ionic and hydrogen bonds, which are affected by H⁺ concentration. Blood pH must stay slightly alkaline.",
+      high:"Above 7.45 (alkalosis): changes in the charge on proteins alter enzyme shape; nerves and muscles become over-excitable.",
+      low:"Below 7.35 (acidosis), often caused by CO₂ build-up: enzymes become less active and the nervous system becomes depressed.",
+      reg:["Blood buffers (hydrogencarbonate)","Lungs: removal of CO₂","Kidneys: excretion of H⁺"]}
+  };
+  const order=[["temp","glucose"],["water","ph"]];
+  let sel="temp", t=0;
+  // cards
+  order.forEach((col,ci)=>col.forEach(k=>{const v=V[k];
+    const b=document.createElement("button");b.className="var-card";b.dataset.k=k;
+    const L=(v.lo-v.smin)/(v.smax-v.smin)*100,R=(v.hi-v.smin)/(v.smax-v.smin)*100;
+    b.innerHTML=`<div class="vc-top"><div class="ico" style="background:${v.bg}"><svg width="22" height="22" viewBox="0 0 22 22">${v.ico}</svg></div><div><div class="lbl">${v.name}</div><div class="sub">${v.sub}</div></div></div>
+     <div class="val"><span class="vv">${v.val.toFixed(v.dp)}</span> <small>${v.unit}</small></div>
+     <div class="rangebar"><div class="ok" style="left:${L}%;width:${R-L}%"></div><div class="mk"></div></div>
+     <div class="rb-lbl"><span>${v.smin}</span><span style="color:var(--teal);font-weight:600">normal ${v.lo}–${v.hi}</span><span>${v.smax}</span></div>`;
+    b.onclick=()=>select(k);
+    (ci===0?$("#m1-left"):$("#m1-right")).appendChild(b);
+  }));
+  // body with organs
+  const organs=`
+   <g class="organ" data-o="skin"><path d="M70,74 Q100,66 130,74 L146,90 Q151,140 135,198 L139,234 Q100,250 61,234 L65,198 Q49,140 54,90 Z" fill="none" stroke="${C.orange}" stroke-width="3" class="pulse"/><ellipse cx="100" cy="34" rx="25" ry="30" fill="none" stroke="${C.orange}" stroke-width="3" class="pulse"/><text class="organ-lbl" x="150" y="128">Skin</text></g>
+   <g class="organ" data-o="brain"><path d="M82,30 q2,-18 18,-18 q16,0 18,18 q2,10 -8,12 h-20 q-10,-2 -8,-12z" fill="#f1b9c6" stroke="#c97b8e"/><circle cx="100" cy="36" r="4" fill="${C.orange}" class="pulse"/><text class="organ-lbl" x="126" y="22">Hypothalamus</text></g>
+   <g class="organ" data-o="lungs"><path d="M76,96 q-10,26 -6,52 q14,4 22,-4 l0,-46 q-8,-8 -16,-2z" fill="#f4b4b0" stroke="#c97e7a"/><path d="M124,96 q10,26 6,52 q-14,4 -22,-4 l0,-46 q8,-8 16,-2z" fill="#f4b4b0" stroke="#c97e7a"/><text class="organ-lbl" x="140" y="110">Lungs</text></g>
+   <g class="organ" data-o="liver"><path d="M66,150 q30,-12 52,0 q4,14 -10,22 q-26,8 -40,-4 q-6,-8 -2,-18z" fill="#b5584a" stroke="#8a3d32"/><text class="organ-lbl" x="18" y="160">Liver</text></g>
+   <g class="organ" data-o="pancreas"><path d="M100,176 q16,-8 34,-2 q2,6 -6,8 q-14,2 -26,2 q-4,-4 -2,-8z" fill="#f0c27a" stroke="#c79443"/><text class="organ-lbl" x="140" y="180">Pancreas</text></g>
+   <g class="organ" data-o="kidneys"><path d="M78,186 q-8,10 0,22 q8,2 8,-6 q-2,-6 2,-10 q0,-8 -10,-6z" fill="#a8483d"/><path d="M122,186 q8,10 0,22 q-8,2 -8,-6 q2,-6 -2,-10 q0,-8 10,-6z" fill="#a8483d"/><text class="organ-lbl" x="140" y="205">Kidneys</text></g>
+   <g class="organ" data-o="blood"><path d="M100,84 L100,226 M100,226 L82,320 L80,400 M100,226 L118,320 L120,400 M96,92 L46,166 L40,230 M104,92 L154,166 L160,230" stroke="#c63f36" stroke-width="2" fill="none" class="pulse"/><text class="organ-lbl" x="4" y="250">Blood buffers</text></g>`;
+  $("#m1-body").innerHTML=`<svg viewBox="-10 0 220 430">${figureSVG("m1",organs)}</svg>`;
+  function select(k){sel=k;$$(".var-card").forEach(c=>c.classList.toggle("sel",c.dataset.k===k));
+    $$("#m1-body .organ").forEach(o=>o.classList.toggle("on",V[k].organs.includes(o.dataset.o)));
+    const v=V[k];
+    $("#m1-detail").innerHTML=`<div class="panel-title"><h3>${v.name}</h3><span class="tag">normal ${v.lo}–${v.hi} ${v.unit}</span></div>
+      <div class="detail-grid"><div class="dbox why"><b>Why it must stay stable</b>${v.why}</div>
+      <div class="dbox hi"><b>▲ If it rises too high</b>${v.high}</div><div class="dbox lo"><b>▼ If it falls too low</b>${v.low}</div></div>
+      <div class="small muted" style="margin-top:12px;font-weight:600">Structures involved in regulation (highlighted on the body):</div>
+      <div class="chips">${v.reg.map(r=>`<span class="chip">${r}</span>`).join("")}</div>`;
+  }
+  $("#introBtn").onclick=()=>{const q=$("#introQ");q.classList.toggle("open");$("#introBtn").textContent=q.classList.contains("open")?"Hide answer":"Reveal answer"};
+  // enzyme
+  let ek="temp";
+  const act=(k,x)=>k==="temp"?(Math.pow(2,(x-37)/10)/(1+Math.exp((x-44)/1.6)))/1.02:Math.exp(-Math.pow((x-7.4)/0.75,2));
+  function normAct(k,x){let m=0;const [a,b]=k==="temp"?[10,60]:[4,10];for(let i=0;i<=200;i++)m=Math.max(m,act(k,a+(b-a)*i/200));return clamp(act(k,x)/m,0,1)}
+  $$("#enzSeg button").forEach(b=>b.onclick=()=>{ek=b.dataset.k;$$("#enzSeg button").forEach(x=>x.classList.toggle("on",x===b));
+    const s=$("#enzSlider");if(ek==="temp"){s.min=10;s.max=60;s.step=.5;s.value=37;$("#enzLbl").textContent="Temperature"}else{s.min=4;s.max=10;s.step=.05;s.value=7.4;$("#enzLbl").textContent="pH"}draw()});
+  $("#enzSlider").oninput=draw;
+  function draw(){
+    const x=+$("#enzSlider").value, a=normAct(ek,x);
+    $("#enzVal").textContent=ek==="temp"?`${x} °C`:`pH ${x.toFixed(2)}`;
+    // curve
+    let {ctx,w,h}=fit($("#enzCurve"));ctx.clearRect(0,0,w,h);
+    const [a0,b0]=ek==="temp"?[10,60]:[4,10]; const pl=34,pr=8,pt=10,pb=26;
+    const X=v=>pl+(v-a0)/(b0-a0)*(w-pl-pr), Y=v=>pt+(1-v)*(h-pt-pb);
+    // body range band
+    const [r0,r1]=ek==="temp"?[36.5,37.5]:[7.35,7.45];
+    ctx.fillStyle="rgba(14,138,140,.14)";ctx.fillRect(X(r0),pt,Math.max(3,X(r1)-X(r0)),h-pt-pb);
+    ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pl,pt);ctx.lineTo(pl,h-pb);ctx.lineTo(w-pr,h-pb);ctx.stroke();
+    ctx.fillStyle=C.muted;ctx.font="11px 'IBM Plex Sans',system-ui,sans-serif";ctx.textAlign="center";
+    const ticks=ek==="temp"?[10,20,30,40,50,60]:[4,5,6,7,8,9,10];ticks.forEach(t=>ctx.fillText(t,X(t),h-pb+14));
+    ctx.save();ctx.translate(11,(h-pb+pt)/2);ctx.rotate(-Math.PI/2);ctx.fillText("Rate of reaction",0,0);ctx.restore();
+    ctx.fillText(ek==="temp"?"Temperature / °C":"pH",(w+pl)/2,h-1);
+    ctx.beginPath();for(let i=0;i<=200;i++){const v=a0+(b0-a0)*i/200;const y=Y(normAct(ek,v));i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)}
+    ctx.strokeStyle=C.blue;ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(X(x),Y(a),6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=C.teal;ctx.font="600 10px 'IBM Plex Sans',system-ui,sans-serif";ctx.fillText("body",X((r0+r1)/2),pt+10);
+    // molecule
+    const denat=ek==="temp"?(x>40?clamp((x-40)/10,0,1):0):clamp((Math.abs(x-7.4)-0.4)/1.4,0,1);
+    const m=fit($("#enzMol"));const g=m.ctx,W=m.w,Hh=m.h;g.clearRect(0,0,W,Hh);
+    const cx=W/2,cy=Hh*0.6,R=Math.min(W,Hh)*0.3, jig=ek==="temp"&&x<40?0:0;
+    g.save();g.translate(cx,cy);
+    // enzyme blob with active site notch at top
+    g.beginPath();
+    for(let i=0;i<=120;i++){const th=-Math.PI/2+i/120*Math.PI*2;let r=R*(1+0.06*Math.sin(th*5));
+      const d=Math.abs(Math.atan2(Math.sin(th+Math.PI/2),Math.cos(th+Math.PI/2)));
+      if(d<0.42){r-=R*0.38*(1-denat*0.9)*Math.cos(d/0.42*Math.PI/2)}
+      r+=denat*R*0.16*Math.sin(th*7+1.3)+denat*R*0.1*Math.sin(th*3);
+      const px=r*Math.cos(th),py=r*Math.sin(th);i?g.lineTo(px,py):g.moveTo(px,py)}
+    g.closePath();g.fillStyle=mixHex("#5d8fd0","#9aa7b6",denat);g.fill();g.strokeStyle=mixHex("#1f5fa8","#6c7a8a",denat);g.lineWidth=2;g.stroke();
+    // substrate
+    const fits=a>0.25&&denat<0.5; const bob=Math.sin(t*3)*3;
+    const sy=fits?-R*0.78+(1-a)*-14:-R*1.65+bob; const sx=fits?0:R*0.5;
+    g.beginPath();g.moveTo(sx-R*0.24,sy-R*0.2);g.lineTo(sx+R*0.24,sy-R*0.2);g.lineTo(sx+R*0.24,sy+R*0.05);g.quadraticCurveTo(sx,sy+R*0.36,sx-R*0.24,sy+R*0.05);g.closePath();
+    g.fillStyle=C.orange;g.fill();
+    g.restore();
+    g.fillStyle=C.ink;g.font="600 11px 'IBM Plex Sans',system-ui,sans-serif";g.textAlign="center";
+    g.fillText(denat>0.5?"Denatured enzyme":"Enzyme",cx,Hh-6);g.fillStyle=C.orange;g.fillText("Substrate",cx+(fits?0:R*0.5),cy-R*(fits?1.35:2.15));
+    // msg
+    let msg;
+    if(ek==="temp"){ if(x<30)msg=`<b>Activity ${Math.round(a*100)}%.</b> Low kinetic energy means fewer successful enzyme–substrate collisions, so reactions are slow, but the enzyme is not damaged.`;
+      else if(x<=40)msg=`<b>Activity ${Math.round(a*100)}%: near optimum.</b> Body temperature (≈37 °C) is kept close to the optimum for human enzymes.`;
+      else if(x<46)msg=`<b>Activity ${Math.round(a*100)}%.</b> Bonds holding the tertiary structure begin to break; the active site starts to change shape.`;
+      else msg=`<b>Denatured.</b> The active site has permanently changed shape. The substrate no longer fits and no enzyme–substrate complexes form.`;}
+    else{ if(Math.abs(x-7.4)<=0.3)msg=`<b>Activity ${Math.round(a*100)}%: near optimum.</b> Blood pH is held at 7.35–7.45 by buffers, the lungs and the kidneys.`;
+      else if(denat<0.5)msg=`<b>Activity ${Math.round(a*100)}%.</b> Changing H⁺ concentration alters charges on amino acids in the active site, so the substrate binds less well.`;
+      else msg=`<b>Denatured.</b> Ionic and hydrogen bonds are disrupted, so the active site loses its shape.`;}
+    $("#enzMsg").innerHTML=msg;
+  }
+  select("temp");
+  function tick(dt){t+=dt;
+    $$(".var-card").forEach((c,i)=>{const v=V[c.dataset.k];const half=(v.hi-v.lo)/2,mid=(v.hi+v.lo)/2;
+      const val=mid+half*0.55*Math.sin(t*0.7+i*1.7)+half*0.2*Math.sin(t*1.9+i);
+      if(Math.floor(t*4)!==Math.floor((t-dt)*4)){c.querySelector(".vv").textContent=val.toFixed(v.dp);
+        c.querySelector(".mk").style.left=((val-v.smin)/(v.smax-v.smin)*100)+"%"}});
+    draw();
+  }
+  return {tick,draw};
+})();
+
+/* =================== MODULE 2: FEEDBACK =================== */
+const FB=(()=>{
+  const pos=[[330,62],[540,180],[455,385],[205,385],[120,180]];
+  const S={
+   hot:{t:[38.2,38.2,38.2,37.9,37.0],
+    names:["Stimulus","Receptor","Control centre","Effector","Response"],
+    subs:["Body temperature rises","Thermoreceptors","Hypothalamus","Sweat glands + arterioles","Heat loss increases"],
+    text:[
+     "During exercise or in a hot environment, core body temperature rises <b>above the set point</b> of about 37 °C (here to 38.2 °C). This change is the <b>stimulus</b>.",
+     "<b>Thermoreceptors</b> detect the change: those in the <b>hypothalamus</b> monitor the temperature of the blood, and those in the <b>skin</b> detect skin temperature. They send <b>nerve impulses</b> to the brain.",
+     "The <b>hypothalamus</b> acts as the thermoregulatory centre. It compares the information with the set point and sends nerve impulses to the effectors through the autonomic nervous system.",
+     "<b>Sweat glands</b> secrete more sweat onto the skin surface. Smooth muscle in the walls of <b>arterioles</b> supplying the skin relaxes, so the arterioles <b>dilate</b> (vasodilation) and more blood flows through the skin capillaries.",
+     "Water in sweat <b>evaporates</b>, using heat energy from the skin, and more heat is <b>radiated</b> from the warm blood near the skin surface. Temperature falls back towards 37 °C, the stimulus is removed and the responses switch off: <b>negative feedback</b>."],
+    mis:"<b>Common misconception:</b> blood vessels do not <i>move</i> closer to the skin surface. The arterioles widen, so <i>more blood</i> flows through the capillaries that are already near the surface."},
+   cold:{t:[36.2,36.2,36.2,36.4,37.0],
+    names:["Stimulus","Receptor","Control centre","Effector","Response"],
+    subs:["Body temperature falls","Thermoreceptors","Hypothalamus","Muscles + arterioles","Heat conserved & produced"],
+    text:[
+     "In a cold environment, core body temperature falls <b>below the set point</b> of about 37 °C (here to 36.2 °C). This change is the <b>stimulus</b>.",
+     "<b>Thermoreceptors</b> in the skin and hypothalamus detect the fall in temperature and send nerve impulses to the brain.",
+     "The <b>hypothalamus</b> compares the information with the set point and sends nerve impulses to the effectors to <b>reduce heat loss</b> and <b>increase heat production</b>.",
+     "<b>Skeletal muscles</b> contract and relax rapidly (<b>shivering</b>). Smooth muscle in skin <b>arterioles contracts</b> (vasoconstriction), so less blood flows through skin capillaries. Sweat secretion stops and <b>hair erector muscles</b> contract.",
+     "Shivering releases heat from <b>respiration</b> in muscle cells, while vasoconstriction reduces heat loss by radiation. Temperature rises back towards 37 °C, the stimulus is removed and the responses stop: <b>negative feedback</b>."],
+    mis:"<b>Note:</b> in humans, raised hairs trap only a thin layer of air. Vasoconstriction and shivering are far more important for keeping warm."}
+  };
+  const general=["A change in an internal condition away from its set point.","A sensory cell or organ that detects a change (stimulus) and sends impulses.","Receives information, compares it with the set point and coordinates a response.","A muscle or gland that carries out the response.","The action that reverses the original change, returning the variable to its set point."];
+  let sc="hot", stage=-1, playing=false, timer=0, dotT=0, viewNode=null;
+  const STAGE_DUR=3.4;
+  const svg=$("#loopSvg");
+  function curve(a,b,bend=40){const [x1,y1]=a,[x2,y2]=b;const mx=(x1+x2)/2,my=(y1+y2)/2;const cx0=330,cy0=240;let dx=mx-cx0,dy=my-cy0;const L=Math.hypot(dx,dy)||1;return `M${x1},${y1} Q${mx+dx/L*bend},${my+dy/L*bend} ${x2},${y2}`}
+  function build(){
+    const s=S[sc];
+    let h=`<defs><marker id="fbah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#c7d3e0"/></marker>
+      <marker id="fbahl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${C.orange}"/></marker>
+      <radialGradient id="cg"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef4fa"/></radialGradient></defs>`;
+    h+=`<circle cx="330" cy="235" r="92" fill="url(#cg)" stroke="${C.line}"/>`;
+    // arrows (shortened to box edges)
+    for(let i=0;i<5;i++){const a=pos[i],b=pos[(i+1)%5];const sh=(p,q,d)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return[p[0]+dx/L*d,p[1]+dy/L*d]};
+      const A=sh(a,b,i===4?80:62),B=sh(b,a,i===4?80:62);
+      h+=`<path id="fa${i}" class="arrow-path ${i===4?"neg":""}" d="${curve(A,B,i===4?34:44)}" marker-end="url(#fbah)"/>`}
+    h+=`<text x="34" y="92" font-size="12" font-weight="700" fill="${C.teal}">− negative feedback:</text><text x="34" y="108" font-size="12" fill="${C.teal}">response reduces the stimulus</text>`;
+    // centre gauge
+    h+=`<text x="330" y="186" text-anchor="middle" font-size="11" fill="${C.muted}" font-weight="600">CORE TEMPERATURE</text>
+      <text id="fbTemp" x="330" y="228" text-anchor="middle" font-size="36" font-weight="600" font-family="IBM Plex Mono" fill="${C.ink}">37.0°</text>
+      <rect x="262" y="246" width="136" height="10" rx="5" fill="#e3e9f0"/><rect x="${262+136*(36.5-35.5)/3}" y="246" width="${136/3}" height="10" fill="rgba(14,138,140,.3)"/>
+      <rect id="fbMk" x="328" y="241" width="4" height="20" rx="2" fill="${C.orange}"/>
+      <text x="330" y="280" text-anchor="middle" font-size="11.5" fill="${C.muted}">set point 37.0 °C</text>
+      <circle id="fbDot" r="7" fill="${C.orange}" opacity="0"/>`;
+    // nodes
+    
+    pos.forEach(([x,y],i)=>{h+=`<g class="node" data-i="${i}" transform="translate(${x-82},${y-34})">
+      <rect class="nbox" width="164" height="68" rx="14"/>
+      <circle cx="20" cy="20" r="11" fill="${i===4?C.teal:C.blue}"/><text class="nnum" x="20" y="24" text-anchor="middle">${i+1}</text>
+      <text class="ntitle" x="38" y="25">${s.names[i]}</text>
+      <text class="nsub" x="14" y="52">${s.subs[i]}</text></g>`});
+    svg.innerHTML=h;
+    $$("#loopSvg .node").forEach(n=>n.onclick=()=>{pause();stage=+n.dataset.i;render(true)});
+    render(true);
+  }
+  function render(instant){
+    const s=S[sc];
+    $$("#loopSvg .node").forEach(n=>{const i=+n.dataset.i;n.classList.toggle("cur",i===stage);n.classList.toggle("done",i<stage)});
+    for(let i=0;i<5;i++){const a=$("#fa"+i);const lit=i<stage;a.classList.toggle("lit",lit);a.setAttribute("marker-end",lit?"url(#fbahl)":"url(#fbah)")}
+    $$("#fbProg span").forEach((p,i)=>p.classList.toggle("on",i<=stage));
+    const card=$("#stageCard");
+    if(stage<0){card.innerHTML=`<div class="st-k">Ready</div><h4>${sc==="hot"?"Body temperature rises":"Body temperature falls"}</h4><p>Press <b>PLAY FEEDBACK MECHANISM</b> to animate the full loop, or use <b>Step</b> to examine each stage at your own pace. Select any box to read its general function.</p>`;$("#fbMis").style.display="none"}
+    else{card.innerHTML=`<div class="st-k">Stage ${stage+1} of 5 · ${s.names[stage]}</div><h4>${s.subs[stage]}</h4><p>${s.text[stage]}</p><p class="small muted" style="margin-top:8px"><b>General role of a ${s.names[stage].toLowerCase()}:</b> ${general[stage]}</p>`;
+      $("#fbMis").style.display=stage>=3?"block":"none";$("#fbMis").innerHTML=s.mis}
+    // skin
+    const eff=stage>=3, hot=sc==="hot";
+    setSkin("m2",{v:eff?(hot?1:-1):0,s:eff&&hot?1:0,hair:eff&&!hot?1:0,heat:eff&&hot?1:(eff?0.1:0.35)});
+    $("#m2SkinTag").textContent=!eff?"before response":hot?"vasodilation + sweating":"vasoconstriction + hair erect";
+    if(instant)setTemp(stage<0?37:s.t[stage]);
+  }
+  let shownT=37;
+  function setTemp(v){shownT=v;$("#fbTemp").textContent=v.toFixed(1)+"°";$("#fbMk").setAttribute("x",262+136*(clamp(v,35.5,38.5)-35.5)/3-2);
+    $("#fbTemp").setAttribute("fill",v>37.5?C.red:v<36.5?C.blue:C.ink)}
+  function play(){if(stage>=4)stage=-1;playing=true;timer=STAGE_DUR*0.6;$("#fbPlay").disabled=true;$("#fbPause").disabled=false}
+  function pause(){playing=false;$("#fbPlay").disabled=false;$("#fbPause").disabled=true;$("#fbDot").setAttribute("opacity",0)}
+  $("#fbPlay").onclick=play;$("#fbPause").onclick=pause;
+  $("#fbNext").onclick=()=>{pause();stage=Math.min(4,stage+1);render(true)};
+  $("#fbPrev").onclick=()=>{pause();stage=Math.max(-1,stage-1);render(true)};
+  $("#fbReplay").onclick=()=>{stage=-1;render(true);play()};
+  $$("#scenSeg button").forEach(b=>b.onclick=()=>{sc=b.dataset.s;$$("#scenSeg button").forEach(x=>x.classList.toggle("on",x===b));pause();stage=-1;build()});
+  $("#m2skin").innerHTML=skinSVG("m2");
+  build();
+  function tick(dt){
+    if(!playing)return;
+    timer+=dt;
+    const target=S[sc].t[Math.max(stage,0)];
+    if(stage>=0){setTemp(lerp(shownT,target,clamp(dt*1.5,0,1)))}
+    // dot travels along arrow from stage to stage+1 during last 40% of duration
+    const frac=timer/STAGE_DUR;const dot=$("#fbDot");
+    if(stage>=0&&stage<4&&frac>0.6){const p=$("#fa"+stage);const L=p.getTotalLength();const pt=p.getPointAtLength(L*clamp((frac-0.6)/0.4,0,1));dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);dot.setAttribute("opacity",1)}
+    else dot.setAttribute("opacity",0);
+    if(timer>=STAGE_DUR){timer=0;if(stage<4){stage++;render(false)}else{pause();setTemp(S[sc].t[4])}}
+  }
+  return {tick};
+})();
+
+/* =================== MODULE 3: THERMOREGULATION =================== */
+const T3=(()=>{
+  // stage SVG
+  const drops=[[90,24],[110,26],[60,120],[140,120],[80,170],[122,176],[44,190],[156,192],[100,140]];
+  $("#t3Stage").innerHTML=`<svg viewBox="0 0 400 440">
+    <defs><marker id="t3a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${C.orange}"/></marker>
+    <marker id="t3b" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#d9542b"/></marker></defs>
+    <rect id="t3Env" x="0" y="0" width="400" height="440" fill="#eaf3fb" style="transition:fill .8s"/>
+    <g id="t3Out" opacity="0">${[[40,140,-1],[40,240,-1],[360,140,1],[360,240,1],[200,8,0]].map(([x,y,d])=>d===0?`<path class="heatline" d="M${x},${y+30} q6,-6 0,-12 q-6,-6 0,-12" stroke="${C.orange}" stroke-width="3" fill="none" marker-end="url(#t3a)"/>`:`<path class="heatline" d="M${x-d*-14},${y} q${d*6},-6 ${d*12},0 q${d*6},6 ${d*12},0" stroke="${C.orange}" stroke-width="3" fill="none" marker-end="url(#t3a)"/>`).join("")}</g>
+    <g id="t3In" opacity="0">${[[18,190,1],[382,190,-1]].map(([x,y,d])=>`<path class="heatline" d="M${x},${y} q${d*6},-6 ${d*12},0 q${d*6},6 ${d*12},0" stroke="#d9542b" stroke-width="3" fill="none" marker-end="url(#t3b)"/>`).join("")}</g>
+    <g transform="translate(100,6)"><g id="t3Body">${figureSVG("t3",`<g id="t3Drops" opacity="0">${drops.map(([x,y])=>`<path d="M${x},${y} q3,5 0,8 q-3,-3 0,-8z" fill="#7cc3e6" stroke="#3c8db3" stroke-width=".6"/>`).join("")}</g>
+      <circle cx="100" cy="30" r="5" fill="${C.orange}" opacity=".9"><animate attributeName="r" values="4;7;4" dur="1.6s" repeatCount="indefinite"/></circle>`)}</g></g>
+    <g font-size="11" font-weight="600" fill="${C.ink}"><text x="210" y="30">Hypothalamus</text><line x1="206" y1="27" x2="206" y2="32" stroke="${C.ink}"/></g>
+    <g transform="translate(18,300)">${thermo("tE","AIR")}</g>
+    <g transform="translate(346,300)">${thermo("tC","CORE")}</g>
+  </svg>`;
+  function thermo(p,l){return `<rect x="6" y="0" width="16" height="104" rx="8" fill="#fff" stroke="#9fb0c2"/><circle cx="14" cy="112" r="13" fill="#fff" stroke="#9fb0c2"/>
+    <rect id="${p}F" x="10" y="50" width="8" height="58" rx="4" fill="${C.orange}"/><circle id="${p}B" cx="14" cy="112" r="9" fill="${C.orange}"/>
+    <text x="14" y="-8" text-anchor="middle" font-size="10" font-weight="700" fill="${C.muted}">${l}</text>
+    <text id="${p}T" x="14" y="-22" text-anchor="middle" font-size="13" font-weight="600" font-family="IBM Plex Mono" fill="${C.ink}">--</text>`}
+  function setThermo(p,val,min,max,col){const f=clamp((val-min)/(max-min),0,1);const top=4+(1-f)*96;const r=$(`#${p}F`);r.setAttribute("y",top);r.setAttribute("height",110-top);r.setAttribute("fill",col);$(`#${p}B`).setAttribute("fill",col);$(`#${p}T`).textContent=(p==="tC"?val.toFixed(1):Math.round(val))+"°"}
+  $("#t3skin").innerHTML=skinSVG("t3");
+
+  let st, running=false, speed=2;
+  function reset(){st={T:37,v:0,s:0,sh:0,t:0,hist:[],H:85,L:85,dry:0,evap:10,flags:{},Tskin:33}; running=false;
+    $("#t3Start").textContent="▶ Start simulation";$("#t3Log").innerHTML=`<li><span class="lt">—</span><span>Choose conditions and press <b>Start simulation</b>.</span></li>`;update();draw()}
+  const env=()=>+$("#envSlider").value, actv=()=>+$("#actSlider").value/100;
+  const humid=()=>$("#humid").checked, fever=()=>$("#fever").checked;
+  function log(msg,cls=""){const li=document.createElement("li");li.innerHTML=`<span class="lt">${Math.round(st.t)} min</span><span class="${cls}">${msg}</span>`;
+    const l=$("#t3Log");if(l.firstChild&&l.firstChild.querySelector(".lt").textContent==="—")l.innerHTML="";l.prepend(li)}
+  function flag(k,cond,on,off){if(cond&&!st.flags[k]){st.flags[k]=1;on&&log(on)}else if(!cond&&st.flags[k]){st.flags[k]=0;off&&log(off)}}
+  function step(dt){ // dt in minutes
+    const Te=env(),a=actv(),SP=fever()?39:37,e=st.T-SP;
+    const vT=clamp(e/0.25,-1,1), sT=clamp((e-0.05)/0.6,0,1), shT=clamp((-e-0.25)/0.7,0,1);
+    const k=clamp(dt/2.2,0,1); st.v+=(vT-st.v)*k; st.s+=(sT-st.s)*k; st.sh+=(shT-st.sh)*k;
+    const g=3+(st.v+1)/2*11;
+    st.H=85+a*900+st.sh*260;
+    st.dry=g*(st.T-Te);
+    st.evap=10+st.s*650*(humid()?0.22:1);
+    st.L=st.dry+st.evap;
+    st.T+=(st.H-st.L)/4083*dt; st.T=clamp(st.T,25,44);
+    st.Tskin=Te+(st.T-Te)*(0.55+0.3*(st.v+1)/2);
+    st.t+=dt;
+  }
+  function tick(dtR){
+    if(running){const simMin=dtR*2*speed;const n=Math.ceil(simMin/0.05);for(let i=0;i<n;i++)step(simMin/n);
+      if(!st.hist.length||st.t-st.hist[st.hist.length-1].t>=0.5)st.hist.push({t:st.t,T:st.T,SP:fever()?39:37,H:st.H,L:st.L});
+      if(st.hist.length>600)st.hist.shift();
+      events();}
+    update();draw();
+  }
+  function events(){
+    const T=st.T;
+    flag("dil",st.v>0.3,"Thermoreceptors detect a rise. Hypothalamus triggers <b>vasodilation</b> of skin arterioles.","Skin arterioles return to normal diameter.");
+    flag("con",st.v<-0.3,"Thermoreceptors detect a fall. Hypothalamus triggers <b>vasoconstriction</b> of skin arterioles.","Vasoconstriction eases.");
+    flag("sw",st.s>0.12,"<b>Sweat glands</b> secrete sweat. Evaporation removes heat from the skin.","Sweating stops: core temperature has returned to the set point.");
+    flag("sh",st.sh>0.12,"<b>Shivering</b> begins: muscle contractions release heat from respiration.","Shivering stops.");
+    flag("swmax",st.s>0.95,"⚠ Sweat glands working at <b>maximum capacity</b>.","");
+    flag("hyper",T>38.5,"⚠ Core temperature above 38.5 °C: <b>hyperthermia</b>. Heat gain exceeds heat loss.","Core temperature back below 38.5 °C.");
+    flag("stroke",T>40,"⛔ Above 40 °C: risk of <b>heat stroke</b>. Enzymes begin to denature; homeostasis has failed.","");
+    flag("hypo",T<35,"⛔ Below 35 °C: <b>hypothermia</b>. Heat loss exceeds maximum heat production.","Core temperature recovering above 35 °C.");
+  }
+  function update(){
+    const Te=env(),a=actv();
+    $("#envVal").textContent=Te+" °C";
+    $("#actVal").textContent=a===0?"Rest":a<=.3?"Walking ("+Math.round(a*100)+"%)":a<=.65?"Jogging ("+Math.round(a*100)+"%)":"Running ("+Math.round(a*100)+"%)";
+    setThermo("tE",Te,-10,45,Te>30?"#d9542b":Te<10?C.blue:C.teal);
+    setThermo("tC",st.T,33,42,st.T>38.5||st.T<35?C.red:st.T>37.5||st.T<36.5?C.orange:C.teal);
+    $("#t3Env").setAttribute("fill",Te>30?mixHex("#eaf3fb","#fde2c9",(Te-30)/15):Te<10?mixHex("#eaf3fb","#cfe0f3",(10-Te)/20):"#eaf3fb");
+    const skin=st.v>=0?mixHex(SKIN_N,SKIN_HOT,st.v):mixHex(SKIN_N,SKIN_COLD,-st.v);
+    $("#t3-fig").style.setProperty("--skin",skin);
+    $("#t3Drops").setAttribute("opacity",clamp(st.s*1.4,0,1));
+    $("#t3Body").classList.toggle("shivering",running&&st.sh>0.15);
+    $("#t3Out").setAttribute("opacity",clamp(st.dry/220,0,1)*.9+0.05);
+    $("#t3In").setAttribute("opacity",clamp(-st.dry/80,0,1));
+    setSkin("t3",{v:st.v,s:st.s,hair:clamp(-st.v,0,1),heat:clamp(st.dry/200+st.evap/400,0,1)});
+    $("#t3SkinTag").textContent=st.v>0.3?(st.s>0.12?"vasodilation + sweating":"vasodilation"):st.v<-0.3?(st.sh>0.12?"vasoconstriction + shivering":"vasoconstriction"):"neutral";
+    $("#mVaso").textContent=st.v>0.15?"dilated":st.v<-0.15?"constricted":"normal";
+    const bv=$("#bVaso");if(st.v>=0){bv.style.left="50%";bv.style.width=(st.v*50)+"%"}else{bv.style.left=(50+st.v*50)+"%";bv.style.width=(-st.v*50)+"%"}
+    $("#mSweat").textContent=Math.round(st.s*100)+" %";$("#bSweat").style.width=st.s*100+"%";
+    $("#mShiv").textContent=Math.round(st.sh*100)+" %";$("#bShiv").style.width=st.sh*100+"%";
+    $("#mHeat").textContent=Math.round(st.H)+" W";$("#bHeat").style.width=clamp(st.H/1250*100,0,100)+"%";
+    $("#t3Clock").textContent=`t = ${Math.round(st.t)} min`;
+    $("#nCore").textContent=st.T.toFixed(1)+"°";$("#nSkin").textContent=st.Tskin.toFixed(1)+"°";$("#nSP").textContent=(fever()?39:37).toFixed(1)+"°";
+    const s=$("#t3Status"),T=st.T,SP=fever()?39:37;let cls,msg;
+    if(!running&&st.t===0){cls="st-ok";msg="Ready: set conditions and press Start"}
+    else if(T>40){cls="st-bad";msg="Homeostasis failed: heat stroke risk. Effectors cannot remove heat fast enough."}
+    else if(T<35){cls="st-bad";msg="Homeostasis failed: hypothermia. Heat production cannot match heat loss."}
+    else if(T>38.5){cls="st-warn";msg=fever()?"Fever: hypothalamus is defending a raised set point":"Hyperthermia: core temperature rising above normal"}
+    else if(Math.abs(T-SP)<=0.5){cls="st-ok";msg=fever()?"Body held at the new set point (39 °C) by the same effectors":"Homeostasis maintained: core temperature within normal range"}
+    else {cls="st-warn";msg=T>SP?"Above set point: effectors increasing heat loss":"Below set point: effectors conserving and producing heat"}
+    s.className="status "+cls;s.lastElementChild.textContent=msg;
+  }
+  function draw(){
+    const c=$("#t3Chart");if(!c.offsetParent)return;
+    let {ctx,w,h}=fit(c);ctx.clearRect(0,0,w,h);
+    const pl=40,pr=10,pt=10,pb=26,y0=33,y1=42,span=120;
+    const tEnd=Math.max(span,st.t),tStart=tEnd-span;
+    const X=t=>pl+(t-tStart)/span*(w-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0))*(h-pt-pb);
+    ctx.fillStyle="rgba(14,138,140,.12)";ctx.fillRect(pl,Y(37.5),w-pl-pr,Y(36.5)-Y(37.5));
+    ctx.fillStyle="rgba(198,63,54,.06)";ctx.fillRect(pl,pt,w-pl-pr,Y(40)-pt);ctx.fillRect(pl,Y(35),w-pl-pr,h-pb-Y(35));
+    ctx.font="11px 'IBM Plex Sans',system-ui,sans-serif";ctx.fillStyle=C.muted;ctx.textAlign="right";
+    for(let v=33;v<=42;v++){ctx.strokeStyle=v%1===0?"#eef2f6":"";ctx.beginPath();ctx.moveTo(pl,Y(v));ctx.lineTo(w-pr,Y(v));ctx.stroke();ctx.fillText(v+"°",pl-6,Y(v)+4)}
+    ctx.textAlign="center";for(let t=Math.ceil(tStart/20)*20;t<=tEnd;t+=20)ctx.fillText(t+" min",X(t),h-8);
+    ctx.fillStyle="rgba(198,63,54,.7)";ctx.textAlign="left";ctx.fillText("heat stroke risk",pl+6,Y(40)-4);ctx.fillText("hypothermia",pl+6,Y(35)+13);
+    // set point
+    ctx.setLineDash([5,4]);ctx.strokeStyle="#8091a5";ctx.lineWidth=1.3;ctx.beginPath();
+    st.hist.forEach((p,i)=>{i?ctx.lineTo(X(p.t),Y(p.SP)):ctx.moveTo(X(p.t),Y(p.SP))});if(!st.hist.length){ctx.moveTo(pl,Y(fever()?39:37));ctx.lineTo(w-pr,Y(fever()?39:37))}ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=C.orange;ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.beginPath();st.hist.forEach((p,i)=>{i?ctx.lineTo(X(p.t),Y(p.T)):ctx.moveTo(X(p.t),Y(p.T))});ctx.stroke();
+    if(st.hist.length){const p=st.hist[st.hist.length-1];ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(X(p.t),Y(p.T),4.5,0,7);ctx.fill()}
+    // balance
+    const b=fit($("#t3Balance"));const g=b.ctx,W=b.w,H=b.h;g.clearRect(0,0,W,H);
+    const gain=st.H+Math.max(0,-st.dry),loss=Math.max(0,st.dry)+st.evap,mx=Math.max(1300,gain,loss);
+    const bw=W-150;const row=(y,val,col,label,parts)=>{g.fillStyle=C.soft;rr(g,120,y,bw,20,6);g.fill();let x=120;parts.forEach(([v,cc])=>{const ww=v/mx*bw;g.fillStyle=cc;if(ww>0.5){rr(g,x,y,ww,20,4);g.fill()}x+=ww});
+      g.fillStyle=C.ink;g.font="600 12px 'IBM Plex Sans',system-ui,sans-serif";g.textAlign="left";g.fillText(label,0,y+14);g.font="600 12px 'IBM Plex Mono',monospace";g.fillText(Math.round(val)+" W",Math.min(x+6,W-52),y+14)};
+    row(8,gain,C.orange,"Heat gained",[[85+actv()*900,C.orange],[st.sh*260,"#f1a46e"],[Math.max(0,-st.dry),"#d9542b"]]);
+    row(40,loss,C.blue,"Heat lost",[[Math.max(0,st.dry),C.blue],[st.evap,"#59b6c7"]]);
+    g.font="11px 'IBM Plex Sans',system-ui,sans-serif";g.fillStyle=C.muted;g.fillText("metabolism · shivering · from hot air          radiation/convection · evaporation of sweat",120,H-6);
+  }
+  $("#t3Start").onclick=()=>{running=!running;$("#t3Start").textContent=running?"❚❚ Pause":"▶ Resume";
+    if(running&&st.t===0){$("#t3Log").innerHTML="";log(`Experiment started: air ${env()} °C, activity ${Math.round(actv()*100)}%${humid()?", humid air":""}${fever()?", fever":""}.`)}};
+  $("#t3Reset").onclick=reset;
+  ["envSlider","actSlider"].forEach(id=>$("#"+id).addEventListener("change",()=>{if(st.t>0)log(`Condition changed: air ${env()} °C, activity ${Math.round(actv()*100)}%.`)}));
+  ["envSlider","actSlider"].forEach(id=>$("#"+id).addEventListener("input",update));
+  $("#humid").onchange=()=>st.t>0&&log($("#humid").checked?"Air humidity raised to 90%: sweat evaporates poorly.":"Humidity returned to normal.");
+  $("#fever").onchange=()=>st.t>0&&log($("#fever").checked?"Infection: pyrogens reset the hypothalamic <b>set point to 39 °C</b>.":"Infection cleared: set point returns to 37 °C.");
+  $$("#t3Speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.v;$$("#t3Speed button").forEach(x=>x.classList.toggle("on",x===b))});
+  reset();
+  return {tick,draw};
+})();
+
+/* =================== MODULE 4: BLOOD GLUCOSE =================== */
+const G4=(()=>{
+  let st, running=true, speed=2, parts=[], flyers=[], acc={};
+  const VW=900,VH=430;
+  function reset(){st={G:4.7,gut:0,I:0.03,Gn:0.05,Iext:0,gly:60,t:7*60,t0:7*60,ex:false,hist:[],absorb:0,uptake:0,store:0,release:0,renal:0};
+    parts=[];flyers=[];acc={};$("#g4Ex").textContent="🏃 Start exercise";$("#g4Ex").classList.remove("orange")}
+  const cond=()=>$$("input[name=cond]").find(r=>r.checked).value;
+  function step(dt){
+    const c=cond();
+    st.absorb=st.gut*0.035; st.gut=Math.max(0,st.gut-st.absorb*dt);
+    const tI=c==="t1"?0:clamp((st.G-4.6)/3.5,0,1);
+    st.I+=(tI-st.I)*clamp(dt/6,0,1);
+    st.Iext*=Math.exp(-dt/80);
+    const Ie=st.I+st.Iext;
+    const tGn=clamp((4.6-st.G)/1.2,0,1);
+    st.Gn+=(tGn-st.Gn)*clamp(dt/6,0,1);
+    const sens=c==="t2"?0.35:1;
+    st.uptake=0.010+(st.ex?0.035:0)+Ie*0.10*sens*(st.G/5);
+    st.store=st.gly<100?Ie*0.05*sens*(st.G/5):0;
+    st.release=st.gly>0?st.Gn*0.06:0;
+    const hep=0.012+(st.ex?0.01:0);
+    st.renal=st.G>10?(st.G-10)*0.01:0;
+    st.G+=(st.absorb+st.release+hep-st.uptake-st.store-st.renal)*dt;
+    st.G=clamp(st.G,1.5,28);
+    st.gly=clamp(st.gly+(st.store-st.release)*dt*3,0,100);
+    st.t+=dt;
+  }
+  function tick(dtR){
+    if(running){const simMin=dtR*4*speed;const n=Math.ceil(simMin/0.25);for(let i=0;i<n;i++)step(simMin/n);
+      if(!st.hist.length||st.t-st.hist[st.hist.length-1].t>=1)st.hist.push({t:st.t,G:st.G,I:st.I+st.Iext,Gn:st.Gn});
+      while(st.hist.length&&st.hist[0].t<st.t-370)st.hist.shift();}
+    animate(running?dtR:0); hud(); drawAll();
+  }
+  // particles
+  function ensure(type,n){const have=parts.filter(p=>p.type===type);
+    for(let i=have.length;i<n;i++)parts.push({type,x:20+Math.random()*860,y:186+Math.random()*58,v:40+Math.random()*30,ph:Math.random()*6});
+    if(have.length>n){let rm=have.length-n;parts=parts.filter(p=>{if(p.type===type&&rm>0){rm--;return false}return true})}}
+  const P={vessel:[20,175,860,80],gut:[160,350],panc:[215,92],liver:[705,92],cells:[470,350],kid:[770,350]};
+  function spawn(kind,rate,from,to,type){acc[kind]=(acc[kind]||0)+rate;while(acc[kind]>1){acc[kind]-=1;
+    flyers.push({type,x0:from[0]+(Math.random()-.5)*30,y0:from[1],x1:to[0]+(Math.random()-.5)*40,y1:to[1],t:0,d:1.1+Math.random()*.4})}}
+  function animate(dt){
+    ensure("glc",Math.round(st.G*5));ensure("ins",Math.round((st.I+st.Iext)*22));ensure("gcg",Math.round(st.Gn*22));
+    parts.forEach(p=>{p.x+=p.v*dt*(running?1:0);p.ph+=dt*2;if(p.x>880)p.x=20});
+    const k=dt*speed*14;
+    spawn("abs",st.absorb*k*4,[P.gut[0],318],[P.gut[0]+60,220],"glc");
+    spawn("upt",(st.uptake-0.01)*k*6,[470,240],[440+Math.random()*90,345],"glc");
+    spawn("sto",st.store*k*6,[690,190],[705,110],"glc");
+    spawn("rel",st.release*k*6,[705,110],[690,200],"glc");
+    spawn("ins",(st.I)*k*0.6,[215,120],[260,200],"ins");
+    spawn("gcg",st.Gn*k*0.6,[195,120],[240,200],"gcg");
+    spawn("ren",st.renal*k*12,[760,240],[770,340],"glc");
+    flyers.forEach(f=>f.t+=dt/f.d);flyers=flyers.filter(f=>f.t<1);
+  }
+  function glc(g,x,y,s=5){g.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;g.lineTo(x+s*Math.cos(a),y+s*Math.sin(a))}g.closePath();g.fillStyle="#2fb3a6";g.fill();g.strokeStyle="#0b6f68";g.lineWidth=1;g.stroke()}
+  function ins(g,x,y){g.beginPath();g.arc(x,y,4,0,7);g.fillStyle=C.blue;g.fill()}
+  function gcg(g,x,y){g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y);g.lineTo(x,y+5);g.lineTo(x-5,y);g.closePath();g.fillStyle=C.orange;g.fill()}
+  const drawP=(g,p,x,y)=>p.type==="glc"?glc(g,x,y):p.type==="ins"?ins(g,x,y):gcg(g,x,y);
+  function label(g,t,x,y,col=C.ink,al="center"){g.font="600 13px 'IBM Plex Sans',system-ui,sans-serif";g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)}
+  function scene(){
+    const c=$("#g4Scene");if(!c.offsetParent)return;
+    const {ctx:g,w,h}=fit(c);g.clearRect(0,0,w,h);g.save();g.scale(w/VW,h/VH);
+    g.fillStyle="#f7fafc";rr(g,0,0,VW,VH,12);g.fill();
+    // vessel
+    const [vx,vy,vw,vh]=P.vessel;
+    const vg=g.createLinearGradient(0,vy,0,vy+vh);vg.addColorStop(0,"#f3c9c6");vg.addColorStop(.5,"#fbe6e4");vg.addColorStop(1,"#f3c9c6");
+    g.fillStyle=vg;rr(g,vx,vy,vw,vh,36);g.fill();g.strokeStyle="#d47a7a";g.lineWidth=3;g.stroke();
+    label(g,"Blood plasma (blood vessel)",vx+20,vy+vh+18,"#a1453f","left");
+    for(let i=0;i<9;i++){const x=60+i*95+(st.t*3%95);g.fillStyle="rgba(198,63,54,.18)";g.beginPath();g.ellipse(x%860+20,vy+vh/2+Math.sin(i)*18,13,8,0,0,7);g.fill()}
+    // pancreas
+    g.save();g.translate(P.panc[0],P.panc[1]);
+    g.beginPath();g.moveTo(-120,10);g.bezierCurveTo(-110,-40,-30,-34,0,-30);g.bezierCurveTo(50,-26,90,-14,110,0);g.bezierCurveTo(100,30,40,34,-20,30);g.bezierCurveTo(-80,34,-122,40,-120,10);g.fillStyle="#f6dca6";g.fill();g.strokeStyle="#cfa456";g.lineWidth=2;g.stroke();
+    g.beginPath();g.arc(0,0,30,0,7);g.fillStyle="#fff6e4";g.fill();g.strokeStyle="#cfa456";g.stroke();
+    const cells=[[-14,-12,"a"],[2,-18,"b"],[16,-8,"b"],[-18,6,"b"],[-2,2,"b"],[14,10,"a"],[0,18,"b"],[-10,-24,"b"],[20,-20,"a"]];
+    cells.forEach(([x,y,t])=>{const on=t==="b"?st.I:st.Gn;g.beginPath();g.arc(x,y,6.5,0,7);g.fillStyle=t==="b"?mixHex("#b9cde6",C.blue,on):mixHex("#f3d2b6",C.orange,on);g.fill();
+      if(on>0.15){g.strokeStyle=t==="b"?"rgba(31,95,168,.4)":"rgba(229,117,42,.4)";g.lineWidth=2+on*3;g.stroke()}});
+    g.restore();
+    label(g,"Pancreas: islet of Langerhans",P.panc[0]-10,30);
+    g.font="12px 'IBM Plex Sans',system-ui,sans-serif";g.fillStyle=C.blue;g.textAlign="left";g.fillText("● β cells → insulin",300,72);g.fillStyle=C.orange;g.fillText("◆ α cells → glucagon",300,92);
+    if(cond()==="t1"){g.fillStyle=C.red;g.font="700 12px 'IBM Plex Sans',system-ui,sans-serif";g.fillText("β cells destroyed (Type 1)",300,112)}
+    // liver
+    g.save();g.translate(P.liver[0],P.liver[1]);
+    g.beginPath();g.moveTo(-110,-20);g.bezierCurveTo(-60,-54,60,-50,110,-30);g.bezierCurveTo(120,0,80,30,20,40);g.bezierCurveTo(-40,46,-100,30,-110,-20);g.fillStyle="#c2665a";g.fill();g.strokeStyle="#8a3d32";g.lineWidth=2;g.stroke();
+    const ng=Math.round(st.gly/2.5);for(let i=0;i<ng;i++){const a=i*2.399,r=10+(i%10)*7.2;const x=Math.cos(a)*r*1.3,y=Math.sin(a)*r*0.45-4;g.beginPath();g.arc(x,y,3.2,0,7);g.fillStyle="#f6d7a8";g.fill()}
+    g.restore();
+    label(g,`Liver: glycogen store ${Math.round(st.gly)}%`,P.liver[0],32);
+    if(st.store>0.02){label(g,"glucose → glycogen",588,128,C.blue,"right");label(g,"(glycogenesis)",588,144,C.muted,"right")}
+    if(st.release>0.005){label(g,"glycogen → glucose",588,128,C.orange,"right");label(g,"(glycogenolysis)",588,144,C.muted,"right")}
+    // gut
+    g.save();g.translate(P.gut[0],P.gut[1]);g.strokeStyle="#e3a58a";g.lineWidth=16;g.lineCap="round";g.beginPath();g.moveTo(-90,-10);
+    for(let i=0;i<4;i++){g.bezierCurveTo(-80+i*45,-40,-60+i*45,30,-45+i*45,0)}g.stroke();g.strokeStyle="#f5cdb9";g.lineWidth=8;g.stroke();
+    if(st.gut>0.2){for(let i=0;i<Math.min(14,st.gut*2);i++)glc(g,-80+i*11,-2+Math.sin(i*1.7+st.t)*8,4)}
+    g.restore();label(g,"Small intestine",P.gut[0]-10,412);
+    // cells
+    for(let i=0;i<4;i++){const x=P.cells[0]-120+i*68,y=P.cells[1]-18;g.fillStyle="#efe6f6";rr(g,x,y,60,60,14);g.fill();g.strokeStyle="#a58cc4";g.lineWidth=2;g.stroke();
+      g.fillStyle="#8a6bb3";g.beginPath();g.arc(x+30,y+34,8,0,7);g.fill();
+      for(let j=0;j<3;j++){g.fillStyle=(st.I+st.Iext)*(cond()==="t2"?0.35:1)>0.15||st.ex?"#2fb3a6":"#c4b5d8";g.fillRect(x+8+j*20,y-4,8,9)}}
+    label(g,"Muscle & body cells (GLUT channels)",P.cells[0]-15,412);
+    if(st.ex){g.fillStyle=C.orange;g.font="700 12px 'IBM Plex Sans',system-ui,sans-serif";g.textAlign="center";g.fillText("⚡ high respiration rate (exercise)",P.cells[0]-15,322)}
+    // kidney
+    g.save();g.translate(P.kid[0],P.kid[1]);g.beginPath();g.ellipse(0,0,34,46,0,0,7);g.fillStyle="#b45a4c";g.fill();g.beginPath();g.ellipse(26,0,12,16,0,0,7);g.fillStyle="#f7fafc";g.fill();g.restore();
+    label(g,"Kidney",P.kid[0],412);
+    if(st.renal>0.001){g.fillStyle=C.red;g.font="700 12px 'IBM Plex Sans',system-ui,sans-serif";g.textAlign="center";g.fillText("glucose in urine",P.kid[0],295)}
+    // particles
+    parts.forEach(p=>drawP(g,p,p.x,p.y+Math.sin(p.ph)*3));
+    flyers.forEach(f=>{const e=f.t<.5?2*f.t*f.t:1-Math.pow(-2*f.t+2,2)/2;g.globalAlpha=f.t<.85?1:(1-f.t)/.15;drawP(g,f,lerp(f.x0,f.x1,e),lerp(f.y0,f.y1,e));g.globalAlpha=1});
+    // legend
+    g.font="12px 'IBM Plex Sans',system-ui,sans-serif";g.textAlign="left";glc(g,360,22,5);g.fillStyle=C.ink;g.fillText("glucose",370,26);ins(g,435,22);g.fillText("insulin",445,26);gcg(g,500,22);g.fillText("glucagon",510,26);
+    g.restore();
+  }
+  function chart(){
+    const c=$("#g4Chart");if(!c.offsetParent)return;
+    const {ctx,w,h}=fit(c);ctx.clearRect(0,0,w,h);
+    const pl=40,pr=40,pt=10,pb=24,span=360,tEnd=Math.max(st.t0+span,st.t),tS=tEnd-span;
+    const X=t=>pl+(t-tS)/span*(w-pl-pr),Y=v=>pt+(1-v/16)*(h-pt-pb),Yh=v=>pt+(1-v)*(h-pt-pb);
+    ctx.fillStyle="rgba(14,138,140,.12)";ctx.fillRect(pl,Y(7.8),w-pl-pr,Y(4)-Y(7.8));
+    ctx.fillStyle="rgba(198,63,54,.06)";ctx.fillRect(pl,pt,w-pl-pr,Y(11)-pt);ctx.fillRect(pl,Y(3.5),w-pl-pr,h-pb-Y(3.5));
+    ctx.font="11px 'IBM Plex Sans',system-ui,sans-serif";ctx.fillStyle=C.muted;ctx.textAlign="right";
+    [0,4,8,12,16].forEach(v=>{ctx.strokeStyle="#eef2f6";ctx.beginPath();ctx.moveTo(pl,Y(v));ctx.lineTo(w-pr,Y(v));ctx.stroke();ctx.fillText(v,pl-6,Y(v)+4)});
+    ctx.save();ctx.translate(11,(h-pb)/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillText("mmol/L",0,0);ctx.restore();
+    ctx.textAlign="left";ctx.fillText("hormone level →",w-pr+4-80,pt+8);
+    ctx.textAlign="center";for(let t=Math.ceil(tS/60)*60;t<=tEnd;t+=60){const hh=Math.floor(t/60)%24;ctx.fillText(String(hh).padStart(2,"0")+":00",X(t),h-6)}
+    ctx.fillStyle=C.teal;ctx.textAlign="left";ctx.fillText("normal range",pl+6,Y(7.8)+13);ctx.fillStyle="rgba(198,63,54,.75)";ctx.fillText("hyperglycaemia",pl+6,Y(11)-4);ctx.fillText("hypoglycaemia",pl+6,Y(3.5)+13);
+    const line=(key,Yf,col,wd)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.lineJoin="round";ctx.beginPath();st.hist.forEach((p,i)=>{const y=Yf(clamp(p[key],0,key==="G"?16:1));i?ctx.lineTo(X(p.t),y):ctx.moveTo(X(p.t),y)});ctx.stroke()};
+    ctx.globalAlpha=.75;line("I",Yh,C.blue,1.6);line("Gn",Yh,C.orange,1.6);ctx.globalAlpha=1;line("G",Y,C.teal,2.8);
+    if(st.hist.length){const p=st.hist[st.hist.length-1];ctx.fillStyle=C.teal;ctx.beginPath();ctx.arc(X(p.t),Y(Math.min(p.G,16)),4.5,0,7);ctx.fill()}
+  }
+  function drawAll(){scene();chart()}
+  const lvl=v=>v<0.08?"low":v<0.35?"moderate":v<0.7?"high":"very high";
+  function hud(){
+    const hh=Math.floor(st.t/60)%24,mm=Math.floor(st.t%60);$("#gClock").textContent=`${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+    $("#gG").innerHTML=`${st.G.toFixed(1)} <small class="muted" style="font-size:12px">mmol/L</small>`;
+    $("#gI").textContent=lvl(st.I+st.Iext);$("#gGn").textContent=lvl(st.Gn);$("#gGly").textContent=Math.round(st.gly)+" %";
+    const s=$("#g4Status");let cls="st-ok",msg="Blood glucose within the normal range";
+    if(st.G>11){cls="st-bad";msg="Hyperglycaemia: blood glucose far above normal. Homeostasis is not being maintained."}
+    else if(st.G>7.8){cls="st-warn";msg="Above normal: insulin is needed to bring glucose back down"}
+    else if(st.G<3.5){cls="st-bad";msg="Hypoglycaemia: brain cells are short of glucose"}
+    else if(st.G<4){cls="st-warn";msg="Slightly low: glucagon is raising glucose"}
+    s.className="status "+cls;s.lastElementChild.textContent=msg;
+    // pathway
+    const c=cond(),Ie=st.I+st.Iext;let tag,steps;
+    const S=(n,col,t)=>`<div class="step"><span class="sn" style="background:${col}">${n}</span><div>${t}</div></div>`;
+    if(c==="t1"&&st.G>7.8&&st.Iext<0.1){tag="Type 1: no insulin";steps=[S(1,C.red,"Blood glucose rises after absorption from the small intestine."),S(2,C.red,"β cells have been destroyed by the immune system, so <b>no insulin is secreted</b>."),S(3,C.red,"Liver and muscle cells do not take up glucose or store it as glycogen, so glucose stays high."),S(4,C.blue,"Treatment: <b>inject insulin</b> (try the button) and manage carbohydrate intake.")]}
+    else if(c==="t2"&&st.G>7.8){tag="Type 2: insulin resistance";steps=[S(1,C.orange,"Glucose rises and β cells secrete insulin."),S(2,C.red,"Receptors on target cells respond poorly, so <b>fewer glucose channels</b> open and less glucose is taken up."),S(3,C.red,"Blood glucose stays high for longer than in a healthy person."),S(4,C.blue,"Managed by diet, exercise (try it: muscles take up glucose without insulin) and medication.")]}
+    else if(Ie>0.15&&st.G>4.6){tag="glucose too high → insulin";steps=[S(1,C.teal,"<b>Stimulus:</b> blood glucose rises above the set point."),S(2,C.blue,"<b>Receptors/control:</b> β cells in the islets of Langerhans detect the rise and secrete <b>insulin</b> into the blood."),S(3,C.blue,"<b>Effectors:</b> liver and muscle cells. Insulin binds to receptors and more glucose channels open, so cells take up more glucose."),S(4,C.blue,"Liver converts glucose to <b>glycogen</b> (glycogenesis); respiration rate in cells increases."),S(5,C.teal,"<b>Response:</b> blood glucose falls back to normal, and insulin secretion falls (negative feedback).")]}
+    else if(st.Gn>0.15){tag="glucose too low → glucagon";steps=[S(1,C.teal,"<b>Stimulus:</b> blood glucose falls below the set point"+(st.ex?" because muscles are using more glucose in respiration.":".")),S(2,C.orange,"<b>Receptors/control:</b> α cells detect the fall and secrete <b>glucagon</b>."),S(3,C.orange,"<b>Effector:</b> the liver. Glucagon activates enzymes that convert glycogen to glucose (glycogenolysis)."),S(4,C.orange,"Glucose is released from the liver into the blood."),S(5,C.teal,"<b>Response:</b> blood glucose rises back towards normal, and glucagon secretion falls."+(st.gly<5?" <b style='color:var(--red)'>Liver glycogen is almost used up!</b>":""))]}
+    else{tag="balanced";steps=[S(1,C.teal,"Blood glucose is close to the set point (≈ 4–6 mmol/L)."),S(2,C.muted,"Insulin and glucagon are secreted at low, background levels."),S(3,C.muted,"Try: give a <b>carbohydrate meal</b>, start <b>exercise</b>, or switch to a subject with diabetes.")]}
+    $("#g4PathTag").textContent=tag;
+    const html=steps.join("");if($("#g4Path").dataset.h!==html){$("#g4Path").innerHTML=html;$("#g4Path").dataset.h=html}
+  }
+  $("#g4Snack").onclick=()=>{st.gut+=4};
+  $("#g4Meal").onclick=()=>{st.gut+=9};
+  $("#g4Ex").onclick=()=>{st.ex=!st.ex;$("#g4Ex").textContent=st.ex?"🛑 Stop exercise":"🏃 Start exercise";$("#g4Ex").classList.toggle("orange",st.ex)};
+  $("#g4Ins").onclick=()=>{st.Iext+=0.8};
+  $("#g4Start").onclick=()=>{running=!running;$("#g4Start").textContent=running?"❚❚ Pause":"▶ Resume"};
+  $("#g4Reset").onclick=()=>{reset();running=true;$("#g4Start").textContent="❚❚ Pause"};
+  $$("#g4Speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.v;$$("#g4Speed button").forEach(x=>x.classList.toggle("on",x===b))});
+  reset();
+  return {tick,drawAll};
+})();
+
+/* =================== QUIZ =================== */
+(()=>{
+  const Q=[
+   ["Which statement best describes negative feedback?",["A change in a variable causes a response that increases the change further","A change in a variable is detected and a response reverses the change","Hormones are secreted at a constant rate regardless of conditions","The body ignores small changes in its internal environment"],1,"Negative feedback reverses a change, returning the variable to its set point. A response that amplifies the change would be positive feedback."],
+   ["Which structure acts as the control centre in thermoregulation?",["Skin thermoreceptors","Sweat glands","Hypothalamus","Pancreas"],2,"The hypothalamus receives impulses from thermoreceptors, compares them with the set point (≈37 °C) and coordinates the effectors."],
+   ["On a hot day, the skin becomes red. What has happened to the skin arterioles?",["They have moved closer to the skin surface","They have constricted, reducing blood flow","They have dilated, so more blood flows through skin capillaries","They have stopped carrying blood"],2,"Vasodilation: smooth muscle in arteriole walls relaxes, so more warm blood flows through capillaries near the surface and more heat is lost by radiation. Vessels do not move."],
+   ["How does shivering help to raise body temperature?",["It reduces sweating","Rapid muscle contractions increase respiration, releasing heat","It makes the hairs stand up and trap a thick layer of air","It causes vasodilation"],1,"Shivering is rapid involuntary contraction of skeletal muscles. The extra respiration needed releases heat energy."],
+   ["After a carbohydrate-rich meal, which hormone is secreted, and by which cells?",["Glucagon, by α cells","Insulin, by β cells","Insulin, by liver cells","Glucagon, by β cells"],1,"A rise in blood glucose is detected by β cells in the islets of Langerhans, which secrete insulin."],
+   ["What is the effect of glucagon on the liver?",["Converts glucose into glycogen","Converts glycogen into glucose, which is released into the blood","Increases the uptake of glucose from the blood","Stops the liver from respiring"],1,"Glucagon stimulates glycogenolysis: stored glycogen is broken down to glucose, raising blood glucose."],
+   ["A person runs in hot, humid air (35 °C, 90 % humidity). Their core temperature keeps rising even though they sweat heavily. What is the best explanation?",["The hypothalamus has stopped working","Sweat cannot evaporate effectively and heat gain exceeds the maximum heat loss, so homeostasis is disrupted","Vasoconstriction is preventing heat loss","Shivering is producing too much heat"],1,"Cooling by sweat depends on evaporation. In humid air, little sweat evaporates; with high metabolic heat production, effectors at maximum capacity cannot balance heat gain. (Test it in Module 3.)"],
+   ["In Type 1 diabetes, blood glucose stays very high after a meal because…",["the liver stores too much glycogen","β cells do not produce insulin, so cells do not take up glucose from the blood","too much glucagon is secreted by β cells","the kidneys absorb all the glucose"],1,"In Type 1 diabetes the β cells are destroyed, so insulin is not secreted. It is treated with insulin injections."]
+  ];
+  let answered=0,correct=0;
+  const root=$("#quiz");
+  Q.forEach(([q,opts,ans,ex],i)=>{const d=document.createElement("div");d.className="panel qcard";
+    d.innerHTML=`<div class="qq">${i+1}. ${q}</div>${opts.map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join("")}<div class="qfb"></div>`;
+    d.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;answered++;const j=+b.dataset.j;
+      d.querySelectorAll(".opt")[ans].classList.add("right");if(j!==ans)b.classList.add("wrong");else correct++;
+      const fb=d.querySelector(".qfb");fb.classList.add("show");fb.innerHTML=(j===ans?"<b style='color:var(--teal)'>Correct.</b> ":"<b style='color:var(--red)'>Not quite.</b> ")+ex;
+      $("#qScore").textContent=`Score: ${correct} / ${answered}`});
+    root.appendChild(d)});
+})();
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

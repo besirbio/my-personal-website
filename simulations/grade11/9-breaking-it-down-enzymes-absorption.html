@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breaking It Down – Digestion, Enzymes and Absorption</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7F1;--ink:#2A2340;--muted:#6E6880;--line:#E8DFD3;--card:#fff;
+ --mouth:#E8546B;--sal:#38B6CC;--pharynx:#F4A259;--eso:#F08A3E;--stomach:#8E5BD8;--small:#E3A92B;--large:#4C7FE0;--rectum:#9A6B4E;--liver:#A23B48;--gall:#2FA86A;--pancreas:#E37FA6;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1d1830;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;width:1600px;height:900px;left:50%;top:50%;transform-origin:center center;background:var(--bg);overflow:hidden;border-radius:6px}
+.slide{position:absolute;inset:0;padding:96px 72px 92px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;letter-spacing:-.01em}
+h2{font-size:52px;line-height:1.05;margin-bottom:6px}
+h3{font-size:28px;font-weight:700}
+.kicker{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.kicker .dot{width:14px;height:14px;border-radius:50%}
+.sub{font-size:24px;color:var(--muted);max-width:1100px;line-height:1.4}
+.row{display:flex;gap:32px;flex:1;min-height:0;margin-top:22px}
+.col{display:flex;flex-direction:column;gap:18px;min-height:0}
+.card{background:var(--card);border-radius:22px;padding:24px 28px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(60,40,20,.06);border:1.5px solid var(--line)}
+.card p,.card li{font-size:22px;line-height:1.45}
+.card ul{padding-left:26px}
+.card li{margin:4px 0}
+.term{border-left:8px solid var(--c,#999);background:#fff;padding:16px 22px;border-radius:14px;font-size:22px;line-height:1.4;box-shadow:0 2px 0 var(--line)}
+.term b{color:var(--c)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+button.b{font:600 20px Inter,sans-serif;border:0;border-radius:14px;padding:13px 20px;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s,box-shadow .1s,opacity .2s;display:inline-flex;align-items:center;gap:8px}
+button.b:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.b.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:1.5px solid var(--line)}
+button.b.on{outline:4px solid rgba(0,0,0,.18)}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+.meter{height:20px;background:#EFE8DE;border-radius:10px;overflow:hidden;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;transition:width .4s}
+.meter .zone{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(47,168,106,.25) 0 6px,transparent 6px 12px);border-left:2px solid #2FA86A}
+.mlabel{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+.msg{font-size:22px;font-weight:600;min-height:34px}
+.lock{display:inline-flex;align-items:center;gap:8px;background:#EEE9F8;color:#5B3FA8;border-radius:999px;padding:6px 14px;font-size:17px;font-weight:600}
+svg text{font-family:Inter,sans-serif}
+/* body diagram */
+.body .hit{fill:none;stroke:transparent}.body .fx,.body .labels{pointer-events:none}
+.body .org{cursor:pointer;transition:opacity .45s,filter .3s}
+.body .org:hover{filter:brightness(1.15) drop-shadow(0 0 6px rgba(0,0,0,.25))}
+.body .org.dim{opacity:.13}
+.body .org.lit{filter:drop-shadow(0 0 10px rgba(255,190,40,1)) brightness(1.15)}
+.body .org.right{animation:pulse .7s 2}
+@keyframes pulse{50%{filter:drop-shadow(0 0 16px #2FA86A) brightness(1.3)}}
+.body .org.wrong{animation:wrong .5s}
+@keyframes wrong{30%{filter:drop-shadow(0 0 14px #E33) brightness(.8)}}
+.body .lbl text{font:700 16px Inter,sans-serif}
+.body .lbl{transition:opacity .4s}
+/* chrome */
+#top{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;gap:18px;padding:0 36px;border-bottom:1.5px solid var(--line);background:rgba(251,247,241,.92);z-index:5}
+#top .ttl{font:800 20px 'Bricolage Grotesque';white-space:nowrap}
+#section{font-size:16px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;white-space:nowrap}
+#track{display:flex;gap:6px;margin-left:auto;align-items:center}
+#track span{font-size:13px;font-weight:700;padding:5px 9px;border-radius:999px;background:#EFE8DE;color:#9a9282;transition:all .3s;white-space:nowrap}
+#track span.on{color:#fff;transform:scale(1.12)}
+#track em{color:#c8bfb0;font-style:normal;font-size:12px}
+#bottom{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:center;gap:14px;padding:0 36px;z-index:5}
+#dots{display:flex;gap:7px;margin:0 auto}
+#dots i{width:11px;height:11px;border-radius:50%;background:#DDD3C5;cursor:pointer;transition:all .3s}
+#dots i.on{background:var(--ink);width:30px;border-radius:6px}
+.nav{font:700 18px Inter;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;cursor:pointer;color:var(--ink)}
+#counter{font-size:16px;color:var(--muted);font-weight:600;min-width:70px}
+#notes{position:absolute;right:24px;bottom:78px;width:520px;max-height:520px;overflow:auto;background:#2A2340;color:#F3EEFF;border-radius:18px;padding:22px 26px;font-size:19px;line-height:1.5;z-index:9;display:none;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#notes h4{font:800 15px Inter;letter-spacing:.12em;text-transform:uppercase;color:#B9A8F0;margin-bottom:8px}
+#notes.show{display:block}
+.timer{font:800 30px 'Bricolage Grotesque';background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 16px;min-width:110px;text-align:center}
+.timer.low{color:#D33}
+/* title */
+.hero{display:flex;flex:1;align-items:center;gap:40px}
+.hero h1{font-size:96px;line-height:.95;margin:14px 0 20px}
+.hero h1 span{background:linear-gradient(90deg,var(--mouth),var(--stomach),var(--small),var(--large));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:18px;border-radius:999px;padding:8px 16px;background:#fff;border:1.5px solid var(--line)}
+/* objectives */
+.obj{display:flex;gap:20px;align-items:center;padding:16px 22px}
+.obj .n{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:800 26px 'Bricolage Grotesque';color:#fff}
+.obj p{font-size:25px}
+/* flip cards */
+.flip{perspective:1000px;cursor:pointer}
+.flip .in{position:relative;transition:transform .6s;transform-style:preserve-3d;height:100%}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center}
+.flip .bk{transform:rotateY(180deg)}
+/* explorer info */
+#info{transition:all .3s}
+#info .hd{border-radius:16px;padding:16px 22px;color:#fff;margin:-8px -10px 16px}
+#info .hd h3{font-size:36px}
+.badge{display:inline-block;font-size:15px;font-weight:700;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;margin-top:4px}
+/* activity */
+.step{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:14px;font-size:21px;border:1.5px solid var(--line);background:#fff;transition:all .3s}
+.step .ck{width:34px;height:34px;border-radius:50%;border:2.5px solid #D5CCBE;flex:none;display:grid;place-items:center;font-weight:800;color:#fff}
+.step.cur{border-color:var(--ink);box-shadow:0 0 0 3px rgba(42,35,64,.12);transform:translateX(6px)}
+.step.done .ck{background:#2FA86A;border-color:#2FA86A}
+.step.done{opacity:.85}
+.step .ans{margin-left:auto;font-weight:700}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* quiz cards */
+.qcard{min-height:120px}
+.qcard .f{background:#fff;border:1.5px solid var(--line)}
+.qcard .bk{background:var(--ink);color:#fff}
+.qcard .f p,.qcard .bk p{font-size:23px;line-height:1.35}
+.qn{font:800 18px Inter;color:var(--muted);margin-bottom:6px;letter-spacing:.08em}
+.qcard .bk .qn{color:#B9A8F0}
+/* summary */
+.chain{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.chain .lk{display:flex;flex-direction:column;align-items:center;gap:6px}
+.chain .lk b{font:800 60px 'Bricolage Grotesque';width:110px;height:110px;border-radius:24px;display:grid;place-items:center;color:#fff;transition:transform .4s}
+.chain .lk span{font-size:17px;font-weight:700;text-align:center;width:110px}
+.chain .ar{font-size:30px;color:#C9BFAF;margin-top:-30px}
+.mnemo{text-align:center;font:800 44px 'Bricolage Grotesque';min-height:56px;transition:opacity .4s}
+.mnemo u{text-decoration:none;font-size:52px}
+</style>
+<style>
+.lk.open{border-color:#CFC2F0;background:#F7F4FF}
+input[type=range]{accent-color:#2A2340;height:28px}
+.dm-c{background:#F6F1EA;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:600;text-align:center;transition:all .2s;user-select:none}
+.dm-c:hover{background:#EFE6D8}.dm-c.ok{background:#E2F5EA;border-color:#2FA86A}.dm-c.no{background:#FDE5E5;border-color:#E05050}
+.st-btn.on{outline:4px solid rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="top"><div class="ttl">✂️ Breaking It Down</div><div id="section">Lesson 2</div><div id="track"></div></div>
+
+<!-- 0 TITLE -->
+<section class="slide" data-sec="Lesson 2" data-notes="Recall the meal from Lesson 1: bread, eggs and olive oil. Today we follow it at the level of MOLECULES. Press the button: big molecules → small molecules → blood.">
+ <div class="hero">
+  <div style="flex:1">
+   <div class="kicker">Grade 11 · Human physiology · Lesson 2 of 2</div>
+   <h1>Breaking It<br><span>Down</span></h1>
+   <p class="sub" style="font-size:30px">Digestion, <b style="color:var(--ink)">Enzymes</b> and <b style="color:var(--ink)">Absorption</b></p>
+   <div style="display:flex;gap:12px;margin-top:30px;flex-wrap:wrap"><span class="pill">⏱ 40 minutes</span><span class="pill">🍞🥚🫒 3 food groups</span><span class="pill">✂️ big → small → blood</span></div>
+   <div class="btns" style="margin-top:34px"><button class="b" id="t-go">▶ Break the meal down</button></div>
+   <p class="msg" id="t-msg" style="margin-top:16px;color:var(--muted)"></p>
+  </div>
+  <div class="card" style="width:640px;height:640px;padding:10px"><svg id="t-svg" viewBox="0 0 620 620" style="width:100%;height:100%"></svg></div>
+ </div>
+</section>
+
+<!-- 1 RECAP + OBJECTIVES -->
+<section class="slide" data-sec="Recap & objectives · 3 min" data-notes="Show the five questions locked at the end of Lesson 1. Unlock them – each one is answered on a slide today (slide number shown). Then read the objectives.">
+ <div class="kicker">Last lesson: WHAT and WHERE · Today: HOW</div>
+ <h2>Five locked questions – today we open them</h2>
+ <div class="row">
+  <div class="col" style="flex:1.1" id="r-locks"></div>
+  <div class="col" style="flex:1">
+   <div class="card" style="background:#2A2340;color:#fff;border:0"><h3 style="color:#FFD36E">By the end you can…</h3>
+    <ul style="font-size:21px;margin-top:10px;padding-left:24px;line-height:1.5">
+     <li>distinguish <b>mechanical</b> and <b>chemical</b> digestion</li>
+     <li>explain how <b>enzymes</b> work as biological catalysts</li>
+     <li>name the <b>enzyme, product and site</b> for carbohydrates, proteins and lipids</li>
+     <li>explain the roles of <b>HCl</b>, <b>bicarbonate</b> and <b>bile</b></li>
+     <li>describe how nutrients are <b>absorbed</b> and reach the <b>blood</b></li>
+    </ul></div>
+   <button class="b" id="r-unlock" style="background:var(--stomach);align-self:flex-start">🔓 Unlock the questions</button>
+  </div>
+ </div>
+</section>
+
+<!-- 2 MECHANICAL VS CHEMICAL -->
+<section class="slide" data-trk="mech" data-sec="Mechanical vs chemical · 3 min" data-notes="Same bread, two kinds of digestion. Mechanical = smaller PIECES, same molecules. Chemical = enzymes break BONDS → new, smaller molecules. Then the membrane test: only small molecules can cross into the body – that is WHY we need chemical digestion.">
+ <div class="kicker">Two kinds of digestion</div>
+ <h2>Smaller pieces ≠ smaller molecules</h2>
+ <div class="row" style="gap:22px">
+  <div class="card col" style="flex:1;padding:14px 18px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>⚙️ Mechanical</h3><button class="b" id="mc-chew" style="background:#5A5A6E">🦷 Chew / churn</button></div>
+   <p style="font-size:18px;color:var(--muted)">Teeth &amp; stomach muscles → <b>smaller pieces</b>, more surface area</p>
+   <svg id="mc-a" viewBox="0 0 440 360" style="width:100%;flex:1"></svg></div>
+  <div class="card col" style="flex:1;padding:14px 18px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>🧪 Chemical</h3><button class="b" id="mc-enz" style="background:#219EBC">✂️ Add enzyme</button></div>
+   <p style="font-size:18px;color:var(--muted)">Enzymes break <b>chemical bonds</b> → new, <b>smaller molecules</b></p>
+   <svg id="mc-b" viewBox="0 0 440 360" style="width:100%;flex:1"></svg></div>
+  <div class="card col" style="flex:.95;padding:14px 18px;gap:8px"><h3>🧱 The membrane test</h3>
+   <div class="btns"><button class="b alt" id="mt-st">Try starch</button><button class="b alt" id="mt-gl">Try glucose</button></div>
+   <svg id="mt" viewBox="0 0 400 330" style="width:100%;flex:1"></svg>
+   <p class="msg" id="mt-msg" style="font-size:19px">Can it get into the body?</p></div>
+ </div>
+</section>
+
+<!-- 3 ENZYME LAB -->
+<section class="slide" data-trk="enz" data-sec="Enzymes · 6 min" data-notes="Enzyme = biological catalyst (speeds up a reaction, is not used up). Specific: only the substrate whose shape fits the active site (lock-and-key model). Digestive enzymes use water to split bonds = hydrolysis. Then use the temperature slider: faster up to ~37 °C, above ~45 °C the active site changes shape – DENATURED – the substrate no longer fits.">
+ <div class="kicker">Enzymes – biological catalysts</div>
+ <h2>The right key for the right lock</h2>
+ <div class="row" style="gap:22px">
+  <div class="card col" style="flex:none;width:860px;padding:12px 16px;gap:8px">
+   <div class="btns"><span style="font-size:18px;font-weight:700;align-self:center;color:var(--muted)">Give amylase a substrate:</span><button class="b" id="el-st" style="background:#C98400">🍞 Starch</button><button class="b" id="el-pr" style="background:#8E5BD8">🥚 Protein</button><button class="b" id="el-fa" style="background:#B98A04">🫒 Fat</button></div>
+   <svg id="el" viewBox="0 0 820 470" style="width:100%;flex:1"></svg>
+  </div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="card" style="padding:14px 20px"><div class="mlabel"><span>🌡 Temperature</span><span id="el-tv">37 °C</span></div><input type="range" id="el-t" min="0" max="70" value="37" style="width:100%">
+    <svg id="el-g" viewBox="0 0 400 150" style="width:100%;height:130px;margin-top:4px"></svg></div>
+   <div class="card" style="padding:12px 20px;display:flex;gap:20px"><div style="flex:1"><div class="mlabel"><span>Reactions catalysed</span></div><div id="el-n" style="font:800 40px 'Bricolage Grotesque';color:#219EBC">0</div></div><div style="flex:1"><div class="mlabel"><span>Enzyme used up?</span></div><div style="font:800 34px 'Bricolage Grotesque';color:var(--gall)">No ✓</div></div></div>
+   <p class="msg" id="el-msg" style="font-size:18px;min-height:52px">Pick a substrate.</p>
+   <div class="term" style="--c:#219EBC;font-size:17px;padding:10px 16px"><b>Active site</b> – the region of the enzyme where the substrate fits. Enzymes are <b>specific</b>.</div>
+   <div class="term" style="--c:#2A9D8F;font-size:17px;padding:10px 16px"><b>Hydrolysis</b> – breaking a bond by adding water. All digestive enzymes do this.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 MOLECULAR SCISSORS -->
+<section class="slide" data-trk="enz" data-sec="Enzymes · Three food groups" data-notes="Select a food molecule, then try the enzymes. Students predict before clicking. Carbohydrates need TWO steps (amylase, then maltase); proteins TWO steps (protease, then peptidase); fats ONE step (lipase). The table fills in as you go.">
+ <div class="kicker">Three food groups · three enzyme families</div>
+ <h2>Molecular scissors ✂️</h2>
+ <div class="row" style="gap:22px">
+  <div class="card col" style="flex:none;width:880px;padding:12px 16px;gap:8px">
+   <div class="btns" id="ms-mol"><span style="font-size:18px;font-weight:700;align-self:center;color:var(--muted)">1. Molecule:</span><button class="b alt on" data-m="carb">🍞 Starch</button><button class="b alt" data-m="prot">🥚 Protein</button><button class="b alt" data-m="fat">🫒 Fat</button><button class="b alt" id="ms-reset">↺</button></div>
+   <div class="btns" id="ms-enz"><span style="font-size:18px;font-weight:700;align-self:center;color:var(--muted)">2. Enzyme:</span><button class="b" data-e="amylase" style="background:#219EBC">Amylase</button><button class="b" data-e="maltase" style="background:#E76F51">Maltase</button><button class="b" data-e="protease" style="background:#8E5BD8">Protease</button><button class="b" data-e="peptidase" style="background:#B5503A">Peptidase</button><button class="b" data-e="lipase" style="background:#2FA86A">Lipase</button></div>
+   <svg id="ms" viewBox="0 0 860 400" style="width:100%;flex:1"></svg>
+   <p class="msg" id="ms-msg" style="font-size:20px">Starch is a long chain of glucose units. Which enzyme cuts it?</p>
+  </div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="card" style="padding:12px 16px"><table id="ms-tab" style="width:100%;font-size:18px;border-collapse:collapse"></table></div>
+   <div class="term" style="--c:#219EBC;font-size:19px">Enzyme names end in <b>-ase</b>. The name often tells you the substrate: <b>malt</b>ase → <b>malt</b>ose, <b>lip</b>ase → <b>lip</b>ids.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 ENZYME MAP -->
+<section class="slide" data-trk="where" data-sec="Where enzymes work · 3 min" data-notes="Click the four stations in order. Starch digestion starts in the mouth, protein digestion in the stomach, fat digestion mainly in the duodenum. Everything is finished at the wall of the small intestine. Watch the bars and the pH.">
+ <div class="kicker">Where does each enzyme work?</div>
+ <h2>Four digestion stations</h2>
+ <div class="row">
+  <div id="em-body" style="width:520px;flex:none;margin-top:-26px"></div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="btns" id="em-btns"></div>
+   <div class="card" id="em-info" style="padding:16px 22px;min-height:230px"></div>
+   <div class="card" style="padding:14px 22px"><div class="mlabel"><span>How much is digested so far?</span><span id="em-st"></span></div><div id="em-bars"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 HCL -->
+<section class="slide" data-trk="acid" data-sec="Why hydrochloric acid? · 4 min" data-notes="Gastric pit: parietal cells release HCl, chief cells release pepsinogen, mucus cells release mucus. Press the buttons in order. Last: remove the mucus to show why the stomach does not digest itself (and what an ulcer is).">
+ <div class="kicker">Inside the stomach wall</div>
+ <h2>Why does the stomach need acid?</h2>
+ <div class="row" style="gap:22px">
+  <div class="card" style="flex:none;width:860px;padding:10px"><svg id="hc" viewBox="0 0 840 540" style="width:100%;height:100%"></svg></div>
+  <div class="col" style="flex:1;gap:10px">
+   <div class="btns" style="flex-direction:column;align-items:stretch">
+    <button class="b" id="hc-1" style="background:#FF006E">① Release HCl</button>
+    <button class="b" id="hc-2" style="background:#8E5BD8">② Release pepsinogen</button>
+    <button class="b" id="hc-3" style="background:#4C7FE0">③ Remove the mucus?!</button>
+    <button class="b alt" id="hc-r">↺ Reset</button></div>
+   <div><div class="mlabel"><span>pH in the stomach</span><span id="hc-ph">pH 5</span></div><div class="meter" style="height:24px;background:linear-gradient(90deg,#E63946,#F4A261 30%,#E9C46A 45%,#2A9D8F 60%,#4C7FE0 85%,#5A189A)"><i id="hc-phb" style="background:none;border-right:5px solid #2A2340;border-radius:0"></i></div></div>
+   <div class="card" style="padding:12px 18px"><b style="font-size:19px">HCl:</b><ul style="font-size:18px;margin-top:4px" id="hc-list"><li id="hc-l1">kills most microbes</li><li id="hc-l2">unfolds (denatures) proteins</li><li id="hc-l3">turns pepsinogen → <b>pepsin</b></li><li id="hc-l4">gives pepsin its best pH (≈ 2)</li></ul></div>
+   <p class="msg" id="hc-msg" style="font-size:19px">Press ① to start.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 pH -->
+<section class="slide" data-trk="acid" data-sec="pH and enzymes · 3 min" data-notes="Each enzyme has an optimum pH. Slide the pH: at pH 2 only pepsin works; at pH 7–8 amylase and trypsin work. Then neutralise the acid chyme with pancreatic bicarbonate – this is why the duodenum switches enzymes back on.">
+ <div class="kicker">Each enzyme has its favourite pH</div>
+ <h2>Acid in the stomach, alkali in the duodenum</h2>
+ <div class="row" style="gap:22px">
+  <div class="card col" style="flex:1.25;padding:14px 20px;gap:8px">
+   <svg id="ph-g" viewBox="0 0 720 400" style="width:100%;flex:1"></svg>
+   <div class="mlabel" style="margin:0"><span>pH slider</span><span id="ph-v">pH 7.0</span></div><input type="range" id="ph-s" min="1" max="10" step="0.1" value="7" style="width:100%">
+  </div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="card" id="ph-read" style="padding:14px 20px"></div>
+   <div class="card col" style="padding:12px 18px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Chyme enters the duodenum</b><button class="b" id="ph-bic" style="background:#4C7FE0">+ Bicarbonate</button></div>
+    <svg id="ph-bk" viewBox="0 0 520 180" style="width:100%"></svg><p class="msg" id="ph-msg" style="font-size:18px">Acidic chyme (pH 2) arrives from the stomach…</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 BILE -->
+<section class="slide" data-trk="bile" data-sec="Bile and fats · 4 min" data-notes="Fat and water do not mix – olive oil forms big drops. Lipase works only at the SURFACE of a drop. Add bile salts: the drop breaks into many small droplets (emulsification) – much more surface area, so lipase works much faster. Bile itself does not break any chemical bonds: it is NOT an enzyme.">
+ <div class="kicker">Why does bile help digest fats?</div>
+ <h2>Emulsification: more surface for lipase</h2>
+ <div class="row" style="gap:22px">
+  <div class="card" style="flex:none;width:860px;padding:10px"><svg id="bl" viewBox="0 0 840 520" style="width:100%;height:100%"></svg></div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="btns"><button class="b" id="bl-bile" style="background:#2FA86A">💚 Add bile salts</button><button class="b" id="bl-lip" style="background:#16573A">✂️ Add lipase</button><button class="b alt" id="bl-r">↺</button></div>
+   <div class="card" style="padding:14px 20px"><div class="mlabel"><span>Total fat surface area</span><span id="bl-sa">×1</span></div><div class="meter" style="height:22px"><i id="bl-sab" style="background:var(--small)"></i></div>
+    <div class="mlabel" style="margin-top:14px"><span>Fat digested by lipase</span><span id="bl-dg">0%</span></div><div class="meter" style="height:22px"><i id="bl-dgb" style="background:#2FA86A"></i></div></div>
+   <p class="msg" id="bl-msg" style="font-size:20px">Olive oil forms one big drop in the watery chyme.</p>
+   <div class="term" style="--c:#2FA86A;font-size:19px"><b>Emulsification</b> – breaking large fat drops into tiny droplets. A <b>physical</b> change – no bonds are broken. Like washing-up liquid on a greasy plate.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 ABSORPTION -->
+<section class="slide" data-trk="abs" data-sec="Absorption · 4 min" data-notes="One villus, enlarged. Press Absorb. Glucose and amino acids → into the BLOOD capillaries (active transport / facilitated diffusion). Fatty acids + glycerol → into the cell, rebuilt into fat → into the LACTEAL (lymph). Water by osmosis. Click any molecule to see how it crosses.">
+ <div class="kicker">How do nutrients pass through the intestinal wall?</div>
+ <h2>Into the villus</h2>
+ <div class="row" style="gap:22px">
+  <div class="card" style="flex:none;width:880px;padding:10px"><svg id="ab" viewBox="0 0 860 540" style="width:100%;height:100%"></svg></div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="btns"><button class="b" id="ab-go" style="background:#D62828">▶ Absorb!</button><button class="b alt" id="ab-r">↺</button></div>
+   <div class="card" style="padding:12px 18px;display:flex;gap:16px"><div style="flex:1"><div class="mlabel"><span>🩸 to blood</span></div><div id="ab-bl" style="font:800 38px 'Bricolage Grotesque';color:#D62828">0</div></div><div style="flex:1"><div class="mlabel"><span>🟡 to lymph</span></div><div id="ab-ly" style="font:800 38px 'Bricolage Grotesque';color:#C9A227">0</div></div></div>
+   <div class="card" id="ab-info" style="padding:14px 20px;min-height:150px"><p style="font-size:20px;color:var(--muted)">👈 Click a molecule to see how it crosses the wall.</p></div>
+   <div class="card" style="padding:12px 18px"><b style="font-size:18px">Villus adaptations</b><ul style="font-size:17px;margin-top:4px"><li>huge surface area (villi + microvilli)</li><li>wall only <b>one cell</b> thick</li><li>dense <b>capillary</b> network + a <b>lacteal</b></li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 BLOODSTREAM -->
+<section class="slide" data-trk="blood" data-sec="To the bloodstream · 3 min" data-notes="Follow glucose / amino acids: capillaries → hepatic portal vein → LIVER first (stores glucose as glycogen; links to homeostasis lesson) → hepatic vein → heart → body cells. Follow fat: lacteal → lymph vessels → joins the blood near the heart, bypassing the liver at first.">
+ <div class="kicker">How do glucose and amino acids reach the bloodstream?</div>
+ <h2>Two delivery routes</h2>
+ <div class="row" style="gap:22px">
+  <div class="card" style="flex:none;width:760px;padding:10px"><svg id="bs" viewBox="0 0 700 560" style="width:100%;height:100%"></svg></div>
+  <div class="col" style="flex:1;gap:12px">
+   <div class="btns"><button class="b" id="bs-g" style="background:#C98400">⬡ Follow glucose</button><button class="b" id="bs-a" style="background:#8E5BD8">● Follow an amino acid</button><button class="b" id="bs-f" style="background:#B98A04">〰 Follow a fatty acid</button></div>
+   <div class="card" id="bs-steps" style="padding:14px 20px;min-height:300px"><p style="font-size:20px;color:var(--muted)">Choose a nutrient to follow.</p></div>
+   <div class="term" style="--c:#A23B48;font-size:19px">The <b>hepatic portal vein</b> carries nutrient-rich blood from the intestine <b>straight to the liver</b>.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 ACTIVITY -->
+<section class="slide" data-sec="Activity · 4 min" data-notes="Pairs: for each food in the meal, click the cells to cycle through the options until the row is right, then press Check. Discuss any red cells.">
+ <div class="kicker">Classroom activity</div>
+ <h2>Digest the meal! 🍞🥚🫒</h2>
+ <p class="sub" style="font-size:22px">Click each box to cycle the options. Complete the table, then press <b>Check</b>.</p>
+ <div style="display:flex;gap:12px;align-items:center;margin-top:14px"><div class="timer" id="dm-time">4:00</div><button class="b" id="dm-start" style="background:var(--gall)">⏱ Start timer</button><button class="b" id="dm-check" style="background:var(--stomach)">✔ Check</button><button class="b alt" id="dm-reset">↺</button><span class="msg" id="dm-msg" style="margin-left:10px"></span></div>
+ <div class="card" style="margin-top:16px;padding:14px 18px"><table id="dm" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:8px;font-size:20px"></table></div>
+</section>
+
+<!-- 12 EXIT -->
+<section class="slide" data-sec="Exit assessment · 2 min" data-notes="These are the five questions locked at the end of Lesson 1. Ask orally, then flip.">
+ <div class="kicker">Exit assessment – the five locked questions</div>
+ <div style="display:flex;align-items:center;gap:20px"><h2 style="flex:1">Can you answer them now?</h2><div class="timer" id="x-time">2:00</div><button class="b" id="x-start" style="background:var(--gall)">⏱ Start</button></div>
+ <div id="x-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px"></div>
+</section>
+
+<!-- 13 SUMMARY -->
+<section class="slide" data-sec="Summary" data-notes="Big → small → blood. Mnemonic for the three enzyme families: A Proper Lunch = Amylase, Protease, Lipase.">
+ <div class="kicker">Summary</div>
+ <h2>Big → small → blood</h2>
+ <div class="row" style="gap:22px;margin-top:16px;align-items:flex-start">
+  <div class="card" style="flex:1.4;padding:14px 18px"><table id="sm-tab" style="width:100%;font-size:19px;border-collapse:collapse"></table></div>
+  <div class="col" style="flex:1;gap:14px">
+   <button class="b" id="sm-go" style="background:var(--stomach);align-self:flex-start">✨ Make it unforgettable</button>
+   <div class="card" style="padding:18px 22px;text-align:center"><div style="font-size:17px;font-weight:700;color:var(--muted);letter-spacing:.1em">THE THREE ENZYME FAMILIES</div><div id="sm-m" class="mnemo" style="margin-top:8px"><u style="color:#219EBC">A</u> <u style="color:#8E5BD8">P</u>roper <u style="color:#2FA86A">L</u>unch</div><div id="sm-m2" style="font-size:22px;font-weight:700;opacity:0;transition:opacity .5s"><span style="color:#219EBC">Amylase</span> · <span style="color:#8E5BD8">Protease</span> · <span style="color:#2FA86A">Lipase</span></div></div>
+   <div class="card" style="background:#2A2340;color:#fff;border:0;padding:18px 22px"><p style="font-size:22px;line-height:1.4">Enzymes <b style="color:#FFD36E">break</b> big molecules → small molecules are <b style="color:#9DBBFF">absorbed</b> by the villi → carried by <b style="color:#FF8FA3">blood</b> and <b style="color:#FFE58F">lymph</b> to every cell.</p></div>
+  </div>
+ </div>
+</section>
+
+<div id="bottom"><button class="nav" id="prev">← Back</button><span id="counter"></span><div id="dots"></div><button class="nav" id="nbtn">📝 Notes (N)</button><button class="nav" id="fs">⛶</button><button class="nav" id="next" style="background:var(--ink);color:#fff">Next →</button></div>
+<div id="notes"><h4>Teacher notes</h4><div id="ntext"></div></div>
+</div>
+
+<script>
+// Shared anatomical body diagram (viewBox 0 0 400 620) — shaded textbook style
+const C = {
+  mouth:'#E8546B', salivary:'#38B6CC', pharynx:'#F4A259', esophagus:'#F08A3E',
+  stomach:'#8E5BD8', small:'#E3A92B', large:'#4C7FE0', rectum:'#9A6B4E', anus:'#9A6B4E',
+  liver:'#A23B48', gall:'#2FA86A', pancreas:'#E37FA6'
+};
+const SI_PATH = "M230,416 C250,418 262,428 252,436 C238,446 196,436 172,440 C152,444 152,458 170,460 C196,463 236,450 256,458 C272,466 262,480 240,480 C214,480 182,472 164,478 C148,484 150,498 168,500 C196,503 240,492 258,500 C272,508 266,522 246,522 C220,522 190,512 172,518 C160,522 156,530 146,532";
+const SI_BACK = "M170,447 C190,430 214,452 236,445 C258,438 262,460 244,467 C224,474 200,459 182,470 C164,482 176,495 196,489 C220,481 248,476 256,491 C264,506 238,513 214,508 C192,504 170,500 166,514";
+const PATHS = {
+  pharynx: "M206,118 C218,120 222,134 220,146 C219,154 216,158 214,162",
+  esophagus: "M214,162 C211,205 213,245 224,280",
+  duodenum: "M208,370 C190,374 184,398 196,410 C206,420 222,418 230,416",
+  large: "M140,548 L130,432 C130,424 136,420 146,420 L268,420 C276,420 280,426 280,434 L280,522 C280,552 246,556 216,550",
+  rectum: "M216,550 C208,562 206,574 205,588",
+};
+const JOURNEY = "M178,121 C194,119 204,118 210,120 C218,124 222,134 220,146 C219,154 216,158 214,162 C211,205 213,245 224,282 C252,280 282,296 274,326 C266,352 238,366 208,370 C190,374 184,398 196,410 C206,420 222,418 230,416 "
+ + SI_PATH.replace(/^M230,416 /,'') + " L140,548 L130,432 C130,424 136,420 146,420 L268,420 C276,420 280,426 280,434 L280,522 C280,552 246,556 216,550 C208,562 206,574 205,594";
+
+const ORGANS = {
+  mouth:{name:'Mouth', type:'GI tract', fn:['Teeth break food into smaller pieces','Tongue mixes food with saliva','Saliva moistens food → forms a bolus'], term:'Bolus – a soft mass of chewed food ready to be swallowed'},
+  salivary:{name:'Salivary glands', type:'Accessory organ', fn:['Produce saliva','Saliva moistens food and helps form the bolus'], term:'3 pairs: parotid, submandibular, sublingual'},
+  pharynx:{name:'Pharynx', type:'GI tract', fn:['Connects mouth to esophagus','Takes part in swallowing','Epiglottis stops food entering the trachea'], term:'Epiglottis – the "trapdoor" over the windpipe'},
+  esophagus:{name:'Esophagus', type:'GI tract', fn:['Muscular tube: pharynx → stomach','Moves food by peristalsis'], term:'Peristalsis – wave-like muscle contractions that push food along'},
+  stomach:{name:'Stomach', type:'GI tract', fn:['Temporarily stores food','Mixes food by muscular contractions','Produces gastric juice','Begins significant protein digestion'], term:'Chyme – the semi-liquid mixture that leaves the stomach'},
+  small:{name:'Small intestine', type:'GI tract', fn:['Main site of digestion','Main site of nutrient absorption','Duodenum → Jejunum → Ileum'], term:'Folds, villi & microvilli increase surface area'},
+  large:{name:'Large intestine', type:'GI tract', fn:['Absorbs remaining water & electrolytes','Home of gut microbiota','Forms and compacts faeces'], term:'Shorter but wider than the small intestine'},
+  rectum:{name:'Rectum & anus', type:'GI tract', fn:['Rectum temporarily stores faeces','Anus: opening where faeces leave','Sphincters control elimination'], term:'Defecation – elimination of faeces'},
+  liver:{name:'Liver', type:'Accessory organ', fn:['Produces bile','Processes absorbed nutrients'], term:'The liver MAKES bile – the gallbladder does not'},
+  gall:{name:'Gallbladder', type:'Accessory organ', fn:['Stores bile','Concentrates bile','Releases bile into the duodenum'], term:'Stores – does NOT produce – bile'},
+  pancreas:{name:'Pancreas', type:'Accessory organ', fn:['Produces digestive enzymes','Produces bicarbonate','Also makes insulin & glucagon'], term:'Links digestion to blood-glucose regulation'},
+};
+
+// realistic tissue palette (shared with close-up figures)
+const T = {
+  skin:['#EBCFB8','#F7E7D8'], skinLine:'#D3B297',
+  gut:['#B9646A','#EBA7A2','#FBDAD3'],      // dark, mid, light (tubes)
+  eso:['#B35A55','#E9988C','#F8C8BE'],
+  colon:['#A86A55','#D59B82','#F3D2C0'],
+  rect:['#9C5F4F','#D59B85','#F2C7B4'],
+};
+function grads(id){ return `
+  <linearGradient id="${id}-skin" x1="0" x2="1"><stop offset="0" stop-color="#E4C2A7"/><stop offset=".5" stop-color="#F8E8DA"/><stop offset="1" stop-color="#E4C2A7"/></linearGradient>
+  <radialGradient id="${id}-head" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#F9EADC"/><stop offset="1" stop-color="#E6C6AC"/></radialGradient>
+  <radialGradient id="${id}-liver" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#D4826A"/><stop offset=".45" stop-color="#A8453A"/><stop offset="1" stop-color="#6E2420"/></radialGradient>
+  <radialGradient id="${id}-stom" cx=".62" cy=".3" r=".85"><stop offset="0" stop-color="#F9CCC6"/><stop offset=".5" stop-color="#E4949A"/><stop offset="1" stop-color="#B05A6A"/></radialGradient>
+  <radialGradient id="${id}-gall" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#B8E3A0"/><stop offset=".55" stop-color="#4E9E46"/><stop offset="1" stop-color="#2B602A"/></radialGradient>
+  <linearGradient id="${id}-panc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAE3B4"/><stop offset="1" stop-color="#DFA466"/></linearGradient>
+  <radialGradient id="${id}-sal" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FCEBD6"/><stop offset="1" stop-color="#DDA47E"/></radialGradient>
+  <radialGradient id="${id}-hau" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#F6D6C4"/><stop offset=".6" stop-color="#D49A80"/><stop offset="1" stop-color="#AE705A"/></radialGradient>
+  <radialGradient id="${id}-oral" cx=".3" cy=".5" r=".8"><stop offset="0" stop-color="#8E2A38"/><stop offset="1" stop-color="#4E1220"/></radialGradient>
+  <radialGradient id="${id}-shine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`; }
+function tubeR(d,w,cols,extra=''){ return `<path d="${d}" fill="none" stroke="${cols[0]}" stroke-width="${w+3}" stroke-linecap="round" stroke-linejoin="round" ${extra}/><path class="fillpath" d="${d}" fill="none" stroke="${cols[1]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cols[2]}" stroke-width="${Math.max(1.5,w*.28)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8" transform="translate(-${(w*.18).toFixed(1)},-${(w*.18).toFixed(1)})"/>`; }
+function lobes(cx,cy,rx,ry,n,fill,stroke,seed=1){ let h=''; for(let i=0;i<n;i++){ const a=i*2.399+seed, r=Math.sqrt((i+.5)/n); const x=cx+Math.cos(a)*r*rx*.8, y=cy+Math.sin(a)*r*ry*.8; const rr=Math.min(rx,ry)*(.42+.12*Math.sin(i*1.7+seed)); h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`; } return h; }
+
+function bodySVG(id, opts={}){
+  const s = (o, inner) => `<g class="org" data-o="${o}">${inner}</g>`;
+  // ribs
+  let ribs=''; for(let k=0;k<7;k++){ const y=206+k*15; ribs+=`<path d="M196,${y} Q150,${y+4} ${112+k*2},${y+28+k*3}"/><path d="M204,${y} Q250,${y+4} ${288-k*2},${y+28+k*3}"/>`; }
+  // pancreas lobule texture
+  let pl=''; for(let i=0;i<40;i++){ const t=i/40; const x=202+t*96, y=396-t*40+Math.sin(i*2.1)*5; pl+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4+Math.sin(i*1.3)*1.5).toFixed(1)}"/>`; }
+  return `<svg id="${id}" class="body" viewBox="0 0 400 620" xmlns="http://www.w3.org/2000/svg">
+  <defs>${grads(id)}
+    <clipPath id="${id}-pclip"><path d="M200,388 C206,378 222,376 236,378 C256,372 276,362 296,352 C304,350 306,360 300,366 C282,378 258,388 238,396 C228,404 214,410 204,404 C196,400 196,392 200,388 Z"/></clipPath>
+  </defs>
+  <g class="silhouette">
+    <path d="M120,192 Q160,184 184,186 L216,186 Q240,184 280,192 Q306,198 310,232 Q314,296 302,350 Q292,430 304,520 Q306,596 248,614 L152,614 Q94,596 96,520 Q108,430 98,350 Q86,296 90,232 Q94,198 120,192 Z" fill="url(#${id}-skin)" stroke="${T.skinLine}" stroke-width="2"/>
+    <path d="M205,22 C240,20 268,44 270,82 C272,108 262,128 248,140 C242,150 238,162 238,192 L184,192 C184,176 186,162 190,152 C176,154 164,152 156,146 C150,140 154,136 152,132 C147,129 146,124 149,121 C146,117 146,113 148,110 C145,107 143,104 138,101 C136,98 140,94 144,88 C150,78 152,68 154,60 C158,38 178,22 205,22 Z" fill="url(#${id}-head)" stroke="${T.skinLine}" stroke-width="2"/>
+    <path d="M226,74 C234,70 246,76 246,90 C246,104 236,110 230,104" fill="#EBC6AA" stroke="${T.skinLine}" stroke-width="1.6"/><path d="M233,82 C238,82 240,92 236,98" fill="none" stroke="#CFA587" stroke-width="1.4"/>
+    <path d="M158,68 Q165,64 172,68 Q165,72 158,68 Z" fill="#5A4636"/><path d="M155,60 Q166,54 178,58" fill="none" stroke="#9C7A62" stroke-width="2" stroke-linecap="round"/>
+    <path d="M141,100 Q146,103 150,101" fill="none" stroke="#C59A7E" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#B9967D" stroke-width="2.4" opacity=".22">${ribs}<path d="M200,198 L200,300" stroke-width="6"/><path d="M198,196 Q160,190 126,198"/><path d="M202,196 Q240,190 274,198"/></g>
+  <path d="M104,262 Q150,230 200,250 Q250,230 296,262" fill="none" stroke="#B9967D" stroke-width="2" stroke-dasharray="5 4" opacity=".35"/>
+  <path d="M110,560 Q130,530 170,545 M290,560 Q270,530 230,545" fill="none" stroke="#B9967D" stroke-width="3" opacity=".22"/>
+  ${s('salivary',`<ellipse class="hit" cx="205" cy="125" rx="40" ry="30" style="display:none"/>
+    ${lobes(226,108,12,15,9,`url(#${id}-sal)`,'#B98462',3)}
+    ${lobes(192,146,10,7,6,`url(#${id}-sal)`,'#B98462',5)}
+    ${lobes(176,137,7,4,4,`url(#${id}-sal)`,'#B98462',7)}
+    <path d="M218,112 C200,114 186,114 176,116" fill="none" stroke="#B98462" stroke-width="1.6"/>`)}
+  ${s('pharynx',`<path class="hit" d="${PATHS.pharynx}" stroke-width="24"/>${tubeR(PATHS.pharynx,10,T.eso)}`)}
+  ${s('esophagus',`<path class="hit" d="${PATHS.esophagus}" stroke-width="24"/>${tubeR(PATHS.esophagus,10,T.eso)}
+    <path d="${PATHS.esophagus}" fill="none" stroke="#B35A55" stroke-width="10" stroke-dasharray="1 6" opacity=".45"/>`)}
+  ${s('pancreas',`<path d="M200,388 C206,378 222,376 236,378 C256,372 276,362 296,352 C304,350 306,360 300,366 C282,378 258,388 238,396 C228,404 214,410 204,404 C196,400 196,392 200,388 Z" fill="url(#${id}-panc)" stroke="#BD8550" stroke-width="1.4"/>
+    <g clip-path="url(#${id}-pclip)" fill="none" stroke="#C99055" stroke-width=".9" opacity=".7">${pl}</g>`)}
+  ${s('small',`<path class="hit" d="${SI_PATH}" stroke-width="26"/>${tubeR(SI_BACK,9,['#9E4E58','#D98E8C','#EFC0B8'])}${tubeR(PATHS.duodenum,10,T.gut)}${tubeR(SI_PATH,10,T.gut)}`)}
+  ${s('large',`<path class="hit" d="${PATHS.large}" stroke-width="24"/>
+    <path d="M136,556 C128,568 124,580 132,588" fill="none" stroke="${T.colon[0]}" stroke-width="6" stroke-linecap="round"/><path d="M136,556 C128,568 124,580 132,588" fill="none" stroke="${T.colon[1]}" stroke-width="3.5" stroke-linecap="round"/>
+    <path class="colonbase fillpath" d="${PATHS.large}" fill="none" stroke="${T.colon[0]}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="140" cy="550" rx="14" ry="12" fill="url(#${id}-hau)" stroke="${T.colon[0]}" stroke-width="1.2"/>
+    <g class="haustra"></g>
+    <path d="${PATHS.large}" fill="none" stroke="#F6DDCD" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>`)}
+  ${s('stomach',`<path d="M226,282 C228,266 246,254 266,258 C292,264 304,296 300,326 C296,356 272,378 244,380 C228,381 214,376 204,370 C202,362 206,356 214,354 C230,350 240,338 240,320 C240,304 232,294 226,290 Z" fill="url(#${id}-stom)" stroke="#A44F5F" stroke-width="1.6"/>
+    <path d="M262,262 C292,270 304,300 298,330 C292,358 270,376 244,380" fill="none" stroke="#B83246" stroke-width="1.6" opacity=".75"/>
+    <path d="M286,282 l8,-4 M296,308 l9,0 M292,340 l8,4 M272,366 l5,7 M250,377 l2,8" stroke="#B83246" stroke-width="1.2" opacity=".7"/>
+    <path d="M238,300 C246,316 244,338 220,352" fill="none" stroke="#7B5AA8" stroke-width="1.3" opacity=".6"/>
+    <path d="M250,292 C262,306 266,326 256,346 M262,280 C276,296 282,318 276,344" fill="none" stroke="#C9737E" stroke-width="1.2" opacity=".55"/>
+    <ellipse cx="268" cy="290" rx="16" ry="20" fill="url(#${id}-shine)"/>
+    <ellipse cx="208" cy="365" rx="5" ry="7" fill="#C2697A" stroke="#A44F5F"/>`)}
+  ${s('liver',`<path d="M96,262 C104,236 150,226 200,230 C238,233 268,240 284,252 C276,262 250,270 222,282 C200,292 176,312 150,330 C130,343 108,340 100,322 C92,304 90,282 96,262 Z" fill="url(#${id}-liver)" stroke="#5E1E1A" stroke-width="1.6"/>
+    <path d="M206,234 C204,256 198,278 186,304" fill="none" stroke="#5E1E1A" stroke-width="1.6" opacity=".6"/>
+    <path d="M130,252 C150,244 176,242 196,246" fill="none" stroke="#F0B49C" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    <ellipse cx="140" cy="270" rx="26" ry="16" fill="url(#${id}-shine)" opacity=".7"/>`)}
+  ${s('gall',`<path d="M170,316 C182,314 190,322 188,334 C186,346 176,350 170,344 C164,338 162,324 170,316 Z" fill="url(#${id}-gall)" stroke="#2B602A" stroke-width="1.2"/><ellipse cx="174" cy="326" rx="4" ry="6" fill="#fff" opacity=".35"/>`)}
+  ${s('rectum',`<path class="hit" d="${PATHS.rectum}" stroke-width="30"/>${tubeR(PATHS.rectum,15,T.rect)}<path d="M200,592 Q205,598 210,592" fill="none" stroke="#7E4636" stroke-width="3" stroke-linecap="round"/>`)}
+  ${s('mouth',`<path class="hit" d="M150,112 L214,112 L214,136 L150,136 Z" fill="transparent" stroke="none"/>
+    <path d="M150,121 C170,113 196,112 212,117 C215,124 210,131 200,133 C184,135 164,131 150,124 Z" fill="url(#${id}-oral)"/>
+    <path d="M156,125 C172,121 196,121 210,126 C206,132 190,135 172,133 C162,132 157,129 156,125 Z" fill="#E48A92" stroke="#B85A66" stroke-width=".8"/>
+    <path d="M154,117 L190,115 L190,119 L154,121 Z" fill="#FFFDF4" stroke="#D9CDB4" stroke-width=".6"/>
+    <path d="M155,127 L188,127 L188,130 L156,130 Z" fill="#FFFDF4" stroke="#D9CDB4" stroke-width=".6"/>
+    <path d="M149,121 C146,117 146,113 148,110 C152,111 155,114 154,118 Z" fill="#D56D73"/><path d="M149,122 C146,125 147,129 152,132 C155,130 156,126 154,123 Z" fill="#D56D73"/>`)}
+  <path class="journey" d="${JOURNEY}" fill="none" stroke="none"/>
+  <g class="labels"></g>
+  <g class="fx"></g>
+</svg>`;
+}
+// sample-based decoration (needs the svg in the DOM)
+function decorateBody(svg){
+  const id=svg.id; const base=svg.querySelector('.colonbase'); const g=svg.querySelector('.haustra'); if(!base||!g) return;
+  const L=base.getTotalLength(); let h='';
+  for(let l=4;l<L-2;l+=8.5){ const p=base.getPointAtLength(l); h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11.2" fill="url(#${id}-hau)" stroke="${T.colon[0]}" stroke-width=".9"/>`; }
+  // epiploic appendages (little fat tags) on the outer edge
+  for(let l=20;l<L-20;l+=34){ const p=base.getPointAtLength(l), q=base.getPointAtLength(l+1); const nx=-(q.y-p.y), ny=(q.x-p.x); const n=Math.hypot(nx,ny)||1; const sgn=(p.x<200||p.y<425)?-1:1; h+=`<ellipse cx="${(p.x+sgn*nx/n*13).toFixed(1)}" cy="${(p.y+sgn*ny/n*13).toFixed(1)}" rx="3" ry="2.2" fill="#F4D77A" stroke="#C9A440" stroke-width=".6"/>`; }
+  g.innerHTML=h;
+}
+const LABELS = {
+  mouth:[166,124,'left',-5,'Mouth'], salivary:[228,108,'right',405,'Salivary glands'], pharynx:[220,140,'right',405,'Pharynx'],
+  esophagus:[213,215,'right',405,'Esophagus'], liver:[128,282,'left',-5,'Liver'], gall:[176,332,'left',-5,'Gallbladder'],
+  stomach:[294,312,'right',405,'Stomach'], pancreas:[294,360,'right',405,'Pancreas'], small:[166,482,'left',-5,'Small intestine'],
+  large:[282,470,'right',405,'Large intestine'], rectum:[207,582,'right',405,'Rectum & anus']
+};
+function addLabels(svg, list){
+  const g = svg.querySelector('.labels'); g.innerHTML='';
+  (list||Object.keys(LABELS)).forEach(k=>{
+    const [x,y,side,tx,t]=LABELS[k]; const col = C[k]||'#333';
+    g.insertAdjacentHTML('beforeend',`<g class="lbl" data-o="${k}"><line x1="${x}" y1="${y}" x2="${tx}" y2="${y}" stroke="${col}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.2" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${side==='left'?tx-4:tx+4}" y="${y+5}" text-anchor="${side==='left'?'end':'start'}" fill="${col}">${t}</text></g>`);
+  });
+}
+
+// ===== Lesson 2 molecular art kit (shaded, textbook style) =====
+const GDEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="g-glc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".55" stop-color="#FFB703"/><stop offset="1" stop-color="#C98400"/></radialGradient>
+ ${['#E76F51','#2A9D8F','#8E5BD8','#F4A261','#4C7FE0','#E9C46A'].map((c,i)=>`<radialGradient id="g-aa${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="1"/></radialGradient>`).join('')}
+ <radialGradient id="g-gly" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#C9C3DA"/><stop offset="1" stop-color="#7D7596"/></radialGradient>
+ <radialGradient id="g-enz" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#BDE8F7"/><stop offset=".5" stop-color="#219EBC"/><stop offset="1" stop-color="#0C4F66"/></radialGradient>
+ <radialGradient id="g-enzP" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#E2CFFB"/><stop offset=".5" stop-color="#8E5BD8"/><stop offset="1" stop-color="#4A2A85"/></radialGradient>
+ <radialGradient id="g-enzL" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#C6F0D4"/><stop offset=".5" stop-color="#2FA86A"/><stop offset="1" stop-color="#16573A"/></radialGradient>
+ <radialGradient id="g-enzM" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFD9C2"/><stop offset=".5" stop-color="#E76F51"/><stop offset="1" stop-color="#8E3420"/></radialGradient>
+ <radialGradient id="g-ball" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+ <radialGradient id="g-oil" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".5" stop-color="#F4C430"/><stop offset="1" stop-color="#B98A04"/></radialGradient>
+ <radialGradient id="g-water" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#E6F6FF"/><stop offset="1" stop-color="#5AAEDB"/></radialGradient>
+ <radialGradient id="g-hplus" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFC2DD"/><stop offset="1" stop-color="#FF006E"/></radialGradient>
+ <radialGradient id="g-bact" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#C9F0A8"/><stop offset="1" stop-color="#4E9A2A"/></radialGradient>
+ <radialGradient id="g-head" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFE0C4"/><stop offset="1" stop-color="#E98A3C"/></radialGradient>
+ <radialGradient id="g-cyto" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset="1" stop-color="#F6E2BC"/></radialGradient>
+ <radialGradient id="g-nuc" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#B58AD8"/><stop offset="1" stop-color="#5B2E86"/></radialGradient>
+ <linearGradient id="g-vil" x1="0" x2="1"><stop offset="0" stop-color="#E99A93"/><stop offset=".45" stop-color="#F9D2CB"/><stop offset="1" stop-color="#DE8A84"/></linearGradient>
+ <linearGradient id="g-cap" x1="0" x2="1"><stop offset="0" stop-color="#D62828"/><stop offset=".45" stop-color="#D62828"/><stop offset=".6" stop-color="#7A2A8A"/><stop offset="1" stop-color="#5A189A"/></linearGradient>
+ <filter id="f-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2B2D42" flood-opacity=".25"/></filter>
+</defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin', GDEFS);
+
+// glucose ring (hexagon) — ring oxygen marked red
+function glc(x,y,r=14,extra=''){ let d=''; for(let i=0;i<6;i++){ const a=Math.PI/6+i*Math.PI/3; d+=(i?'L':'M')+(x+Math.cos(a)*r).toFixed(1)+','+(y+Math.sin(a)*r).toFixed(1);}
+  const ox=x+Math.cos(-Math.PI/6)*r, oy=y+Math.sin(-Math.PI/6)*r;
+  return `<g ${extra}><path d="${d}Z" fill="url(#g-glc)" stroke="#A66C00" stroke-width="2" stroke-linejoin="round"/><circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${(r*.22).toFixed(1)}" fill="#E63946" stroke="#9B1C27" stroke-width="1"/></g>`; }
+function glcChain(x,y,n,r=14,gap=8){ let h=''; const step=r*1.75+gap; for(let i=0;i<n-1;i++) h+=`<line x1="${x+i*step+r*.85}" y1="${y}" x2="${x+(i+1)*step-r*.85}" y2="${y}" stroke="#A66C00" stroke-width="3"/>`; for(let i=0;i<n;i++) h+=glc(x+i*step,y+(i%2?3:-3),r); return h; }
+function aa(x,y,r=11,k=0){ return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-aa${k%6})" stroke="#2B2D42" stroke-width="1.4"/></g>`; }
+function aaChain(pts,r=11){ let h=''; for(let i=0;i<pts.length-1;i++) h+=`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="#4A4E69" stroke-width="3"/>`; pts.forEach((p,i)=>h+=aa(p[0],p[1],r,p[2]!=null?p[2]:i)); return h; }
+function fattyAcid(x,y,len=7,dx=11,dy=7,flip=1){ let d=`M${x},${y}`; for(let i=1;i<=len;i++) d+=` L${x+i*dx},${y+(i%2?dy*flip:0)}`; return `<path d="${d}" fill="none" stroke="#9A6A06" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#F4C430" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="#E63946" stroke="#9B1C27"/>`; }
+function glycerol(x,y,s=9){ return `<line x1="${x}" y1="${y-2*s}" x2="${x}" y2="${y+2*s}" stroke="#5D5675" stroke-width="3"/>`+[-2,0,2].map(k=>`<circle cx="${x}" cy="${y+k*s}" r="${s*.85}" fill="url(#g-gly)" stroke="#4E4766" stroke-width="1.3"/>`).join(''); }
+function triglyceride(x,y,s=9){ let h=''; [-2,0,2].forEach((k,i)=>{ h+=`<line x1="${x}" y1="${y+k*s}" x2="${x+14}" y2="${y+k*s}" stroke="#5D5675" stroke-width="3"/>`+fattyAcid(x+16,y+k*s,7,11,6,i%2?1:-1); }); return h+glycerol(x,y,s); }
+// protein-surface enzyme: blob + clustered spheres clipped to blob, with an active-site notch
+let ENZ_N=0;
+function enzyme(x,y,s=1,kind='amylase',label=''){
+  const id='ez'+(ENZ_N++); const grad={amylase:'g-enz',protease:'g-enzP',lipase:'g-enzL',maltase:'g-enzM',peptidase:'g-enzM'}[kind]||'g-enz';
+  const nw=(kind==='amylase'||kind==='maltase')?34:18; const notch={amylase:`L${nw},-34`, maltase:`L${nw},-34`, protease:'C-16,-14 16,-14 18,-34', peptidase:'C-16,-14 16,-14 18,-34', lipase:'L0,-18 L18,-34'}[kind];
+  const d=`M-66,6 C-70,-34 -46,-60 -${nw},-58 L-${nw},-34 ${notch} L${nw},-58 C46,-60 70,-34 66,6 C64,46 34,66 0,66 C-34,66 -64,46 -66,6 Z`;
+  let sph=''; for(let i=0;i<34;i++){ const a=i*2.399, r=Math.sqrt((i+.5)/34)*64; sph+=`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r*.95+4).toFixed(1)}" r="${(13+Math.sin(i*1.7)*3).toFixed(1)}" fill="url(#g-ball)" opacity=".55"/>`; }
+  return `<g class="enz" transform="translate(${x},${y}) scale(${s})" filter="url(#f-sh)"><clipPath id="${id}"><path d="${d}"/></clipPath>
+   <path d="${d}" fill="url(#${grad})" stroke="#0B3140" stroke-width="2"/><g clip-path="url(#${id})">${sph}</g>
+   <path d="${d}" fill="none" stroke="#0B3140" stroke-width="2"/>
+   ${label?`<text y="22" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="3">${label}</text>`:''}</g>`; }
+function bacterium(x,y,a=0,s=1){ return `<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><rect x="-16" y="-7" width="32" height="14" rx="7" fill="url(#g-bact)" stroke="#2F6B17" stroke-width="1.5"/><path d="M16,0 q8,-6 14,0 q6,6 12,0" fill="none" stroke="#2F6B17" stroke-width="1.3"/></g>`; }
+function water(x,y,r=6){ return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-water)" stroke="#2D7DB3"/><circle cx="${x-r*.9}" cy="${y-r*.6}" r="${r*.5}" fill="#fff" stroke="#9AA"/><circle cx="${x+r*.9}" cy="${y-r*.6}" r="${r*.5}" fill="#fff" stroke="#9AA"/></g>`; }
+function bilayer(x0,x1,y,gap=0){ // phospholipid bilayer, heads out
+  let h=''; for(let x=x0;x<=x1;x+=13){ h+=`<path d="M${x-2},${y+6} q-3,8 0,16 M${x+2},${y+6} q3,8 0,16 M${x-2},${y+44} q-3,-8 0,-16 M${x+2},${y+44} q3,-8 0,-16" stroke="#C98A4B" stroke-width="1.6" fill="none"/><circle cx="${x}" cy="${y}" r="6.2" fill="url(#g-head)" stroke="#B86B2A" stroke-width="1"/><circle cx="${x}" cy="${y+50}" r="6.2" fill="url(#g-head)" stroke="#B86B2A" stroke-width="1"/>`; }
+  return h; }
+
+// ================= helpers =================
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('');}
+// tween manager
+const tweens=[];
+function tween(dur, fn, done){ tweens.push({t:0,dur,fn,done}); }
+// sound (tiny, optional)
+let AC=null; function blip(f=520,d=.08,type='sine',v=.05){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(); o.type=type;o.frequency.value=f; g.gain.value=v; g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+d);}catch(e){} }
+
+// journey helper for body diagrams
+class Journey{
+  constructor(svg){ this.svg=svg; this.p=svg.querySelector('.journey'); this.L=this.p.getTotalLength();
+    const keys=[['mouth',178,121],['pharynx',214,162],['esophagus',224,282],['stomach',208,370],['small',146,532],['large',216,550],['rectum',205,594]];
+    this.marks=[]; let from=0;
+    keys.forEach(([o,x,y],i)=>{ if(i===0){this.marks.push([o,0]);return;} let best=1e9,bl=from; for(let l=from;l<=this.L;l+=2){const q=this.p.getPointAtLength(l);const d=Math.hypot(q.x-x,q.y-y); if(d<best){best=d;bl=l;} if(best<3&&d>40)break;} this.marks.push([o,bl/this.L]); from=bl; });
+  }
+  at(f){ return this.p.getPointAtLength(clamp(f,0,1)*this.L); }
+  organAt(f){ for(let i=1;i<this.marks.length;i++){ if(f<=this.marks[i][1]) return this.marks[i][0]==='pharynx'?(f<0.01?'mouth':'pharynx'):this.marks[i][0]; } return 'rectum'; }
+  mid(o){ const i=this.marks.findIndex(m=>m[0]===o); if(o==='mouth')return 0; return (this.marks[i-1][1]+this.marks[i][1])/2; }
+  end(o){ return this.marks.find(m=>m[0]===o)[1]; }
+}
+function mountBody(hostId, id, labels){ const h=document.getElementById(hostId); h.innerHTML=bodySVG(id); const svg=document.getElementById(id); svg.style.width='100%'; svg.style.height='100%'; decorateBody(svg);
+  if(labels){ svg.setAttribute('viewBox','-150 0 700 620'); addLabels(svg); } return svg; }
+function lightOrgan(svg,o){ $$('.org',svg).forEach(g=>g.classList.toggle('lit',g.dataset.o===o)); }
+
+// ================= slide engine =================
+const slides=$$('.slide'); let cur=0; const SL=slides.map(()=>({}));
+const TRACK=[['mech','Mechanical · chemical'],['enz','Enzymes'],['where','Where'],['acid','Acid & pH'],['bile','Bile'],['abs','Absorption'],['blood','Bloodstream']];
+$('#track').innerHTML=TRACK.map((t,i)=>`<span data-o="${t[0]}">${t[1]}</span>`+(i<TRACK.length-1?'<em>›</em>':'')).join('');
+$('#dots').innerHTML=slides.map((_,i)=>`<i data-i="${i}"></i>`).join('');
+function go(i){ i=clamp(i,0,slides.length-1); if(SL[cur].leave) SL[cur].leave(); slides[cur].classList.remove('active'); cur=i; const s=slides[cur]; s.classList.add('active');
+  $('#section').textContent=s.dataset.sec||''; $('#counter').textContent=`${cur+1} / ${slides.length}`;
+  $$('#dots i').forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $$('#track span').forEach(sp=>{const a=sp.dataset.o===s.dataset.trk; sp.classList.toggle('on',a); sp.style.background=a?'#2A2340':'';});
+  $('#ntext').innerHTML=s.dataset.notes||'';
+  if(!SL[cur].inited && SL[cur].init){ SL[cur].init(); SL[cur].inited=true; }
+  if(SL[cur].enter) SL[cur].enter();
+  try{ history.replaceState(null,'','#s'+(cur+1)); }catch(e){}
+}
+$('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+$('#dots').onclick=e=>{ if(e.target.dataset.i) go(+e.target.dataset.i); };
+$('#nbtn').onclick=()=>$('#notes').classList.toggle('show');
+$('#fs').onclick=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} };
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1);} if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);} if(e.key==='n'||e.key==='N') $('#notes').classList.toggle('show'); });
+function fit(){ const s=Math.min(innerWidth/1600, innerHeight/900); $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt; const k=clamp(w.t/w.dur,0,1); w.fn(k); if(k>=1){ tweens.splice(i,1); w.done&&w.done(); } }
+  if(SL[cur].tick) SL[cur].tick(dt, now/1000);
+  requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+
+// ================= 0 TITLE =================
+SL[0].init=function(){
+  const svg=$('#t-svg');
+  const bread=`<g transform="translate(62,110)"><path d="M-40,30 L-40,-8 C-48,-34 -22,-48 0,-40 C22,-48 48,-34 40,-8 L40,30 Z" fill="#C98B4A" stroke="#7A4E22" stroke-width="2"/><path d="M-32,24 L-32,-6 C-38,-26 -18,-36 0,-30 C18,-36 38,-26 32,-6 L32,24 Z" fill="#F6E0B5"/>${[[-14,-10],[8,-14],[-4,6],[16,8],[-18,14]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2.4" fill="#E4C48C"/>`).join('')}</g>`;
+  const egg=`<g transform="translate(62,290)"><ellipse cx="0" cy="0" rx="44" ry="34" fill="#FFFDF6" stroke="#CFC6B0" stroke-width="2"/><circle cx="4" cy="2" r="16" fill="url(#g-glc)" stroke="#C98400"/><ellipse cx="-2" cy="-4" rx="5" ry="3" fill="#fff" opacity=".7"/></g>`;
+  const oil=`<g transform="translate(62,460)"><path d="M0,-46 C14,-22 30,-4 30,14 C30,32 16,44 0,44 C-16,44 -30,32 -30,14 C-30,-4 -14,-22 0,-46 Z" fill="url(#g-oil)" stroke="#9A7404" stroke-width="2"/><ellipse cx="-10" cy="8" rx="6" ry="10" fill="#fff" opacity=".55"/></g>`;
+  svg.innerHTML=`<rect x="0" y="560" width="620" height="44" rx="22" fill="#B51F2A"/><rect x="0" y="566" width="620" height="32" rx="16" fill="#D62828"/><g id="t-rbc"></g>
+   <text x="600" y="590" text-anchor="end" font-size="17" font-weight="800" fill="#fff">BLOOD →</text>
+   ${bread}${egg}${oil}
+   <g font-size="17" font-weight="800"><text x="160" y="58" fill="#A66C00">STARCH</text><text x="160" y="238" fill="#6E46A8">PROTEIN</text><text x="160" y="408" fill="#9A7404">FAT</text></g>
+   <g font-size="15" font-weight="700" fill="#6E6880" id="t-prod" opacity="0"><text x="610" y="58" text-anchor="end">→ glucose</text><text x="610" y="238" text-anchor="end">→ amino acids</text><text x="610" y="408" text-anchor="end">→ fatty acids + glycerol</text></g>
+   <g id="t-bonds"></g><g id="t-pc"></g><g id="t-cut"></g>`;
+  const P=[]; // pieces: {html,x,y}
+  for(let i=0;i<6;i++) P.push({k:'g',x:190+i*48,y:112+(i%2?4:-4)});
+  [[180,300],[214,278],[248,292],[276,266],[310,276],[336,302],[312,326],[278,322],[248,338],[216,326]].forEach((p,i)=>P.push({k:'a',x:p[0],y:p[1],c:i}));
+  P.push({k:'gl',x:200,y:462}); [-1,0,1].forEach((d,i)=>P.push({k:'f',x:222,y:462+d*22,c:i}));
+  const bonds=[]; for(let i=0;i<5;i++) bonds.push([i,i+1]); for(let i=6;i<15;i++) bonds.push([i,i+1]); bonds.push([16,17],[16,18],[16,19]);
+  P.forEach(p=>{p.x0=p.x;p.y0=p.y;});
+  const pc=$('#t-pc'), bd=$('#t-bonds');
+  function draw(){ let h=''; P.forEach(p=>{ if(p.gone) return; const t=`transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"`;
+      h+= p.k==='g'?`<g ${t}>${glc(0,0,17)}</g>`: p.k==='a'?`<g ${t}>${aa(0,0,14,p.c)}</g>`: p.k==='gl'?`<g ${t}>${glycerol(0,0,11)}</g>`:`<g ${t}>${fattyAcid(0,0,8,13,7,p.c%2?1:-1)}</g>`; });
+    pc.innerHTML=h; }
+  function drawBonds(op){ bd.innerHTML=bonds.map(([a,b])=>{ const A=P[a],B=P[b]; return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#4A4E69" stroke-width="4" opacity="${op}"/>`; }).join(''); }
+  draw(); drawBonds(1);
+  let busy=false;
+  $('#t-go').onclick=()=>{ if(busy) return; busy=true; P.forEach(p=>{p.x=p.x0;p.y=p.y0;p.gone=false;}); draw(); drawBonds(1); $('#t-prod').setAttribute('opacity',0);
+    $('#t-msg').textContent='✂️ Enzymes cut the bonds…'; blip(900,.06,'square',.04);
+    const cut=$('#t-cut'); cut.innerHTML=bonds.map(([a,b])=>`<text x="${(P[a].x+P[b].x)/2}" y="${(P[a].y+P[b].y)/2+6}" font-size="18" text-anchor="middle">✂️</text>`).join('');
+    tween(.9,k=>{ drawBonds(1-k); cut.setAttribute('opacity',Math.sin(k*Math.PI)); },()=>{ cut.innerHTML=''; bd.innerHTML='';
+      const tgt=P.map((p,i)=>({x:p.x0+(p.k==='g'?(i-2.5)*10:p.k==='a'?(p.x0-260)*.5:p.k==='f'?70:-20),y:p.y0+(p.k==='f'?(p.y0-462)*1.6:0)}));
+      tween(.8,k=>{ P.forEach((p,i)=>{ p.x=lerp(p.x0,tgt[i].x,ease(k)); p.y=lerp(p.y0,tgt[i].y,ease(k)); }); draw(); },()=>{
+        $('#t-prod').setAttribute('opacity',1); $('#t-msg').textContent='Big molecules → small molecules → absorbed into the blood';
+        P.forEach((p,i)=>{ const sx=p.x, sy=p.y, dl=i*.07, ex=40+((i*37)%540); tween(1.3+dl,k=>{ const kk=clamp((k*(1.3+dl)-dl)/1.3,0,1); p.x=lerp(sx,ex,ease(kk)); p.y=lerp(sy,582,ease(kk)); draw(); }, ()=>{ p.gone=true; draw(); if(i===P.length-1){ blip(660,.12); setTimeout(()=>{ P.forEach(q=>{q.x=q.x0;q.y=q.y0;q.gone=false;}); draw(); drawBonds(1); busy=false; },1800); } }); });
+      }); }); };
+  const rbc=$('#t-rbc'); const cells=Array.from({length:9},(_,i)=>({x:i*72,e:S('ellipse',{cy:582,rx:13,ry:8,fill:'#F07070',stroke:'#9B1C27'},rbc)}));
+  this.tick=dt=>{ cells.forEach(c=>{ c.x=(c.x+dt*50)%640; c.e.setAttribute('cx',c.x); }); };
+};
+
+// ================= 1 RECAP =================
+SL[1].init=function(){
+  const q=[['How do digestive enzymes break down food?',4],['Why does the stomach need hydrochloric acid?',7],['Why does bile help digest fats?',9],['How do nutrients pass through the intestinal wall?',10],['How do glucose and amino acids reach the bloodstream?',11]];
+  $('#r-locks').innerHTML=q.map((x,i)=>`<div class="card lk" style="display:flex;align-items:center;gap:16px;padding:14px 20px;cursor:pointer" data-s="${x[1]}"><span class="ic" style="font-size:34px;transition:transform .4s">🔒</span><p style="font-size:22px;flex:1">${x[0]}</p><span class="tag lock" style="opacity:0;transition:opacity .4s">slide ${x[1]}</span></div>`).join('');
+  $$('#r-locks .lk').forEach(c=>c.onclick=()=>{ if(c.classList.contains('open')) go(+c.dataset.s-1); });
+  $('#r-unlock').onclick=()=>{ $$('#r-locks .lk').forEach((c,i)=>setTimeout(()=>{ c.classList.add('open'); const ic=$('.ic',c); ic.style.transform='scale(1.4) rotate(-15deg)'; setTimeout(()=>{ic.textContent='🔓'; ic.style.transform='';},200); $('.tag',c).style.opacity=1; blip(500+i*90,.1,'triangle'); },i*280)); };
+};
+
+// ================= 2 MECHANICAL VS CHEMICAL =================
+SL[2].init=function(){
+  const lens=(id)=>`<defs><clipPath id="${id}-c"><circle cx="220" cy="262" r="86"/></clipPath></defs><line x1="282" y1="324" x2="330" y2="352" stroke="#5A4A3A" stroke-width="14" stroke-linecap="round"/><circle cx="220" cy="262" r="90" fill="#FFFDF7" stroke="#8C7B68" stroke-width="8"/><g clip-path="url(#${id}-c)"><g id="${id}-mol" transform="translate(22,8) scale(.9)"></g></g><circle cx="220" cy="262" r="86" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><text id="${id}-t" x="220" y="162" text-anchor="middle" font-size="15" font-weight="800" fill="#A66C00">starch</text>`;
+  const breadChunk=(x,y,w,h)=>`<g><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${Math.min(w,h)*.25}" fill="#F3DCAE" stroke="#B98544" stroke-width="2.5"/>${w>30?[[-.2,-.1],[.2,.15],[0,.2],[-.25,.2],[.25,-.2]].map(([a,b])=>`<ellipse cx="${x+a*w}" cy="${y+b*h}" rx="${w*.05}" ry="${h*.05}" fill="#E2C28A"/>`).join(''):''}</g>`;
+  const A=$('#mc-a'), B=$('#mc-b');
+  A.innerHTML=`<g id="mca-food"></g>${lens('la')}<text x="220" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="#6E6880" id="mca-t">a piece of bread</text>`;
+  B.innerHTML=`<g id="mcb-food"></g>${lens('lb')}<text x="220" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="#6E6880" id="mcb-t">a piece of bread</text>`;
+  let chunks=[{x:220,y:90,w:150,h:96}], cutDone=false;
+  function drawA(){ $('#mca-food').innerHTML=chunks.map(c=>breadChunk(c.x,c.y,c.w,c.h)).join(''); }
+  function chains(cut){ let h=''; [[150,212],[140,262],[160,312]].forEach(([x,y],r)=>{ if(!cut) h+=glcChain(x,y,5,11,4); else for(let p=0;p<2;p++){ h+=glcChain(x-6+p*70+(r%2)*6,y+(p?6:-6),2,11,4); } if(cut) h+=glc(x+150,y+(r%2?8:-8),11); }); return h; }
+  function drawLens(){ $('#la-mol').innerHTML=chains(false); $('#la-t').textContent=chunks.length>1?'🔍 still STARCH – same molecules':'🔍 starch molecules'; $('#lb-mol').innerHTML=chains(cutDone)+(cutDone?enzyme(262,180,.28,'amylase'):''); const lt=$('#lb-t'); lt.textContent=cutDone?'🔍 NEW molecules: maltose + glucose':'🔍 starch molecules'; lt.setAttribute('fill',cutDone?'#2A9D8F':'#A66C00'); }
+  $('#mcb-food').innerHTML=breadChunk(220,90,150,96);
+  drawA(); drawLens();
+  $('#mc-chew').onclick=()=>{ if(chunks.length>=16){ chunks=[{x:220,y:90,w:150,h:96}]; drawA(); drawLens(); $('#mca-t').textContent='a piece of bread'; return; } blip(140,.1,'square',.05);
+    const n=[]; chunks.forEach(c=>{ const w=c.w*.68, h=c.h*.68; n.push({x:c.x-w*.42+rnd(-8,8),y:c.y-h*.28+rnd(-6,6),w,h},{x:c.x+w*.42+rnd(-8,8),y:c.y+h*.28+rnd(-6,6),w,h}); });
+    n.forEach(c=>{ c.x=clamp(c.x,30,410); c.y=clamp(c.y,40,135); }); chunks=n; drawA(); drawLens(); $('#mca-t').textContent=`${chunks.length} smaller pieces – more surface area`; };
+  $('#mc-enz').onclick=()=>{ cutDone=!cutDone; blip(cutDone?900:400,.08,'square',.04); drawLens(); $('#mc-enz').textContent=cutDone?'↺ Reset':'✂️ Add enzyme'; $('#mcb-t').textContent=cutDone?'bonds broken by amylase':'a piece of bread'; };
+  // membrane test
+  const M=$('#mt');
+  M.innerHTML=`<rect width="400" height="150" fill="#FBEFE6"/><rect y="208" width="400" height="122" fill="#FFF6E0"/>
+   <text x="10" y="24" font-size="15" font-weight="700" fill="#9A6B4E">inside the gut (lumen)</text><text x="10" y="318" font-size="15" font-weight="700" fill="#A88A3A">inside the body (cell → blood)</text>
+   ${bilayer(4,396,152)}
+   <path d="M182,146 C176,170 176,192 182,212 L200,212 L200,146 Z M218,146 C224,170 224,192 218,212 L200,212 L200,146 Z" fill="url(#g-enz)" stroke="#0B3140" stroke-width="1.5" opacity=".95"/>
+   <rect x="194" y="146" width="12" height="66" fill="#FBEFE6" opacity=".9"/>
+   <text x="236" y="140" font-size="13" font-weight="700" fill="#0C4F66">transport protein</text><text x="394" y="232" font-size="13" font-weight="700" fill="#B86B2A" text-anchor="end">↑ cell membrane</text>
+   <g id="mt-m"></g>`;
+  const mm=$('#mt-m'); let busyM=false;
+  function run(kind){ if(busyM) return; busyM=true; mm.innerHTML=''; const g=S('g',{},mm); g.innerHTML= kind==='st'? glcChain(-70,0,5,11,4) : glc(0,0,11);
+    if(kind==='st'){ tween(1.1,k=>{ const y= k<.6? lerp(40,118,k/.6) : lerp(118,70,(k-.6)/.4); g.setAttribute('transform',`translate(200,${y}) rotate(${k<.6?0:Math.sin(k*40)*4})`); },()=>{ $('#mt-msg').innerHTML='❌ <b>Starch</b> is far too big to pass through the membrane.'; blip(180,.25,'sawtooth',.04); busyM=false; }); }
+    else tween(1.6,k=>{ g.setAttribute('transform',`translate(200,${lerp(40,280,ease(k))})`); },()=>{ $('#mt-msg').innerHTML='✅ <b>Glucose</b> is small enough – it passes through a transport protein.'; blip(880,.12,'triangle'); busyM=false; }); }
+  $('#mt-st').onclick=()=>run('st'); $('#mt-gl').onclick=()=>run('gl');
+};
+
+// ================= 3 ENZYME LAB =================
+SL[3].init=function(){
+  const svg=$('#el');
+  const denat=enzyme(0,0,2,'amylase','DENATURED').replace('L-34,-34 L34,-34 L34,-58','L-34,-44 L-10,-52 L6,-36 L20,-54 L34,-46 L34,-58');
+  svg.innerHTML=`<rect width="820" height="470" fill="#F3F8FB" rx="14"/><g opacity=".45">${Array.from({length:14},(_,i)=>water(40+((i*137)%760),40+((i*89)%400),5)).join('')}</g>
+   <g id="el-ok" transform="translate(330,300)">${enzyme(0,0,2,'amylase','AMYLASE')}</g>
+   <g id="el-bad" transform="translate(330,300)" opacity="0">${denat}</g>
+   <g font-size="17" font-weight="700"><line x1="402" y1="222" x2="530" y2="250" stroke="#0C4F66"/><text x="534" y="256" fill="#0C4F66">active site</text><text x="330" y="458" text-anchor="middle" fill="#0C4F66">enzyme (amylase)</text></g>
+   <text id="el-lab" x="330" y="96" text-anchor="middle" font-size="19" font-weight="800" fill="#2A9D8F" opacity="0">enzyme–substrate complex</text>
+   <g id="el-sub"></g><g id="el-w"></g><g id="el-prod"></g>`;
+  // geometry: notch (scaled) spans x 330±40, y 330-123..330-75
+  const sub=$('#el-sub'); let kind='st', busy=false, n=0, T=37;
+  const home=[680,110];
+  function subHTML(k){ return k==='st'? glc(-22,0,12)+glc(22,0,12)+`<line id="el-bond" x1="-10" y1="0" x2="10" y2="0" stroke="#A66C00" stroke-width="4"/>` : k==='pr'? aaChain([[-30,0,1],[0,-8,2],[30,0,3]],14) : `<g transform="translate(-40,0) scale(.9)">${triglyceride(0,0,9)}</g>`; }
+  function place(k){ kind=k; sub.innerHTML=subHTML(k); sub.setAttribute('transform',`translate(${home[0]},${home[1]}) scale(2)`); }
+  place('st');
+  function rate(t){ if(t>=55) return 0; const up=Math.exp(-Math.pow((t-40)/16,2)); const down=t>42?Math.max(0,1-(t-42)/13):1; return Math.max(0,Math.min(1,(t<40?up:1)*down)); }
+  const denatured=()=>T>=50;
+  function msg(t){ $('#el-msg').innerHTML=t; }
+  function bounce(why){ msg(why.replace(/^❌ /,'⏳ ').replace('⏳ ','❌ ')); tween(1.2/Math.max(.35,rate(T)||.35),k=>{ const kk=k<.5?ease(k/.5):1-ease((k-.5)/.5); const x=lerp(home[0],330,kk), y=lerp(home[1],180,kk); sub.setAttribute('transform',`translate(${x+(k>.45&&k<.55?Math.sin(k*200)*6:0)},${y}) scale(2)`); },()=>{ busy=false; msg(why); blip(180,.25,'sawtooth',.04); }); }
+  function go(k){ if(busy) return; busy=true; place(k); $('#el-lab').setAttribute('opacity',0); $('#el-prod').innerHTML='';
+    if(denatured()) return bounce('❌ <b>Denatured!</b> High temperature changed the shape of the active site – the substrate no longer fits. This cannot be undone.');
+    if(k!=='st') return bounce(`❌ ${k==='pr'?'Protein':'Fat'} does not fit amylase's active site. Enzymes are <b>specific</b>.`);
+    const r=Math.max(.12,rate(T)); const sp=1/r;
+    if(T<15) msg('🥶 Cold: molecules move slowly, so the substrate reaches the active site rarely…');
+    tween(1.1*sp,q=>{ const x=lerp(home[0],330,ease(q)), y=lerp(home[1],208,ease(q)); sub.setAttribute('transform',`translate(${x},${y}) scale(2)`); },()=>{
+      $('#el-lab').setAttribute('opacity',1); msg('The substrate fits the active site → <b>enzyme–substrate complex</b>. Water attacks the bond…');
+      const w=$('#el-w'); w.innerHTML=`<g id="el-wm">${water(0,0,9)}</g>`; const wm=$('#el-wm');
+      tween(.8*sp,q=>{ wm.setAttribute('transform',`translate(${lerp(140,330,ease(q))},${lerp(120,208,ease(q))})`); },()=>{ w.innerHTML=''; blip(900,.08,'square',.05);
+        
+        const prod=$('#el-prod'); prod.innerHTML=`<g id="p1">${glc(0,0,12)}</g><g id="p2">${glc(0,0,12)}</g>`;
+        sub.innerHTML=''; $('#el-lab').setAttribute('opacity',0);
+        tween(1.1*sp,q=>{ $('#p1').setAttribute('transform',`translate(${lerp(286,120,ease(q))},${lerp(208,170-q*40,ease(q))}) scale(2)`); $('#p2').setAttribute('transform',`translate(${lerp(374,560,ease(q))},${lerp(208,170-q*40,ease(q))}) scale(2)`); },()=>{
+          n++; $('#el-n').textContent=n; msg('✅ Bond broken by <b>hydrolysis</b> → two products released. The enzyme is unchanged and ready again.'); busy=false; place('st'); }); }); }); }
+  $('#el-st').onclick=()=>go('st'); $('#el-pr').onclick=()=>go('pr'); $('#el-fa').onclick=()=>go('fa');
+  // temperature graph
+  const G=$('#el-g'); let pts=''; for(let t=0;t<=70;t+=1){ pts+=(t?'L':'M')+(30+t*5)+','+(130-rate(t)*110); }
+  G.innerHTML=`<line x1="30" y1="130" x2="390" y2="130" stroke="#999"/><line x1="30" y1="10" x2="30" y2="130" stroke="#999"/><path d="${pts}" fill="none" stroke="#219EBC" stroke-width="4"/><rect x="${30+50*5}" y="10" width="${20*5}" height="120" fill="#E63946" opacity=".08"/><text x="${30+60*5}" y="24" font-size="12" fill="#C0392B" text-anchor="middle" font-weight="700">denatured</text>
+   <text x="210" y="148" font-size="12" fill="#666" text-anchor="middle">temperature (°C) · optimum ≈ 37–40 °C in humans</text><text x="12" y="70" font-size="12" fill="#666" transform="rotate(-90 12 70)" text-anchor="middle">rate</text><circle id="el-dot" r="7" fill="#2A2340"/>`;
+  function setT(){ T=+$('#el-t').value; $('#el-tv').textContent=T+' °C'; const d=$('#el-dot'); d.setAttribute('cx',30+T*5); d.setAttribute('cy',130-rate(T)*110);
+    $('#el-ok').setAttribute('opacity',denatured()?0:1); $('#el-bad').setAttribute('opacity',denatured()?1:0); }
+  $('#el-t').oninput=setT; setT();
+  this.tick=(dt,t)=>{ if(!busy){ const j=Math.max(.2,rate(T)||.2); sub.setAttribute('transform',`translate(${home[0]+Math.sin(t*3*j)*6*j},${home[1]+Math.cos(t*2.3*j)*5*j}) scale(2)`); } };
+};
+
+// ================= 4 MOLECULAR SCISSORS =================
+SL[4].init=function(){
+  const svg=$('#ms');
+  svg.innerHTML=`<rect width="860" height="400" fill="#F3F8FB" rx="14"/><g id="ms-b"></g><g id="ms-u"></g><g id="ms-e"></g><text id="ms-name" x="430" y="370" text-anchor="middle" font-size="24" font-weight="800" fill="#2A2340"></text>`;
+  const ST={
+    carb:{units:Array.from({length:8},(_,i)=>({k:'g'})), stages:[
+       {pos:i=>[290+i*40,200+(i%2?5:-5)], bonds:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]], name:'Starch (a long chain of glucose)'},
+       {pos:i=>[150+Math.floor(i/2)*190+(i%2)*40,200+(i%2?5:-5)], bonds:[[0,1],[2,3],[4,5],[6,7]], name:'Maltose (2 glucose units)'},
+       {pos:i=>[115+i*90,200+(i%2?34:-34)], bonds:[], name:'Glucose – small enough to absorb ✓'}], steps:{0:'amylase',1:'maltase'}},
+    prot:{units:Array.from({length:12},(_,i)=>({k:'a',c:i})), stages:[
+       {pos:i=>[[372,168],[402,148],[434,158],[462,142],[492,162],[484,196],[452,208],[422,198],[392,214],[378,246],[408,262],[442,250]][i], bonds:Array.from({length:11},(_,i)=>[i,i+1]), name:'Protein (a folded chain of amino acids)'},
+       {pos:i=>[140+Math.floor(i/3)*190+(i%3)*32,200+((i%3)===1?-10:0)], bonds:[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[9,10],[10,11]], name:'Peptides (short chains)'},
+       {pos:i=>[100+i*61,200+(i%2?30:-30)], bonds:[], name:'Amino acids – small enough to absorb ✓'}], steps:{0:'protease',1:'peptidase'}},
+    fat:{units:[{k:'gl'},{k:'f',c:0},{k:'f',c:1},{k:'f',c:2}], stages:[
+       {pos:i=>i===0?[330,200]:[350,200+(i-2)*22], bonds:[[0,1],[0,2],[0,3]], name:'Fat (triglyceride = glycerol + 3 fatty acids)'},
+       {pos:i=>i===0?[230,200]:[400+(i-1)*20,110+(i-1)*90], bonds:[], name:'Glycerol + 3 fatty acids – small enough ✓'}], steps:{0:'lipase'}},
+  };
+  const REV={carb:['Amylase → maltase','Glucose'],prot:['Protease (pepsin, trypsin) → peptidase','Amino acids'],fat:['Lipase','Fatty acids + glycerol']};
+  const done={carb:0,prot:0,fat:0}; let m='carb', stage={carb:0,prot:0,fat:0}, P=[], busy=false;
+  function tab(){ const row=(k,label,col)=>{ const full=stage[k]===ST[k].stages.length-1; return `<tr style="border-bottom:1.5px solid var(--line)"><td style="padding:8px 6px;font-weight:800;color:${col}">${label}</td><td style="padding:8px 6px">${full?REV[k][0]:'?'}</td><td style="padding:8px 6px;font-weight:700">${full?REV[k][1]:'?'}</td></tr>`; };
+    $('#ms-tab').innerHTML=`<tr style="color:var(--muted);font-size:15px;text-align:left"><th>Food group</th><th>Enzyme(s)</th><th>Product</th></tr>`+row('carb','Carbohydrate','#A66C00')+row('prot','Protein','#6E46A8')+row('fat','Lipid (fat)','#9A7404'); }
+  function setup(){ const s=ST[m]; P=s.units.map((u,i)=>{ const [x,y]=s.stages[stage[m]].pos(i); return {...u,x,y}; }); draw(); $('#ms-name').textContent=s.stages[stage[m]].name; }
+  function draw(){ const s=ST[m]; const bonds=s.stages[stage[m]].bonds;
+    $('#ms-b').innerHTML=bonds.map(([a,b])=>`<line x1="${P[a].x}" y1="${P[a].y}" x2="${P[b].x}" y2="${P[b].y}" stroke="#4A4E69" stroke-width="4"/>`).join('');
+    $('#ms-u').innerHTML=P.map(p=>`<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">${p.k==='g'?glc(0,0,16):p.k==='a'?aa(0,0,14,p.c):p.k==='gl'?glycerol(0,0,12):fattyAcid(0,0,9,13,8,p.c%2?1:-1)}</g>`).join(''); }
+  function msg(t){ $('#ms-msg').innerHTML=t; }
+  $$('#ms-mol button[data-m]').forEach(b=>b.onclick=()=>{ if(busy) return; m=b.dataset.m; $$('#ms-mol button[data-m]').forEach(q=>q.classList.toggle('on',q===b)); setup(); msg(stage[m]===ST[m].stages.length-1?'Already fully digested ✓':{carb:'Starch is a long chain of glucose. Which enzyme cuts it?',prot:'A protein is a folded chain of amino acids. Which enzyme cuts it?',fat:'A fat molecule = glycerol + 3 fatty acids. Which enzyme separates them?'}[m]); });
+  $('#ms-reset').onclick=()=>{ stage={carb:0,prot:0,fat:0}; setup(); tab(); msg('Reset. Pick a molecule and an enzyme.'); };
+  $$('#ms-enz button').forEach(b=>b.onclick=()=>{ if(busy) return; const e=b.dataset.e; const s=ST[m]; const need=s.steps[stage[m]];
+    const kind={amylase:'amylase',maltase:'maltase',protease:'protease',peptidase:'peptidase',lipase:'lipase'}[e];
+    const E=$('#ms-e'); E.innerHTML=`<g id="ms-ez">${enzyme(0,0,.62,kind,'')}</g>`; const ez=$('#ms-ez'); busy=true;
+    const cx=P.reduce((a,p)=>a+p.x,0)/P.length, cy=P.reduce((a,p)=>a+p.y,0)/P.length;
+    if(!need){ E.innerHTML=''; busy=false; msg('✅ Already fully digested – these molecules are small enough to absorb.'); return; }
+    if(e!==need){ tween(1,k=>{ const kk=k<.5?ease(k/.5):1-ease((k-.5)/.5); ez.setAttribute('transform',`translate(${lerp(800,cx,kk)},${lerp(330,cy+60,kk)})`); },()=>{ E.innerHTML=''; busy=false; blip(180,.25,'sawtooth',.04);
+        const wrongSame = (m==='carb'&&e==='amylase'&&stage.carb===1)||(m==='prot'&&e==='protease'&&stage.prot===1);
+        msg(wrongSame?`❌ ${e[0].toUpperCase()+e.slice(1)} has done its job. Now a <b>different</b> enzyme is needed for the next step.`:`❌ No effect – ${e} does not fit this substrate. Enzymes are <b>specific</b>.`); }); return; }
+    tween(.8,k=>{ ez.setAttribute('transform',`translate(${lerp(800,cx,ease(k))},${lerp(330,cy+60,ease(k))})`); },()=>{ blip(900,.07,'square',.05);
+      const from=P.map(p=>[p.x,p.y]); stage[m]++; const to=P.map((p,i)=>s.stages[stage[m]].pos(i));
+      tween(1,k=>{ P.forEach((p,i)=>{ p.x=lerp(from[i][0],to[i][0],ease(k)); p.y=lerp(from[i][1],to[i][1],ease(k)); }); draw(); ez.setAttribute('opacity',1-k); },()=>{ E.innerHTML=''; busy=false; $('#ms-name').textContent=s.stages[stage[m]].name; tab();
+        const last=stage[m]===s.stages.length-1; msg(last?`✅ <b>${e}</b> finished the job: ${s.stages[stage[m]].name}.`:`✅ <b>${e}</b> cut it into ${s.stages[stage[m]].name.split(' (')[0].toLowerCase()}. Is it small enough yet? Which enzyme next?`); }); }); });
+  setup(); tab();
+};
+
+// ================= 5 ENZYME MAP =================
+SL[5].init=function(){
+  const svg=mountBody('em-body','emb',false); const fx=svg.querySelector('.fx');
+  const ST=[
+    {o:'mouth',at:[176,124],t:'Mouth',src:'Salivary glands',enz:[['Salivary amylase','#219EBC']],rx:'Starch → maltose',ph:'≈ 7',bars:[10,0,0],note:'Digestion of starch starts here – but food stays only a few seconds.'},
+    {o:'stomach',at:[266,318],t:'Stomach',src:'Stomach wall (gastric juice)',enz:[['Pepsin','#8E5BD8']],rx:'Proteins → peptides',ph:'≈ 2',bars:[12,25,0],note:'Strong acid stops salivary amylase. Pepsin starts protein digestion.'},
+    {o:'pancreas',at:[214,404],t:'Duodenum',src:'Pancreas (pancreatic juice) + liver (bile)',enz:[['Pancreatic amylase','#219EBC'],['Trypsin','#8E5BD8'],['Lipase','#2FA86A']],rx:'Starch → maltose · peptides → shorter peptides · fats → fatty acids + glycerol',ph:'≈ 7–8 (bicarbonate)',bars:[70,65,85],note:'Bile emulsifies fat; bicarbonate neutralises the acid chyme.'},
+    {o:'small',at:[210,470],t:'Small intestine wall',src:'Epithelial cells of the villi (brush border)',enz:[['Maltase','#E76F51'],['Peptidases','#B5503A']],rx:'Maltose → glucose · peptides → amino acids',ph:'≈ 7–8',bars:[100,100,100],note:'The final steps happen on the microvilli – right where absorption happens.'}];
+  $('#em-btns').innerHTML=ST.map((s,i)=>`<button class="b alt st-btn" data-i="${i}"><b style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2A2340;color:#fff">${i+1}</b> ${s.t}</button>`).join('');
+  fx.innerHTML=ST.map((s,i)=>`<g class="emk" data-i="${i}" style="cursor:pointer"><circle cx="${s.at[0]}" cy="${s.at[1]}" r="13" fill="#2A2340" stroke="#fff" stroke-width="3"/><text x="${s.at[0]}" y="${s.at[1]+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i+1}</text></g>`).join('');
+  fx.style.pointerEvents='auto';
+  const bars=[['Starch','#C98400'],['Protein','#8E5BD8'],['Fat','#B98A04']];
+  $('#em-bars').innerHTML=bars.map((b,i)=>`<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><span style="width:80px;font-weight:700;color:${b[1]}">${b[0]}</span><div class="meter" style="flex:1;height:22px"><i id="emb${i}" style="background:${b[1]};width:0"></i></div><span id="emv${i}" style="width:54px;text-align:right;font-weight:700">0%</span></div>`).join('')+`<p style="font-size:14px;color:var(--muted);margin-top:4px">Approximate – to show the pattern.</p>`;
+  function show(i){ const s=ST[i]; lightOrgan(svg,s.o); $$('.st-btn').forEach(b=>b.classList.toggle('on',+b.dataset.i===i)); blip(420+i*110);
+    $$('.emk circle',svg).forEach((c,k)=>c.setAttribute('fill',k===i?'#E63946':'#2A2340'));
+    $('#em-info').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>${i+1}. ${s.t}</h3><span class="pill" style="background:#2A2340;color:#fff;border:0">pH ${s.ph}</span></div><p style="font-size:18px;color:var(--muted);margin:4px 0 10px">Made by: ${s.src}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${s.enz.map(e=>`<span style="background:${e[1]};color:#fff;border-radius:12px;padding:6px 14px;font-weight:700;font-size:19px">${e[0]}</span>`).join('')}</div><p style="font-size:21px;margin-top:12px"><b>${s.rx}</b></p><p style="font-size:18px;margin-top:6px;color:#5A5470">${s.note}</p>`;
+    s.bars.forEach((v,k)=>{ $('#emb'+k).style.width=v+'%'; $('#emv'+k).textContent=v+'%'; }); $('#em-st').textContent='after station '+(i+1); }
+  $$('.st-btn').forEach(b=>b.onclick=()=>show(+b.dataset.i)); $$('.emk',svg).forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation(); show(+g.dataset.i); }));
+  $('#em-info').innerHTML='<p style="font-size:22px;color:var(--muted);margin-top:30px">Click station <b>1</b> to start the journey.</p>';
+};
+
+// ================= 6 HCL (gastric pit) =================
+SL[6].init=function(){
+  const svg=$('#hc');
+  let cells=''; const side=(x0,dir)=>{ const types=[['#CFE3F2','#8FB3D0','mucus cell'],['#CFE3F2','#8FB3D0',''],['#F6A9A8','#C9605E','parietal'],['#F6A9A8','#C9605E',''],['#F6A9A8','#C9605E',''],['#C9B2EA','#7C5BB5','chief'],['#C9B2EA','#7C5BB5','']];
+    types.forEach((t,i)=>{ const y=236+i*40; const x=dir<0?x0-62:x0; cells+=`<rect x="${x}" y="${y}" width="62" height="38" rx="9" fill="${t[0]}" stroke="${t[1]}" stroke-width="2"/><ellipse cx="${x+(dir<0?20:42)}" cy="${y+19}" rx="9" ry="7" fill="url(#g-nuc)"/>`+(t[2]==='parietal'||(i>=2&&i<=4)?`<path d="M${x+(dir<0?36:8)},${y+10} q8,8 0,18" stroke="#C9605E" stroke-width="2" fill="none"/>`:'')+(i>=5?[0,1,2].map(k=>`<circle cx="${x+(dir<0?38:10)+k*6}" cy="${y+12+k*6}" r="3" fill="#7C5BB5"/>`).join(''):''); }); };
+  side(396,-1); side(444,1);
+  let surf=''; for(let x=0;x<840;x+=48){ if(x>=320&&x<=480) continue; surf+=`<rect x="${x+1}" y="214" width="46" height="70" rx="9" fill="#CFE3F2" stroke="#8FB3D0" stroke-width="2"/><ellipse cx="${x+24}" cy="262" rx="9" ry="7" fill="url(#g-nuc)"/>`; }
+  svg.innerHTML=`<rect width="840" height="210" fill="#FBEFE6"/><rect y="284" width="840" height="256" fill="#F0C2B8"/>
+   <path d="M396,214 L396,516 Q420,536 444,516 L444,214 Z" fill="#FBEFE6"/>${surf}${cells}
+   <rect id="hc-mucus" y="176" width="840" height="38" fill="#BFD7EC" opacity=".75"/><text id="hc-mt" x="12" y="200" font-size="15" font-weight="700" fill="#4A6E8E">mucus layer (protects the wall)</text>
+   <g font-size="16" font-weight="700"><text x="12" y="30" fill="#9A6B4E">LUMEN of the stomach</text>
+    <line x1="334" y1="335" x2="250" y2="335" stroke="#C9605E"/><text x="246" y="330" text-anchor="end" fill="#C9605E">parietal cells</text><text x="246" y="348" text-anchor="end" fill="#C9605E" font-size="14">→ hydrochloric acid</text>
+    <line x1="334" y1="455" x2="250" y2="455" stroke="#7C5BB5"/><text x="246" y="450" text-anchor="end" fill="#7C5BB5">chief cells</text><text x="246" y="468" text-anchor="end" fill="#7C5BB5" font-size="14">→ pepsinogen</text>
+    <line x1="506" y1="255" x2="560" y2="330" stroke="#4A6E8E"/><text x="564" y="336" fill="#4A6E8E">mucus cells</text>
+    <text x="600" y="430" fill="#9E5A50">gastric pit</text><line x1="596" y1="424" x2="446" y2="420" stroke="#9E5A50"/></g>
+   <g id="hc-ulc"></g><g id="hc-prot"></g><g id="hc-bac"></g><g id="hc-ions"></g><g id="hc-pep"></g>
+   <g id="hc-warn" opacity="0"><rect x="560" y="216" width="260" height="62" rx="12" fill="#D33"/><text x="690" y="244" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">⚠ Acid attacks the wall</text><text x="690" y="266" text-anchor="middle" fill="#fff" font-size="14">this is how an ulcer forms</text></g>`;
+  let pH=5, acid=false, pep=false, mucus=true, bact=[], prots=[], ions=[], peps=[];
+  const folded=[[0,0],[16,-12],[32,-2],[22,14],[4,20],[-12,10],[-14,-8],[2,-18],[-6,30],[14,32]];
+  const opened=folded.map((p,i)=>[-60+i*14,(i%2?6:-6)]);
+  function init(){ pH=5; acid=false; pep=false; mucus=true; bact=Array.from({length:7},()=>({x:rnd(40,800),y:rnd(50,160),a:rnd(0,360),s:1,dead:0})); prots=[{x:180,y:110,u:0,cut:0},{x:660,y:90,u:0,cut:0}]; ions=[]; peps=[];
+    $('#hc-mucus').setAttribute('opacity',.75); $('#hc-mt').setAttribute('opacity',1); $('#hc-warn').setAttribute('opacity',0); $('#hc-ulc').innerHTML=''; $('#hc-3').textContent='③ Remove the mucus?!';
+    $$('#hc-list li').forEach(l=>l.style.color=''); phSet(5); $('#hc-msg').textContent='Press ① to start.'; }
+  function phSet(v){ pH=v; $('#hc-ph').textContent='pH '+v.toFixed(1); $('#hc-phb').style.width=(v/14*100)+'%'; }
+  function tick(id){ const l=$('#'+id); l.style.color='#2FA86A'; l.style.fontWeight='700'; if(!l.textContent.startsWith('✓')) l.textContent='✓ '+l.textContent; }
+  $('#hc-1').onclick=()=>{ if(acid) return; acid=true; blip(700,.1);
+    for(let i=0;i<70;i++){ const left=Math.random()<.5; const pl=Math.random()<.6; ions.push({x:left?370:470,y:rnd(320,400),tx:rnd(20,820),ty:rnd(30,200),k:0,sp:rnd(.4,.8),cl:!pl,d:rnd(0,1.2)}); }
+    $('#hc-msg').innerHTML='Parietal cells pump <b>H⁺</b> and <b>Cl⁻</b> ions into the stomach – hydrochloric acid. pH falls to about 2.';
+    tween(2.5,k=>phSet(lerp(5,2,k)),()=>{ tick('hc-l1'); tick('hc-l2'); tick('hc-l4'); $('#hc-msg').innerHTML='At pH 2: microbes are <b>killed</b> and proteins <b>unfold</b> (denature) – easier to digest. Now press ②.'; }); };
+  $('#hc-2').onclick=()=>{ if(pep) return; pep=true; blip(520,.1);
+    for(let i=0;i<4;i++) peps.push({x:420+rnd(-10,10),y:500,tx:[180,660,180,660][i]+rnd(-30,30),ty:[110,90,110,90][i]+rnd(30,50),k:0,act:false,d:i*.4});
+    $('#hc-msg').innerHTML=acid?'Chief cells release <b>pepsinogen</b> – inactive. Acid removes a small piece → active <b>pepsin</b>!':'Chief cells release <b>pepsinogen</b>… but without acid it stays <b>inactive</b>. (Press ① first!)'; };
+  $('#hc-3').onclick=()=>{ mucus=!mucus; $('#hc-mucus').setAttribute('opacity',mucus?.75:0); $('#hc-mt').setAttribute('opacity',mucus?1:0); $('#hc-3').textContent=mucus?'③ Remove the mucus?!':'↺ Restore the mucus';
+    if(!mucus){ if(!acid){ $('#hc-msg').innerHTML='No acid yet – nothing happens. Press ① first.'; return; } $('#hc-warn').setAttribute('opacity',1); blip(160,.4,'sawtooth',.05);
+      $('#hc-ulc').innerHTML=[60,170,270,560,680,780].map(x=>`<ellipse cx="${x}" cy="222" rx="18" ry="8" fill="#B0242E" opacity=".75"/>`).join(''); $('#hc-msg').innerHTML='Without mucus the acid (and pepsin!) attack the stomach wall itself → <b>ulcer</b>. Mucus is the shield.'; }
+    else { $('#hc-warn').setAttribute('opacity',0); $('#hc-ulc').innerHTML=''; } };
+  $('#hc-r').onclick=init;
+  init();
+  this.tick=(dt,t)=>{
+    // ions
+    let h=''; ions.forEach(o=>{ if(o.d>0){ o.d-=dt; return; } o.k=Math.min(1,o.k+dt*o.sp); const kk=ease(o.k); let x=o.k<.35?lerp(o.x,420,o.k/.35):lerp(420,o.tx,(o.k-.35)/.65), y=o.k<.35?lerp(o.y,240,o.k/.35):lerp(240,o.ty,(o.k-.35)/.65);
+      if(o.k>=1){ x=o.tx+Math.sin(t*2+o.tx)*6; y=o.ty+Math.cos(t*1.7+o.ty)*5; if(!mucus&&o.k>=1&&Math.random()<.004){ o.ty=lerp(o.ty,214,.5); } }
+      h+= o.cl?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#7BC67E" stroke="#3E8E41"/>`:`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="url(#g-hplus)" stroke="#B00050"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="9" font-weight="800" fill="#fff" text-anchor="middle">H⁺</text></g>`; });
+    $('#hc-ions').innerHTML=h;
+    // bacteria
+    h=''; bact.forEach(b=>{ if(acid&&pH<3.2) b.dead=Math.min(1,b.dead+dt*.8); b.a+=dt*20; b.x+=Math.cos(b.a*Math.PI/180)*dt*12*(1-b.dead);
+      if(b.dead<1) h+=`<g opacity="${1-b.dead}">${bacterium(b.x,b.y,b.a,1+b.dead*.4)}</g>`; else h+=`<g opacity=".35">${[0,1,2,3].map(k=>`<circle cx="${b.x+Math.cos(k*1.6)*14}" cy="${b.y+Math.sin(k*1.6)*10}" r="3" fill="#4E9A2A"/>`).join('')}</g>`; });
+    $('#hc-bac').innerHTML=h;
+    // proteins
+    h=''; prots.forEach(p=>{ if(acid&&pH<3.5) p.u=Math.min(1,p.u+dt*.6); const pts=folded.map((f,i)=>[p.x+lerp(f[0],opened[i][0],ease(p.u))+(p.cut&&i>=5?22:0)+(p.cut&&i>=3&&i<5?11:0), p.y+lerp(f[1],opened[i][1],ease(p.u))+(p.cut?(i<3?-10:i<5?8:-4):0), i]);
+      let bonds=''; for(let i=0;i<pts.length-1;i++){ if(p.cut&&(i===2||i===4)) continue; bonds+=`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="#4A4E69" stroke-width="3"/>`; }
+      h+=bonds+pts.map(q=>aa(q[0],q[1],8,q[2])).join(''); });
+    $('#hc-prot').innerHTML=h;
+    // pepsin(ogen)
+    h=''; peps.forEach((e,i)=>{ if(e.d>0){ e.d-=dt; return; } if(e.k<1) e.k=Math.min(1,e.k+dt*(acid?.35:.18)); const tgtY=acid?e.ty:lerp(500,240,1); const x=e.k<.4?420:lerp(420,acid?e.tx:420+((i%2)?60:-60),(e.k-.4)/.6), y=e.k<.4?lerp(500,240,e.k/.4):lerp(240,acid?e.ty:150,(e.k-.4)/.6);
+      if(acid&&e.k>.45&&!e.act){ e.act=true; blip(980,.05,'square',.03); }
+      if(e.act&&e.k>=1){ const p=prots[i%2]; if(p.u>.9&&!p.cut){ p.cut=1; tick('hc-l3'); $('#hc-msg').innerHTML='✅ <b>Pepsin</b> cuts the unfolded protein into <b>peptides</b>. (Pepsin works best at pH ≈ 2.)'; } }
+      h+=`<g transform="translate(${x},${y})">${enzyme(0,0,.32,'protease','')}${e.act?'':`<rect x="-14" y="-24" width="28" height="12" rx="5" fill="#5B3A8E" stroke="#2B1A4E"/>`}</g>${e.act?'':`<text x="${x}" y="${y+34}" text-anchor="middle" font-size="12" font-weight="800" fill="#5B3A8E">pepsinogen</text>`}${e.act&&e.k<.7?`<text x="${x}" y="${y+34}" text-anchor="middle" font-size="12" font-weight="800" fill="#8E5BD8">pepsin!</text>`:''}`; });
+    $('#hc-pep').innerHTML=h;
+  };
+};
+
+// ================= 7 pH =================
+SL[7].init=function(){
+  const G=$('#ph-g'); const X=v=>60+(v-1)*70, Y=a=>350-a*3;
+  const E=[['Pepsin (stomach)',2,.75,'#8E5BD8'],['Salivary amylase (mouth)',6.8,1.1,'#219EBC'],['Trypsin (duodenum)',8,1.0,'#E76F51']];
+  const act=(e,p)=>100*Math.exp(-Math.pow((p-e[1])/e[2],2)/2);
+  let h=`<rect x="${X(1.5)}" y="20" width="${X(3.5)-X(1.5)}" height="330" fill="#8E5BD8" opacity=".07"/><text x="${(X(1.5)+X(3.5))/2}" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#8E5BD8">stomach</text>
+   <rect x="${X(6.5)}" y="20" width="${X(7.4)-X(6.5)}" height="330" fill="#219EBC" opacity=".07"/><text x="${(X(6.5)+X(7.4))/2}" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#219EBC">mouth</text>
+   <rect x="${X(7.4)}" y="20" width="${X(8.6)-X(7.4)}" height="330" fill="#E76F51" opacity=".07"/><text x="${(X(7.4)+X(8.6))/2}" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#E76F51">duodenum</text>
+   <line x1="60" y1="350" x2="700" y2="350" stroke="#888"/><line x1="60" y1="20" x2="60" y2="350" stroke="#888"/>`;
+  for(let p=1;p<=10;p++) h+=`<text x="${X(p)}" y="372" text-anchor="middle" font-size="14" fill="#555">${p}</text>`;
+  h+=`<text x="380" y="396" text-anchor="middle" font-size="15" font-weight="700" fill="#555">pH  (← acidic · alkaline →)</text><text x="22" y="190" transform="rotate(-90 22 190)" text-anchor="middle" font-size="15" font-weight="700" fill="#555">enzyme activity</text>`;
+  E.forEach(e=>{ let d=''; for(let p=1;p<=10.001;p+=.05) d+=(p===1?'M':'L')+X(p).toFixed(1)+','+Y(act(e,p)).toFixed(1); h+=`<path d="${d}" fill="none" stroke="${e[3]}" stroke-width="5" stroke-linecap="round"/>`; });
+  h+=`<line id="ph-line" y1="20" y2="350" stroke="#2A2340" stroke-width="3" stroke-dasharray="6 5"/>`+E.map((e,i)=>`<circle id="ph-d${i}" r="9" fill="${e[3]}" stroke="#fff" stroke-width="3"/>`).join('');
+  G.innerHTML=h;
+  function upd(){ const p=+$('#ph-s').value; $('#ph-v').textContent='pH '+p.toFixed(1); $('#ph-line').setAttribute('x1',X(p)); $('#ph-line').setAttribute('x2',X(p));
+    E.forEach((e,i)=>{ const d=$('#ph-d'+i); d.setAttribute('cx',X(p)); d.setAttribute('cy',Y(act(e,p))); });
+    $('#ph-read').innerHTML=E.map(e=>{ const a=act(e,p); return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="flex:1;font-weight:700;color:${e[3]};font-size:19px">${e[0]}</span><div class="meter" style="width:130px;height:18px"><i style="background:${e[3]};width:${a}%"></i></div><span style="width:110px;font-weight:700;font-size:17px">${a>50?'✅ works':a>10?'⚠ slow':'⛔ stopped'}</span></div>`; }).join('')+`<p style="font-size:15px;color:var(--muted);margin-top:4px">Each enzyme has an <b>optimum pH</b>. Far from it, the active site changes shape.</p>`; }
+  $('#ph-s').oninput=upd; upd();
+  // beaker
+  const B=$('#ph-bk');
+  B.innerHTML=`<path d="M40,20 L40,160 Q40,172 52,172 L228,172 Q240,172 240,160 L240,20" fill="none" stroke="#8A9BA8" stroke-width="5"/><rect id="ph-liq" x="44" y="60" width="192" height="108" rx="6" fill="#E63946" opacity=".75"/><g id="ph-bub"></g><g id="ph-hco"></g>
+   <text x="140" y="120" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" id="ph-num">pH 2</text>
+   <g transform="translate(290,18)"><text x="0" y="16" font-size="15" font-weight="700" fill="#555">universal indicator</text>${[1,2,3,4,5,6,7,8,9,10,11].map((p,i)=>`<rect x="${i*20}" y="26" width="20" height="18" fill="${ind(p)}"/><text x="${i*20+10}" y="60" font-size="11" text-anchor="middle" fill="#666">${p}</text>`).join('')}
+   <text x="0" y="96" font-size="14" fill="#4C7FE0" font-weight="700">HCO₃⁻ + H⁺ → H₂O + CO₂</text><text x="0" y="118" font-size="13" fill="#666">bicarbonate neutralises the acid</text></g>`;
+  function ind(p){ const st=[[1,'#E63946'],[3,'#F4A261'],[5,'#E9C46A'],[7,'#2A9D8F'],[9,'#4C7FE0'],[11,'#5A189A']]; for(let i=0;i<st.length-1;i++){ if(p<=st[i+1][0]) return mixHex(st[i][1],st[i+1][1],(p-st[i][0])/(st[i+1][0]-st[i][0])); } return '#5A189A'; }
+  let bp=2, busy=false; const bub=[];
+  function setB(v){ bp=v; $('#ph-liq').setAttribute('fill',ind(v)); $('#ph-num').textContent='pH '+v.toFixed(1); }
+  setB(2);
+  $('#ph-bic').onclick=()=>{ if(busy) return; busy=true;
+    if(bp>=7){ setB(2); $('#ph-msg').innerHTML='More acidic chyme (pH 2) arrives from the stomach…'; busy=false; $('#ph-bic').textContent='+ Bicarbonate'; return; }
+    blip(500,.1); const H=$('#ph-hco'); for(let i=0;i<14;i++){ const c=S('circle',{r:5,fill:'#4C7FE0',stroke:'#fff'},H); const x=rnd(60,220), dl=i*.08; tween(1+dl,k=>{ const kk=clamp((k*(1+dl)-dl),0,1); c.setAttribute('cx',x); c.setAttribute('cy',lerp(0,140,kk)); c.setAttribute('opacity',kk<1?1:0); },()=>c.remove()); }
+    for(let i=0;i<18;i++) bub.push({x:rnd(60,220),y:166,v:rnd(30,60),d:rnd(0,1.5)});
+    tween(2.2,k=>setB(lerp(2,7.6,k)),()=>{ busy=false; $('#ph-msg').innerHTML='✅ pH ≈ 7.6 – now pancreatic <b>amylase, trypsin and lipase</b> can work. (Press again for new chyme.)'; $('#ph-bic').textContent='↺ New acid chyme'; }); };
+  this.tick=dt=>{ let h=''; bub.forEach(b=>{ if(b.d>0){b.d-=dt;return;} b.y-=b.v*dt; if(b.y>62) h+=`<circle cx="${b.x+Math.sin(b.y/8)*3}" cy="${b.y}" r="4" fill="none" stroke="#fff" stroke-width="1.6"/>`; }); for(let i=bub.length-1;i>=0;i--) if(bub[i].y<=62) bub.splice(i,1); $('#ph-bub').innerHTML=h; };
+};
+
+// ================= 8 BILE =================
+SL[8].init=function(){
+  const svg=$('#bl');
+  svg.innerHTML=`<defs><symbol id="lipsym" overflow="visible">${enzyme(0,0,.2,'lipase','')}</symbol>
+   <linearGradient id="bl-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F1DE"/><stop offset="1" stop-color="#EDE3C6"/></linearGradient></defs>
+   <rect width="840" height="520" fill="url(#bl-bg)" rx="14"/><text x="16" y="30" font-size="16" font-weight="700" fill="#8A7A4A">watery chyme in the duodenum</text>
+   <g id="bl-d"></g><g id="bl-p"></g><g id="bl-e"></g>
+   <g id="bl-key" font-size="14" font-weight="700" transform="translate(16,470)"><circle cx="8" cy="0" r="8" fill="url(#g-oil)" stroke="#9A7404"/><text x="22" y="5" fill="#7A5C04">fat droplet</text>
+    <use href="#lipsym" x="130" y="0"/><text x="148" y="5" fill="#16573A">lipase</text>
+    <g transform="translate(232,0)"><circle r="4" fill="#3E8E41"/><line x1="0" y1="0" x2="0" y2="12" stroke="#3E8E41" stroke-width="2"/></g><text x="244" y="5" fill="#3E8E41">bile salt</text>
+    <g transform="translate(330,0) scale(.6)">${fattyAcid(0,0,5,11,6)}</g><text x="376" y="5" fill="#9A7404">fatty acid (product)</text></g>`;
+  const R0=150; let D, E, Pr, bileN, digested;
+  function reset(){ D=[{x:420,y:250,r:R0,vx:0,vy:0}]; E=[]; Pr=[]; bileN=0; digested=0; upd(); $('#bl-msg').innerHTML='Olive oil forms one <b>big drop</b> in the watery chyme. Fat and water do not mix.'; }
+  function area(){ return D.reduce((a,d)=>a+d.r*d.r,0); }
+  function upd(){ const sa=D.reduce((a,d)=>a+d.r,0)/R0; const dg=clamp(1-area()/(R0*R0),0,1); $('#bl-sa').textContent='×'+sa.toFixed(1); $('#bl-sab').style.width=Math.min(100,sa/8*100)+'%'; $('#bl-dg').textContent=Math.round(dg*100)+'%'; $('#bl-dgb').style.width=dg*100+'%'; }
+  $('#bl-bile').onclick=()=>{ if(bileN>=3){ $('#bl-msg').innerHTML='Fat is fully emulsified – tiny droplets everywhere.'; return; } bileN++; blip(380+bileN*120,.12,'triangle');
+    const n=[]; D.forEach(d=>{ if(d.r<12){ n.push(d); return; } const k=bileN===1?6:3; const r=d.r/Math.sqrt(k); for(let i=0;i<k;i++){ const a=i/k*Math.PI*2+rnd(-.3,.3); n.push({x:d.x+Math.cos(a)*d.r*.55,y:d.y+Math.sin(a)*d.r*.55,r,vx:Math.cos(a)*rnd(40,90),vy:Math.sin(a)*rnd(40,90)}); } });
+    D=n; upd(); $('#bl-msg').innerHTML=`Bile salts coat the fat and break it into <b>${D.length} smaller droplets</b>. Same amount of fat – much more <b>surface</b>.`; };
+  $('#bl-lip').onclick=()=>{ blip(600,.08); for(let i=0;i<30;i++) E.push({x:rnd(20,820),y:rnd(40,500),t:null,ang:0,wait:true}); $('#bl-msg').innerHTML=D.length===1?'Lipase can only work at the <b>surface</b> of the drop – most enzyme molecules have nowhere to work!':'Lipase molecules find plenty of surface on the small droplets – digestion is <b>fast</b>.'; };
+  $('#bl-r').onclick=reset; reset();
+  this.tick=(dt,t)=>{
+    // droplets drift and separate
+    D.forEach(d=>{ d.x+=d.vx*dt; d.y+=d.vy*dt; d.vx*=.96; d.vy*=.96; d.x+=Math.sin(t+d.y*.02)*.3; d.x=clamp(d.x,d.r+10,830-d.r); d.y=clamp(d.y,d.r+40,450-d.r); });
+    for(let i=0;i<D.length;i++) for(let j=i+1;j<D.length;j++){ const a=D[i],b=D[j]; const dx=b.x-a.x, dy=b.y-a.y, dd=Math.hypot(dx,dy)||1, m=a.r+b.r+6; if(dd<m){ const p=(m-dd)/2; a.x-=dx/dd*p; a.y-=dy/dd*p; b.x+=dx/dd*p; b.y+=dy/dd*p; } }
+    // enzymes: assign to surface slots
+    const slots=D.map(d=>Math.max(1,Math.floor(2*Math.PI*d.r/115))); const used=D.map(()=>0);
+    E.forEach(e=>{ if(e.t!=null&&D[e.t]&&used[e.t]<slots[e.t]) used[e.t]++; else e.t=null; });
+    E.forEach(e=>{ if(e.t==null){ let best=-1,bd=1e9; D.forEach((d,i)=>{ if(used[i]<slots[i]){ const q=Math.hypot(d.x-e.x,d.y-e.y); if(q<bd){bd=q;best=i;} } }); if(best>=0){ e.t=best; used[best]++; e.ang=Math.atan2(e.y-D[best].y,e.x-D[best].x); } }
+      if(e.t!=null){ const d=D[e.t]; const tx=d.x+Math.cos(e.ang)*(d.r+9), ty=d.y+Math.sin(e.ang)*(d.r+9); e.x+=(tx-e.x)*Math.min(1,dt*3); e.y+=(ty-e.y)*Math.min(1,dt*3); e.on=Math.hypot(tx-e.x,ty-e.y)<6; }
+      else { e.x+=Math.sin(t*1.3+e.y)*20*dt; e.y+=Math.cos(t*1.1+e.x)*20*dt; e.on=false; } });
+    // digestion
+    E.forEach(e=>{ if(e.on&&e.t!=null){ const d=D[e.t]; const dA=55*dt; d.r=Math.sqrt(Math.max(0,d.r*d.r-dA)); if(Math.random()<dt*1.2) Pr.push({x:e.x,y:e.y,vx:rnd(-30,30),vy:rnd(-30,30),life:3}); } });
+    D=D.filter(d=>d.r>2.5);
+    const idle=E.filter(e=>!e.on).length; if(E.length) $('#bl-msg').dataset.idle=idle;
+    Pr.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; }); Pr=Pr.filter(p=>p.life>0);
+    let h=''; D.forEach(d=>{ h+=`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(1)}" fill="url(#g-oil)" stroke="#9A7404" stroke-width="1.5"/><ellipse cx="${(d.x-d.r*.35).toFixed(1)}" cy="${(d.y-d.r*.4).toFixed(1)}" rx="${(d.r*.25).toFixed(1)}" ry="${(d.r*.15).toFixed(1)}" fill="#fff" opacity=".55"/>`;
+      if(bileN>0){ const n=Math.max(5,Math.floor(d.r/3.2)); for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+t*.15; const x1=d.x+Math.cos(a)*(d.r-2), y1=d.y+Math.sin(a)*(d.r-2), x2=d.x+Math.cos(a)*(d.r+5), y2=d.y+Math.sin(a)*(d.r+5); h+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#3E8E41" stroke-width="2"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.8" fill="#3E8E41"/>`; } } });
+    $('#bl-d').innerHTML=h;
+    $('#bl-e').innerHTML=E.map(e=>`<use href="#lipsym" x="${e.x.toFixed(1)}" y="${e.y.toFixed(1)}" opacity="${e.on?1:.55}"/>`).join('')+(E.length?`<text x="824" y="30" text-anchor="end" font-size="16" font-weight="700" fill="${idle>E.length/2?'#C0392B':'#16573A'}">lipase working: ${E.length-idle} / ${E.length}</text>`:'');
+    $('#bl-p').innerHTML=Pr.map(p=>`<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(.45)" opacity="${Math.min(1,p.life)}">${fattyAcid(0,0,5,11,6)}</g>`).join('');
+    upd();
+  };
+};
+
+// ================= 9 ABSORPTION (villus) =================
+SL[9].init=function(){
+  const svg=$('#ab');
+  const OUT="M290,540 L290,210 C290,120 360,84 430,84 C500,84 570,120 570,210 L570,540";
+  const INN="M326,540 L326,214 C326,148 378,120 430,120 C482,120 534,148 534,214 L534,540";
+  const CAP="M352,540 L352,230 C352,178 392,150 430,150 C468,150 508,178 508,230 L508,540";
+  const LAC="M430,176 L430,540";
+  svg.innerHTML=`<rect width="860" height="540" fill="#FBF3E4" rx="14"/><text x="16" y="30" font-size="16" font-weight="700" fill="#9A6B4E">LUMEN of the small intestine</text>
+   <path d="${OUT} Z" fill="url(#g-vil)" stroke="#B9645E" stroke-width="2"/>
+   <path id="ab-mv" d="${OUT}" fill="none" stroke="#E99A93" stroke-width="10" stroke-dasharray="1.5 3" transform="translate(0,0)"/>
+   <path d="${INN} Z" fill="#F6DCCB"/>
+   <g id="ab-cells"></g>
+   <path d="${CAP}" fill="none" stroke="#8E1E1E" stroke-width="13"/><path id="ab-cap" d="${CAP}" fill="none" stroke="url(#g-cap)" stroke-width="9"/>
+   ${[230,300,370,440].map(y=>`<path d="M352,${y} C390,${y-14} 470,${y+14} 508,${y}" fill="none" stroke="url(#g-cap)" stroke-width="4"/>`).join('')}
+   <path d="${LAC}" stroke="#C9A440" stroke-width="22" stroke-linecap="round"/><path id="ab-lac" d="${LAC}" stroke="#FFF2C2" stroke-width="16" stroke-linecap="round"/>
+   <g font-size="15" font-weight="700">
+    <line x1="352" y1="300" x2="230" y2="330" stroke="#D62828"/><text x="226" y="326" text-anchor="end" fill="#D62828">blood capillary</text><text x="226" y="344" text-anchor="end" fill="#D62828" font-size="13">(arteriole side)</text>
+    <line x1="508" y1="420" x2="640" y2="440" stroke="#5A189A"/><text x="644" y="438" fill="#5A189A">→ to venule</text><text x="644" y="456" fill="#5A189A" font-size="13">(hepatic portal vein)</text>
+    <line x1="430" y1="250" x2="640" y2="240" stroke="#A88420"/><text x="644" y="236" fill="#A88420">lacteal</text><text x="644" y="254" fill="#A88420" font-size="13">(lymph vessel)</text>
+    <line x1="548" y1="150" x2="640" y2="110" stroke="#B9645E"/><text x="644" y="106" fill="#B9645E">epithelium</text><text x="644" y="124" fill="#B9645E" font-size="13">(one cell thick + microvilli)</text>
+   </g>
+   <g id="ab-m"></g>`;
+  // epithelial cells along the outline
+  const op=S('path',{d:OUT,fill:'none'},svg), ip=S('path',{d:INN,fill:'none'},svg); const L1=op.getTotalLength(), L2=ip.getTotalLength();
+  let ch=''; const N=26; for(let i=0;i<=N;i++){ const a=op.getPointAtLength(i/N*L1), b=ip.getPointAtLength(i/N*L2); ch+=`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#C97F78" stroke-width="1.4"/>`; if(i<N){ const a2=op.getPointAtLength((i+.5)/N*L1), b2=ip.getPointAtLength((i+.5)/N*L2); ch+=`<ellipse cx="${((a2.x+b2.x)/2).toFixed(1)}" cy="${((a2.y+b2.y)/2).toFixed(1)}" rx="5" ry="6" fill="url(#g-nuc)"/>`; } }
+  $('#ab-cells').innerHTML=ch;
+  const cap=$('#ab-cap'), lac=$('#ab-lac'); const LC=cap.getTotalLength(), LL=lac.getTotalLength();
+  const near=(p,x,y,L)=>{ let best=1e9,bl=0; for(let l=0;l<=L;l+=6){ const q=p.getPointAtLength(l); const d=Math.hypot(q.x-x,q.y-y); if(d<best){best=d;bl=l;} } return bl; };
+  const near2=(p,x,y,L)=>{ let best=1e9,bp=null; for(let l=0;l<=L;l+=4){ const q=p.getPointAtLength(l); const d=Math.hypot(q.x-x,q.y-y); if(d<best){best=d;bp=q;} } return bp; };
+  const INFO={g:['Glucose','#C98400','<b>Active transport</b> (with Na⁺, uses ATP) into the epithelial cell, then <b>facilitated diffusion</b> into the blood capillary.'],a:['Amino acid','#8E5BD8','<b>Active transport</b> into the epithelial cell (uses ATP), then into the blood capillary.'],f:['Fatty acid','#9A7404','Lipid-soluble → <b>diffuses</b> through the membrane. In the cell it is rebuilt into fat and packaged → into the <b>lacteal</b> (lymph).'],y:['Glycerol','#5D5675','<b>Diffuses</b> into the cell, joins fatty acids to rebuild fat → into the <b>lacteal</b> (lymph).'],w:['Water','#2D7DB3','<b>Osmosis</b> – follows the absorbed nutrients into the cells and the blood.']};
+  let M=[], blood=0, lymph=0, run=false;
+  function reset(){ const spots=[[60,90],[130,160],[200,110],[90,240],[200,230],[60,360],[170,330],[110,460],[230,450],[650,520-420],[740,180],[690,300],[800,340],[660,390],[770,470],[820,90],[250,60],[610,60]];
+    const kinds=['g','a','f','g','w','a','y','g','f','a','g','w','f','a','y','g','a','w'];
+    M=spots.map((p,i)=>({k:kinds[i],x:p[0],y:p[1],st:0,t:0,bx:p[0],by:p[1]})); blood=0; lymph=0; run=false; cnt(); $('#ab-info').innerHTML='<p style="font-size:20px;color:var(--muted)">👈 Click a molecule to see how it crosses the wall.</p>'; }
+  function cnt(){ $('#ab-bl').textContent=blood; $('#ab-ly').textContent=lymph; }
+  function molHTML(m){ return m.k==='g'?glc(0,0,11):m.k==='a'?aa(0,0,10,1):m.k==='f'?`<g transform="translate(-30,0) scale(.75)">${fattyAcid(0,0,6,11,6)}</g>`:m.k==='y'?`<g transform="scale(.8)">${glycerol(0,0,9)}</g>`:m.k==='fat'?`<circle r="10" fill="url(#g-oil)" stroke="#9A7404"/><circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".6"/>`:water(0,0,6); }
+  $('#ab-go').onclick=()=>{ if(run) return; run=true; blip(500,.1); M.forEach((m,i)=>{ m.st=1; m.t=-i*.18; const e=near2(op,m.x,m.y,L1); m.ex=e.x; m.ey=e.y; const dst=(m.k==='f'||m.k==='y')?lac:cap; const LD=dst===lac?LL:LC; m.dl=near(dst,e.x,e.y,LD); m.dst=dst; m.LD=LD; const q=dst.getPointAtLength(m.dl); m.ix=(e.x+q.x)/2; m.iy=(e.y+q.y)/2; }); };
+  $('#ab-r').onclick=reset;
+  svg.addEventListener('click',ev=>{ const g=ev.target.closest('.abm'); if(!g) return; const m=M[+g.dataset.i]; const inf=INFO[m.k==='fat'?'f':m.k]; $('#ab-info').innerHTML=`<h3 style="color:${inf[1]}">${inf[0]}</h3><p style="font-size:19px;margin-top:6px;line-height:1.4">${inf[2]}</p>`; blip(600,.06); });
+  reset();
+  this.tick=(dt,t)=>{ let h='';
+    M.forEach((m,i)=>{ let x=m.x,y=m.y;
+      if(m.st===0){ x=m.bx+Math.sin(t*1.3+i)*6; y=m.by+Math.cos(t*1.1+i)*5; }
+      else if(m.st===1){ m.t+=dt; const k=clamp(m.t/1.4,0,1); x=lerp(m.bx,m.ex,ease(k)); y=lerp(m.by,m.ey,ease(k)); if(k>=1){ m.st=2; m.t=0; } }
+      else if(m.st===2){ m.t+=dt; const k=clamp(m.t/1,0,1); x=lerp(m.ex,m.ix,k); y=lerp(m.ey,m.iy,k); if(m.dst===lac&&k>.5) m.k2='fat'; if(k>=1){ m.st=3; m.t=0; } }
+      else if(m.st===3){ m.t+=dt; const q=m.dst.getPointAtLength(m.dl); const k=clamp(m.t/.6,0,1); x=lerp(m.ix,q.x,k); y=lerp(m.iy,q.y,k); if(k>=1){ m.st=4; m.l=m.dl; } }
+      else if(m.st===4){ m.l+=dt*(m.dst===lac?60:110); if(m.dst===lac){ m.l=m.l; } if(m.l>=m.LD){ m.st=5; if(m.dst===lac) lymph++; else blood++; cnt(); blip(m.dst===lac?440:700,.05); } else { const q=m.dst.getPointAtLength(m.l); x=q.x; y=q.y; } }
+      m.cx=x; m.cy=y;
+      if(m.st<5) h+=`<g class="abm" data-i="${i}" style="cursor:pointer" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${molHTML(m.k2?{k:m.k2}:m)}${m.st===2&&(m.k==='g'||m.k==='a')?`<text y="-16" text-anchor="middle" font-size="12" font-weight="800" fill="#C0392B">ATP</text>`:''}</g>`; });
+    $('#ab-m').innerHTML=h; };
+};
+
+// ================= 10 BLOODSTREAM =================
+SL[10].init=function(){
+  const svg=$('#bs');
+  const PORT="M330,440 C322,400 292,360 252,322";
+  const HEP="M240,236 C258,196 292,160 326,132";
+  const AORTA="M380,120 C460,140 530,210 560,300";
+  const LYM="M420,440 C442,380 452,200 444,96 C440,66 404,58 376,80";
+  svg.innerHTML=`<rect width="700" height="560" fill="#FBF7F1" rx="14"/>
+   <path d="M200,30 Q350,-6 500,30 Q548,52 548,130 L548,540 L152,540 L152,130 Q152,52 200,30 Z" fill="#F4E3D3" stroke="#DCC1A8" stroke-width="2" opacity=".7"/>
+   <g transform="translate(96,236)"><path d="M0,40 C10,0 110,-14 190,10 C220,22 216,52 190,62 C146,80 90,98 44,98 C12,98 -6,70 0,40 Z" fill="url(#emb-liver)" stroke="#5E1E1A" stroke-width="2"/><ellipse cx="70" cy="22" rx="40" ry="10" fill="#fff" opacity=".18"/></g>
+   <text x="190" y="300" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">LIVER</text>
+   <g transform="translate(352,104) scale(1.5)"><path d="M0,40 C-30,10 -40,-20 -14,-34 C2,-42 0,-30 0,-24 C0,-30 4,-42 20,-36 C44,-24 34,10 0,40 Z" fill="#C0392B" stroke="#7A1E1E" stroke-width="1.5"/><ellipse cx="-12" cy="-18" rx="7" ry="4" fill="#fff" opacity=".35"/></g>
+   <text x="352" y="30" font-size="18" font-weight="800" fill="#9B1C27" text-anchor="middle">HEART</text>
+   <g transform="translate(270,410) scale(.9)">${tubeR("M30,40 C60,30 140,30 160,50 C180,70 60,80 50,100 C40,120 160,110 180,128",14,T.gut)}</g>
+   <text x="360" y="540" font-size="17" font-weight="800" fill="#B9646A" text-anchor="middle">small intestine (villi)</text>
+   <path d="${PORT}" stroke="#4A3F94" stroke-width="16" fill="none" stroke-linecap="round"/><path id="bs-port" d="${PORT}" stroke="#7D72C8" stroke-width="10" fill="none" stroke-linecap="round"/>
+   <path d="${HEP}" stroke="#3F3683" stroke-width="14" fill="none" stroke-linecap="round"/><path id="bs-hep" d="${HEP}" stroke="#7D72C8" stroke-width="8" fill="none" stroke-linecap="round"/>
+   <path d="${AORTA}" stroke="#8E1E1E" stroke-width="14" fill="none" stroke-linecap="round"/><path id="bs-ao" d="${AORTA}" stroke="#E04848" stroke-width="8" fill="none" stroke-linecap="round"/>
+   <path d="${LYM}" stroke="#B59220" stroke-width="10" fill="none" stroke-linecap="round"/><path id="bs-lym" d="${LYM}" stroke="#FFE58F" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <g transform="translate(560,300)"><rect x="0" y="0" width="120" height="110" rx="16" fill="#fff" stroke="#E0CDBA" stroke-width="2"/>${[0,1,2,3].map(i=>`<ellipse cx="${30+(i%2)*60}" cy="${32+Math.floor(i/2)*46}" rx="22" ry="16" fill="url(#g-cyto)" stroke="#D7B98A"/><circle cx="${30+(i%2)*60}" cy="${32+Math.floor(i/2)*46}" r="6" fill="url(#g-nuc)"/>`).join('')}</g>
+   <text x="620" y="432" font-size="16" font-weight="800" fill="#6E5A50" text-anchor="middle">body cells</text>
+   <g font-size="15" font-weight="700">
+    <text x="236" y="420" fill="#4A3F94" text-anchor="end">hepatic</text><text x="236" y="438" fill="#4A3F94" text-anchor="end">portal vein</text><line x1="240" y1="420" x2="300" y2="396" stroke="#4A3F94"/>
+    <text x="200" y="176" fill="#3F3683" text-anchor="end">hepatic vein</text><text x="200" y="194" fill="#3F3683" text-anchor="end" font-size="13">→ vena cava</text><line x1="204" y1="182" x2="268" y2="190" stroke="#3F3683"/>
+    <text x="540" y="180" fill="#B5302A">aorta</text><text x="540" y="198" fill="#B5302A" font-size="13">→ body</text>
+    <text x="470" y="300" fill="#9A7A10">lymph</text><text x="470" y="318" fill="#9A7A10">vessels</text><line x1="466" y1="300" x2="452" y2="300" stroke="#9A7A10"/>
+   </g>
+   <g id="bs-dot"></g>`;
+  // liver gradient (reuse body grads id)
+  svg.insertAdjacentHTML('afterbegin',`<defs>${grads('emb2').replace(/emb2-liver/g,'emb-liver')}</defs>`);
+  const ROUTES={
+    g:{col:'#C98400',sym:()=>glc(0,0,10),segs:['bs-port','bs-hep','bs-ao'],steps:['Absorbed into a <b>capillary</b> in a villus','Carried by the <b>hepatic portal vein</b> straight to the liver','<b>Liver</b>: excess glucose is stored as <b>glycogen</b> (insulin – remember homeostasis!)','<b>Hepatic vein</b> → vena cava → <b>heart</b>','Pumped through the <b>aorta</b> to <b>body cells</b> → used in respiration for energy']},
+    a:{col:'#8E5BD8',sym:()=>aa(0,0,9,2),segs:['bs-port','bs-hep','bs-ao'],steps:['Absorbed into a <b>capillary</b> in a villus','Carried by the <b>hepatic portal vein</b> to the liver','<b>Liver</b>: used to make proteins (e.g. blood proteins); excess → broken down to <b>urea</b>','<b>Hepatic vein</b> → <b>heart</b>','To <b>body cells</b> → build new proteins (growth & repair)']},
+    f:{col:'#B98A04',sym:()=>`<circle r="9" fill="url(#g-oil)" stroke="#9A7404"/>`,segs:['bs-lym','bs-ao'],steps:['Rebuilt into fat in the epithelial cell → enters a <b>lacteal</b>','Travels in <b>lymph vessels</b> (bypasses the liver at first)','Joins the <b>blood</b> in a large vein near the heart','<b>Heart</b> → aorta → body cells: energy store, cell membranes']}};
+  let cur=null, k=0, seg=0, step=0;
+  function steps(){ const r=ROUTES[cur]; $('#bs-steps').innerHTML=r.steps.map((s,i)=>`<div style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;opacity:${i<=step?1:.3};transition:opacity .4s"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:${i<=step?r.col:'#ccc'};color:#fff;display:grid;place-items:center">${i+1}</b><span style="font-size:19px;line-height:1.35">${s}</span></div>`).join(''); }
+  ['g','a','f'].forEach(x=>$('#bs-'+x).onclick=()=>{ cur=x; seg=0; k=0; step=0; steps(); blip(500,.08); });
+  const stepFor=(c,sg,k)=> c==='f' ? (sg===0?(k<.3?0:k<.85?1:2):3) : (sg===0?(k<.3?0:1): sg===1?(k<.35?2:3) : 4);
+  this.tick=dt=>{ if(!cur) return; const r=ROUTES[cur]; if(seg>=r.segs.length) return; const p=$('#'+r.segs[seg]); const L=p.getTotalLength();
+    const slow=(cur!=='f'&&seg===1&&k<.35)?.25:1; k+=dt*70/L*slow;
+    const ns=stepFor(cur,seg,Math.min(k,1)); if(ns!==step){ step=ns; steps(); blip(560+step*60,.05); }
+    if(k>=1){ seg++; k=0; if(seg>=r.segs.length){ step=r.steps.length-1; steps(); return; } }
+    const q=p.getPointAtLength(Math.min(k,1)*L); $('#bs-dot').innerHTML=`<g transform="translate(${q.x},${q.y}) scale(1.4)" filter="url(#f-sh)">${r.sym()}</g>`; };
+};
+
+// ================= 11 ACTIVITY =================
+SL[11].init=function(){
+  const OPT=[['?','Starch (carbohydrate)','Protein','Fat (lipid)'],['?','Amylase → maltase','Protease → peptidase','Lipase (+ bile)'],['?','Glucose','Amino acids','Fatty acids + glycerol'],['?','Blood capillary','Lacteal (lymph)']];
+  const ROWS=[['🍞 Bread',[1,1,1,1]],['🥚 Eggs',[2,2,2,1]],['🫒 Olive oil',[3,3,3,2]]];
+  let st=ROWS.map(()=>[0,0,0,0]);
+  function render(){ $('#dm').innerHTML=`<tr style="font-size:17px;color:var(--muted);text-align:left"><th style="width:170px"></th><th>Main nutrient</th><th>Enzyme(s)</th><th>Product(s)</th><th>Absorbed into</th></tr>`+ROWS.map((r,i)=>`<tr><td style="font-weight:800;font-size:24px;white-space:nowrap;padding-right:10px">${r[0]}</td>${[0,1,2,3].map(c=>`<td><div class="dm-c" data-r="${i}" data-c="${c}">${OPT[c][st[i][c]]}</div></td>`).join('')}</tr>`).join('');
+    $$('.dm-c').forEach(d=>d.onclick=()=>{ const r=+d.dataset.r,c=+d.dataset.c; st[r][c]=(st[r][c]+1)%OPT[c].length; if(st[r][c]===0) st[r][c]=1; d.textContent=OPT[c][st[r][c]]; d.classList.remove('ok','no'); blip(420+c*60,.04); }); }
+  render();
+  $('#dm-check').onclick=()=>{ let ok=0; $$('.dm-c').forEach(d=>{ const r=+d.dataset.r,c=+d.dataset.c; const good=st[r][c]===ROWS[r][1][c]; d.classList.toggle('ok',good); d.classList.toggle('no',!good); if(good) ok++; });
+    $('#dm-msg').innerHTML=ok===12?'🎉 All 12 correct – the meal is digested and absorbed!':`${ok} / 12 correct – fix the red boxes.`; blip(ok===12?880:300,.15,'triangle'); };
+  $('#dm-reset').onclick=()=>{ st=ROWS.map(()=>[0,0,0,0]); render(); $('#dm-msg').textContent=''; };
+  let tl=240,tm=null; $('#dm-start').onclick=()=>{ if(tm) return; tm=setInterval(()=>{ tl--; $('#dm-time').textContent=`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`; $('#dm-time').classList.toggle('low',tl<=30); if(tl<=0){clearInterval(tm);tm=null;blip(440,.5);} },1000); };
+};
+
+// ================= 12 EXIT =================
+SL[12].init=function(){
+  const q=[['How do digestive enzymes break down food?','The substrate fits the enzyme’s <b>active site</b>; the bond is broken by <b>hydrolysis</b>. Starch → glucose, proteins → amino acids, fats → fatty acids + glycerol.'],
+    ['Why does the stomach need hydrochloric acid?','It <b>kills microbes</b>, <b>denatures</b> proteins, turns pepsinogen into <b>pepsin</b> and gives pepsin its optimum pH (≈ 2).'],
+    ['Why does bile help digest fats?','Bile <b>emulsifies</b> fat into tiny droplets → much larger <b>surface area</b> for lipase. Bile is not an enzyme.'],
+    ['How do nutrients pass through the intestinal wall?','Through the epithelial cells of the <b>villi</b> by <b>diffusion</b>, <b>facilitated diffusion</b> and <b>active transport</b> (water by osmosis).'],
+    ['How do glucose and amino acids reach the bloodstream?','Into the <b>capillaries</b> of the villi → <b>hepatic portal vein</b> → liver → hepatic vein → heart → body.']];
+  $('#x-cards').innerHTML=q.map((x,i)=>`<div class="flip qcard" style="height:146px;${i===4?'grid-column:span 2':''}"><div class="in"><div class="f"><div class="qn">QUESTION ${i+1} 🔓</div><p>${x[0]}</p></div><div class="bk"><div class="qn">ANSWER</div><p style="font-size:20px">${x[1]}</p></div></div></div>`).join('');
+  $$('#x-cards .flip').forEach(c=>c.onclick=()=>{ c.classList.toggle('open'); blip(c.classList.contains('open')?760:420); });
+  let tl=120, tm=null; $('#x-start').onclick=()=>{ if(tm){ clearInterval(tm); tm=null; tl=120; $('#x-time').textContent='2:00'; $('#x-start').textContent='⏱ Start'; return;} $('#x-start').textContent='↺ Reset'; tm=setInterval(()=>{ tl--; $('#x-time').textContent=`${Math.floor(tl/60)}:${String(tl%60).padStart(2,'0')}`; $('#x-time').classList.toggle('low',tl<=20); if(tl<=0){clearInterval(tm);blip(440,.5);} },1000); };
+};
+
+// ================= 13 SUMMARY =================
+SL[13].init=function(){
+  const rows=[['Carbohydrates','#C98400','Amylase (mouth, pancreas) → maltase (intestine wall)','Glucose','Blood'],['Proteins','#8E5BD8','Pepsin (stomach), trypsin (pancreas) → peptidases','Amino acids','Blood'],['Lipids (fats)','#B98A04','Lipase (pancreas) – after bile emulsifies the fat','Fatty acids + glycerol','Lymph (lacteal)']];
+  $('#sm-tab').innerHTML=`<tr style="font-size:15px;color:var(--muted);text-align:left"><th style="padding:6px">Food group</th><th>Enzymes</th><th>End product</th><th>Absorbed into</th></tr>`+rows.map(r=>`<tr style="border-top:1.5px solid var(--line)"><td style="padding:14px 6px;font-weight:800;color:${r[1]};font-size:21px">${r[0]}</td><td style="padding:14px 6px">${r[2]}</td><td style="padding:14px 6px;font-weight:700">${r[3]}</td><td style="padding:14px 6px;font-weight:700;color:${r[4]==='Blood'?'#D62828':'#A88420'}">${r[4]}</td></tr>`).join('')+`<tr style="border-top:1.5px solid var(--line)"><td colspan="4" style="padding:12px 6px;font-size:18px;color:#5A5470"><b>HCl</b> → kills microbes, activates pepsin · <b>Bicarbonate</b> → neutralises acid · <b>Bile</b> → emulsifies fat</td></tr>`;
+  $('#sm-go').onclick=()=>{ $$('#sm-m u').forEach((u,i)=>setTimeout(()=>{ u.style.display='inline-block'; u.style.transition='transform .3s'; u.style.transform='translateY(-12px) scale(1.25)'; blip([523,659,784][i],.2,'triangle'); setTimeout(()=>u.style.transform='',300); },i*350)); setTimeout(()=>$('#sm-m2').style.opacity=1,1200); };
+};
+
+const h0=parseInt((location.hash||'').replace('#s',''));
+go(isNaN(h0)?0:h0-1);
+
+
+</script>
+</body>
+</html>
