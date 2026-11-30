@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marko's Cell Adventure – One Cell Becomes Two</title>
+<style>
+  :root{
+    --ink:#2B2D42; --bg:#FAF8F3; --mem:#F4A261; --cyto:#FFF3D6;
+    --nuc:#7B2CBF; --nucfill:#EBDDFB; --blue:#219EBC; --gold:#FFD60A;
+    --green:#2A9D8F; --soft:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:Verdana, "Trebuchet MS", Arial, sans-serif;}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;gap:12px;flex-wrap:wrap}
+  .stars{font-size:clamp(30px,4vw,46px);font-weight:bold;letter-spacing:2px;
+    background:#fff;border:4px solid var(--ink);border-radius:999px;padding:6px 22px}
+  .dots{display:flex;gap:10px}
+  .dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+  .dot.on{background:var(--gold)} .dot.now{background:var(--mem)}
+  .iconbtn{font-family:inherit;font-size:clamp(26px,3.2vw,36px);font-weight:bold;
+    background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 18px;cursor:pointer}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;
+    padding:6px 18px 30px;max-width:1200px;width:100%;margin:0 auto}
+  h1{font-size:clamp(40px,6vw,76px);margin:10px 0 6px;text-align:center;line-height:1.15;text-transform:uppercase}
+  .q{font-size:clamp(36px,5.2vw,64px);font-weight:bold;text-align:center;
+    text-transform:uppercase;line-height:1.2;margin:8px 0 14px}
+  .sub{font-size:clamp(30px,4vw,48px);text-align:center;text-transform:uppercase;line-height:1.25;margin:4px 0 14px}
+  .big{font-family:inherit;font-size:clamp(40px,5.5vw,68px);font-weight:bold;text-transform:uppercase;
+    background:var(--mem);color:var(--ink);border:6px solid var(--ink);border-radius:28px;
+    padding:18px 48px;cursor:pointer;box-shadow:0 8px 0 var(--ink);margin:14px;min-width:220px}
+  .big:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+  .big.green{background:#9BE3B5} .big.blue{background:#9AD8EC} .big.purple{background:#D9C2F5}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin:8px 0}
+  .card{background:#fff;border:6px solid var(--ink);border-radius:30px;cursor:pointer;
+    padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 8px 0 var(--ink);transition:transform .15s}
+  .card:active{transform:translateY(5px)}
+  .card .lbl{font-size:clamp(30px,3.8vw,46px);font-weight:bold;text-transform:uppercase;margin-top:6px;text-align:center}
+  .card.good{background:#C9F2D6;border-color:#1B7F4B}
+  .card.hint{animation:pulse 1s infinite}
+  .card.seen{background:#FFF7C2}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+  @keyframes pulse{0%,100%{box-shadow:0 8px 0 var(--ink),0 0 0 0 rgba(255,214,10,.9)}50%{box-shadow:0 8px 0 var(--ink),0 0 0 18px rgba(255,214,10,.0)}}
+  .feedback{font-size:clamp(40px,5.5vw,70px);font-weight:bold;text-align:center;min-height:1.3em;text-transform:uppercase}
+  .feedback.ok{color:#1B7F4B} .feedback.try{color:#B5541B}
+  svg{max-width:100%;height:auto;display:block}
+  .scene{background:#fff;border:6px solid var(--ink);border-radius:34px;width:100%;max-width:1000px}
+  .badge{font-size:clamp(44px,5vw,64px);font-weight:bold;width:1.6em;height:1.6em;border-radius:50%;
+    background:var(--gold);border:5px solid var(--ink);display:flex;align-items:center;justify-content:center;margin-top:8px}
+  .badge.empty{background:#fff;color:transparent}
+  .counter{font-size:clamp(90px,12vw,150px);font-weight:bold;line-height:1}
+  .stepper{display:flex;align-items:center;gap:26px;justify-content:center}
+  .round{font-family:inherit;font-size:clamp(60px,7vw,90px);font-weight:bold;width:1.6em;height:1.6em;border-radius:50%;
+    border:6px solid var(--ink);background:#fff;cursor:pointer;box-shadow:0 7px 0 var(--ink);line-height:1}
+  .round:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-30px;width:24px;height:24px;animation:fall 2.2s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  .overlay{position:fixed;inset:0;background:rgba(43,45,66,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .overlay.show{display:flex}
+  .panel{background:#fff;border:5px solid var(--ink);border-radius:24px;max-width:760px;max-height:90vh;overflow:auto;padding:24px 30px;font-size:19px;line-height:1.5}
+  .panel h2{margin-top:0}
+  .cellg{transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+
+  /* Phone layout: keep letters large, make pictures smaller so less scrolling */
+  @media (max-width:600px){
+    header{padding:8px 10px;gap:8px}
+    .stars{font-size:28px;padding:4px 14px}
+    .dot{width:16px;height:16px}
+    .iconbtn{font-size:22px;padding:6px 12px}
+    main{padding:2px 10px 24px}
+    h1{font-size:40px}
+    .q{font-size:32px;margin:6px 0 8px}
+    .sub{font-size:26px;margin:2px 0 8px}
+    .row{gap:12px}
+    .card{padding:8px;border-width:4px;border-radius:22px;box-shadow:0 5px 0 var(--ink)}
+    .row .card{width:44vw !important}
+    .card svg{max-height:20vh;width:auto;max-width:100%}
+    .card .lbl{font-size:24px}
+    .row .card.meet{width:92vw !important;flex-direction:row;gap:12px;justify-content:flex-start}
+    .card.meet svg{max-height:15vh}
+    .card.meet .lbl{font-size:28px;margin:0}
+    .big{font-size:36px;padding:12px 30px;min-width:0;border-width:5px}
+    .feedback{font-size:34px}
+    .counter{font-size:80px}
+    .round{font-size:52px}
+    .badge{font-size:36px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="stars" id="stars">⭐ 0</div>
+  <div class="dots" id="dots"></div>
+  <div style="display:flex;gap:10px">
+    <button class="iconbtn" id="speakBtn" aria-label="Read aloud">🔊 READ</button>
+    <button class="iconbtn" id="teachBtn" aria-label="Teacher notes" style="font-size:20px">Teacher</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="confetti" id="confetti"></div>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <h2>Teacher notes: Marko's Cell Adventure</h2>
+    <p><b>Topic:</b> Cell division (mitosis), from 4th-year gymnasium Biology (North Macedonia), in a simplified, step-by-step version.</p>
+    <p><b>Goals.</b> The student can:</p>
+    <ol>
+      <li>Recognise three shapes: the <b>cell</b> (big circle), the <b>nucleus</b> (small circle inside) and a <b>chromosome</b> (X).</li>
+      <li>Say that in mitosis <b>one cell becomes two cells</b>, and count 1 → 2 → 4.</li>
+      <li>Put 4 pictures of mitosis in order: COPY → LINE UP → PULL APART → TWO CELLS (prophase → metaphase → anaphase → telophase/cytokinesis).</li>
+      <li>Show that each new cell gets the <b>same number</b> of chromosomes (4 in this model).</li>
+      <li>Say why cells divide: to <b>grow</b> and to <b>heal</b>.</li>
+    </ol>
+    <p><b>How it works:</b> one question per screen, large uppercase text, a 🔊 READ button on every screen (it reads the question slowly), no timers and no points lost. If Marko taps a wrong answer twice, the right one gently glows. Each screen gives a ⭐.</p>
+    <p><b>Tips:</b> sit next to him for the first two screens and then let him lead. Point at the shapes on the screen together. To extend the activity, ask him to draw "one cell → two cells" on paper with circles and X's. Repeat it on another day, because repetition helps.</p>
+    <p><b>Simplifications:</b> chromosomes are drawn as X after copying and as a single stick after they separate. There are 4 chromosomes in this model; a human cell has 46.</p>
+    <p style="text-align:right"><button class="iconbtn" id="closeTeach">CLOSE</button></p>
+  </div>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const INK='#2B2D42', MEM='#F4A261', CYTO='#FFF3D6', NUC='#7B2CBF', NUCF='#EBDDFB', BLUE='#219EBC';
+const app=document.getElementById('app');
+let stars=0, step=0, speakText='';
+
+function X(x,y,s,c,rot=0){ // replicated chromosome
+  return `<g transform="translate(${x},${y}) rotate(${rot})">
+   <rect x="${-s*.14}" y="${-s*.6}" width="${s*.28}" height="${s*1.2}" rx="${s*.14}" fill="${c}" stroke="${INK}" stroke-width="4" transform="rotate(28)"/>
+   <rect x="${-s*.14}" y="${-s*.6}" width="${s*.28}" height="${s*1.2}" rx="${s*.14}" fill="${c}" stroke="${INK}" stroke-width="4" transform="rotate(-28)"/>
+   <circle r="${s*.12}" fill="${INK}"/></g>`;
+}
+function I(x,y,s,c,rot=0){ // single chromosome (after separation)
+  return `<g transform="translate(${x},${y}) rotate(${rot})">
+   <rect x="${-s*.14}" y="${-s*.55}" width="${s*.28}" height="${s*1.1}" rx="${s*.14}" fill="${c}" stroke="${INK}" stroke-width="4"/></g>`;
+}
+function cellBody(r){return `<circle r="${r}" fill="${CYTO}" stroke="${MEM}" stroke-width="12"/><circle r="${r}" fill="none" stroke="${INK}" stroke-width="4"/><circle r="${r-10}" fill="none" stroke="${INK}" stroke-width="2" opacity=".25"/>`}
+function nucleus(r){return `<circle r="${r}" fill="${NUCF}" stroke="${NUC}" stroke-width="6"/>`}
+function simpleCell(r,{nuc=true,chrom='I',n=4}={}){
+  let s=cellBody(r);
+  if(nuc){ s+=nucleus(r*.45);
+    const cs=[NUC,BLUE,NUC,BLUE], pos=[[-.18,-.15],[.18,-.15],[-.18,.17],[.18,.17]];
+    for(let i=0;i<n;i++){const p=pos[i%4]; s+=(chrom==='X'?X:I)(p[0]*r,p[1]*r,r*.22,cs[i%4],chrom==='I'?(i%2?15:-15):0);}
+  }
+  return s;
+}
+function svg(w,h,inner,extra=''){return `<svg viewBox="0 0 ${w} ${h}" ${extra}>${inner}</svg>`}
+
+/* ---------- sound + speech ---------- */
+let actx;
+function tone(freqs,dur=.14){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,actx.currentTime+i*dur);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+i*dur+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+i*dur+dur);o.connect(g).connect(actx.destination);
+  o.start(actx.currentTime+i*dur);o.stop(actx.currentTime+i*dur+dur+.05)})}catch(e){}}
+const happy=()=>tone([523,659,784,1047]), soft=()=>tone([330,294],.18), pop=()=>tone([700],.08);
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.toLowerCase());u.lang='en-US';u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+document.getElementById('speakBtn').onclick=()=>say(speakText);
+document.getElementById('teachBtn').onclick=()=>document.getElementById('overlay').classList.add('show');
+document.getElementById('closeTeach').onclick=()=>document.getElementById('overlay').classList.remove('show');
+
+function addStar(){stars++;document.getElementById('stars').textContent='⭐ '+stars;}
+function confetti(){const c=document.getElementById('confetti');const cols=[MEM,NUC,BLUE,'#FFD60A','#2A9D8F'];
+  for(let i=0;i<40;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';
+   e.style.background=cols[i%5];e.style.borderRadius=i%2?'50%':'4px';e.style.animationDelay=Math.random()*.6+'s';c.appendChild(e);
+   setTimeout(()=>e.remove(),3000)}}
+
+/* ---------- screens ---------- */
+const screens=[start,meet,tapChrom,tapNucleus,splitting,order,sameNumber,why,finish];
+function dots(){const d=document.getElementById('dots');d.innerHTML='';
+  for(let i=1;i<screens.length-1;i++){const e=document.createElement('div');e.className='dot'+(i<step?' on':i===step?' now':'');d.appendChild(e)}}
+function go(n){step=n;dots();app.innerHTML='';window.scrollTo(0,0);screens[n]();}
+function next(){go(step+1)}
+function nextBtn(label='NEXT ➜'){const b=document.createElement('button');b.className='big green';b.textContent=label;b.onclick=()=>{pop();next()};return b}
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+
+/* generic multiple choice with gentle hints */
+function choice(container,options,correctIdx,fb,onRight){
+  let wrong=0,done=false;
+  options.forEach((el,i)=>{el.onclick=()=>{ if(done)return;
+    if(i===correctIdx){done=true;el.classList.add('good');happy();confetti();addStar();
+      fb.className='feedback ok';fb.textContent='YES! GREAT JOB! ⭐';say('Yes! Great job!');onRight&&onRight();}
+    else{wrong++;soft();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+      fb.className='feedback try';fb.textContent='TRY AGAIN 🙂';
+      if(wrong>=2)options[correctIdx].classList.add('hint');}
+  };container.appendChild(el)});
+}
+
+/* 0 START */
+function start(){
+  speakText="Hi Marko! Let's learn: one cell becomes two cells.";
+  app.append(h('h1','','HI MARKO! 👋'));
+  app.append(h('div','sub','TODAY: ONE CELL BECOMES TWO CELLS'));
+  const sc=h('div','');sc.style.maxWidth='620px';sc.style.width='100%';
+  sc.innerHTML=svg(620,300,`<g transform="translate(150,150)">${simpleCell(120,{chrom:'X'})}</g>
+    <path d="M300 150 h70" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M360 125 l30 25 l-30 25" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(480,85)">${simpleCell(62)}</g><g transform="translate(480,218)">${simpleCell(62)}</g>`);
+  app.append(sc);
+  const b=nextBtn('START ▶');app.append(b);
+}
+
+/* 1 MEET THE SHAPES */
+function meet(){
+  speakText="Meet the shapes. Tap each picture.";
+  app.append(h('div','q','MEET THE SHAPES'));
+  app.append(h('div','sub','TAP EACH PICTURE 👆'));
+  const row=h('div','row');
+  const items=[
+    ['CELL',svg(240,240,`<g transform="translate(120,120)">${cellBody(100)}</g>`),'A cell. A big circle.'],
+    ['NUCLEUS',svg(240,240,`<g transform="translate(120,120)">${cellBody(100)}${nucleus(50)}<circle r="64" fill="none" stroke="#FFD60A" stroke-width="8" stroke-dasharray="14 10"/></g>`),'The nucleus. A small circle inside the cell.'],
+    ['CHROMOSOME',svg(240,240,X(120,120,150,NUC)),'A chromosome. It looks like the letter X.']
+  ];
+  let seen=0;const fb=h('div','feedback','');
+  items.forEach(([name,pic,talk])=>{
+    const c=h('div','card meet');c.style.width='min(300px,90vw)';c.innerHTML=pic+`<div class="lbl" style="visibility:hidden">${name}</div>`;
+    c.onclick=()=>{pop();say(talk);if(!c.classList.contains('seen')){c.classList.add('seen');c.querySelector('.lbl').style.visibility='visible';seen++;
+      if(seen===3){addStar();happy();fb.className='feedback ok';fb.textContent='YOU KNOW THE SHAPES! ⭐';app.append(nextBtn())}}};
+    row.append(c)});
+  app.append(row);app.append(fb);
+}
+
+/* 2 TAP THE CHROMOSOME */
+function tapChrom(){
+  speakText="Tap the chromosome. It looks like an X.";
+  app.append(h('div','q','TAP THE CHROMOSOME'));
+  app.append(h('div','sub','IT LOOKS LIKE <b>X</b>'));
+  const row=h('div','row'),fb=h('div','feedback','');
+  const pics=[
+    svg(200,200,`<circle cx="100" cy="100" r="70" fill="${CYTO}" stroke="${INK}" stroke-width="6"/>`),
+    svg(200,200,`<rect x="40" y="40" width="120" height="120" rx="10" fill="#9AD8EC" stroke="${INK}" stroke-width="6"/>`),
+    svg(200,200,X(100,100,140,NUC)),
+    svg(200,200,`<path d="M100 30 L170 165 L30 165 Z" fill="#9BE3B5" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`)
+  ];
+  const opts=pics.map(p=>{const c=h('div','card');c.style.width='min(220px,42vw)';c.innerHTML=p;return c});
+  choice(row,opts,2,fb,()=>app.append(nextBtn()));
+  app.append(row);app.append(fb);
+}
+
+/* 3 TAP THE NUCLEUS (inside the picture) */
+function tapNucleus(){
+  speakText="Tap the nucleus. The small circle inside the cell.";
+  app.append(h('div','q','TAP THE NUCLEUS'));
+  app.append(h('div','sub','THE SMALL CIRCLE INSIDE'));
+  const wrap=h('div','scene');wrap.style.maxWidth='560px';
+  wrap.innerHTML=svg(560,460,`<g transform="translate(280,230)">
+     <g id="tcell" style="cursor:pointer">${cellBody(200)}</g>
+     <g id="tnuc" style="cursor:pointer">${nucleus(85)}${X(-30,-20,50,NUC)}${X(30,-20,50,BLUE)}${X(-30,30,50,NUC)}${X(30,30,50,BLUE)}</g>
+     <circle id="ring" r="104" fill="none" stroke="#FFD60A" stroke-width="10" opacity="0"/></g>`);
+  const fb=h('div','feedback','');let wrong=0,done=false;
+  app.append(wrap);app.append(fb);
+  wrap.querySelector('#tnuc').onclick=(e)=>{e.stopPropagation();if(done)return;done=true;happy();confetti();addStar();
+    wrap.querySelector('#ring').setAttribute('opacity','1');fb.className='feedback ok';fb.textContent='YES! THE NUCLEUS! ⭐';say('Yes! The nucleus!');app.append(nextBtn())};
+  wrap.querySelector('#tcell').onclick=()=>{if(done)return;wrong++;soft();fb.className='feedback try';fb.textContent='TRY AGAIN 🙂 SMALL CIRCLE';
+    if(wrong>=2){const r=wrap.querySelector('#ring');r.setAttribute('opacity','1');r.setAttribute('stroke-dasharray','18 12')}};
+}
+
+/* 4 SPLITTING: 1 -> 2 -> 4 */
+function splitting(){
+  speakText="Tap split. Watch one cell become two cells.";
+  const qh=h('div','q','TAP <span style="background:#F4A261;padding:0 12px;border-radius:14px">SPLIT!</span>');app.append(qh);
+  const sub=h('div','sub','WATCH ONE CELL BECOME TWO');app.append(sub);
+  const W=900,H=420,R=[150,105,80];
+  const positions={1:[[450,210]],2:[[270,210],[630,210]],4:[[150,210],[350,210],[550,210],[750,210]]};
+  const sc=h('div','scene');app.append(sc);
+  const counter=h('div','counter','1');const fb=h('div','feedback','');
+  const ctrl=h('div','row');
+  let n=1;
+  function draw(newN,from){ // each new cell starts at its parent position
+    const r=newN===1?R[0]:newN===2?R[1]:R[2];
+    let g='';positions[newN].forEach((p,i)=>{const par=from?from[Math.floor(i/2)]:p;
+      g+=`<g class="cellg" data-x="${p[0]}" data-y="${p[1]}" style="transform:translate(${par[0]}px,${par[1]}px)">${simpleCell(r,{chrom:'I'})}</g>`});
+    sc.innerHTML=svg(W,H,g);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>sc.querySelectorAll('.cellg').forEach(e=>e.style.transform=`translate(${e.dataset.x}px,${e.dataset.y}px)`)));
+  }
+  draw(1);
+  const split=h('button','big','✂ SPLIT!');ctrl.append(split);
+  const numbers=h('div','row');
+  app.append(ctrl);app.append(numbers);app.append(fb);
+  const cRow=h('div','');cRow.style.textAlign='center';
+  function ask(opts,right,after){
+    split.style.display='none';qh.textContent='COUNT THE CELLS';sub.textContent='HOW MANY CELLS NOW?';speakText='How many cells now?';say(speakText);
+    numbers.innerHTML='';fb.textContent='';
+    const els=opts.map(o=>{const b=h('div','card');b.style.width='min(180px,28vw)';b.innerHTML=`<div class="counter">${o}</div>`;return b});
+    choice(numbers,els,opts.indexOf(right),fb,after);
+  }
+  split.onclick=()=>{
+    pop();
+    if(n===1){draw(2,positions[1]);n=2;setTimeout(()=>ask([1,2,3],2,()=>{setTimeout(()=>{
+      numbers.innerHTML='';fb.textContent='';split.style.display='';qh.innerHTML='TAP <span style="background:#F4A261;padding:0 12px;border-radius:14px">SPLIT!</span>';sub.textContent='TAP SPLIT AGAIN!';speakText='Tap split again!';say(speakText)},1300)}),1300)}
+    else if(n===2){draw(4,positions[2]);n=4;setTimeout(()=>ask([2,4,6],4,()=>{
+      sub.innerHTML='1 ➜ 2 ➜ 4 &nbsp; CELLS!';app.append(nextBtn())}),1300)}
+  };
+}
+
+/* 5 ORDER THE STEPS */
+function stepPic(k){
+  const w=300,h=240,cx=150,cy=120;
+  if(k===0) return svg(w,h,`<g transform="translate(${cx},${cy})">${cellBody(105)}${nucleus(58)}${X(-22,-18,38,NUC)}${X(22,-18,38,BLUE)}${X(-22,22,38,NUC)}${X(22,22,38,BLUE)}</g>`);
+  if(k===1){let s=`<g transform="translate(${cx},${cy})">${cellBody(105)}`;
+    [-60,-20,20,60].forEach((y,i)=>{s+=`<path d="M-88 0 L-10 ${y} M88 0 L10 ${y}" stroke="#8D99AE" stroke-width="3"/>`});
+    [-60,-20,20,60].forEach((y,i)=>{s+=X(0,y,36,i%2?BLUE:NUC)});
+    return svg(w,h,s+`<line x1="0" y1="-95" x2="0" y2="95" stroke="#FFD60A" stroke-width="5" stroke-dasharray="8 8" opacity=".9"/></g>`);}
+  if(k===2){let s=`<g transform="translate(${cx},${cy})"><ellipse rx="135" ry="96" fill="${CYTO}" stroke="${MEM}" stroke-width="12"/><ellipse rx="135" ry="96" fill="none" stroke="${INK}" stroke-width="4"/>`;
+    [-54,-18,18,54].forEach((y,i)=>{const c=i%2?BLUE:NUC;s+=I(-70,y,30,c,90)+I(70,y,30,c,90)});
+    s+=`<path d="M-30 0 h-20 m0 0 l10 -10 m-10 10 l10 10 M30 0 h20 m0 0 l-10 -10 m10 10 l-10 10" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    return svg(w,h,s+'</g>');}
+  return svg(w,h,`<g transform="translate(78,${cy})">${simpleCell(68,{chrom:'I'})}</g><g transform="translate(222,${cy})">${simpleCell(68,{chrom:'I'})}</g>`);
+}
+function order(){
+  speakText="Put the pictures in order. Tap 1, then 2, then 3, then 4. Start with copy.";
+  app.append(h('div','q','PUT THE PICTURES IN ORDER'));
+  app.append(h('div','sub','TAP 1 ➜ 2 ➜ 3 ➜ 4'));
+  const names=['COPY','LINE UP','PULL APART','TWO CELLS'];
+  const shuffled=[2,0,3,1];
+  const row=h('div','row'),fb=h('div','feedback','');let want=0,wrong=0;
+  const cards={};
+  shuffled.forEach(k=>{
+    const c=h('div','card');c.style.width='min(270px,44vw)';
+    c.innerHTML=stepPic(k)+`<div class="lbl">${names[k]}</div><div class="badge empty">0</div>`;
+    cards[k]=c;
+    c.onclick=()=>{ if(c.classList.contains('good'))return;
+      if(k===want){c.classList.add('good');c.classList.remove('hint');const b=c.querySelector('.badge');b.classList.remove('empty');b.textContent=want+1;
+        pop();say(names[k]);want++;wrong=0;fb.textContent='';
+        if(want===4){happy();confetti();addStar();fb.className='feedback ok';fb.textContent='PERFECT ORDER! ⭐';
+          setTimeout(()=>say('Perfect order! Copy, line up, pull apart, two cells.'),600);app.append(nextBtn())}}
+      else{wrong++;soft();c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+        fb.className='feedback try';fb.textContent=`TRY AGAIN 🙂 FIND NUMBER ${want+1}`;
+        if(wrong>=2)cards[want].classList.add('hint');}
+    };
+    row.append(c)});
+  app.append(row);app.append(fb);
+}
+
+/* 6 SAME NUMBER */
+function sameNumber(){
+  speakText="The mother cell has 4 chromosomes. Give the new cell the same number. Tap plus.";
+  app.append(h('div','q','GIVE THE NEW CELL THE SAME'));
+  const sc=h('div','scene');app.append(sc);
+  let k=0;const fb=h('div','feedback','');
+  function draw(){
+    const cs=[NUC,BLUE,NUC,BLUE,NUC,BLUE,NUC,BLUE];
+    let nw='';for(let i=0;i<k;i++){const col=i%4,row=Math.floor(i/4);nw+=I(-54+col*36,-22+row*48,40,cs[i])}
+    sc.innerHTML=svg(900,380,
+      `<g transform="translate(220,190)">${cellBody(150)}${nucleus(78)}${I(-54,0,40,NUC)}${I(-18,0,40,BLUE)}${I(18,0,40,NUC)}${I(54,0,40,BLUE)}</g>
+       <text x="220" y="372" text-anchor="middle" font-size="34" font-weight="bold" font-family="Verdana" fill="${INK}">MOTHER CELL: 4</text>
+       <path d="M400 190 h80" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M470 165 l28 25 l-28 25" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+       <g transform="translate(680,190)">${cellBody(150)}${nucleus(78)}${nw}</g>
+       <text x="680" y="372" text-anchor="middle" font-size="34" font-weight="bold" font-family="Verdana" fill="${INK}">NEW CELL: ${k}</text>`);
+  }
+  draw();
+  const st=h('div','stepper');
+  const minus=h('button','round','−'),num=h('div','counter','0'),plus=h('button','round','+');
+  st.append(minus,num,plus);app.append(st);
+  const check=h('button','big blue','CHECK ✔');const crow=h('div','row');crow.append(check);app.append(crow);app.append(fb);
+  let wrong=0,done=false;
+  plus.onclick=()=>{if(done||k>=8)return;k++;pop();num.textContent=k;draw();say(String(k))};
+  minus.onclick=()=>{if(done||k<=0)return;k--;pop();num.textContent=k;draw();say(String(k))};
+  check.onclick=()=>{if(done)return;
+    if(k===4){done=true;happy();confetti();addStar();fb.className='feedback ok';fb.innerHTML='YES! 4 AND 4. THE SAME! ⭐';
+      say('Yes! Four and four. The same!');check.style.display='none';app.append(nextBtn())}
+    else{wrong++;soft();fb.className='feedback try';fb.textContent=k<4?'MORE PLEASE 🙂 COUNT THE MOTHER CELL':'TOO MANY 🙂 TAP −';
+      say(k<4?'More please. Count the mother cell.':'Too many. Tap minus.')}};
+}
+
+/* 7 WHY */
+function why(){
+  speakText="Cells divide to help us grow and to heal. Tap the picture that shows growing.";
+  app.append(h('div','q','CELLS DIVIDE TO HELP US…'));
+  const row=h('div','row'),fb=h('div','feedback','');
+  const grow=svg(260,220,`<rect x="20" y="180" width="220" height="22" rx="8" fill="#C8A27A" stroke="${INK}" stroke-width="4"/>
+     <path d="M70 180 v-40" stroke="${INK}" stroke-width="6"/><ellipse cx="60" cy="140" rx="16" ry="9" fill="#2A9D8F" stroke="${INK}" stroke-width="3"/>
+     <path d="M180 180 v-140" stroke="${INK}" stroke-width="7"/><ellipse cx="160" cy="110" rx="26" ry="13" fill="#2A9D8F" stroke="${INK}" stroke-width="3"/>
+     <ellipse cx="202" cy="80" rx="26" ry="13" fill="#2A9D8F" stroke="${INK}" stroke-width="3"/><ellipse cx="160" cy="50" rx="22" ry="11" fill="#2A9D8F" stroke="${INK}" stroke-width="3"/>
+     <path d="M100 150 h40 m0 0 l-12 -12 m12 12 l-12 12" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+  const sleep=svg(260,220,`<path d="M60 150 a70 70 0 1 0 120 -90 a55 55 0 1 1 -120 90z" fill="#FFD60A" stroke="${INK}" stroke-width="5"/>
+     <text x="170" y="70" font-size="44" font-family="Verdana" font-weight="bold" fill="${INK}">Z</text><text x="205" y="40" font-size="32" font-family="Verdana" font-weight="bold" fill="${INK}">z</text>`);
+  const opts=[[grow,'GROW 🌱'],[sleep,'SLEEP']].map(([p,l])=>{const c=h('div','card');c.style.width='min(320px,44vw)';c.innerHTML=p+`<div class="lbl">${l}</div>`;return c});
+  choice(row,opts,0,fb,()=>{
+    setTimeout(()=>{app.append(h('div','sub','AND TO <b>HEAL</b> A CUT 🩹'));say('And to heal a cut.');
+      const heal=h('div','');heal.style.maxWidth='520px';heal.style.width='100%';
+      heal.innerHTML=svg(520,170,`<rect x="20" y="40" width="200" height="90" rx="40" fill="#F6C9A8" stroke="${INK}" stroke-width="4"/>
+        <path d="M70 85 l20 -14 l20 28 l20 -26 l20 22" stroke="#D62828" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M245 85 h40 m0 0 l-12 -12 m12 12 l-12 12" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="300" y="40" width="200" height="90" rx="40" fill="#F6C9A8" stroke="${INK}" stroke-width="4"/>
+        <text x="400" y="100" text-anchor="middle" font-size="44">✨</text>`);
+      app.append(heal);app.append(nextBtn())},900)});
+  app.append(row);app.append(fb);
+}
+
+/* 8 FINISH */
+function finish(){
+  speakText=`Great job, Marko! You got ${stars} stars. One cell becomes two cells. The new cells are the same.`;
+  dots();document.querySelectorAll('.dot').forEach(d=>d.className='dot on');
+  confetti();happy();
+  app.append(h('h1','','GREAT JOB, MARKO! 🏆'));
+  app.append(h('div','q',`⭐ ${stars} STARS ⭐`));
+  const sc=h('div','scene');sc.style.maxWidth='860px';
+  sc.innerHTML=svg(860,300,`<g transform="translate(150,150)">${simpleCell(110,{chrom:'X'})}</g>
+    <path d="M300 150 h120" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M410 125 l30 25 l-30 25" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(580,150)">${simpleCell(82,{chrom:'I'})}</g><g transform="translate(765,150)">${simpleCell(82,{chrom:'I'})}</g>`);
+  app.append(sc);
+  app.append(h('div','sub','ONE CELL ➜ TWO CELLS<br>THE SAME ✔'));
+  setTimeout(()=>say(speakText),700);
+  const again=h('button','big purple','PLAY AGAIN ↺');again.onclick=()=>{stars=0;document.getElementById('stars').textContent='⭐ 0';go(0)};
+  app.append(again);
+}
+
+go(0);
+</script>
+</body>
+</html>

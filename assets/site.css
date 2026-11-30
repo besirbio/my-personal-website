@@ -496,3 +496,11 @@ p { margin: 0 0 1em; }
   .header-ig { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-left: auto; border-radius: 12px; color: #fff; background: linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7); box-shadow: 0 6px 18px -6px rgba(238,42,123,.6); flex: none; }
   .header-ig + .nav-toggle { margin-left: 4px; }
 }
+
+/* Personal study pack (highlighted section on a grade page) */
+#marko { scroll-margin-top: 90px; }
+.term-special { background: #FFF6D8; border: 2px solid var(--ink); border-radius: 18px; padding: 22px 24px 8px; }
+.term-special h2 { border-bottom-color: rgba(0,0,0,.25); }
+.term-special .special-note { font-size: 1.05rem; line-height: 1.5; margin: 14px 0 4px; max-width: 62ch; }
+.term-special .lesson:last-child { border-bottom: 0; }
+@media (max-width: 600px) { .term-special { padding: 16px 14px 4px; } }

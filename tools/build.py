@@ -185,7 +185,11 @@ GRADES = [
      L('9', 'The electron transport chain', pdf('grade13', '9. The Electron Transport Chain.pdf', 'Textbook'), ('interactive', 'Interactive lab', 'simulations/grade13/9-electron-transport-chain-lab.html')),
      L('10', 'Anaerobic respiration: releasing energy without oxygen', pdf('grade13', '10. Anaerobic Respiration - Releasing Energy Without Oxygen.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/10-life-without-oxygen.html')),
      L('11', 'Mitosis and meiosis', pdf('grade13', '11. Mitosis and Meiosis.pdf', 'Textbook'), ('interactive', 'Cell division simulation', 'simulations/grade13/11-cell-division-mitosis-meiosis.html'), ('interactive', 'Nondisjunction & Down syndrome', 'simulations/grade13/11-nondisjunction-down-syndrome.html')),
-   ])]},
+   ]),
+   ('★ Special study pack — for Marko', [
+     L('', 'One cell becomes two: cell division (mitosis), large print', pdf('grade13', '11. Marko - Cell Division Study Book.pdf', 'Step 1 · Study book (PDF)'), ('interactive', 'Step 2 · Practise on the phone', 'simulations/grade13/11-marko-cell-adventure.html')),
+   ]),
+  ]},
  {'id': 'ScienceClub', 'num': 'Science Club', 'label': 'Science Club', 'mm_page': None,
   'intro': 'Hands-on laboratory work for the school Science Club.',
   'terms': [('Lab exercises', [
@@ -203,10 +207,17 @@ GRADES = [
 for _g in GRADES:
     if _g['num'].isdigit():
         _n = 0
-        for _, _ls in _g['terms']:
+        for _name, _ls in _g['terms']:
+            if _name.startswith('★'):
+                continue
             for _l in _ls:
                 _n += 1
                 _l['code'] = str(_n)
+
+# Personal study packs: a highlighted section with a short note for the student and the family.
+SPECIAL_NOTES = {
+    '★ Special study pack — for Marko': 'Prepared for Marko. Step 1: read the study book (PDF) together. Step 2: practise on the phone with the interactive activity. Both are in this section.',
+}
 
 # extra mind-map files (duplicates) -> grade for back link
 EXTRA_MM = {}
@@ -236,8 +247,9 @@ def build_grade(g):
         rows = ''.join(f'''
       <li class="lesson"><span class="code">{E(l["code"])}</span><span class="title">{E(l["title"])}</span>{res_html(l["res"], b)}</li>''' for l in lessons)
         terms.append(f'''
-    <section class="term" aria-labelledby="t-{len(terms)}">
-      <h2 id="t-{len(terms)}">{E(name)} <small>{len(lessons)} {"lesson" if len(lessons) == 1 else "lessons"}</small></h2>
+    <section class="term{' term-special' if name in SPECIAL_NOTES else ''}"{' id="marko"' if 'Marko' in name else ''} aria-labelledby="t-{len(terms)}">
+      <h2 id="t-{len(terms)}">{E(name)} <small>{len(lessons)} {"lesson" if len(lessons) == 1 else "lessons"}</small></h2>{f'''
+      <p class="special-note">{E(SPECIAL_NOTES[name])}</p>''' if name in SPECIAL_NOTES else ''}
       <ul class="lessons">{rows}
       </ul>
     </section>''')
