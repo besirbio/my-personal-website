@@ -86,6 +86,16 @@ window.MATERIALS = [
 "type": "interactive",
 "label": "Interactive presentation",
 "href": "simulations/grade8/11-energy-transfer-food-chains.html"
+},
+{
+"type": "textbook",
+"label": "Workbook (PDF)",
+"href": "pdfs/grade8/Lesson 5 - Energy Transfer Workbook.pdf"
+},
+{
+"type": "textbook",
+"label": "Homework (PDF)",
+"href": "pdfs/grade8/Homework 1 - Energy Transfer and Food Chains.pdf"
 }
 ],
 "gradeLabel": "Grade 8",
