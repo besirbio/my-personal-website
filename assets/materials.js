@@ -2,19 +2,6 @@
 window.MATERIALS = [
 {
 "code": "1",
-"title": "Microorganisms",
-"res": [
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/microorganisms.html"
-}
-],
-"gradeLabel": "Grade 7",
-"page": "grade7.html"
-},
-{
-"code": "2",
 "title": "The human skeleton",
 "res": [
 {
@@ -27,7 +14,7 @@ window.MATERIALS = [
 "page": "grade7.html"
 },
 {
-"code": "3",
+"code": "2",
 "title": "From cells to organisms: organ systems working together",
 "res": [
 {
