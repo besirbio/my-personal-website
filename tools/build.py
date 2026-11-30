@@ -206,7 +206,7 @@ GRADES = [
      L('9', 'Blood and the lymphatic system', sl('grade12', '9. Blood and Lymphatic System.pptx', 'Slides (PowerPoint)'), ('interactive', 'Vessels & lymph lab', 'simulations/grade12/9-vessels-and-lymph-lab.html')),
    ])]},
  {'id': 'grade13', 'num': '13', 'label': 'Grade 13', 'mm_page': 'mindmappings13thgrade.html',
-  'intro': 'Cellular respiration, cell division, DNA and homeostasis — State Matura preparation.',
+  'intro': 'Cellular respiration and cell division — State Matura preparation.',
   'terms': [
    ('First semester', [
      L('7', 'Glycolysis', pdf('grade13', '7. Glycolysis.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/7-glycolysis-in-3-stages.html'), ('video', 'YouTube playlist', 'https://www.youtube.com/watch?v=7V2kRH0K8QU&list=PL3X4Gc6kV7xsm6VEUVNQYxuw3-XW24QLk&index=1')),
@@ -214,14 +214,6 @@ GRADES = [
      L('9', 'The electron transport chain', pdf('grade13', '9. The Electron Transport Chain.pdf', 'Textbook'), ('interactive', 'Interactive lab', 'simulations/grade13/9-electron-transport-chain-lab.html')),
      L('10', 'Anaerobic respiration: releasing energy without oxygen', pdf('grade13', '10. Anaerobic Respiration - Releasing Energy Without Oxygen.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/10-life-without-oxygen.html')),
      L('11', 'Mitosis and meiosis', pdf('grade13', '11. Mitosis and Meiosis.pdf', 'Textbook'), ('interactive', 'Cell division simulation', 'simulations/grade13/11-cell-division-mitosis-meiosis.html'), ('interactive', 'Nondisjunction & Down syndrome', 'simulations/grade13/11-nondisjunction-down-syndrome.html')),
-     L('12', 'DNA and ATP', pdf('grade13', '9.DNA and ATP .pdf')),
-     L('13', 'DNA replication', pdf('grade13', '10. DNA replication.pdf')),
-   ]),
-   ('Second semester', [
-     L('', 'Homeostasis: principles', pdf('grade13', 'Homeostasis - Principles.pdf'), mm('Homeostasis.html')),
-     L('', 'Ectotherms and endotherms', pdf('grade13', 'Ectotherms and Endotherms.pdf'), mm('Ectotherms and Endotherms.html')),
-     L('', 'Osmoregulation', pdf('grade13', 'Osmoregulation.pdf'), mm('Osmoregulation.html')),
-     L('', 'Neuron structure', pdf('grade13', 'Neurons Structure.pdf'), mm('Neuron structure.html')),
    ])]},
  {'id': 'ScienceClub', 'num': 'Science Club', 'label': 'Science Club', 'mm_page': None,
   'intro': 'Hands-on laboratory work for the school Science Club.',
