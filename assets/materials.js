@@ -784,7 +784,12 @@ window.MATERIALS = [
 "res": [
 {
 "type": "slides",
-"label": "Slides (PowerPoint)",
+"label": "Slides (open in browser)",
+"href": "pdfs/grade12/8. Heart and Blood Vessels.pdf"
+},
+{
+"type": "slides",
+"label": "PowerPoint download",
 "href": "pdfs/grade12/8. Heart and Blood Vessels.pptx"
 }
 ],
@@ -797,7 +802,12 @@ window.MATERIALS = [
 "res": [
 {
 "type": "slides",
-"label": "Slides (PowerPoint)",
+"label": "Slides (open in browser)",
+"href": "pdfs/grade12/9. Blood and Lymphatic System.pdf"
+},
+{
+"type": "slides",
+"label": "PowerPoint download",
 "href": "pdfs/grade12/9. Blood and Lymphatic System.pptx"
 },
 {
