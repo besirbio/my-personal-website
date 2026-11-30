@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diffusion & Osmosis — Interactive Lesson (Grade 10)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ee;--ink:#1d2a35;--mut:#5b6b78;--card:#fff;--line:#e3ded2;--teal:#0f766e;--teal2:#14b8a6;--water:#2f80ed;--sol:#f59e0b;--hypo:#2f80ed;--iso:#16a34a;--hyper:#dc2626}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif}
+.deck{height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:9px 22px;border-bottom:1px solid var(--line);background:#fffdf8}
+header .brand{font-weight:700;color:var(--teal);white-space:nowrap}
+header .sec{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .time{margin-left:auto;font-size:13px;background:#e6f4f1;color:var(--teal);padding:4px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--teal2);width:0;transition:width .3s}
+main{flex:1;overflow:auto}
+.slide{display:none;padding:20px 34px 34px;max-width:1420px;margin:0 auto}
+.slide.active{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:46px;margin:.15em 0 .25em;line-height:1.1}
+h2{font-size:30px;margin:2px 0 6px}
+h3{font-size:18px;margin:14px 0 6px}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+p,li{font-size:16.5px;line-height:1.5}
+ul,ol{padding-left:22px;margin:6px 0}
+.mut{color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(300px,.8fr) 1.45fr;gap:26px;align-items:start;margin-top:8px}
+.cols.even{grid-template-columns:1fr 1fr}
+@media(max-width:960px){.cols,.cols.even{grid-template-columns:1fr}.slide{padding:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.def{border-left:5px solid var(--teal);background:#e8f5f2;padding:12px 16px;border-radius:10px;font-size:16.5px;line-height:1.5;margin:8px 0}
+.note{background:#fff4dc;border-left:5px solid var(--sol);padding:10px 14px;border-radius:10px;margin:8px 0;font-size:15.5px;line-height:1.45}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-top:10px}
+.ctrls label{font-size:13.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px;min-width:140px;flex:1}
+.ctrls label b{color:var(--ink)}
+input[type=range]{accent-color:var(--teal);width:100%}
+select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+button{font:inherit;font-size:14.5px;border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--ink);transition:.15s}
+button:hover{border-color:var(--teal2)}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.sel{background:#d7efea;border-color:var(--teal);font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 12px;min-width:105px;flex:1}
+.stat small{display:block;color:var(--mut);font-size:12px}
+.stat span{font-size:21px;font-weight:700}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:middle}
+th{background:#eaf3f0}
+tr.go{cursor:pointer}tr.go:hover td{background:#f3faf8}
+footer{display:flex;align-items:center;gap:10px;padding:8px 18px;border-top:1px solid var(--line);background:#fffdf8}
+.dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}
+.dots i.on{background:var(--teal);transform:scale(1.25)}
+.notes{display:none;margin-top:18px;background:#1d2a35;color:#e8eef2;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5}
+.notes b{color:#7fe0d2}
+body.shownotes .notes{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mini div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14.5px;line-height:1.4}
+.mini b{color:var(--teal)}
+.sol{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:9px;background:#fff;transition:.2s}
+.sol h3{margin:0 0 4px}
+.sol.hl{box-shadow:0 0 0 3px currentColor inset}
+.sol.hypo{color:var(--hypo)}.sol.iso{color:var(--iso)}.sol.hyper{color:var(--hyper)}
+.sol *{color:var(--ink)}.sol h3{color:inherit}
+.reveal{display:none}.reveal.show{display:block;animation:fade .3s}
+.steps li{padding:6px 10px;border-radius:10px;margin:3px 0;transition:.2s}
+.steps li.act{background:#d7efea;font-weight:600}
+.steps li.done{color:var(--mut)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1100px){.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.grid3,.grid4{grid-template-columns:1fr}}
+.opt{display:block;width:100%;text-align:left;margin:5px 0}
+.opt.ok{background:#dcfce7;border-color:#16a34a;font-weight:600}
+.opt.bad{background:#fee2e2;border-color:#dc2626}
+.fb{font-size:14.5px;margin-top:6px;min-height:20px}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.q h4{margin:0 0 6px;font-size:16px}
+.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){.qgrid{grid-template-columns:1fr}}
+.flip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:96px;transition:.2s}
+.flip .b{display:none;color:#166534}
+.flip.on{background:#f0fdf4;border-color:#16a34a}
+.flip.on .b{display:block}.flip.on .a{text-decoration:line-through;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eaf3f0;color:var(--teal)}
+.big3 .card{border-top:6px solid var(--teal2)}
+.score{font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="deck">
+<header><span class="brand">Diffusion & Osmosis</span><span class="sec" id="hdr-sec"></span><span class="time" id="hdr-time"></span></header>
+<div class="prog"><i id="prog"></i></div>
+<main id="main">
+
+<!-- 0 TITLE -->
+<section class="slide" data-sec="Introduction" data-time="Lesson start">
+  <div class="kicker">Grade 10 · Cell Biology · 40-minute lesson</div>
+  <h1>How do substances move<br>across cell membranes?</h1>
+  <div class="def" style="max-width:860px"><b>Central question:</b> How do cells obtain the substances they need and remove waste <u>without spending energy</u>?</div>
+  <canvas id="cv-hero"></canvas>
+  <p class="mut">Use ← → (or the buttons below) to move. Press <b>N</b> for teacher notes and <b>F</b> for full screen. Every process in this lesson has a live simulation you can control.</p>
+  <div class="notes"><b>Teacher:</b> Let the animation run while students settle. Ask: “What do you notice the particles doing?” Keep their answers for the starter.</div>
+</section>
+
+<!-- 1 OBJECTIVES -->
+<section class="slide" data-sec="Learning objectives and plan" data-time="Overview">
+  <h2>Learning objectives</h2>
+  <div class="cols even">
+    <div class="card">
+      <p style="margin:0 0 6px">By the end of the lesson, students should be able to:</p>
+      <ol>
+        <li>Explain why substances need to move across cell membranes.</li>
+        <li>Define diffusion and describe how it occurs.</li>
+        <li>Explain osmosis and the role of a selectively permeable membrane.</li>
+        <li>Distinguish between diffusion and osmosis.</li>
+        <li>Explain isotonic, hypotonic and hypertonic solutions.</li>
+        <li>Predict what happens to plant and animal cells in different solutions.</li>
+        <li>Connect these processes with everyday biological examples.</li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Lesson structure (40 min) <span class="mut" style="font-weight:400;font-size:14px">— click a row to jump</span></h3>
+      <table>
+        <tr><th>Time</th><th>Teaching activity</th></tr>
+        <tr class="go" data-go="2"><td>0–5 min</td><td>Starter: How does perfume spread through a room?</td></tr>
+        <tr class="go" data-go="3"><td>5–12 min</td><td>Explanation of diffusion</td></tr>
+        <tr class="go" data-go="6"><td>12–20 min</td><td>Explanation of osmosis</td></tr>
+        <tr class="go" data-go="8"><td>20–28 min</td><td>Tonicity: three types of solutions</td></tr>
+        <tr class="go" data-go="10"><td>28–34 min</td><td>Plant vs animal cells</td></tr>
+        <tr class="go" data-go="13"><td>34–38 min</td><td>Interactive questions</td></tr>
+        <tr class="go" data-go="15"><td>38–40 min</td><td>Exit ticket and assessment</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Read objectives 2, 3 and 6 aloud — these are the ones students will be assessed on in the exit ticket.</div>
+</section>
+
+<!-- 2 PERFUME -->
+<section class="slide" data-sec="Part I · Starter" data-time="0–5 min">
+  <div class="kicker">Starter</div>
+  <h2>How does perfume spread through a room?</h2>
+  <div class="cols">
+    <div>
+      <div class="card">
+        <p style="margin-top:0">Imagine spraying perfume in one corner of a classroom. At first, the perfume molecules are concentrated near the person spraying it. After some time, the smell spreads throughout the room.</p>
+        <p><b>Why?</b> Discuss with your partner before revealing.</p>
+        <button class="pri" data-reveal="perf-ans">Reveal the answer</button>
+        <div class="reveal" id="perf-ans"><div class="def">Molecules are constantly moving <b>randomly</b>. They spread from where their concentration is <b>higher</b> towards where it is <b>lower</b>. This is called <b>diffusion</b>.</div></div>
+      </div>
+      <div class="note"><b>Try it:</b> Spray, then watch which students smell the perfume first. Then reset and try a <b>warmer</b> room. What changes?</div>
+    </div>
+    <div>
+      <canvas id="cv-perf"></canvas>
+      <div class="ctrls">
+        <button class="pri" id="perf-spray">💨 Spray perfume</button>
+        <button id="perf-reset">↺ Reset room</button>
+        <button id="perf-heat">Show concentration map</button>
+        <label>Room temperature: <b id="perf-temp-v"></b><input type="range" id="perf-temp" min="0.5" max="2" step="0.1" value="1"></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Time since spray</small><span id="perf-time">0.0 s</span></div>
+        <div class="stat"><small>Students who smell it</small><span id="perf-n">0 / 12</span></div>
+        <div class="stat"><small>Perfume molecules</small><span id="perf-m">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Run once at “Room”, note the time for the last student; then reset at “Warm”. Students should see that particles move faster at higher temperature — this sets up the “factors” slide.</div>
+</section>
+
+<!-- 3 DIFFUSION -->
+<section class="slide" data-sec="Part I · What is diffusion?" data-time="5–12 min">
+  <div class="kicker">Part I — Understanding diffusion</div>
+  <h2>What is diffusion?</h2>
+  <div class="cols">
+    <div>
+      <div class="def"><b>Diffusion</b> is the net movement of particles from a region of <b>higher concentration</b> to a region of <b>lower concentration</b>, due to their random movement, until equilibrium is reached.</div>
+      <div class="mini">
+        <div><b>Concentration</b><br>amount of a substance in a given volume</div>
+        <div><b>Concentration gradient</b><br>difference in concentration between two regions</div>
+        <div><b>Net movement</b><br>overall movement in one direction, although particles move randomly in all directions</div>
+        <div><b>Equilibrium</b><br>concentrations are equal; no net movement</div>
+      </div>
+      <h3>Oxygen entering a cell</h3>
+      <ol style="margin-top:0">
+        <li>O₂ concentration is higher outside the cell.</li>
+        <li>O₂ molecules move randomly.</li>
+        <li>Some pass through the cell membrane.</li>
+        <li>More enter than leave.</li>
+        <li>Net movement is <b>into</b> the cell.</li>
+      </ol>
+      <div class="note"><b>Important:</b> at equilibrium, molecules do <b>not</b> stop moving — only the <b>net</b> movement stops. Use “Track one molecule” to prove it.</div>
+    </div>
+    <div>
+      <canvas id="cv-dif"></canvas>
+      <div class="ctrls">
+        <label>O₂ outside the cell (left): <b id="dif-l-v"></b><input type="range" id="dif-l" min="0" max="150" step="6" value="72"></label>
+        <label>O₂ inside the cell (right): <b id="dif-r-v"></b><input type="range" id="dif-r" min="0" max="150" step="6" value="24"></label>
+        <label>Temperature: <b id="dif-temp-v"></b><input type="range" id="dif-temp" min="0.5" max="2" step="0.1" value="1"></label>
+      </div>
+      <div class="ctrls">
+        <button class="pri" id="dif-reset">↺ Apply & restart</button>
+        <button id="dif-play">⏸ Pause</button>
+        <button id="dif-track">🔍 Track one molecule</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Crossed → into cell</small><span id="dif-lr">0</span></div>
+        <div class="stat"><small>Crossed ← out of cell</small><span id="dif-rl">0</span></div>
+        <div class="stat"><small>Net movement</small><span id="dif-net">0</span></div>
+      </div>
+      <canvas id="cv-difc" style="margin-top:10px"></canvas>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Point out that the “out of cell” counter is never zero — molecules cross both ways. Net = into − out. When the graph lines meet, ask: “Have the molecules stopped?” Then turn on tracking.</div>
+</section>
+
+<!-- 4 ORGANISMS -->
+<section class="slide" data-sec="Part I · Diffusion in living organisms" data-time="5–12 min">
+  <div class="kicker">Part I — Diffusion in living organisms</div>
+  <h2>Where does diffusion happen in living things?</h2>
+  <div class="tabs">
+    <button class="sel" data-org="lungs">🫁 Gas exchange in the lungs</button>
+    <button data-org="leaf">🌿 Gas exchange in plants</button>
+    <button data-org="gut">🍽 Nutrient absorption</button>
+  </div>
+  <div class="cols">
+    <div class="card" id="org-text"></div>
+    <div>
+      <canvas id="cv-org"></canvas>
+      <div class="stats" id="org-stats"></div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> In each example ask: “What keeps the concentration gradient steep?” (blood flow carrying O₂ away; photosynthesis using up CO₂; blood carrying nutrients away). This is why diffusion keeps going in living organisms.</div>
+</section>
+
+<!-- 5 FACTORS -->
+<section class="slide" data-sec="Part I · Factors affecting the rate of diffusion" data-time="5–12 min">
+  <div class="kicker">Part I — Rate of diffusion</div>
+  <h2>What affects how fast diffusion happens?</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Factor</th><th>Effect</th></tr>
+        <tr><td>Concentration gradient</td><td>Greater difference → usually faster net diffusion</td></tr>
+        <tr><td>Temperature</td><td>Higher temperature → more particle kinetic energy</td></tr>
+        <tr><td>Surface area</td><td>Larger area → more particles cross at once</td></tr>
+        <tr><td>Diffusion distance</td><td>Shorter distance → faster diffusion</td></tr>
+        <tr><td>Molecule size</td><td>Smaller molecules generally diffuse more easily</td></tr>
+      </table>
+      <div class="card" style="margin-top:12px">
+        <b>Teaching example:</b> Why do lungs have millions of alveoli?
+        <button style="margin-left:6px" data-reveal="alv-ans">Answer</button>
+        <div class="reveal" id="alv-ans"><p style="margin:8px 0 0">They provide a very <b>large surface area</b> (and a very short distance) for rapid gas exchange.</p></div>
+      </div>
+      <div class="note"><b>Fair test:</b> change <b>one</b> slider, press “Run 10-second trial”, and compare the results in the log.</div>
+    </div>
+    <div>
+      <canvas id="cv-fac"></canvas>
+      <div class="ctrls">
+        <label>Concentration gradient: <b id="fac-g-v"></b><input type="range" id="fac-g" min="20" max="160" step="10" value="100"></label>
+        <label>Temperature: <b id="fac-t-v"></b><input type="range" id="fac-t" min="0.5" max="2" step="0.1" value="1"></label>
+        <label>Surface area (openings): <b id="fac-a-v"></b><input type="range" id="fac-a" min="1" max="10" step="1" value="5"></label>
+        <label>Diffusion distance: <b id="fac-d-v"></b><input type="range" id="fac-d" min="6" max="90" step="4" value="10"></label>
+        <label>Molecule size: <b id="fac-s-v"></b><input type="range" id="fac-s" min="2" max="7" step="0.5" value="3"></label>
+      </div>
+      <div class="ctrls">
+        <button class="pri" id="fac-run">▶ Run 10-second trial</button>
+        <button id="fac-clear">Clear log</button>
+        <span class="mut" id="fac-status" style="font-size:14px"></span>
+      </div>
+      <table style="margin-top:10px" id="fac-log"><tr><th>#</th><th>Gradient</th><th>Temp</th><th>Area</th><th>Distance</th><th>Size</th><th>Crossed in 10 s</th></tr></table>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Ask groups to predict before each trial. Results vary a little because motion is random — a good moment to discuss repeats and averages.</div>
+</section>
+
+<!-- 6 RAISIN -->
+<section class="slide" data-sec="Part II · Osmosis — starter question" data-time="12–20 min">
+  <div class="kicker">Part II — Understanding osmosis</div>
+  <h2>If you place a raisin in a glass of water overnight, what will happen?</h2>
+  <div class="cols">
+    <div>
+      <div class="card">
+        <p style="margin-top:0"><b>Predict first:</b></p>
+        <button class="opt" data-rai="0">It shrinks even more</button>
+        <button class="opt" data-rai="1">It becomes larger</button>
+        <button class="opt" data-rai="2">Nothing happens</button>
+        <div class="fb" id="rai-fb"></div>
+      </div>
+      <div class="reveal" id="rai-exp">
+        <div class="def">The raisin becomes larger because <b>water enters its cells</b>. The cells contain a lot of sugar, so water moves into them across their membranes. This process is called <b>osmosis</b>.</div>
+      </div>
+    </div>
+    <div>
+      <canvas id="cv-rai"></canvas>
+      <div class="ctrls"><button class="pri" id="rai-go">🌙 Leave overnight</button><button id="rai-reset">↺ Reset</button></div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Collect a show of hands for each option before pressing “Leave overnight”. The zoom circle shows one raisin cell with water moving in.</div>
+</section>
+
+<!-- 7 OSMOSIS -->
+<section class="slide" data-sec="Part II · What is osmosis?" data-time="12–20 min">
+  <div class="kicker">Part II — Understanding osmosis</div>
+  <h2>What is osmosis?</h2>
+  <div class="cols">
+    <div>
+      <div class="def"><b>Osmosis</b> is the net movement of <b>water molecules</b> across a <b>selectively permeable membrane</b> from a region of higher water potential (lower solute concentration) to a region of lower water potential (higher solute concentration).</div>
+      <div class="note"><b>Grade 10 version:</b> water moves across a selectively permeable membrane <b>towards the solution with the higher solute concentration</b>.</div>
+      <div class="mini" style="margin-top:8px">
+        <div><b>Side A</b><br>high water concentration, low solute concentration</div>
+        <div><b>Side B</b><br>low water concentration, high solute concentration</div>
+      </div>
+      <p>The membrane lets <span style="color:#2f80ed;font-weight:600">water</span> pass but blocks the larger <span style="color:#d97706;font-weight:600">solute</span> particles. Solute particles also hold some water molecules around them, so there is <b>less free water</b> on the concentrated side.</p>
+      <div class="note"><b>Remember:</b> osmosis is specifically about <b>water</b>. Diffusion can involve many types of particles (O₂, CO₂, dissolved substances).</div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:2.1fr 1fr;gap:10px">
+        <canvas id="cv-osm"></canvas>
+        <canvas id="cv-ut"></canvas>
+      </div>
+      <div class="ctrls">
+        <label>Solute on side A (left): <b id="osm-l-v"></b><input type="range" id="osm-l" min="0" max="20" step="1" value="0"></label>
+        <label>Solute on side B (right): <b id="osm-r-v"></b><input type="range" id="osm-r" min="0" max="20" step="1" value="14"></label>
+        <label>Speed: <b id="osm-sp-v"></b><input type="range" id="osm-sp" min="0.5" max="3" step="0.5" value="1.5"></label>
+      </div>
+      <div class="ctrls"><button class="pri" id="osm-reset">↺ Apply & restart</button><button id="osm-play">⏸ Pause</button></div>
+      <div class="stats">
+        <div class="stat"><small>Water on side A</small><span id="osm-wa">150</span></div>
+        <div class="stat"><small>Water on side B</small><span id="osm-wb">150</span></div>
+        <div class="stat"><small>Free water A / B</small><span id="osm-f">–</span></div>
+        <div class="stat"><small>Net water moved</small><span id="osm-net">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Ask: “Can the orange particles cross?” (no). “Which side ends with more water?” Then set equal solute on both sides — the levels stay level: no net movement. The faint rings show water molecules held by solute particles.</div>
+</section>
+
+<!-- 8 TONICITY -->
+<section class="slide" data-sec="Part III · Tonicity" data-time="20–28 min">
+  <div class="kicker">Part III — Tonicity · the most important part of the lesson</div>
+  <h2>What happens to cells in different solutions?</h2>
+  <div class="cols">
+    <div>
+      <div class="sol hypo" id="sol-hypo"><h3>A. Hypotonic solution — water enters</h3>Lower solute concentration than inside the cell. More free water outside → water enters by osmosis → cell volume increases.<br><b>Animal cell:</b> swells, may burst (lysis). <b>Plant cell:</b> turgid — the wall prevents bursting.<br><span class="mut">e.g. red blood cell in distilled water</span></div>
+      <div class="sol iso" id="sol-iso"><h3>C. Isotonic solution — no net movement</h3>Same effective solute concentration as the cell. Water moves both ways at equal rates → no net change in volume.<br><b>Animal cell:</b> normal volume. <b>Plant cell:</b> generally flaccid.</div>
+      <div class="sol hyper" id="sol-hyper"><h3>B. Hypertonic solution — water leaves</h3>Higher solute concentration than inside the cell. Less free water outside → water leaves by osmosis → cell volume decreases.<br><b>Animal cell:</b> shrinks (crenation). <b>Plant cell:</b> plasmolysis — membrane pulls away from the wall.<br><span class="mut">e.g. red blood cell in concentrated salt solution</span></div>
+    </div>
+    <div>
+      <canvas id="cv-ton"></canvas>
+      <div class="ctrls">
+        <label>Solute concentration outside the cells: <b id="ton-c-v"></b><input type="range" id="ton-c" min="0" max="2.2" step="0.05" value="1"></label>
+      </div>
+      <div class="ctrls">
+        <button data-ton="0">💧 Distilled water</button>
+        <button data-ton="1">🧂 Isotonic (0.9 % saline)</button>
+        <button data-ton="2.2">🧂🧂 Concentrated salt</button>
+        <button id="ton-reset">↺ Fresh cells</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Red blood cell volume</small><span id="ton-av">100 %</span></div>
+        <div class="stat"><small>Plant cell contents volume</small><span id="ton-pv">100 %</span></div>
+        <div class="stat"><small>Turgor pressure</small><span id="ton-tp">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Move the slider slowly from left to right. Before each preset ask students to predict both cells. Blue dots show water molecules crossing the membrane; the big arrow shows the <i>net</i> direction.</div>
+</section>
+
+<!-- 9 COMPARE -->
+<section class="slide" data-sec="Part III · Compare the three solutions" data-time="20–28 min">
+  <div class="kicker">Part III — Summary</div>
+  <h2>Compare the three solutions</h2>
+  <table id="cmp-table">
+    <tr><th style="width:15%">Solution</th><th style="width:17%">Net water movement</th><th>Animal cell</th><th>Plant cell</th></tr>
+    <tr><td><b style="color:var(--hypo)">Hypotonic</b></td><td>Into cell</td><td><canvas id="cmp0a" style="max-width:220px"></canvas>Swells / may burst</td><td><canvas id="cmp0p" style="max-width:220px"></canvas>Turgid</td></tr>
+    <tr><td><b style="color:var(--iso)">Isotonic</b></td><td>No net movement</td><td><canvas id="cmp1a" style="max-width:220px"></canvas>Normal volume</td><td><canvas id="cmp1p" style="max-width:220px"></canvas>Flaccid</td></tr>
+    <tr><td><b style="color:var(--hyper)">Hypertonic</b></td><td>Out of cell</td><td><canvas id="cmp2a" style="max-width:220px"></canvas>Shrinks (crenation)</td><td><canvas id="cmp2p" style="max-width:220px"></canvas>Plasmolysed</td></tr>
+  </table>
+  <div class="cols even" style="margin-top:14px">
+    <div class="card">
+      <h3 style="margin-top:0">A simple memory technique</h3>
+      <p style="margin:4px 0"><b style="color:var(--hypo)">HYPO = Hydrated:</b> cell gains water.</p>
+      <p style="margin:4px 0"><b style="color:var(--hyper)">HYPER = Has less water inside:</b> cell loses water.</p>
+      <p style="margin:4px 0"><b style="color:var(--iso)">ISO = Identical:</b> no net water movement.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">“If a cell is shrinking, where is the water going?”</h3>
+      <button data-reveal="shr-ans">Reveal</button>
+      <div class="reveal" id="shr-ans"><p>Water is <b>leaving</b> the cell, so the surrounding solution is <b style="color:var(--hyper)">hypertonic</b>.</p></div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Cover the right two columns and ask students to fill them in from memory first.</div>
+</section>
+
+<!-- 10 TURGOR -->
+<section class="slide" data-sec="Part IV · The role of the cell wall" data-time="28–34 min">
+  <div class="kicker">Part IV — Why are plant and animal cells different?</div>
+  <h2>The role of the cell wall and turgor pressure</h2>
+  <div class="cols even">
+    <div>
+      <p style="margin-top:0">Plant cells have a rigid <b>cell wall</b> made mainly of <b>cellulose</b>. Animal cells do not. <span class="mut">(Link to our previous topic: cell structures and organelles.)</span></p>
+      <div class="card">
+        <b>When water enters a plant cell:</b>
+        <ol class="steps" id="tur-steps">
+          <li>Starting point: a flaccid cell in a hypotonic solution.</li>
+          <li>Water enters through the cell membrane.</li>
+          <li>The central vacuole expands.</li>
+          <li>The cell contents push against the cell wall.</li>
+          <li>The cell wall resists further expansion.</li>
+          <li>Turgor pressure develops — the cell is turgid.</li>
+        </ol>
+        <div class="ctrls" style="margin-top:6px"><button id="tur-prev">◀ Back</button><button class="pri" id="tur-next">Next step ▶</button><button id="tur-auto">▶ Play all</button></div>
+      </div>
+      <canvas id="cv-tur"></canvas>
+    </div>
+    <div>
+      <div class="card"><b>Why is turgor pressure important?</b> It helps plants keep their shape and keeps leaves and stems firm. When plant cells lose water, they lose turgor pressure — this contributes to <b>wilting</b>.</div>
+      <canvas id="cv-wilt"></canvas>
+      <div class="ctrls">
+        <label>Turgor in the plant’s cells: <b id="wilt-t-v"></b><input type="range" id="wilt-t" min="0" max="100" step="1" value="100"></label>
+      </div>
+      <div class="ctrls"><button id="wilt-dry">☀ Hot day, no watering</button><button class="pri" id="wilt-water">🥬 Place in cold water</button></div>
+      <div class="note"><b>Real-life connection:</b> Why does limp lettuce become crisp again in cold water? Water enters its cells by osmosis, increasing their turgor pressure.</div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Step through slowly; at step 4 ask “Why doesn’t the plant cell burst like the red blood cell did?” Then use the plant: “Hot day” to wilt, “Cold water” to recover.</div>
+</section>
+
+<!-- 11 DIFF vs OSM -->
+<section class="slide" data-sec="Part V · Diffusion vs osmosis" data-time="28–34 min">
+  <div class="kicker">Part V — Students must be able to distinguish them</div>
+  <h2>Diffusion vs osmosis — both are passive transport</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Feature</th><th>Diffusion</th><th>Osmosis</th></tr>
+        <tr><td>What moves?</td><td>Particles</td><td>Water molecules</td></tr>
+        <tr><td>Direction</td><td>Down concentration gradient</td><td>Down water potential gradient</td></tr>
+        <tr><td>Membrane required?</td><td>Not always</td><td>Yes</td></tr>
+        <tr><td>Energy required?</td><td>No</td><td>No</td></tr>
+        <tr><td>Example</td><td>Oxygen entering cells</td><td>Water entering root cells</td></tr>
+      </table>
+      <div class="def" style="margin-top:12px"><b>Passive transport</b> — substances move without the cell directly using ATP energy to power their movement.</div>
+      <div class="note"><b>Facilitated diffusion</b> is also passive, but uses <b>membrane proteins</b> (channels or carriers) to help substances cross the membrane.</div>
+    </div>
+    <div>
+      <canvas id="cv-pas"></canvas>
+      <div class="ctrls"><button class="pri" id="pas-reset">↺ Restart</button></div>
+      <div class="stats">
+        <div class="stat"><small>O₂ crossed (through lipids)</small><span id="pas-o">0</span></div>
+        <div class="stat"><small>Water crossed (aquaporin)</small><span id="pas-w">0</span></div>
+        <div class="stat"><small>Glucose crossed (channel protein)</small><span id="pas-g">0</span></div>
+        <div class="stat"><small>ATP used</small><span style="color:#16a34a">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Ask: “Why can O₂ go through anywhere, but glucose only through the protein?” (small, non-polar O₂ dissolves through the lipid bilayer; glucose is larger and polar). The counter shows zero ATP throughout.</div>
+</section>
+
+<!-- 12 APPLICATIONS -->
+<section class="slide" data-sec="Part V · Everyday biological applications" data-time="28–34 min">
+  <div class="kicker">Part V — Everyday biology</div>
+  <h2>Osmosis and diffusion in everyday life</h2>
+  <div class="grid4">
+    <div class="card"><canvas id="ap0"></canvas><h3>Water absorption by roots</h3>Water enters root hair cells by osmosis from the more dilute soil water.</div>
+    <div class="card"><canvas id="ap1"></canvas><h3>Food preservation</h3>Concentrated salt solutions cause water to leave many microbial cells, inhibiting their growth.</div>
+    <div class="card"><canvas id="ap2"></canvas><h3>Medical saline</h3>Isotonic saline helps prevent excessive swelling or shrinking of red blood cells.</div>
+    <div class="card"><canvas id="ap3"></canvas><h3>Plant wilting</h3>Water loss reduces turgor pressure in plant cells, so leaves and stems droop.</div>
+  </div>
+  <div class="notes"><b>Teacher:</b> For each card, ask students to name the solution type: soil water (hypotonic to root cells), salted food (hypertonic to microbes), saline drip (isotonic), drought (cells lose water).</div>
+</section>
+
+<!-- 13 ACTIVITY 1 -->
+<section class="slide" data-sec="Part VI · Activity 1: Think – Predict – Explain" data-time="34–38 min">
+  <div class="kicker">Part VI — Classroom activity 1</div>
+  <h2>Think – Predict – Explain: what happens to the cell?</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag">Scenario A</span><p>A <b>red blood cell</b> is placed in <b>distilled water</b>.</p><canvas id="pr0"></canvas>
+      <button class="opt" data-pr="0" data-i="0">It swells.</button><button class="opt" data-pr="0" data-i="1">It shrinks.</button><button class="opt" data-pr="0" data-i="2">It remains unchanged.</button><div class="fb" id="pr0-fb"></div></div>
+    <div class="card"><span class="tag">Scenario B</span><p>A <b>plant cell</b> is placed in a <b>concentrated salt solution</b>.</p><canvas id="pr1"></canvas>
+      <button class="opt" data-pr="1" data-i="0">It undergoes plasmolysis.</button><button class="opt" data-pr="1" data-i="1">It becomes turgid.</button><button class="opt" data-pr="1" data-i="2">It bursts.</button><div class="fb" id="pr1-fb"></div></div>
+    <div class="card"><span class="tag">Scenario C</span><p>A cell is placed in an <b>isotonic solution</b>.</p><canvas id="pr2"></canvas>
+      <button class="opt" data-pr="2" data-i="0">Water only enters.</button><button class="opt" data-pr="2" data-i="1">Water only leaves.</button><button class="opt" data-pr="2" data-i="2">Water enters and leaves at equal rates.</button><div class="fb" id="pr2-fb"></div></div>
+  </div>
+  <div class="ctrls"><button id="pr-reset">↺ Reset all scenarios</button></div>
+  <div class="notes"><b>Teacher:</b> Students write their prediction on mini-whiteboards first. Only then click — the simulation plays out the answer.</div>
+</section>
+
+<!-- 14 POTATO -->
+<section class="slide" data-sec="Part VI · Activity 2: Potato osmosis experiment" data-time="Practical / homework">
+  <div class="kicker">Part VI — Classroom activity 2 · virtual practical</div>
+  <h2>The potato osmosis experiment</h2>
+  <div class="cols even">
+    <div>
+      <canvas id="cv-pot"></canvas>
+      <div class="ctrls">
+        <label>Solution in the beaker:
+          <select id="pot-conc">
+            <option value="0">Distilled water (0 % salt)</option>
+            <option value="0.5">0.5 % salt solution</option>
+            <option value="1">1 % salt solution</option>
+            <option value="2">2 % salt solution</option>
+            <option value="3">3 % salt solution</option>
+            <option value="5">5 % concentrated salt solution</option>
+          </select></label>
+        <label>Time in solution: <b id="pot-time-v"></b><input type="range" id="pot-time" min="10" max="120" step="10" value="60"></label>
+      </div>
+      <div class="ctrls"><button class="pri" id="pot-run">▶ Place potato, wait, dry & weigh</button><button id="pot-clear">Clear results</button></div>
+      <details class="card" style="margin-top:10px"><summary><b>Materials and procedure (real lab)</b></summary>
+        <p><b>Materials:</b> two equal potato pieces, two beakers, distilled water, concentrated salt solution, balance (if available), paper towels.</p>
+        <ol><li>Cut two equal-sized potato pieces.</li><li>Measure and record their initial mass.</li><li>Place one in distilled water.</li><li>Place the other in concentrated salt solution.</li><li>Leave for about 30–60 minutes, or longer.</li><li>Remove, gently dry and measure final mass.</li><li>Compare the results.</li></ol></details>
+    </div>
+    <div>
+      <canvas id="cv-potg"></canvas>
+      <table style="margin-top:10px" id="pot-tab"><tr><th>Solution</th><th>Time</th><th>Initial</th><th>Final</th><th>% change</th><th>Texture</th></tr></table>
+      <div class="card" style="margin-top:10px">
+        <b>Questions for students</b>
+        <ol style="margin-bottom:4px">
+          <li>Why did the potato in distilled water increase in mass? <button data-reveal="pq1">Answer</button><div class="reveal mut" id="pq1">Water entered the potato cells by osmosis — distilled water has a higher water potential than the cell sap.</div></li>
+          <li>Why did the potato in salt solution lose mass? <button data-reveal="pq2">Answer</button><div class="reveal mut" id="pq2">Water left the cells by osmosis into the more concentrated (hypertonic) solution.</div></li>
+          <li>Which solution was hypotonic relative to the potato cells? <button data-reveal="pq3">Answer</button><div class="reveal mut" id="pq3">Distilled water (and the most dilute salt solutions).</div></li>
+          <li>What would happen if the salt concentration increased further? <button data-reveal="pq4">Answer</button><div class="reveal mut" id="pq4">More water would leave — greater mass loss and a softer, plasmolysed potato, until cells could lose no more water.</div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Run all six concentrations. Where the line crosses 0 % is the solution that is roughly <b>isotonic</b> with potato cells — a nice extension question.</div>
+</section>
+
+<!-- 15 QUIZ -->
+<section class="slide" data-sec="Part VII · Quick knowledge check" data-time="38–40 min">
+  <div class="kicker">Part VII — Assessment</div>
+  <h2>10-question knowledge check <span class="score" id="qz-score" style="float:right;font-size:20px"></span></h2>
+  <div class="qgrid" id="quiz"></div>
+  <div class="ctrls"><button id="qz-reset">↺ Reset quiz</button></div>
+  <div class="notes"><b>Teacher:</b> Use as a whole-class vote (students show A/B/C/D with fingers) or as homework.</div>
+</section>
+
+<!-- 16 EXIT + MISCONCEPTIONS -->
+<section class="slide" data-sec="Exit ticket and common misconceptions" data-time="38–40 min">
+  <div class="cols even">
+    <div>
+      <div class="kicker">Exit ticket</div>
+      <h2>Answer in your notebook before you leave</h2>
+      <div class="card"><b>1.</b> Explain the difference between diffusion and osmosis in your own words. <button data-reveal="ex1">Model answer</button><div class="reveal mut" id="ex1">Diffusion is the net movement of any particles from higher to lower concentration. Osmosis is a special case: the net movement of <b>water</b> across a <b>selectively permeable membrane</b> towards the more concentrated solution.</div></div>
+      <div class="card"><b>2.</b> Why does a plant wilt when it loses too much water? <button data-reveal="ex2">Model answer</button><div class="reveal mut" id="ex2">Its cells lose water by osmosis, the vacuoles shrink and turgor pressure falls, so the cells become flaccid and can no longer support the leaves and stem.</div></div>
+      <div class="card"><b>3.</b> Why is it dangerous to place red blood cells in distilled water? <button data-reveal="ex3">Model answer</button><div class="reveal mut" id="ex3">Distilled water is hypotonic: water enters the cells by osmosis. Animal cells have no cell wall, so they swell and may burst (lysis).</div></div>
+    </div>
+    <div>
+      <div class="kicker">Teacher’s notes</div>
+      <h2>Common misconceptions <span class="mut" style="font-size:15px;font-weight:400">— click to correct</span></h2>
+      <div class="mini" style="grid-template-columns:1fr" id="mis"></div>
+    </div>
+  </div>
+  <div class="notes"><b>Teacher:</b> Read each misconception aloud and ask “True or false?” before clicking.</div>
+</section>
+
+<!-- 17 SUMMARY -->
+<section class="slide" data-sec="Summary" data-time="Review">
+  <div class="kicker">The three essential principles</div>
+  <h2>What students should remember</h2>
+  <div class="grid3 big3">
+    <div class="card"><canvas id="sm0"></canvas><h3>1. Diffusion</h3>Particles move down their concentration gradient.</div>
+    <div class="card"><canvas id="sm1"></canvas><h3>2. Osmosis</h3>Water moves across a selectively permeable membrane down its water potential gradient.</div>
+    <div class="card"><canvas id="sm2"></canvas><h3>3. Tonicity</h3>The surrounding solution decides whether a cell gains, loses, or has no net gain or loss of water.</div>
+  </div>
+  <div class="def" style="margin-top:14px">Key outcome: students can look at a cell in a particular solution, <b>predict</b> what will happen, and <b>explain scientifically</b> why — connecting osmosis, the central vacuole and turgor pressure.</div>
+  <p class="mut" style="font-size:14px">Further resources: <a href="https://bio.libretexts.org">Biology LibreTexts</a> · <a href="https://phet.colorado.edu">PhET Interactive Simulations</a> · <a href="https://www.biointeractive.org">HHMI BioInteractive</a></p>
+  <div class="notes"><b>Teacher:</b> Suggested sequence: familiar (perfume) → diffusion particles → osmosis (raisin/potato) → three cells → link to cell wall and vacuole → applications (wilting, saline).</div>
+</section>
+
+</main>
+<footer>
+  <button id="prev">◀ Back</button>
+  <div class="dots" id="dots"></div>
+  <button id="notesBtn" title="Teacher notes (N)">📝 Notes</button>
+  <button id="fsBtn" title="Full screen (F)">⛶</button>
+  <button class="pri" id="next">Next ▶</button>
+</footer>
+</div>
+
+<script>
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAU=Math.PI*2;
+function mk(id,w,h){const cv=$(id),d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.W=w;c.H=h;return c}
+function rr(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function txt(c,s,x,y,o={}){c.font=(o.w||400)+' '+(o.s||14)+'px Lexend, system-ui, sans-serif';c.fillStyle=o.c||'#1d2a35';c.textAlign=o.a||'left';c.textBaseline=o.b||'alphabetic';c.fillText(s,x,y)}
+function pill(c,s,x,y,bg,fg='#fff',size=13){c.font='600 '+size+'px Lexend, sans-serif';const w=c.measureText(s).width+18;rr(c,x-w/2,y-size,w,size*1.8,size);c.fillStyle=bg;c.fill();txt(c,s,x,y+size*0.32,{a:'center',c:fg,w:600,s:size})}
+function arrow(c,x1,y1,x2,y2,col,lw=3){const a=Math.atan2(y2-y1,x2-x1),h=8+lw*1.6;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));c.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));c.closePath();c.fill()}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);t=clamp(t,0,1);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
+function on(id,ev,f){$(id).addEventListener(ev,f)}
+function rng(id,f,fmt){const el=$(id),out=$(id+'-v');const u=()=>{const v=+el.value;if(out)out.textContent=fmt?fmt(v):v;f(v)};el.addEventListener('input',u);u()}
+function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+
+// ---------- particle types ----------
+const T={
+  o2:{r:4,v:95,c:'#e11d48',lipid:true},
+  co2:{r:4.5,v:85,c:'#475569',lipid:true},
+  perf:{r:3,v:150,c:'#c026d3'},
+  w:{r:3,v:110,c:'#2f80ed'},
+  sol:{r:14,dr:8,v:30,c:'#f59e0b',block:true},
+  glu:{r:5,v:60,c:'#ca8a04'},
+  am:{r:4,v:70,c:'#7c3aed'},
+  m:{r:3.5,v:95,c:'#7c3aed'}
+};
+
+// ---------- particle box with a vertical membrane ----------
+class Box{
+  constructor(W,H,o={}){this.W=W;this.H=H;this.band=o.band||null;this.pores=o.pores||[];this.lipid=o.lipid!==false;this.p=[];this.speed=1;this.jit=o.jit||1.2;this.cx={};this.post=null;this.lr=0;this.rl=0}
+  add(t,x,y,extra){const q={t,x,y,a:Math.random()*TAU,r:T[t].r};if(extra)Object.assign(q,extra);this.p.push(q);return q}
+  addSide(t,side,extra){const b=this.band,r=(extra&&extra.r)||T[t].r;let x0=r,x1=this.W-r;if(b){if(side===0)x1=b.x0-r-1;else x0=b.x1+r+1}else{const m=this.W/2;if(side===0)x1=m;else x0=m}return this.add(t,x0+Math.random()*(x1-x0),r+Math.random()*(this.H-2*r),extra)}
+  mid(){return this.band?(this.band.x0+this.band.x1)/2:this.W/2}
+  inB(x,r){const b=this.band;return !!b&&x+r>b.x0&&x-r<b.x1}
+  can(q,y){const ty=T[q.t];if(ty.lipid&&this.lipid)return true;if(ty.block)return false;for(const s of this.pores){if((!s.types||s.types.includes(q.t))&&y-q.r>=s.y0&&y+q.r<=s.y1)return true}return false}
+  count(t,side){const m=this.mid();let n=0;for(const q of this.p)if((!t||q.t===t)&&((q.x<m)===(side===0)))n++;return n}
+  tally(t,k){(this.cx[t]||(this.cx[t]={lr:0,rl:0}))[k]++}
+  step(dt){const m=this.mid(),W=this.W,H=this.H;
+    for(let i=this.p.length-1;i>=0;i--){const q=this.p[i];if(q.bound)continue;
+      const v=(q.v||T[q.t].v)*this.speed*dt,n=Math.max(1,Math.ceil(v/3)),sv=v/n;
+      for(let k=0;k<n;k++){
+        q.a+=(Math.random()-.5)*this.jit;
+        let nx=q.x+Math.cos(q.a)*sv;
+        if(nx<q.r){nx=q.r;q.a=Math.PI-q.a}else if(nx>W-q.r){nx=W-q.r;q.a=Math.PI-q.a}
+        if(this.band&&this.inB(nx,q.r)&&!this.inB(q.x,q.r)&&!this.can(q,q.y)){nx=q.x;q.a=Math.PI-q.a}
+        if(this.band){if(q.x<m&&nx>=m){this.lr++;this.tally(q.t,'lr')}else if(q.x>=m&&nx<m){this.rl++;this.tally(q.t,'rl')}}
+        q.x=nx;
+        let ny=q.y+Math.sin(q.a)*sv;
+        if(ny<q.r){ny=q.r;q.a=-q.a}else if(ny>H-q.r){ny=H-q.r;q.a=-q.a}
+        if(this.band&&this.inB(q.x,q.r)&&!this.can(q,ny)){ny=q.y;q.a=-q.a}
+        q.y=ny;
+      }
+      if(q.trail){q.trail.push(q.x,q.y);if(q.trail.length>500)q.trail.splice(0,2)}
+      if(this.post&&this.post(q,dt)===false)this.p.splice(i,1);
+    }}
+}
+function drawP(c,b,filter){for(const q of b.p){if(filter&&!filter(q))continue;const ty=T[q.t];c.fillStyle=q.col||ty.c;c.beginPath();c.arc(q.x,q.y,ty.dr||q.r,0,TAU);c.fill()}}
+function drawMem(c,b,col='#e8cf9a',head='#b9853f'){const {x0,x1}=b.band;const ps=[...b.pores].sort((a,z)=>a.y0-z.y0);let y=0;const segs=[];for(const p of ps){if(p.y0>y)segs.push([y,p.y0]);y=Math.max(y,p.y1)}if(y<b.H)segs.push([y,b.H]);
+  for(const [a,z] of segs){if(z-a<2)continue;c.fillStyle=col;rr(c,x0,a+1,x1-x0,z-a-2,3);c.fill();c.fillStyle=head;for(let yy=a+4;yy<z-2;yy+=6){circ(c,x0,yy,2.4,head);circ(c,x1,yy,2.4,head)}}}
+function bilayer(c,x0,x1,y0,y1,skip=[]){c.fillStyle='#fbf1d8';c.fillRect(x0,y0,x1-x0,y1-y0);c.strokeStyle='#d8bd84';c.lineWidth=1.3;
+  for(let y=y0+4;y<y1;y+=7){if(skip.some(s=>y>s[0]-4&&y<s[1]+4))continue;c.beginPath();c.moveTo(x0+3,y);c.lineTo((x0+x1)/2-2,y+1.5);c.moveTo(x1-3,y);c.lineTo((x0+x1)/2+2,y+1.5);c.stroke();circ(c,x0,y,3,'#c08a3e');circ(c,x1,y,3,'#c08a3e')}}
+function chart(c,x,y,w,h,series,maxV,N){c.fillStyle='#fff';c.fillRect(x,y,w,h);c.strokeStyle='#ece7dc';c.lineWidth=1;for(let i=0;i<=4;i++){const yy=y+h-h*i/4;c.beginPath();c.moveTo(x,yy);c.lineTo(x+w,yy);c.stroke()}
+  for(const s of series){if(s.d.length<2)continue;c.strokeStyle=s.c;c.lineWidth=2.5;c.beginPath();s.d.forEach((v,i)=>{const xx=x+w*i/(N-1),yy=y+h-h*v/maxV;i?c.lineTo(xx,yy):c.moveTo(xx,yy)});c.stroke()}}
+
+// ---------- cell model (tonicity) ----------
+class Cell{
+  constructor(kind){this.kind=kind;this.cOut=1;this.reset()}
+  reset(){this.V=1;this.P=0;this.lysed=false;this.burst=0}
+  cIn(){return 1/this.V}
+  step(dt){if(this.lysed){this.burst+=dt;return}const k=0.28;
+    if(this.kind==='animal'){this.V+=k*(this.cIn()-this.cOut)*dt;this.V=Math.max(0.42,this.V);if(this.V>1.72){this.lysed=true;this.burst=0}this.P=0}
+    else{this.P=Math.max(0,this.V-1)*60;this.V+=k*(this.cIn()-this.cOut-this.P)*dt;this.V=Math.max(0.36,this.V)}}
+  rates(){if(this.lysed)return [0,0];return [8*(2.4-this.cOut),8*(2.4-this.cIn()+(this.kind==='plant'?this.P:0))]}
+}
+class Flux{constructor(){this.d=[];this.ai=0;this.ao=0}
+  update(dt,rin,rout){this.ai+=rin*dt;this.ao+=rout*dt;while(this.ai>=1){this.ai--;this.d.push({a:Math.random()*TAU,dir:1,t:0})}while(this.ao>=1){this.ao--;this.d.push({a:Math.random()*TAU,dir:-1,t:0})}for(const d of this.d)d.t+=dt;this.d=this.d.filter(d=>d.t<0.9)}
+  draw(c,x,y,rx,ry){for(const d of this.d){const u=d.t/0.9,k=d.dir>0?(1.32-0.55*u):(0.77+0.55*u);c.globalAlpha=Math.sin(u*Math.PI);circ(c,x+Math.cos(d.a)*rx*k,y+Math.sin(d.a)*ry*k,3.2,'#2f80ed')}c.globalAlpha=1}}
+function drawRBC(c,x,y,cell,s){
+  if(cell.lysed){const k=Math.min(1,cell.burst/0.9);c.save();c.globalAlpha=1-k*0.5;c.fillStyle='rgba(220,38,38,'+(0.35*(1-k))+')';c.beginPath();c.arc(x,y,s*1.35+k*s*0.6,0,TAU);c.fill();
+    c.strokeStyle='#b91c1c';c.lineWidth=3;for(let i=0;i<9;i++){const a=i/9*TAU+0.3,d=s*(1.1+k*0.8);c.beginPath();c.arc(x+Math.cos(a)*d*0.55,y+Math.sin(a)*d*0.55,s*0.32,a-0.6,a+0.6);c.stroke()}c.restore();
+    txt(c,'BURST!',x,y+5,{a:'center',w:700,s:16,c:'#991b1b'});return}
+  const V=cell.V,R=s*Math.sqrt(V),A=Math.max(0,0.92-V)*s*0.55;
+  c.beginPath();for(let i=0;i<=160;i++){const a=i/160*TAU,sp=Math.pow(Math.max(0,Math.sin(a*14)),3),r=R-A*0.3+A*sp;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();
+  const dim=V<1.25?clamp((1.25-V)/0.3,0,1)*(V>0.8?1:0.4):0;const g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,mix('#d63a35','#f6a29b',dim));g.addColorStop(0.45,mix('#d63a35','#ec7d75',dim));g.addColorStop(0.8,'#d23331');g.addColorStop(1,'#a51d22');
+  c.fillStyle=g;c.fill();c.strokeStyle='#7f1d1d';c.lineWidth=2;c.stroke()}
+function drawPlantCell(c,x,y,w,h,cell,o={}){
+  const V=cell.V,P=cell.P;
+  rr(c,x-w/2,y-h/2,w,h,14);c.fillStyle=o.gap||'#fdf6e3';c.fill();
+  const f=Math.min(1,V),s=Math.sqrt(f),iw=(w-16)*s,ih=(h-16)*s,rad=12+(1-s)*Math.min(iw,ih)*0.9;
+  rr(c,x-iw/2,y-ih/2,iw,ih,rad);c.fillStyle='#c4e8a8';c.fill();c.strokeStyle='#2e7d32';c.lineWidth=2;c.stroke();
+  const vs=o.vac!==undefined?o.vac:clamp(0.55+0.3*(V-0.4)/0.6,0.4,0.86);const vw=iw*vs,vh=ih*vs;
+  rr(c,x-vw/2+iw*0.04,y-vh/2,vw,vh,Math.min(vw,vh)*0.35);c.fillStyle='#e3d6f6';c.fill();c.strokeStyle='#9b85cf';c.lineWidth=1.5;c.stroke();
+  if(o.labels&&iw>80){txt(c,'vacuole',x+iw*0.04,y+4,{a:'center',s:12,c:'#6b55a8'})}
+  c.fillStyle='#3f9142';const n=10;for(let i=0;i<n;i++){const a=i/n*TAU+0.3;const ex=x+Math.cos(a)*(iw/2-6)*0.93,ey=y+Math.sin(a)*(ih/2-6)*0.9;c.beginPath();c.ellipse(ex,ey,5,3,a+Math.PI/2,0,TAU);c.fill()}
+  circ(c,x-iw/2+13*s+4,y-ih*0.18,8*Math.max(0.6,s),'#8b6cc7');
+  rr(c,x-w/2,y-h/2,w,h,14);c.strokeStyle=o.wallCol||'#6b8e23';c.lineWidth=o.wallW||8;c.stroke();
+  if(o.labels){txt(c,'cell wall',x+w/2-4,y-h/2-8,{a:'right',s:12,c:'#4d6b1b'})}
+  if(P>0.3||o.push){for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;const ax=Math.cos(a),ay=Math.sin(a);arrow(c,x+ax*vw*0.3,y+ay*vh*0.3,x+ax*(w/2-12)*0.86,y+ay*(h/2-12)*0.86,'#7c5cc4',2.5)}}
+  if(o.wallIn){for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const ex=x+ax*(w/2-2),ey=y+ay*(h/2-2);arrow(c,ex+ax*34,ey+ay*34,ex+ax*6,ey+ay*6,'#6b8e23',3.5)}}
+}
+function tonLabel(v){return v<0.9?['Hypotonic','#2f80ed']:v<=1.1?['Isotonic','#16a34a']:['Hypertonic','#dc2626']}
+function solBg(c,x,y,w,h,cOut,seed){c.fillStyle=mix('#eaf4ff','#fff0d9',cOut/2.2);c.fillRect(x,y,w,h);const n=Math.round(cOut*40*(w*h)/(720*380));let s=seed||7;const R=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)circ(c,x+R()*w,y+R()*h,3,'rgba(245,158,11,.75)')}
+
+function drawPlantFig(c,x,base,turg,sc=1){
+  c.fillStyle='#b4532a';c.beginPath();c.moveTo(x-34*sc,base);c.lineTo(x+34*sc,base);c.lineTo(x+26*sc,base+44*sc);c.lineTo(x-26*sc,base+44*sc);c.closePath();c.fill();
+  c.fillStyle='#7a3518';c.fillRect(x-38*sc,base-4*sc,76*sc,9*sc);
+  const col=mix('#2f8f3a','#9aa832',1-turg);let px=x,py=base-2,ang=-Math.PI/2;const seg=17*sc,pts=[[px,py]];
+  for(let i=0;i<9;i++){ang+=(1-turg)*0.2*(i/9+0.3);px+=Math.cos(ang)*seg;py+=Math.sin(ang)*seg;pts.push([px,py,ang])}
+  c.strokeStyle=col;c.lineWidth=6*sc;c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+  for(const k of [3,5,7,9]){const [lx,ly,la]=pts[k];for(const side of [-1,1]){const la2=la+side*(0.9+(1-turg)*0.25)+(1-turg)*1.1*(side>0?1:0.6)*(side);const droop=(1-turg)*1.0;const aa=la+side*1.0+droop*(Math.cos(la+side*1.0)>0?1:-1)*0.8;
+    const len=(k===9?20:26)*sc;c.save();c.translate(lx,ly);c.rotate(side>0?la+1.0+droop*0.9:la-1.0-droop*0.9);c.fillStyle=col;c.beginPath();c.ellipse(len*0.55,0,len*0.6,len*0.24*(0.7+0.3*turg),0,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;c.beginPath();c.moveTo(2,0);c.lineTo(len,0);c.stroke();c.restore()}}
+}
+
+// ---------- slide registry ----------
+const SIMS={};
+
+// 0 HERO
+SIMS[0]={init(){this.c=mk('cv-hero',1200,230);this.reset();},
+  reset(){this.b=new Box(1200,230,{band:{x0:596,x1:604},lipid:true});for(let i=0;i<110;i++)this.b.addSide('o2',0);for(let i=0;i<120;i++)this.b.addSide('w',Math.random()<.5?0:1);this.t=0},
+  frame(dt){this.t+=dt;if(this.t>40)this.reset();this.b.step(dt);const c=this.c;c.clearRect(0,0,1200,230);c.fillStyle='#f2f8ff';c.fillRect(0,0,596,230);c.fillStyle='#fff7f5';c.fillRect(604,0,596,230);
+    bilayer(c,590,610,0,230);drawP(c,this.b);txt(c,'outside the cell',20,26,{s:15,c:'#5b6b78'});txt(c,'inside the cell',1180,26,{a:'right',s:15,c:'#5b6b78'});
+    circ(c,24,212,5,'#e11d48');txt(c,'oxygen',34,217,{s:13});circ(c,104,212,4,'#2f80ed');txt(c,'water',114,217,{s:13})}};
+
+// 2 PERFUME
+SIMS[2]={init(){const W=720,H=400;this.c=mk('cv-perf',W,H);this.b=new Box(W,H,{jit:0.7});this.t=0;this.t0=null;this.heat=false;
+    const xs=[200,340,480,620],ys=[115,220,325];this.st=[];ys.forEach(y=>xs.forEach(x=>this.st.push({x,y,s:null})));
+    on('perf-spray','click',()=>{if(this.b.p.length<800)for(let i=0;i<110;i++){const q=this.b.add('perf',26+Math.random()*24,26+Math.random()*24);q.a=Math.random()*Math.PI/2}if(this.t0===null)this.t0=this.t});
+    on('perf-reset','click',()=>{this.b.p=[];this.t0=null;this.st.forEach(s=>s.s=null)});
+    rng('perf-temp',v=>this.b.speed=v,v=>v<0.8?'Cold':v<1.3?'Room':'Warm');
+    on('perf-heat','click',e=>{this.heat=!this.heat;e.target.classList.toggle('sel',this.heat)})},
+  frame(dt){this.t+=dt;this.b.step(dt);const el=this.t0===null?0:this.t-this.t0;
+    for(const s of this.st){if(s.s!==null)continue;let n=0;for(const q of this.b.p){const dx=q.x-s.x,dy=q.y-s.y;if(dx*dx+dy*dy<1600)n++}if(n>=3)s.s=el}
+    const c=this.c,W=720,H=400;c.fillStyle='#fbf8f1';c.fillRect(0,0,W,H);
+    c.strokeStyle='#efe9dc';c.lineWidth=1;for(let x=0;x<W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+    if(this.heat){const gw=40,gh=40;const g={};for(const q of this.b.p){const k=((q.x/gw)|0)+','+((q.y/gh)|0);g[k]=(g[k]||0)+1}for(const k in g){const [i,j]=k.split(',').map(Number);c.fillStyle='rgba(192,38,211,'+Math.min(0.75,g[k]*0.05)+')';c.fillRect(i*gw,j*gh,gw,gh)}}
+    c.fillStyle='#a07c52';c.fillRect(W-14,H-110,14,80);txt(c,'door',W-20,H-118,{a:'right',s:12,c:'#8a6a45'});
+    // teacher with spray
+    circ(c,38,38,15,'#0f766e');txt(c,'💨',58,30,{s:18});txt(c,'perfume',34,72,{a:'center',s:12,c:'#0f766e',w:600});
+    for(const s of this.st){rr(c,s.x-34,s.y+12,68,22,5);c.fillStyle='#d9c3a0';c.fill();const sm=s.s!==null;circ(c,s.x,s.y,15,sm?'#f59e0b':'#94a3b8');
+      c.fillStyle='#1d2a35';circ(c,s.x-5,s.y-3,2,'#1d2a35');circ(c,s.x+5,s.y-3,2,'#1d2a35');c.strokeStyle='#1d2a35';c.lineWidth=1.6;c.beginPath();if(sm)c.arc(s.x,s.y+5,4,0,TAU);else{c.moveTo(s.x-4,s.y+6);c.lineTo(s.x+4,s.y+6)}c.stroke();
+      if(sm)txt(c,s.s.toFixed(1)+' s',s.x,s.y-21,{a:'center',s:12,w:600,c:'#b45309'})}
+    c.globalAlpha=0.8;drawP(c,this.b);c.globalAlpha=1;
+    $('perf-time').textContent=el.toFixed(1)+' s';$('perf-n').textContent=this.st.filter(s=>s.s!==null).length+' / 12';$('perf-m').textContent=this.b.p.length}};
+
+// 3 DIFFUSION
+SIMS[3]={init(){this.c=mk('cv-dif',680,320);this.g=mk('cv-difc',680,140);this.run=true;
+    this.b=new Box(680,320,{band:{x0:334,x1:346},lipid:true});
+    rng('dif-temp',v=>this.b.speed=v,v=>v.toFixed(1)+'×');rng('dif-l',()=>{},v=>v);rng('dif-r',()=>{},v=>v);
+    on('dif-reset','click',()=>this.reset());on('dif-play','click',e=>{this.run=!this.run;e.target.textContent=this.run?'⏸ Pause':'▶ Play'});
+    on('dif-track','click',()=>{this.b.p.forEach(q=>q.trail=null);if(this.b.p.length){const q=this.b.p[(Math.random()*this.b.p.length)|0];q.trail=[];this.tr=q}});
+    this.reset()},
+  reset(){const b=this.b;b.p=[];b.lr=b.rl=0;const L=+$('dif-l').value,R=+$('dif-r').value;for(let i=0;i<L;i++)b.addSide('o2',0);for(let i=0;i<R;i++)b.addSide('o2',1);this.h=[[],[]];this.acc=0;this.t=0;this.eq=0;this.tr=null},
+  frame(dt){const b=this.b;if(this.run){b.step(dt);this.t+=dt;this.acc+=dt;if(this.acc>=0.25){this.acc=0;this.h[0].push(b.count(null,0));this.h[1].push(b.count(null,1));if(this.h[0].length>240){this.h[0].shift();this.h[1].shift()}}}
+    const L=b.count(null,0),R=b.count(null,1),tot=L+R;if(tot&&Math.abs(L-R)<=Math.max(4,0.12*tot))this.eq+=this.run?dt:0;else this.eq=0;
+    const c=this.c;c.fillStyle='#eef6ff';c.fillRect(0,0,340,320);c.fillStyle='#fff6f3';c.fillRect(340,0,340,320);
+    bilayer(c,334,346,0,320);
+    if(this.tr&&this.tr.trail){c.strokeStyle='rgba(15,118,110,.55)';c.lineWidth=1.6;c.beginPath();const t=this.tr.trail;for(let i=0;i<t.length;i+=2)i?c.lineTo(t[i],t[i+1]):c.moveTo(t[i],t[i+1]);c.stroke()}
+    drawP(c,b);
+    if(this.tr){c.strokeStyle='#0f766e';c.lineWidth=3;c.beginPath();c.arc(this.tr.x,this.tr.y,9,0,TAU);c.stroke()}
+    txt(c,'OUTSIDE the cell: '+L+' O₂',14,24,{w:600,s:15,c:'#1e40af'});txt(c,'INSIDE the cell: '+R+' O₂',666,24,{a:'right',w:600,s:15,c:'#9f1239'});
+    txt(c,'cell membrane',340,312,{a:'center',s:12,c:'#8a6a45'});
+    if(tot){const d=(L-R)/tot;if(Math.abs(d)>0.08&&this.eq<1.5){const len=40+Math.abs(d)*120,dir=Math.sign(d);arrow(c,340-dir*len/2,58,340+dir*len/2,58,'#0f766e',6);txt(c,'net diffusion',340,84,{a:'center',w:600,c:'#0f766e'})}}
+    if(this.eq>1.5)pill(c,'Equilibrium: molecules still move, but no NET movement',340,292,'#16a34a');
+    $('dif-lr').textContent=b.lr;$('dif-rl').textContent=b.rl;$('dif-net').textContent=(b.lr-b.rl>0?'+':'')+(b.lr-b.rl)+' into cell';
+    const g=this.g;g.clearRect(0,0,680,140);const mx=Math.max(20,...this.h[0],...this.h[1])*1.1;chart(g,46,14,620,100,[{d:this.h[0],c:'#2563eb'},{d:this.h[1],c:'#e11d48'}],mx,240);
+    txt(g,'O₂ molecules',50,10,{s:11,c:'#5b6b78'});txt(g,'time →',666,132,{a:'right',s:11,c:'#5b6b78'});circ(g,60,130,5,'#2563eb');txt(g,'outside',70,134,{s:12});circ(g,140,130,5,'#e11d48');txt(g,'inside',150,134,{s:12});txt(g,Math.round(mx),40,20,{a:'right',s:11,c:'#5b6b78'});txt(g,'0',40,116,{a:'right',s:11,c:'#5b6b78'})}};
+
+// 4 ORGANISMS
+const ORG_TXT={
+ lungs:`<h3 style="margin-top:0">1. Gas exchange in the lungs</h3><p>Oxygen diffuses from the <b>alveoli</b> into the <b>blood</b>, while carbon dioxide diffuses from the blood into the alveoli.</p><ul><li><b style="color:#e11d48">O₂</b>: high in alveolar air → low in blood</li><li><b style="color:#475569">CO₂</b>: high in blood → low in alveolar air</li><li>Flowing blood carries O₂ away (red blood cells pick it up), so the gradient stays steep.</li><li>The wall is extremely thin → short diffusion distance.</li></ul>`,
+ leaf:`<h3 style="margin-top:0">2. Gas exchange in plants</h3><p>Carbon dioxide diffuses into leaves through <b>stomata</b> for photosynthesis.</p><ul><li><b style="color:#475569">CO₂</b>: higher in the outside air → lower in the air spaces, because mesophyll cells use it up in photosynthesis.</li><li><b style="color:#e11d48">O₂</b> made in photosynthesis diffuses out the same way.</li><li>The waxy epidermis is not permeable — gases only pass through the stoma between the guard cells.</li></ul>`,
+ gut:`<h3 style="margin-top:0">3. Nutrient absorption</h3><p>Some small molecules move across intestinal and cell membranes <b>down their concentration gradients</b> by diffusion.</p><ul><li><b style="color:#ca8a04">Glucose</b> and <b style="color:#7c3aed">amino acids</b>: high in the gut after a meal → low in the blood.</li><li>Blood flowing in the capillary carries them away, so diffusion continues.</li><li>Villi give a huge surface area.</li></ul>`};
+SIMS[4]={init(){this.c=mk('cv-org',700,380);this.mode='lungs';document.querySelectorAll('[data-org]').forEach(bt=>bt.onclick=()=>{document.querySelectorAll('[data-org]').forEach(x=>x.classList.remove('sel'));bt.classList.add('sel');this.mode=bt.dataset.org;this.setup()});this.setup()},
+  setup(){const m=this.mode;$('org-text').innerHTML=ORG_TXT[m];this.t=0;this.sp=0;this.sp2=0;this.used=0;this.out=0;
+    if(m==='lungs'){const b=this.b=new Box(700,380,{band:{x0:300,x1:316},lipid:true});this.rbc=[];for(let i=0;i<9;i++)this.rbc.push({x:[400,520,630][i%3],y:i*48-20+(i%3)*14,o:0});
+      for(let i=0;i<70;i++)b.addSide('o2',0);for(let i=0;i<15;i++)b.addSide('co2',1);
+      b.post=(q,dt)=>{if(q.x>316){q.y+=50*dt;if(q.y>384)return false;if(q.t==='o2'){for(const r of this.rbc){const dx=q.x-r.x,dy=q.y-r.y;if(dx*dx+dy*dy<20*20){r.o=Math.min(1,r.o+0.07);this.used++;return false}}}}else if(q.t==='co2'&&q.x<12){this.out++;return false}return true}}
+    else if(m==='leaf'){const b=this.b=new Box(700,380,{band:{x0:250,x1:270},pores:[{y0:165,y1:215}],lipid:false});this.cells=[];for(const [x,y] of [[360,70],[470,60],[590,80],[420,170],[560,190],[660,250],[370,290],[490,310],[610,345]])this.cells.push({x,y,r:36,f:0});
+      for(let i=0;i<60;i++)b.addSide('co2',0);
+      b.post=(q,dt)=>{if(q.x>270&&q.t==='co2'){for(const s of this.cells){const dx=q.x-s.x,dy=q.y-s.y;if(dx*dx+dy*dy<s.r*s.r){s.f=1;this.used++;return false}}}if(q.t==='o2'&&q.x<10){this.out++;return false}return true}}
+    else{const pores=[];for(let y=20;y<380;y+=60)pores.push({y0:y,y1:y+22});const b=this.b=new Box(700,380,{band:{x0:300,x1:350},pores,lipid:false});
+      for(let i=0;i<45;i++)b.addSide('glu',0);for(let i=0;i<25;i++)b.addSide('am',0);
+      b.post=(q,dt)=>{if(q.x>350){q.y+=45*dt;if(q.y>384){this.used++;return false}}return true}}},
+  frame(dt){const b=this.b,m=this.mode,c=this.c;this.t+=dt;b.step(dt);
+    if(m==='lungs'){if(b.count('o2',0)<70)b.add('o2',8+Math.random()*30,10+Math.random()*360);this.sp+=dt*6;while(this.sp>=1){this.sp--;b.add('co2',330+Math.random()*360,6)}for(const r of this.rbc){r.y+=50*dt;if(r.y>400){r.y=-20;r.o=0}}
+      c.fillStyle='#eef6ff';c.fillRect(0,0,300,380);c.fillStyle='#fde8e6';c.fillRect(316,0,384,380);c.fillStyle='#f1c7c1';c.fillRect(300,0,16,380);
+      for(let y=((this.t*50)%60)-60;y<380;y+=60){c.globalAlpha=.25;arrow(c,680,y,680,y+30,'#b91c1c',3);c.globalAlpha=1}
+      for(const r of this.rbc){c.save();c.translate(r.x,r.y);c.scale(1,0.8);circ(c,0,0,17,mix('#7f1d1d','#ef4444',r.o));circ(c,0,0,7,mix('#991b1b','#f87171',r.o));c.restore()}
+      drawP(c,b);txt(c,'ALVEOLUS (air)',14,24,{w:600,s:15,c:'#1e40af'});txt(c,'CAPILLARY (blood flow ↓)',686,24,{a:'right',w:600,s:15,c:'#9f1239'});txt(c,'thin wall',308,372,{a:'center',s:11,c:'#7f1d1d'});
+      this.stats([['O₂ diffused into blood',(b.cx.o2?b.cx.o2.lr-b.cx.o2.rl:0)],['CO₂ diffused into alveolus',(b.cx.co2?b.cx.co2.rl-b.cx.co2.lr:0)],['CO₂ breathed out',this.out]])}
+    else if(m==='leaf'){if(b.count('co2',0)<60)b.add('co2',8+Math.random()*30,10+Math.random()*360);this.sp+=dt*3;while(this.sp>=1){this.sp--;const s=this.cells[(Math.random()*this.cells.length)|0];const a=Math.random()*TAU;const q=b.add('o2',clamp(s.x+Math.cos(a)*(s.r+5),276,690),clamp(s.y+Math.sin(a)*(s.r+5),6,374));q.a=a}
+      c.fillStyle='#f3f8ff';c.fillRect(0,0,250,380);c.fillStyle='#f4fbef';c.fillRect(270,0,430,380);
+      for(const s of this.cells){s.f=Math.max(0,s.f-dt*2);circ(c,s.x,s.y,s.r,mix('#9fd38a','#fde047',s.f*0.7));c.strokeStyle='#4d7c0f';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,s.r,0,TAU);c.stroke();for(let i=0;i<7;i++){const a=i/7*TAU;c.fillStyle='#2f7d32';c.beginPath();c.ellipse(s.x+Math.cos(a)*s.r*0.65,s.y+Math.sin(a)*s.r*0.65,5,3,a,0,TAU);c.fill()}}
+      c.fillStyle='#cfe3b4';c.fillRect(250,0,20,165);c.fillRect(250,215,20,165);c.fillStyle='#e9d98a';c.fillRect(244,0,6,165);c.fillRect(244,215,6,165);
+      for(const [y,dir] of [[165,-1],[215,1]]){c.fillStyle='#5fa83f';c.beginPath();c.ellipse(260,y+dir*14,15,16,0,0,TAU);c.fill();c.fillStyle='#2f7d32';circ(c,256,y+dir*14,3,'#2f7d32');circ(c,264,y+dir*18,3,'#2f7d32')}
+      drawP(c,b);txt(c,'OUTSIDE AIR',14,24,{w:600,s:15,c:'#1e40af'});txt(c,'AIR SPACES inside the leaf',686,24,{a:'right',w:600,s:15,c:'#3f6212'});txt(c,'stoma →',238,195,{a:'right',s:12,w:600,c:'#3f6212'});txt(c,'waxy epidermis',14,370,{s:12,c:'#5b6b78'});
+      this.stats([['CO₂ diffused into leaf',(b.cx.co2?b.cx.co2.lr-b.cx.co2.rl:0)],['CO₂ used in photosynthesis',this.used],['O₂ diffused out',this.out]])}
+    else{if(b.count('glu',0)<45)b.add('glu',10+Math.random()*40,10+Math.random()*360);if(b.count('am',0)<25)b.add('am',10+Math.random()*40,10+Math.random()*360);
+      c.fillStyle='#fff8e8';c.fillRect(0,0,300,380);c.fillStyle='#fde8e6';c.fillRect(350,0,350,380);
+      const ps=b.pores;c.fillStyle='#f7c9b8';let y=0;for(const p of ps){rr(c,300,y+1,50,p.y0-y-2,6);c.fill();circ(c,325,(y+p.y0)/2,6,'#b4637a');c.fillStyle='#f7c9b8';y=p.y1}rr(c,300,y+1,50,380-y-2,6);c.fill();
+      for(let yy=((this.t*45)%60)-60;yy<380;yy+=60){c.globalAlpha=.25;arrow(c,680,yy,680,yy+30,'#b91c1c',3);c.globalAlpha=1}
+      drawP(c,b);txt(c,'SMALL INTESTINE (lumen)',14,24,{w:600,s:15,c:'#92400e'});txt(c,'BLOOD CAPILLARY (flow ↓)',686,24,{a:'right',w:600,s:15,c:'#9f1239'});txt(c,'villus lining cells',325,372,{a:'center',s:11,c:'#7f1d1d'});
+      this.stats([['Glucose absorbed',(b.cx.glu?b.cx.glu.lr-b.cx.glu.rl:0)],['Amino acids absorbed',(b.cx.am?b.cx.am.lr-b.cx.am.rl:0)],['Carried away by blood',this.used]])}},
+  stats(a){const h=a.map(([k,v])=>`<div class="stat"><small>${k}</small><span>${v}</span></div>`).join('');if(h!==this.lastS){$('org-stats').innerHTML=h;this.lastS=h}}};
+
+// 5 FACTORS
+SIMS[5]={init(){this.c=mk('cv-fac',680,300);this.n=0;this.trial=null;
+    rng('fac-g',()=>!this.trial&&this.reset(),v=>v+' : 0');rng('fac-t',()=>!this.trial&&this.reset(),v=>v.toFixed(1)+'×');rng('fac-a',()=>!this.trial&&this.reset(),v=>v);rng('fac-d',()=>!this.trial&&this.reset(),v=>v+' px');rng('fac-s',()=>!this.trial&&this.reset(),v=>v<3?'small':v<5?'medium':'large');
+    on('fac-run','click',()=>{this.reset();this.trial={t:0}});on('fac-clear','click',()=>{this.n=0;const t=$('fac-log');while(t.rows.length>1)t.deleteRow(1)});this.reset()},
+  reset(){const g=+$('fac-g').value,tp=+$('fac-t').value,a=+$('fac-a').value,d=+$('fac-d').value,s=+$('fac-s').value;this.set={g,tp,a,d,s};
+    const H=300,pores=[];for(let i=0;i<a;i++){const cy=(i+0.5)*H/a;pores.push({y0:cy-10,y1:cy+10})}
+    const b=this.b=new Box(680,H,{band:{x0:340-d/2,x1:340+d/2},pores,lipid:false});b.speed=tp;
+    for(let i=0;i<g;i++)b.addSide('m',0,{r:s,v:95*Math.sqrt(3/s)});this.t=0},
+  frame(dt){const b=this.b;if(this.trial){this.trial.t+=dt;if(this.trial.t>=10){const S=this.set,n=b.count(null,1);this.n++;const r=$('fac-log').insertRow(-1);r.innerHTML=`<td>${this.n}</td><td>${S.g}</td><td>${S.tp.toFixed(1)}×</td><td>${S.a}</td><td>${S.d}</td><td>${S.s}</td><td><b>${n}</b></td>`;this.trial=null;this.done=n}else b.step(dt)}else b.step(dt*0.0)
+    const c=this.c;c.fillStyle='#f4f0ff';c.fillRect(0,0,680,300);c.fillStyle='#fff';c.fillRect(b.band.x1,0,680-b.band.x1,300);
+    drawMem(c,b,'#e8cf9a','#b9853f');drawP(c,b);
+    const R=b.count(null,1);txt(c,'high concentration',14,22,{w:600,c:'#5b21b6'});txt(c,'low concentration',666,22,{a:'right',w:600,c:'#5b21b6'});
+    pill(c,'Crossed: '+R,560,282,'#7c3aed');
+    if(this.trial)pill(c,'Trial running… '+(10-this.trial.t).toFixed(1)+' s',140,282,'#0f766e');else pill(c,this.done!==undefined?'Press Run for a new trial':'Set the sliders, then press Run',150,282,'#94a3b8');
+    $('fac-status').textContent=this.trial?'Running…':''}};
+
+// 6 RAISIN
+SIMS[6]={init(){this.c=mk('cv-rai',640,360);this.u=0;this.go=false;this.fl=new Flux();
+    on('rai-go','click',()=>{this.go=true;$('rai-exp').classList.add('show')});on('rai-reset','click',()=>{this.go=false;this.u=0});
+    document.querySelectorAll('[data-rai]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-rai]').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.rai==='1';b.classList.add(ok?'ok':'bad');$('rai-fb').innerHTML=ok?'✅ Correct — now press <b>Leave overnight</b> to test it.':'❌ Not quite — press <b>Leave overnight</b> and observe.'})},
+  frame(dt){if(this.go&&this.u<1)this.u=Math.min(1,this.u+dt/5);const u=this.u,e=u*u*(3-2*u),c=this.c;c.clearRect(0,0,640,360);c.fillStyle='#fbfaf6';c.fillRect(0,0,640,360);
+    // glass
+    c.fillStyle='rgba(147,197,253,.35)';c.beginPath();c.moveTo(80,120);c.lineTo(280,120);c.lineTo(264,330);c.lineTo(96,330);c.closePath();c.fill();c.strokeStyle='#94a3b8';c.lineWidth=3;c.beginPath();c.moveTo(70,60);c.lineTo(96,332);c.lineTo(264,332);c.lineTo(290,60);c.stroke();
+    // raisin
+    const R=34*(1+0.55*e),wr=1-e;c.save();c.translate(180,272-R*0.5);c.beginPath();for(let i=0;i<=80;i++){const a=i/80*TAU;const r=R*(1+wr*0.09*Math.sin(a*7)+wr*0.05*Math.sin(a*13));const x=Math.cos(a)*r*1.15,y=Math.sin(a)*r*0.85;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.fillStyle=mix('#3b1d12','#7c3f25',e);c.fill();
+    c.strokeStyle='rgba(0,0,0,'+(0.45*wr+0.08)+')';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(-R*0.8+i*R*0.38,-R*0.5);c.quadraticCurveTo(-R*0.6+i*R*0.38+wr*10,0,-R*0.7+i*R*0.38,R*0.5);c.stroke()}c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(-R*0.35,-R*0.35,R*0.3,R*0.15,-0.5,0,TAU);c.fill();c.restore();
+    // clock
+    const hr=-Math.PI/2+e*TAU*1.0;circ(c,180,40,22,'#fff');c.strokeStyle='#1d2a35';c.lineWidth=2;c.beginPath();c.arc(180,40,22,0,TAU);c.stroke();c.beginPath();c.moveTo(180,40);c.lineTo(180+Math.cos(hr)*12,40+Math.sin(hr)*12);c.moveTo(180,40);c.lineTo(180+Math.cos(hr*12)*17,40+Math.sin(hr*12)*17);c.stroke();txt(c,u<=0?'evening':u<1?'overnight…':'next morning',215,46,{s:13,c:'#5b6b78'});
+    // zoom
+    c.strokeStyle='#94a3b8';c.setLineDash([5,5]);c.beginPath();c.moveTo(210,250);c.lineTo(370,120);c.moveTo(200,290);c.lineTo(390,300);c.stroke();c.setLineDash([]);
+    c.save();c.beginPath();c.arc(480,200,130,0,TAU);c.clip();c.fillStyle='#e0efff';c.fillRect(350,70,260,260);
+    const s=0.75+0.3*e;const fake={V:s,P:0};drawPlantCell(c,480,200,190,150,{V:Math.min(1.02,0.62+0.4*e),P:e>0.9?1:0},{gap:'#e0efff',labels:true});
+    const r=this.go&&u<1?16:(u>=1?7:5);this.fl.update(dt,u>=1?7:r,u>=1?7:5);this.fl.draw(c,480,200,95*Math.sqrt(0.62+0.4*e),75*Math.sqrt(0.62+0.4*e));
+    c.restore();c.strokeStyle='#0f766e';c.lineWidth=3;c.beginPath();c.arc(480,200,130,0,TAU);c.stroke();
+    txt(c,'zoom: one raisin cell',480,350,{a:'center',s:13,c:'#0f766e',w:600});txt(c,'water',350,82,{s:12,c:'#2f80ed',w:600});
+    if(this.go&&u<1){arrow(c,375,200,398,200,'#2f80ed',4);arrow(c,585,200,562,200,'#2f80ed',4)}
+    txt(c,'sugary cell contents → water moves IN',480,64,{a:'center',s:12,c:'#5b6b78'})}};
+
+// 7 OSMOSIS
+SIMS[7]={init(){this.c=mk('cv-osm',640,340);this.u=mk('cv-ut',300,340);this.run=true;
+    const pores=[];for(let y=3;y<340;y+=15)pores.push({y0:y,y1:y+10});this.b=new Box(640,340,{band:{x0:316,x1:324},pores,lipid:false});
+    rng('osm-l',()=>{},v=>v);rng('osm-r',()=>{},v=>v);rng('osm-sp',v=>this.b.speed=v,v=>v+'×');
+    on('osm-reset','click',()=>this.reset());on('osm-play','click',e=>{this.run=!this.run;e.target.textContent=this.run?'⏸ Pause':'▶ Play'});this.reset()},
+  reset(){const b=this.b;b.p=[];b.lr=b.rl=0;b.cx={};for(let i=0;i<150;i++){b.addSide('w',0);b.addSide('w',1)}this.nL=+$('osm-l').value;this.nR=+$('osm-r').value;for(let i=0;i<this.nL;i++)b.addSide('sol',0);for(let i=0;i<this.nR;i++)b.addSide('sol',1);this.sols=b.p.filter(q=>q.t==='sol');this.hist=[];this.acc=0;this.dispL=150;this.dispR=150},
+  frame(dt){const b=this.b,W=640;
+    if(this.run){for(const s of this.sols)s.n=0;for(const q of b.p)if(q.bound)q.bound.n++;
+      for(const q of b.p){if(q.t!=='w')continue;if(q.bound){const s=q.bound;q.ba+=dt*2.2;q.x=s.x+Math.cos(q.ba)*11;q.y=s.y+Math.sin(q.ba)*11;if(Math.random()<0.55*dt){q.bound=null;q.a=q.ba;q.x=clamp(s.x+Math.cos(q.ba)*13,3,W-3);q.y=clamp(s.y+Math.sin(q.ba)*13,3,337)}continue}
+        for(const s of this.sols){if(s.n>=4)continue;const dx=q.x-s.x,dy=q.y-s.y;if(dx*dx+dy*dy<225){q.bound=s;s.n++;q.ba=Math.atan2(dy,dx);break}}}
+      b.step(dt*1.0);this.acc+=dt;if(this.acc>0.5){this.acc=0;this.hist.push(b.count('w',1));if(this.hist.length>8)this.hist.shift()}}
+    const L=b.count('w',0),R=b.count('w',1);let fL=0,fR=0;const m=b.mid();for(const q of b.p)if(q.t==='w'&&!q.bound){if(q.x<m)fL++;else fR++}
+    const c=this.c;c.fillStyle='#f3f8ff';c.fillRect(0,0,640,340);drawMem(c,b,'#d6c8a6','#9c7a43');
+    for(const q of b.p){if(q.t==='sol'){circ(c,q.x,q.y,12,'rgba(245,158,11,.14)')}}
+    drawP(c,b,q=>q.t==='w'&&!q.bound);for(const q of b.p)if(q.bound)circ(c,q.x,q.y,3,'#93c5fd');drawP(c,b,q=>q.t==='sol');
+    rr(c,6,6,200,26,8);c.fillStyle='rgba(255,255,255,.85)';c.fill();txt(c,'SIDE A',14,24,{w:700,c:'#1e40af'});txt(c,this.nL+' solute',80,24,{s:13,c:'#b45309'});
+    rr(c,434,6,200,26,8);c.fillStyle='rgba(255,255,255,.85)';c.fill();txt(c,'SIDE B',442,24,{w:700,c:'#1e40af'});txt(c,this.nR+' solute',508,24,{s:13,c:'#b45309'});
+    txt(c,'selectively permeable membrane',320,334,{a:'center',s:11,c:'#7a5a2b'});
+    // U-tube
+    this.dispL+=(L-this.dispL)*Math.min(1,dt*2);this.dispR+=(R-this.dispR)*Math.min(1,dt*2);
+    const u=this.u;u.fillStyle='#fff';u.fillRect(0,0,300,340);const base=150,k=1.4;const yL=clamp(base-(this.dispL-150)*k,40,250),yR=clamp(base-(this.dispR-150)*k,40,250);
+    const bl='rgba(96,165,250,.55)';u.fillStyle=bl;u.fillRect(50,yL,60,280-yL);u.fillRect(190,yR,60,280-yR);u.fillRect(50,250,200,50);
+    u.strokeStyle='#64748b';u.lineWidth=3;u.beginPath();u.moveTo(50,30);u.lineTo(50,300);u.lineTo(250,300);u.lineTo(250,30);u.moveTo(110,30);u.lineTo(110,250);u.lineTo(190,250);u.lineTo(190,30);u.stroke();
+    u.strokeStyle='#9c7a43';u.lineWidth=4;u.setLineDash([4,3]);u.beginPath();u.moveTo(150,250);u.lineTo(150,300);u.stroke();u.setLineDash([]);
+    let sd=3;const Rn=()=>(sd=(sd*9301+49297)%233280)/233280;for(let i=0;i<this.nL;i++)circ(u,56+Rn()*48,yL+8+Rn()*(240-yL),4,'#f59e0b');for(let i=0;i<this.nR;i++)circ(u,196+Rn()*48,yR+8+Rn()*(240-yR),4,'#f59e0b');
+    txt(u,'A',80,22,{a:'center',w:700});txt(u,'B',220,22,{a:'center',w:700});txt(u,'membrane',150,320,{a:'center',s:11,c:'#7a5a2b'});
+    const h=this.hist,net=h.length>2?h[h.length-1]-h[0]:0;if(Math.abs(net)>=6&&this.run){const d=Math.sign(net);arrow(u,150-d*30,275,150+d*30,275,'#1d4ed8',4)}
+    if(Math.abs(yL-yR)>4){const yt=Math.min(yL,yR),yb=Math.max(yL,yR);u.strokeStyle='#1d4ed8';u.lineWidth=1.5;u.setLineDash([3,3]);u.beginPath();u.moveTo(110,yL);u.lineTo(270,yL);u.moveTo(190,yR);u.lineTo(270,yR);u.stroke();u.setLineDash([]);txt(u,'Δh',282,(yt+yb)/2+4,{a:'center',s:12,c:'#1d4ed8',w:700})}
+    $('osm-wa').textContent=L;$('osm-wb').textContent=R;$('osm-f').textContent=fL+' / '+fR;$('osm-net').textContent=R-150===0?'0':(R>150?(R-150)+' → B':(150-R)+' → A')}};
+
+// 8 TONICITY
+SIMS[8]={init(){this.c=mk('cv-ton',720,380);this.an=new Cell('animal');this.pl=new Cell('plant');this.fa=new Flux();this.fp=new Flux();
+    rng('ton-c',v=>{this.an.cOut=this.pl.cOut=v;const [n]=tonLabel(v);['hypo','iso','hyper'].forEach(k=>$('sol-'+k).classList.toggle('hl',n.toLowerCase().startsWith(k)&&(k!=='hypo'||n==='Hypotonic')&&(k!=='hyper'||n==='Hypertonic')))},v=>v.toFixed(2)+'× the cell — '+tonLabel(v)[0]);
+    document.querySelectorAll('[data-ton]').forEach(b=>b.onclick=()=>{$('ton-c').value=b.dataset.ton;$('ton-c').dispatchEvent(new Event('input'))});
+    on('ton-reset','click',()=>{this.an.reset();this.pl.reset()})},
+  frame(dt){const a=this.an,p=this.pl,c=this.c;a.step(dt);p.step(dt);const ra=a.rates(),rp=p.rates();this.fa.update(dt,ra[0],ra[1]);this.fp.update(dt,rp[0],rp[1]);
+    solBg(c,0,0,720,380,a.cOut,11);const [lab,col]=tonLabel(a.cOut);pill(c,lab+' solution',360,30,col);
+    txt(c,'Animal cell (red blood cell)',190,70,{a:'center',w:600});txt(c,'Plant cell',530,70,{a:'center',w:600});
+    drawRBC(c,190,200,a,64);if(!a.lysed){const R=64*Math.sqrt(a.V);this.fa.draw(c,190,200,R,R)}
+    drawPlantCell(c,530,200,200,140,p,{gap:mix('#eaf4ff','#fff0d9',a.cOut/2.2)});const s=Math.sqrt(Math.min(1,p.V));this.fp.draw(c,530,200,(100-8)*s,(70-8)*s);
+    const nt=(r)=>r[0]-r[1];for(const [x,r,dx] of [[190,ra,100],[530,rp,128]]){const n=nt(r);if(Math.abs(n)>1.2){const d=Math.sign(n);if(d>0){arrow(c,x-dx-50,200,x-dx-10,200,'#2f80ed',5);arrow(c,x+dx+50,200,x+dx+10,200,'#2f80ed',5)}else{arrow(c,x-dx-10,200,x-dx-50,200,'#2f80ed',5);arrow(c,x+dx+10,200,x+dx+50,200,'#2f80ed',5)}}}
+    const aS=a.lysed?'Burst — lysis':a.V>1.12?'Swelling — water enters':a.V<0.9?'Shrinking — crenation':'Normal volume';const pS=p.P>0.4?'Turgid — wall stops bursting':p.V<0.93?'Plasmolysed — membrane pulls away from wall':'Flaccid';
+    pill(c,aS,190,330,a.lysed?'#991b1b':'#334155');pill(c,pS,530,330,'#3f6212');
+    txt(c,'● water',22,366,{s:12,c:'#2f80ed',w:600});txt(c,'● solute',90,366,{s:12,c:'#d97706',w:600});
+    $('ton-av').textContent=a.lysed?'burst':Math.round(a.V*100)+' %';$('ton-pv').textContent=Math.round(Math.min(p.V,1.05)*100)+' %';$('ton-tp').textContent=p.P>0.4?'high':p.P>0.05?'low':'none'}};
+
+// 9 COMPARE
+SIMS[9]={init(){this.cs=[];const st=[[1.45,0,'animal'],[1.02,1,'plant'],[1,0,'animal'],[1,0,'plant'],[0.62,0,'animal'],[0.55,0,'plant']];const rates=[[16,5],[9,9],[5,16]];
+    ['cmp0a','cmp0p','cmp1a','cmp1p','cmp2a','cmp2p'].forEach((id,i)=>{const c=mk(id,220,130);const cell=new Cell(st[i][2]);cell.V=st[i][0];cell.P=st[i][1];this.cs.push({c,cell,f:new Flux(),r:rates[(i/2)|0],row:(i/2)|0})})},
+  frame(dt){for(const o of this.cs){const {c,cell,f,r,row}=o;f.update(dt,r[0],r[1]);solBg(c,0,0,220,130,[0.1,1,2][row]*1.8,row+3);if(cell.kind==='animal'){drawRBC(c,110,65,cell,36);const R=36*Math.sqrt(cell.V);f.draw(c,110,65,R,R)}else{drawPlantCell(c,110,65,130,92,cell,{gap:'#fdf6e3',wallW:6});const s=Math.sqrt(Math.min(1,cell.V));f.draw(c,110,65,57*s,38*s)}}}};
+
+// 10 TURGOR
+SIMS[10]={init(){this.c=mk('cv-tur',560,260);this.p=mk('cv-wilt',440,250);this.st=0;this.cell=new Cell('plant');this.cell.V=0.9;this.fl=new Flux();this.turg=1;this.tt=null;this.auto=0;this.gv=0;
+    on('tur-next','click',()=>{this.st=Math.min(5,this.st+1);this.auto=0});on('tur-prev','click',()=>{this.st=Math.max(0,this.st-1);this.auto=0});on('tur-auto','click',()=>{this.st=0;this.cell.V=0.9;this.auto=0.001});
+    rng('wilt-t',v=>{if(this.ignore)return;this.turg=v/100;this.tt=null},v=>v+' %');on('wilt-dry','click',()=>this.tt=0.02);on('wilt-water','click',()=>this.tt=1)},
+  frame(dt){if(this.auto){this.auto+=dt;if(this.auto>2.2){this.auto=0.001;if(this.st<5)this.st++;else this.auto=0}}
+    const tg=[0.9,0.94,0.99,1.0,1.012,1.016][this.st];this.cell.V+=(tg-this.cell.V)*Math.min(1,dt*2);this.cell.P=this.st>=5?1.2:0;
+    [...$('tur-steps').children].forEach((li,i)=>{li.className=i===this.st?'act':i<this.st?'done':''});
+    this.fl.update(dt,this.st>=1?13:6,6);const c=this.c;c.fillStyle='#e8f3ff';c.fillRect(0,0,560,300);
+    drawPlantCell(c,230,135,300,180,this.cell,{gap:'#e8f3ff',labels:true,push:this.st>=3,wallIn:this.st>=4,vac:[0.5,0.55,0.75,0.82,0.84,0.85][this.st]});
+    const s=Math.sqrt(Math.min(1,this.cell.V));this.fl.draw(c,230,135,142*s,82*s);
+    if(this.st>=1){arrow(c,30,135,62,135,'#2f80ed',4);txt(c,'water',20,120,{s:12,c:'#2f80ed',w:600})}
+    const gt=this.st>=5?1:this.st>=4?0.6:this.st>=3?0.3:0;this.gv+=(gt-this.gv)*Math.min(1,dt*3);
+    const gx=480,gy=90;c.fillStyle='#fff';c.beginPath();c.arc(gx,gy,48,Math.PI,0);c.closePath();c.fill();c.strokeStyle='#334155';c.lineWidth=2;c.stroke();
+    for(let i=0;i<=10;i++){const a=Math.PI+i/10*Math.PI;c.beginPath();c.moveTo(gx+Math.cos(a)*40,gy+Math.sin(a)*40);c.lineTo(gx+Math.cos(a)*47,gy+Math.sin(a)*47);c.stroke()}
+    const na=Math.PI+this.gv*Math.PI;arrow(c,gx,gy,gx+Math.cos(na)*38,gy+Math.sin(na)*38,'#dc2626',3);txt(c,'turgor pressure',gx,gy+20,{a:'center',s:12,w:600});
+    pill(c,['Flaccid cell','Water entering','Vacuole expanding','Contents push on wall','Wall resists','TURGID'][this.st],230,246,this.st===5?'#16a34a':'#334155');
+    // plant
+    if(this.tt!==null){this.turg+=(this.tt-this.turg)*Math.min(1,dt*0.7);this.ignore=true;$('wilt-t').value=Math.round(this.turg*100);$('wilt-t-v').textContent=Math.round(this.turg*100)+' %';this.ignore=false}
+    const p=this.p;p.fillStyle=mix('#eef7ff','#fff3d6',1-this.turg);p.fillRect(0,0,440,300);drawPlantFig(p,200,196,this.turg,0.95);
+    const sc={V:0.55+0.47*this.turg,P:this.turg>0.85?1:0};drawPlantCell(p,370,70,100,70,sc,{wallW:5});txt(p,'cell inside the stem',370,124,{a:'center',s:11,c:'#5b6b78'});
+    pill(p,this.turg>0.8?'Firm — cells turgid':this.turg>0.4?'Drooping — losing turgor':'Wilted — cells flaccid / plasmolysed',150,40,this.turg>0.8?'#16a34a':this.turg>0.4?'#d97706':'#b91c1c')}};
+
+// 11 PASSIVE
+SIMS[11]={init(){this.c=mk('cv-pas',640,320);on('pas-reset','click',()=>this.reset());this.reset()},
+  reset(){const b=this.b=new Box(640,320,{band:{x0:300,x1:340},pores:[{y0:66,y1:86,types:['w']},{y0:196,y1:226,types:['glu']}],lipid:true});for(let i=0;i<45;i++)b.addSide('o2',0);for(let i=0;i<5;i++)b.addSide('o2',1);for(let i=0;i<55;i++)b.addSide('w',0);for(let i=0;i<15;i++)b.addSide('w',1);for(let i=0;i<30;i++)b.addSide('glu',0);for(let i=0;i<4;i++)b.addSide('glu',1)},
+  frame(dt){const b=this.b,c=this.c;b.step(dt);c.fillStyle='#f3f8ff';c.fillRect(0,0,300,320);c.fillStyle='#fff7f2';c.fillRect(340,0,300,320);
+    bilayer(c,300,340,0,320,[[50,102],[180,242]]);
+    c.fillStyle='#93c5fd';rr(c,294,50,52,14,6);c.fill();rr(c,294,88,52,14,6);c.fill();txt(c,'aquaporin',320,44,{a:'center',s:11,c:'#1d4ed8',w:600});
+    c.fillStyle='#c4b5fd';rr(c,292,178,56,16,7);c.fill();rr(c,292,228,56,16,7);c.fill();txt(c,'channel protein',320,172,{a:'center',s:11,c:'#6d28d9',w:600});
+    drawP(c,b);for(const q of b.p)if(q.t==='glu'){c.strokeStyle='#854d0e';c.lineWidth=1;c.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU;const px=q.x+Math.cos(a)*5,py=q.y+Math.sin(a)*5;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.stroke()}
+    txt(c,'HIGH concentration',12,22,{w:600,c:'#1e40af'});txt(c,'LOW concentration',628,22,{a:'right',w:600,c:'#9a3412'});txt(c,'phospholipid bilayer',320,312,{a:'center',s:11,c:'#8a6a45'});
+    circ(c,20,300,4,'#e11d48');txt(c,'O₂',28,304,{s:12});circ(c,60,300,3,'#2f80ed');txt(c,'water',67,304,{s:12});circ(c,120,300,5,'#ca8a04');txt(c,'glucose',129,304,{s:12});
+    const g=t=>b.cx[t]?b.cx[t].lr-b.cx[t].rl:0;$('pas-o').textContent=g('o2');$('pas-w').textContent=g('w');$('pas-g').textContent=g('glu')}};
+
+// 12 APPLICATIONS
+SIMS[12]={init(){this.c=[0,1,2,3].map(i=>mk('ap'+i,300,190));this.t=0;let s=5;const R=()=>(s=(s*9301+49297)%233280)/233280;this.seeds=Array.from({length:40},()=>[R(),R()])},
+  frame(dt){this.t+=dt;const t=this.t,S=this.seeds;
+    // roots
+    let c=this.c[0];c.fillStyle='#e9d5b5';c.fillRect(0,0,300,190);for(let i=0;i<40;i++)circ(c,S[i][0]*300,S[i][1]*190,6+S[i][1]*5,'#d4b48c');
+    rr(c,150,80,150,46,20);c.fillStyle='#f1f5d6';c.fill();c.strokeStyle='#8a9a3a';c.lineWidth=2;c.stroke();rr(c,60,95,110,16,8);c.fill();c.stroke();txt(c,'root hair cell',230,108,{a:'center',s:12,w:600,c:'#4d5a12'});
+    for(let i=0;i<22;i++){const u=(t*0.25+i/22)%1;const sx=10+S[i][0]*120,sy=S[i][1]>0.5?150+S[i][1]*30:S[i][1]*50;const ex=70+S[i+5][0]*80,ey=103;const x=sx+(ex-sx)*u+Math.sin(t*3+i)*3,y=sy+(ey-sy)*u;c.globalAlpha=u<0.9?1:(1-u)*10;circ(c,x,y,3.2,'#2f80ed');c.globalAlpha=1}
+    txt(c,'soil water',10,20,{s:12,c:'#78350f',w:600});
+    // salt
+    c=this.c[1];c.fillStyle='#fff3dc';c.fillRect(0,0,300,190);for(let i=0;i<40;i++)circ(c,S[i][0]*300,S[i][1]*190,3,'rgba(245,158,11,.8)');
+    const u=(t%6)/6,V=u<0.65?1-0.45*(u/0.65):0.55;c.save();c.translate(150,95);rr(c,-70*Math.sqrt(V),-24*Math.sqrt(V),140*Math.sqrt(V),48*Math.sqrt(V),24*Math.sqrt(V));c.fillStyle=mix('#86efac','#a3a37a',(1-V)/0.45);c.fill();c.strokeStyle='#166534';c.lineWidth=2;c.stroke();if(V<0.8){c.strokeStyle='rgba(22,101,52,.5)';for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*15,-10);c.lineTo(i*15+5,10);c.stroke()}}c.restore();
+    if(u<0.65)for(let i=0;i<8;i++){const a=i/8*TAU+t,k=(t*1.3+i/8)%1;circ(c,150+Math.cos(a)*(50+k*60),95+Math.sin(a)*(20+k*45),3,'#2f80ed')}
+    pill(c,u<0.65?'water leaves the microbe':'microbe cannot grow',150,172,'#9a3412',undefined,12);
+    // saline
+    c=this.c[2];c.fillStyle='#fff';c.fillRect(0,0,300,190);rr(c,20,10,46,64,8);c.fillStyle='#dbeafe';c.fill();c.strokeStyle='#64748b';c.lineWidth=2;c.stroke();txt(c,'0.9%',43,40,{a:'center',s:11,w:700,c:'#1e3a8a'});txt(c,'NaCl',43,54,{a:'center',s:11,c:'#1e3a8a'});
+    c.strokeStyle='#94a3b8';c.beginPath();c.moveTo(43,74);c.quadraticCurveTo(50,120,120,124);c.stroke();const dy=(t*60)%30;circ(c,43,80+dy,3,'#60a5fa');
+    c.fillStyle='#fecaca';c.fillRect(0,110,300,50);c.fillStyle='#fca5a5';c.fillRect(0,110,300,4);c.fillRect(0,156,300,4);
+    for(let i=0;i<6;i++){const x=((t*40+i*60)%360)-30;drawRBC(c,x,135,{V:1,lysed:false},13)}txt(c,'cells keep normal shape',150,182,{a:'center',s:12,w:600,c:'#166534'});
+    // wilting
+    c=this.c[3];const tg=0.5+0.5*Math.sin(t*0.8);c.fillStyle=mix('#eef7ff','#fff3d6',1-tg);c.fillRect(0,0,300,190);drawPlantFig(c,150,135,tg,0.7);pill(c,'turgor '+Math.round(tg*100)+' %',230,24,tg>0.6?'#16a34a':'#b45309',undefined,12)}};
+
+// 13 PREDICT
+SIMS[13]={init(){this.cards=[{c:mk('pr0',260,160),cell:new Cell('animal'),cOut:0,ans:0,run:false,f:new Flux(),ok:'✅ Correct! Distilled water is hypotonic — water enters, the cell swells and may burst (lysis), because it has no cell wall.',no:'❌ Water enters the cell from distilled water (hypotonic), so it swells — and may burst.'},
+    {c:mk('pr1',260,160),cell:new Cell('plant'),cOut:2.2,ans:0,run:false,f:new Flux(),ok:'✅ Correct! The salt solution is hypertonic — water leaves, and the membrane pulls away from the wall: plasmolysis.',no:'❌ Concentrated salt is hypertonic: water leaves the cell → plasmolysis. Plant cells do not burst.'},
+    {c:mk('pr2',260,160),cell:new Cell('animal'),cOut:1,ans:2,run:false,f:new Flux(),ok:'✅ Correct! Water still moves both ways, at equal rates — so there is no NET movement.',no:'❌ Water never stops moving. In an isotonic solution it enters and leaves at equal rates.'}];
+    document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const k=+b.dataset.pr,cd=this.cards[k];document.querySelectorAll(`[data-pr="${k}"]`).forEach(x=>x.classList.remove('ok','bad'));const ok=+b.dataset.i===cd.ans;b.classList.add(ok?'ok':'bad');if(!ok)document.querySelector(`[data-pr="${k}"][data-i="${cd.ans}"]`).classList.add('ok');$('pr'+k+'-fb').textContent=ok?cd.ok:cd.no;cd.cell.reset();cd.cell.cOut=cd.cOut;cd.run=true});
+    on('pr-reset','click',()=>{this.cards.forEach((cd,k)=>{cd.run=false;cd.cell.reset();cd.cell.cOut=1;$('pr'+k+'-fb').textContent='';document.querySelectorAll(`[data-pr="${k}"]`).forEach(x=>x.classList.remove('ok','bad'))})})},
+  frame(dt){this.cards.forEach((cd,k)=>{const c=cd.c,cell=cd.cell;if(cd.run)cell.step(dt*1.6);const r=cd.run?cell.rates():[0,0];cd.f.update(dt,r[0],r[1]);solBg(c,0,0,260,160,cd.run?cd.cOut:1,k+20);
+    if(!cd.run){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,260,160)}
+    if(cell.kind==='animal'){drawRBC(c,130,80,cell,40);if(!cell.lysed){const R=40*Math.sqrt(cell.V);cd.f.draw(c,130,80,R,R)}}else{drawPlantCell(c,130,80,150,104,cell,{gap:mix('#eaf4ff','#fff0d9',cd.run?1:0.45),wallW:6});const s=Math.sqrt(Math.min(1,cell.V));cd.f.draw(c,130,80,67*s,44*s)}
+    if(!cd.run)pill(c,'predict first…',130,148,'#64748b',undefined,12)})}};
+
+// 14 POTATO
+function potPct(c,tm){const eq=20*(1-c)/(1+0.6*c);return eq*(1-Math.exp(-tm/40))+(Math.random()-.5)*1.0}
+SIMS[14]={init(){this.c=mk('cv-pot',560,320);this.g=mk('cv-potg',460,260);this.rows=[];this.a=null;this.cur={c:0,m0:2.5,pct:0,mins:0,done:false};
+    rng('pot-time',()=>{},v=>v+' min');on('pot-run','click',()=>this.run());on('pot-clear','click',()=>{this.rows=[];this.table()});
+    $('pot-conc').onchange=()=>{if(!this.a)this.cur={c:+$('pot-conc').value,m0:2.5,pct:0,mins:0,done:false}}},
+  run(){if(this.a)return;const c=+$('pot-conc').value,tm=+$('pot-time').value,m0=+(2.45+Math.random()*0.1).toFixed(2);this.a={c,tm,m0,fin:potPct(c,tm),u:0};this.cur={c,m0,pct:0,mins:0,done:false}},
+  table(){const t=$('pot-tab');while(t.rows.length>1)t.deleteRow(1);for(const r of this.rows){const x=t.insertRow(-1);x.innerHTML=`<td>${r.c===0?'Distilled water':r.c+' % salt'}</td><td>${r.tm} min</td><td>${r.m0.toFixed(2)} g</td><td>${r.m1.toFixed(2)} g</td><td><b style="color:${r.p>=0?'#1d4ed8':'#b91c1c'}">${r.p>=0?'+':''}${r.p.toFixed(1)} %</b></td><td>${r.p>2?'firmer':r.p<-2?'softer':'unchanged'}</td>`}},
+  frame(dt){const a=this.a;if(a){a.u=Math.min(1,a.u+dt/3);const e=a.u*a.u*(3-2*a.u);this.cur.pct=a.fin*e;this.cur.mins=a.tm*a.u;if(a.u>=1){const m1=a.m0*(1+a.fin/100);this.rows.push({c:a.c,tm:a.tm,m0:a.m0,m1,p:(m1-a.m0)/a.m0*100});this.table();this.cur.done=true;this.a=null}}
+    const c=this.c,cu=this.cur;c.fillStyle='#fbfaf6';c.fillRect(0,0,560,320);c.fillStyle='#e7dcc8';c.fillRect(0,270,560,50);
+    // beaker
+    c.fillStyle=mix('#cfe6ff','#f4ead8',cu.c/5);c.fillRect(64,120,172,148);let sd=9;const R=()=>(sd=(sd*9301+49297)%233280)/233280;for(let i=0;i<cu.c*14;i++)circ(c,70+R()*160,126+R()*136,2.5,'rgba(148,163,184,.9)');
+    c.strokeStyle='#64748b';c.lineWidth=3;c.beginPath();c.moveTo(60,70);c.lineTo(60,270);c.lineTo(240,270);c.lineTo(240,70);c.stroke();txt(c,cu.c===0?'distilled water':cu.c+' % salt',150,62,{a:'center',w:600,s:14});
+    // potato
+    const k=Math.cbrt(1+cu.pct/100);const pw=70*k,ph=40*k;rr(c,150-pw/2,215-ph/2,pw,ph,14*k);c.fillStyle=cu.pct<-3?mix('#ecd28a','#c9ab6a',(-cu.pct)/18):'#ecd28a';c.fill();c.strokeStyle='#a1823d';c.lineWidth=2;c.stroke();
+    for(let i=0;i<5;i++)circ(c,150-pw/3+i*pw/6,215+Math.sin(i*2)*ph/5,2,'#c8a95c');
+    if(a&&a.u<1){const d=a.fin>0?1:-1;for(let i=0;i<6;i++){const ang=i/6*TAU+performance.now()/600;const r1=d>0?60:44,r2=d>0?44:62;const ph2=(performance.now()/700+i/6)%1;const rr2=r1+(r2-r1)*ph2;circ(c,150+Math.cos(ang)*rr2*1.1,215+Math.sin(ang)*rr2*0.75,3,'#2f80ed')}}
+    // clock
+    circ(c,150,30-0,0.1,'#fff');txt(c,'⏱ '+Math.round(cu.mins)+' min',330,40,{s:16,w:600});
+    // balance
+    c.fillStyle='#334155';rr(c,330,210,190,60,10);c.fill();c.fillStyle='#cbd5e1';rr(c,350,196,150,14,4);c.fill();c.fillStyle='#bbf7d0';rr(c,370,225,110,32,6);c.fill();
+    const m=cu.m0*(1+cu.pct/100);txt(c,m.toFixed(2)+' g',425,248,{a:'center',w:700,s:18,c:'#14532d'});
+    txt(c,'Initial mass: '+cu.m0.toFixed(2)+' g',330,100,{s:14});txt(c,'Change: '+(cu.pct>=0?'+':'')+cu.pct.toFixed(1)+' %',330,124,{s:14,w:600,c:cu.pct>=0?'#1d4ed8':'#b91c1c'});
+    if(cu.done)txt(c,cu.pct>2?'Gained mass — firmer':cu.pct<-2?'Lost mass — softer':'Little change — close to isotonic',330,150,{s:14,w:600,c:'#0f766e'});
+    // graph
+    const g=this.g,X=v=>50+v/5*390,Y=v=>130-v/25*105;g.fillStyle='#fff';g.fillRect(0,0,460,260);g.strokeStyle='#ece7dc';for(let v=-20;v<=20;v+=10){g.beginPath();g.moveTo(50,Y(v));g.lineTo(440,Y(v));g.stroke();txt(g,(v>0?'+':'')+v+'%',44,Y(v)+4,{a:'right',s:11,c:'#5b6b78'})}
+    g.strokeStyle='#334155';g.lineWidth=1.5;g.beginPath();g.moveTo(50,Y(0));g.lineTo(440,Y(0));g.stroke();for(const v of [0,1,2,3,4,5])txt(g,v+'',X(v),252,{a:'center',s:11,c:'#5b6b78'});txt(g,'salt concentration (%)',245,240,{a:'center',s:12,c:'#5b6b78'});txt(g,'% change in mass',8,14,{s:12,c:'#5b6b78'});
+    const pts=[...this.rows].sort((p,q)=>p.c-q.c);if(pts.length>1){g.strokeStyle='rgba(15,118,110,.5)';g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p.c),Y(p.p)):g.moveTo(X(p.c),Y(p.p)));g.stroke()}
+    for(const p of pts)circ(g,X(p.c),Y(p.p),5,p.p>=0?'#1d4ed8':'#dc2626');
+    txt(g,'gain (hypotonic)',436,30,{a:'right',s:11,c:'#1d4ed8'});txt(g,'loss (hypertonic)',436,232-10,{a:'right',s:11,c:'#b91c1c'})}};
+
+// 17 SUMMARY minis
+SIMS[17]={init(){this.c=[mk('sm0',320,170),mk('sm1',320,170),mk('sm2',320,170)];
+    this.b0=new Box(320,170,{band:null});for(let i=0;i<60;i++)this.b0.add('o2',5+Math.random()*60,10+Math.random()*150);this.t=0;
+    const pores=[];for(let y=3;y<170;y+=14)pores.push({y0:y,y1:y+9});this.b1=new Box(320,170,{band:{x0:156,x1:164},pores,lipid:false});for(let i=0;i<70;i++){this.b1.addSide('w',0);this.b1.addSide('w',1)}for(let i=0;i<7;i++)this.b1.addSide('sol',1);
+    this.cells=[new Cell('animal'),new Cell('animal'),new Cell('animal')];this.cells[0].V=1.4;this.cells[2].V=0.62;this.f=[new Flux(),new Flux(),new Flux()]},
+  frame(dt){this.t+=dt;if(this.t>25){this.t=0;this.b0.p.forEach(q=>{q.x=5+Math.random()*60})}this.b0.step(dt);let c=this.c[0];c.fillStyle='#fff';c.fillRect(0,0,320,170);drawP(c,this.b0);
+    const b=this.b1;for(const q of b.p)if(q.t==='w'&&q.bound){q.ba+=dt*2;q.x=q.bound.x+Math.cos(q.ba)*11;q.y=q.bound.y+Math.sin(q.ba)*11;if(Math.random()<0.5*dt){q.bound=null;q.a=q.ba;q.x+=Math.cos(q.ba)*2}}
+    const sols=b.p.filter(q=>q.t==='sol');for(const s of sols)s.n=b.p.filter(q=>q.bound===s).length;for(const q of b.p)if(q.t==='w'&&!q.bound)for(const s of sols){if(s.n<4&&(q.x-s.x)**2+(q.y-s.y)**2<225){q.bound=s;s.n++;q.ba=Math.atan2(q.y-s.y,q.x-s.x);break}}
+    b.step(dt);c=this.c[1];c.fillStyle='#f3f8ff';c.fillRect(0,0,320,170);drawMem(c,b,'#d6c8a6','#9c7a43');drawP(c,b);
+    c=this.c[2];c.fillStyle='#fff';c.fillRect(0,0,320,170);const cols=['#2f80ed','#16a34a','#dc2626'],labs=['hypo','iso','hyper'],rs=[[16,5],[9,9],[5,16]];
+    this.cells.forEach((cell,i)=>{const x=55+i*105;solBg(c,x-50,20,100,130,[0.1,1,2][i]*1.6,i+40);drawRBC(c,x,85,cell,30);this.f[i].update(dt,rs[i][0],rs[i][1]);const R=30*Math.sqrt(cell.V);this.f[i].draw(c,x,85,R,R);txt(c,labs[i],x,162,{a:'center',w:600,c:cols[i]})})}};
+
+// ---------- quiz ----------
+const QZ=[
+ ['What is diffusion?',['Movement of water only','Net movement of particles from higher to lower concentration','Movement requiring ATP','Movement of particles against their gradient'],1,'Diffusion is the net movement of particles down a concentration gradient — no ATP needed.'],
+ ['Which process specifically involves water crossing a selectively permeable membrane?',['Diffusion','Active transport','Osmosis','Respiration'],2,'Osmosis is specifically about water.'],
+ ['What happens to a red blood cell in a hypotonic solution?',['It shrinks','It swells','It becomes plasmolysed','Nothing happens'],1,'Water enters; with no cell wall it swells and may burst.'],
+ ['What is the condition of a plant cell in a hypotonic solution?',['Plasmolysed','Crenated','Turgid','Flaccid'],2,'Water enters, the wall resists expansion → turgid.'],
+ ['What happens in an isotonic solution?',['Water only enters','Water only leaves','There is no water movement','There is no net water movement'],3,'Water still moves both ways at equal rates.'],
+ ['Which structure prevents a plant cell from bursting when water enters?',['Nucleus','Cell wall','Ribosome','Mitochondrion'],1,'The rigid cellulose cell wall.'],
+ ['Which of the following is an example of diffusion?',['Oxygen moving from alveoli into blood','Water entering root hair cells','ATP production','Protein synthesis'],0,'Water entering root hairs is osmosis; O₂ into blood is diffusion.'],
+ ['What is plasmolysis?',['The cell membrane pulls away from the cell wall','The cell divides','The vacuole disappears permanently','The cell wall dissolves'],0,'It happens to plant cells in a hypertonic solution.'],
+ ['Do diffusion and osmosis require ATP?',['Always','Only in plants','No, both are passive transport','Only in animal cells'],2,'Both are passive transport.'],
+ ['What generally increases the rate of diffusion?',['A smaller concentration gradient','A lower temperature','A larger concentration gradient','A longer diffusion distance'],2,'Steeper gradient → faster net diffusion.']];
+function buildQuiz(){const box=$('quiz');box.innerHTML='';const ans={};QZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<h4>${i+1}. ${q[0]}</h4>`+q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${'ABCD'[j]}. ${o}</button>`).join('')+`<div class="fb" id="qfb${i}"></div>`;box.appendChild(d)});
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j;if(ans[i]!==undefined)return;ans[i]=j;const ok=j===QZ[i][2];b.classList.add(ok?'ok':'bad');if(!ok)box.querySelector(`[data-q="${i}"][data-j="${QZ[i][2]}"]`).classList.add('ok');$('qfb'+i).textContent=(ok?'✅ ':'❌ ')+QZ[i][3];
+    const n=Object.keys(ans).length,s=Object.keys(ans).filter(k=>ans[k]===QZ[k][2]).length;$('qz-score').textContent=`Score: ${s} / ${n}`+(n===10?(s>=8?' 🎉':''):'')});$('qz-score').textContent='Score: 0 / 0'}
+buildQuiz();on('qz-reset','click',buildQuiz);
+
+// misconceptions
+const MIS=[['Diffusion stops when equilibrium is reached.','Molecules continue moving randomly; only net movement stops.'],['Osmosis is the movement of salt.','Osmosis concerns the net movement of water.'],['Water moves towards the side with less water.','Water moves down its water potential gradient — from more free water to less free water.'],['Plant cells burst when they absorb water.','Their cell walls resist expansion, making them turgid.'],['Passive transport requires ATP.','Passive transport does not require direct ATP input.']];
+$('mis').innerHTML=MIS.map(m=>`<div class="flip"><div class="a">❌ “${m[0]}”</div><div class="b">✅ ${m[1]}</div><div class="mut" style="font-size:12px;margin-top:4px">click to correct</div></div>`).join('');
+document.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'));
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.reveal).classList.toggle('show')));
+
+// ---------- navigation ----------
+const slides=[...document.querySelectorAll('.slide')];let cur=0;const inited={};
+const dots=$('dots');slides.forEach((s,i)=>{const d=document.createElement('i');d.title=(i+1)+'. '+s.dataset.sec;d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){cur=clamp(i,0,slides.length-1);slides.forEach((s,k)=>s.classList.toggle('active',k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('hdr-sec').textContent=(cur+1)+' / '+slides.length+' · '+slides[cur].dataset.sec;$('hdr-time').textContent=slides[cur].dataset.time;$('prog').style.width=(cur/(slides.length-1)*100)+'%';
+  if(SIMS[cur]&&!inited[cur]){inited[cur]=true;SIMS[cur].init()}$('main').scrollTop=0;try{history.replaceState(null,'','#slide-'+(cur+1))}catch(e){}}
+on('prev','click',()=>go(cur-1));on('next','click',()=>go(cur+1));
+document.querySelectorAll('tr.go').forEach(r=>r.onclick=()=>go(+r.dataset.go));
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}catch(e){}}
+on('fsBtn','click',fs);on('notesBtn','click',()=>document.body.classList.toggle('shownotes'));
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1);e.preventDefault()}else if(e.key==='n'||e.key==='N')document.body.classList.toggle('shownotes');else if(e.key==='f'||e.key==='F')fs()});
+let last=performance.now();function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;const s=SIMS[cur];if(s&&inited[cur]){try{s.frame(dt)}catch(err){console.error(err)}}requestAnimationFrame(loop)}
+const h=parseInt((location.hash.match(/slide-(\d+)/)||[])[1]);go(isNaN(h)?0:h-1);requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Lab – Plant and Animal Cells Under the Microscope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6fb; --card:#ffffff; --ink:#1d2433; --muted:#5b6578; --line:#dde3ee;
+  --blue:#2457c5; --blue-soft:#e7eefc; --green:#2e8b57; --green-soft:#e3f4ea;
+  --red:#c63b3b; --red-soft:#fbe6e6; --purple:#7b4bb5; --purple-soft:#f0e8fa; --amber:#b7791f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:16px;line-height:1.45}
+header{background:linear-gradient(120deg,#1f3f8f,#2457c5 60%,#3a74e0);color:#fff;padding:18px 20px 0}
+header h1{margin:0;font-size:1.45rem;font-weight:800}
+header p{margin:4px 0 14px;opacity:.9;font-size:.95rem}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px 12px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--blue)}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 40px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+h2{font-size:1.15rem;margin:0 0 8px}
+h3{font-size:1rem;margin:0 0 6px}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:#b9c4d8}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sel{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.btn.good{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.btn.bad{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Microscope */
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.lab{grid-template-columns:1fr}}
+.specimens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.spec{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 6px;font:inherit;cursor:pointer;text-align:center}
+.spec b{display:block;font-size:.92rem}.spec small{color:var(--muted);font-size:.75rem}
+.spec.on{border-color:var(--blue);background:var(--blue-soft)}
+.spec .done{color:var(--green);font-weight:800}
+.scopewrap{position:relative;width:100%;max-width:520px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:#111;box-shadow:0 0 0 10px #2b2f38,0 0 0 13px #4a505d,0 10px 30px rgba(0,0,0,.25)}
+.scopewrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#ov{cursor:grab;touch-action:none}
+.focusflag{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);font-weight:800;font-size:.9rem;white-space:nowrap}
+.controls{margin-top:52px;display:grid;gap:12px}
+.ctl{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px}
+.ctl label{font-weight:700;font-size:.9rem}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.mag button{min-width:64px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--blue)}
+.obs .q{margin:12px 0}
+.obs .q p{margin:0 0 6px;font-weight:700}
+.fb{min-height:1.4em;font-weight:700;font-size:.92rem;margin-top:6px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--red)}
+.fact{margin-top:14px;border-radius:12px;padding:12px 14px;background:var(--green-soft);display:none}
+.fact.on{display:block}
+.fact ul{margin:6px 0 0;padding-left:20px}
+.hint{font-size:.88rem;background:#fff8e6;border:1px solid #f1dfae;border-radius:10px;padding:8px 10px;margin-top:10px}
+
+/* Label it */
+.lbtabs{margin-bottom:12px}
+.diagram{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:600/380}
+.diagram svg{position:absolute;inset:0;width:100%;height:100%}
+.drop{position:absolute;transform:translate(-50%,-50%);min-width:110px;max-width:30%;min-height:34px;padding:5px 8px;border:2px dashed #9fb0cc;border-radius:10px;background:rgba(255,255,255,.95);font-size:.82rem;font-weight:700;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.drop.over{border-color:var(--blue);background:var(--blue-soft)}
+.drop.filled{border-style:solid;border-color:var(--blue);color:var(--blue)}
+.drop.good{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.drop.bad{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.chip{border:2px solid var(--purple);background:var(--purple-soft);color:var(--purple);padding:6px 12px;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;cursor:grab;user-select:none}
+.chip.sel{background:var(--purple);color:#fff}
+.chip.used{opacity:.35}
+@media (max-width:560px){.drop{min-width:76px;font-size:.68rem;padding:3px 4px;min-height:28px}}
+
+/* Compare */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:middle}
+th{background:#f5f7fc;font-size:.9rem}
+td:first-child{font-weight:700;background:#fafbfe;font-size:.9rem;width:24%}
+select{width:100%;font:inherit;font-size:.9rem;padding:6px;border-radius:8px;border:1px solid #c7d0e0;background:#fff}
+select.good{border-color:var(--green);background:var(--green-soft)}
+select.bad{border-color:var(--red);background:var(--red-soft)}
+
+/* Quiz */
+.quiz{max-width:720px;margin:0 auto}
+.qbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.qbar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:#b9c4d8}
+.opt.good{border-color:var(--green);background:var(--green-soft)}
+.opt.bad{border-color:var(--red);background:var(--red-soft)}
+.explain{display:none;padding:10px 12px;border-radius:10px;background:#f5f7fc;font-size:.95rem}
+.explain.on{display:block}
+.big{font-size:2.4rem;font-weight:800;color:var(--blue);margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Cell Lab: Plant and Animal Cells</h1>
+  <p>Leaf epidermis cells · Skin cells · Red blood cells</p>
+  <nav id="nav">
+    <button data-p="scope" class="on">1 · Microscope</button>
+    <button data-p="label">2 · Label it</button>
+    <button data-p="compare">3 · Compare</button>
+    <button data-p="quiz">4 · Quiz</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ MICROSCOPE ============ -->
+<section class="panel on" id="p-scope">
+  <div class="lab">
+    <div class="card">
+      <div class="specimens" id="specs">
+        <button class="spec on" data-s="leaf"><b>🌿 Epidermis cell</b><small>from a leaf</small> <span class="done" id="d-leaf"></span></button>
+        <button class="spec" data-s="skin"><b>✋ Epidermis / Skin</b><small>skin cells</small> <span class="done" id="d-skin"></span></button>
+        <button class="spec" data-s="blood"><b>🩸 Blood cells</b><small>a drop of blood</small> <span class="done" id="d-blood"></span></button>
+      </div>
+      <div class="scopewrap" id="scopewrap">
+        <canvas id="cv"></canvas>
+        <canvas id="ov"></canvas>
+        <div class="focusflag" id="focusflag"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label>Zoom</label>
+          <div class="row mag" id="mag">
+            <button class="btn sel" data-m="40">×40</button>
+            <button class="btn" data-m="100">×100</button>
+            <button class="btn" data-m="400">×400</button>
+          </div></div>
+        <div class="ctl"><label for="focus">Focus</label><input id="focus" type="range" min="0" max="100" value="15"></div>
+        <div class="ctl"><label for="light">Light</label><input id="light" type="range" min="20" max="100" value="75"></div>
+        <div class="row" style="gap:18px">
+          <label class="toggle"><input type="checkbox" id="stain"> Add stain</label>
+          <label class="toggle"><input type="checkbox" id="labels" checked> Show labels</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card obs">
+      <h2 id="obsTitle">Observation card</h2>
+      <p class="muted" id="obsIntro" style="margin:0">Turn the focus wheel until the picture is sharp, then zoom in to ×400.</p>
+      <div class="hint" id="hint">💡 Start at ×40 to see where the sample comes from. Drag the picture to move the slide.</div>
+      <div class="q"><p>1. Which living thing is it from?</p>
+        <div class="row" id="q1"></div><div class="fb" id="fb1"></div></div>
+      <div class="q"><p>2. What type of cell is it?</p>
+        <div class="row" id="q2"></div><div class="fb" id="fb2"></div></div>
+      <div class="q"><p>3. <span id="q3t"></span></p>
+        <div class="row" id="q3"></div><div class="fb" id="fb3"></div></div>
+      <div class="fact" id="fact"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LABEL IT ============ -->
+<section class="panel" id="p-label">
+  <div class="card">
+    <h2>Label the cell</h2>
+    <p class="muted" style="margin-top:0">Tap a label, then tap the box where it belongs (or drag it). One label is a trap: it does not belong to any of these cells!</p>
+    <div class="row lbtabs" id="lbtabs">
+      <button class="btn sel" data-d="leaf">🌿 Leaf epidermis cell</button>
+      <button class="btn" data-d="skin">✋ Skin cell</button>
+      <button class="btn" data-d="blood">🩸 Red blood cell</button>
+    </div>
+    <div class="diagram" id="diagram"></div>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary" id="lbCheck">Check my labels</button>
+      <button class="btn" id="lbReset">Try again</button>
+    </div>
+    <div class="fb" id="lbFb" style="text-align:center"></div>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="panel" id="p-compare">
+  <div class="card">
+    <h2>Compare the three cells</h2>
+    <p class="muted" style="margin-top:0">Fill in the table from what you saw in the microscope, then press <b>Check</b>.</p>
+    <div class="tablewrap"><table id="cmp"></table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="cmpCheck">Check</button>
+      <button class="btn" id="cmpReset">Clear</button>
+      <span class="fb" id="cmpFb" style="margin:0"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="panel" id="p-quiz">
+  <div class="card quiz" id="quiz"></div>
+</section>
+</main>
+
+<script>
+/* ---------- tabs ---------- */
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
+  if(b.dataset.p==='scope')resize();
+});
+
+/* ---------- helpers ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+/* ---------- specimen data ---------- */
+const SPEC={
+  leaf:{name:'Epidermis cell (leaf)',target:62,
+    q1:'Plant',q2:'Plant cell',q3:{t:'Can you see a cell wall around each cell?',a:'Yes',opts:['Yes','No']},
+    fact:`<h3>🌿 Fact file: leaf epidermis cell</h3><ul>
+      <li><b>Which living thing:</b> plant</li><li><b>Type of cell:</b> plant cell</li>
+      <li>The <b>epidermis</b> is the layer that <b>covers the leaf</b>, like a protective skin.</li>
+      <li>The cells fit together like bricks in a wall, with no gaps.</li>
+      <li>Parts: <b>cell wall</b>, cell membrane, cytoplasm, nucleus and a large <b>vacuole</b>.</li>
+      <li>They have almost <b>no chloroplasts</b>, so they are see-through and light can reach the cells below.</li></ul>`,
+    stainName:'iodine stain'},
+  skin:{name:'Skin cell (epidermis)',target:38,
+    q1:'Animal',q2:'Skin cell',q3:{t:'Can you see a cell wall?',a:'No',opts:['Yes','No']},
+    fact:`<h3>✋ Fact file: skin cell</h3><ul>
+      <li><b>Which living thing:</b> animal</li><li><b>Type of cell:</b> skin cell</li>
+      <li>Skin cells are flat cells with an uneven shape. They make the outer layer of the skin (the epidermis).</li>
+      <li>Parts: <b>nucleus</b>, <b>cell membrane</b> and <b>cytoplasm</b> (it looks <b>purple</b> when stained).</li>
+      <li><b>No cell wall</b>: animal cells only have a cell membrane around them.</li>
+      <li>Job: to cover and protect the body.</li></ul>`,
+    stainName:'purple stain'},
+  blood:{name:'Red blood cells',target:55,
+    q1:'Animal',q2:'Red blood cell',q3:{t:'Is there a nucleus inside a red blood cell?',a:'No',opts:['Yes','No']},
+    fact:`<h3>🩸 Fact file: red blood cells</h3><ul>
+      <li><b>Which living thing:</b> animal</li><li><b>Type of cell:</b> red blood cell</li>
+      <li>Shape: a round disc that is <b>thinner in the middle</b> (biconcave). That is why the centre looks pale.</li>
+      <li>Human red blood cells have <b>no nucleus</b>, which leaves more room for <b>haemoglobin</b>.</li>
+      <li>Job: to <b>carry oxygen</b> around the body.</li>
+      <li>The odd cell with a purple nucleus is a <b>white blood cell</b>. It fights germs.</li></ul>`,
+    stainName:'blood stain'}
+};
+const TYPES=['Plant cell','Skin cell','Red blood cell'];
+
+/* ---------- generate cells (world units) ---------- */
+function genLeaf(){const r=rng(7),cells=[];for(let row=-12;row<=12;row++){const h=88;let x=-1400+r()*-120;const y=row*h-h/2;
+  while(x<1400){const w=150+r()*90;cells.push({x,y,w,h,nx:r()<.5?0.16:0.84,ny:0.3+r()*0.4});x+=w;}}
+  let c=cells.find(c=>0>=c.x&&0<=c.x+c.w&&0>=c.y&&0<=c.y+c.h);return{cells,center:c};}
+function genSkin(){const r=rng(11),cells=[];const sp=170;
+  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){let x=i*sp+(j%2?sp/2:0)+(r()-.5)*50,y=j*sp*0.86+(r()-.5)*40;
+    if(i===0&&j===0){x=0;y=0;}const n=7,R=72+r()*22,pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2+r()*.4;pts.push([Math.cos(a)*R*(0.8+r()*.35),Math.sin(a)*R*(0.8+r()*.35)]);}
+    const dots=[];for(let k=0;k<16;k++){const a=r()*6.28,d=(0.25+r()*0.5)*R;dots.push([Math.cos(a)*d,Math.sin(a)*d]);}
+    cells.push({x,y,pts,R,dots,nx:(r()-.5)*12,ny:(r()-.5)*12});}
+  return{cells,center:cells.find(c=>c.x===0&&c.y===0)};}
+function genBlood(){const r=rng(5),cells=[{x:0,y:0,p:0}];const wbc={x:160,y:-120};
+  for(let t=0;t<5000&&cells.length<520;t++){const x=(r()-.5)*2200,y=(r()-.5)*2200;
+    if(Math.hypot(x-wbc.x,y-wbc.y)<100)continue;if(cells.every(c=>Math.hypot(c.x-x,c.y-y)>78))cells.push({x,y,p:r()*6.28});}
+  return{cells,center:cells[0],wbc};}
+const WORLD={leaf:genLeaf(),skin:genSkin(),blood:genBlood()};
+
+/* ---------- state ---------- */
+const S={spec:'leaf',mag:40,focus:15,light:75,stain:false,labels:true,panX:0,panY:0,done:{leaf:false,skin:false,blood:false},ans:{}};
+const cv=document.getElementById('cv'),ov=document.getElementById('ov'),ctx=cv.getContext('2d'),octx=ov.getContext('2d');
+let W=520,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;dpr=window.devicePixelRatio||1;
+  [cv,ov].forEach(c=>{c.width=W*dpr;c.height=W*dpr;});ctx.setTransform(dpr,0,0,dpr,0,0);octx.setTransform(dpr,0,0,dpr,0,0);}
+window.addEventListener('resize',resize);
+
+function scaleK(){const u=W/520;return S.mag===100?0.42*u:1.25*u;}
+function toScreen(x,y){const k=scaleK();return[W/2+(x+S.panX)*k,W/2+(y+S.panY)*k];}
+
+/* ---------- drawing: cells ---------- */
+function drawLeafCells(t){const k=scaleK(),st=S.stain;const {cells}=WORLD.leaf;
+  ctx.fillStyle=st?'#f4e7b5':'#f2f7ec';ctx.fillRect(0,0,W,W);
+  for(const c of cells){const [sx,sy]=toScreen(c.x,c.y),w=c.w*k,h=c.h*k;if(sx>W||sy>W||sx+w<0||sy+h<0)continue;
+    rr(ctx,sx,sy,w,h,6*k);ctx.fillStyle=st?'#b98c3a':'#8fbf74';ctx.fill();
+    rr(ctx,sx+4*k,sy+4*k,w-8*k,h-8*k,6*k);ctx.fillStyle=st?'#f0d98c':'#e3f1d9';ctx.fill();
+    ctx.lineWidth=Math.max(.6,1*k);ctx.strokeStyle=st?'#a07a2c':'#6fa858';ctx.stroke();
+    rr(ctx,sx+13*k,sy+13*k,w-26*k,h-26*k,18*k);ctx.fillStyle=st?'#fbf2cf':'#f8fcf5';ctx.fill();
+    const nx=sx+c.nx*w,ny=sy+c.ny*h;ctx.beginPath();ctx.ellipse(nx,ny,12*k,10*k,0,0,6.29);
+    ctx.fillStyle=st?'#7a4a1c':'rgba(150,170,130,.55)';ctx.fill();
+    if(st){ctx.beginPath();ctx.arc(nx-2*k,ny-2*k,3*k,0,6.29);ctx.fillStyle='#4b2a0c';ctx.fill();}}
+}
+function drawSkinCells(t){const k=scaleK(),st=S.stain;const {cells}=WORLD.skin;
+  ctx.fillStyle=st?'#f6f0fb':'#f5f5f2';ctx.fillRect(0,0,W,W);
+  for(const c of cells){const [sx,sy]=toScreen(c.x,c.y);if(sx<-120*k||sy<-120*k||sx>W+120*k||sy>W+120*k)continue;
+    ctx.beginPath();c.pts.forEach((p,i)=>{const X=sx+p[0]*k,Y=sy+p[1]*k;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();
+    ctx.fillStyle=st?'rgba(160,105,210,.42)':'rgba(195,195,205,.28)';ctx.fill();
+    ctx.lineWidth=Math.max(.6,1.3*k);ctx.strokeStyle=st?'#6d3fa0':'#a9a9b6';ctx.stroke();
+    ctx.fillStyle=st?'#5b2d8a':'rgba(140,140,155,.5)';
+    for(const d of c.dots){ctx.beginPath();ctx.arc(sx+d[0]*k,sy+d[1]*k,Math.max(.5,1.3*k),0,6.29);ctx.fill();}
+    ctx.beginPath();ctx.arc(sx+c.nx*k,sy+c.ny*k,10*k,0,6.29);ctx.fillStyle=st?'#3b1d63':'rgba(120,120,140,.55)';ctx.fill();}
+}
+function drawRBC(x,y,R,st){const g=ctx.createRadialGradient(x,y,0,x,y,R);
+  g.addColorStop(0,st?'#f6b9b9':'#efa5a5');g.addColorStop(.45,st?'#f0a0a0':'#e58b8b');g.addColorStop(.75,st?'#d23c3c':'#cf4a4a');g.addColorStop(1,st?'#a81f1f':'#b23535');
+  ctx.beginPath();ctx.arc(x,y,R,0,6.29);ctx.fillStyle=g;ctx.fill();}
+function drawBloodCells(t){const k=scaleK(),st=S.stain;const {cells,wbc}=WORLD.blood;
+  ctx.fillStyle=st?'#fbf3f3':'#fbf6ee';ctx.fillRect(0,0,W,W);
+  for(const c of cells){const wob=c===WORLD.blood.center?0:2;const [sx,sy]=toScreen(c.x+Math.sin(t*.0006+c.p)*wob,c.y+Math.cos(t*.0005+c.p)*wob);
+    if(sx<-50||sy<-50||sx>W+50||sy>W+50)continue;drawRBC(sx,sy,36*k,st);}
+  const [wx,wy]=toScreen(wbc.x,wbc.y);ctx.beginPath();ctx.arc(wx,wy,46*k,0,6.29);
+  ctx.fillStyle=st?'rgba(205,180,230,.75)':'rgba(225,225,232,.85)';ctx.fill();ctx.lineWidth=1.2*k;ctx.strokeStyle=st?'#8a63b5':'#c3c3cf';ctx.stroke();
+  ctx.fillStyle=st?'#4a2380':'rgba(150,150,170,.6)';
+  [[-14,-8,15],[8,-14,13],[12,10,14],[-8,14,12]].forEach(l=>{ctx.beginPath();ctx.arc(wx+l[0]*k,wy+l[1]*k,l[2]*k,0,6.29);ctx.fill();});
+}
+
+/* ---------- drawing: ×40 context ---------- */
+function drawContext(t){const u=W/520;
+  if(S.spec==='leaf'){ctx.fillStyle='#f2f4ea';ctx.fillRect(0,0,W,W);
+    ctx.save();ctx.translate(W/2,W/2);ctx.rotate(-0.35);
+    const leaf=()=>{ctx.beginPath();ctx.moveTo(-200*u,0);ctx.bezierCurveTo(-90*u,-150*u,110*u,-140*u,200*u,0);ctx.bezierCurveTo(110*u,140*u,-90*u,150*u,-200*u,0);ctx.closePath();};
+    leaf();ctx.fillStyle='#5fa548';ctx.fill();ctx.lineWidth=7*u;ctx.strokeStyle='#c9e86b';ctx.stroke();
+    ctx.lineWidth=2*u;ctx.strokeStyle='#3e7d2e';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-240*u,0);ctx.lineTo(195*u,0);ctx.lineWidth=4*u;ctx.strokeStyle='#3e7d2e';ctx.stroke();
+    for(let i=-3;i<=3;i++){if(!i)continue;const x=i*45*u;ctx.beginPath();ctx.moveTo(x,0);ctx.quadraticCurveTo(x+25*u,-40*u,x+40*u,-80*u+Math.abs(i)*12*u);ctx.moveTo(x,0);ctx.quadraticCurveTo(x+25*u,40*u,x+40*u,80*u-Math.abs(i)*12*u);ctx.lineWidth=2*u;ctx.stroke();}
+    ctx.restore();
+  } else if(S.spec==='skin'){ctx.fillStyle='#f7efe8';ctx.fillRect(0,0,W,W);
+    const top=170*u;ctx.fillStyle='#fde9dc';ctx.fillRect(0,0,W,top-10*u);
+    ctx.fillStyle='#e9b9a0';ctx.beginPath();ctx.moveTo(0,top);for(let x=0;x<=W;x+=10)ctx.lineTo(x,top+Math.sin(x/40)*6*u);ctx.lineTo(W,top+60*u);
+    for(let x=W;x>=0;x-=10)ctx.lineTo(x,top+60*u+Math.sin(x/30)*10*u);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(160,90,70,.35)';ctx.lineWidth=1;for(let x=8;x<W;x+=18*u){ctx.beginPath();ctx.moveTo(x,top+6*u);ctx.lineTo(x+4*u,top+55*u);ctx.stroke();}
+    ctx.fillStyle='#f3cdb8';ctx.fillRect(0,top+62*u,W,W);
+    ctx.strokeStyle='#c0504d';ctx.lineWidth=5*u;ctx.beginPath();ctx.moveTo(0,380*u);ctx.bezierCurveTo(150*u,340*u,300*u,430*u,W,370*u);ctx.stroke();
+    ctx.strokeStyle='#3c5fa8';ctx.beginPath();ctx.moveTo(0,410*u);ctx.bezierCurveTo(170*u,380*u,320*u,460*u,W,400*u);ctx.stroke();
+    ctx.strokeStyle='#5a3b2b';ctx.lineWidth=4*u;ctx.beginPath();ctx.moveTo(330*u,60*u);ctx.lineTo(345*u,330*u);ctx.stroke();
+    ctx.fillStyle='#d9a68b';ctx.beginPath();ctx.ellipse(347*u,335*u,14*u,22*u,0,0,6.29);ctx.fill();
+  } else {ctx.fillStyle='#f6e9e4';ctx.fillRect(0,0,W,W);
+    const y0=W/2-90*u,y1=W/2+90*u;ctx.fillStyle='#e7b2a6';ctx.fillRect(0,y0-22*u,W,22*u);ctx.fillRect(0,y1,W,22*u);
+    ctx.fillStyle='#fbe0c8';ctx.fillRect(0,y0,W,y1-y0);
+    const r=rng(3);for(let i=0;i<70;i++){const sp=0.04+r()*0.05,x=((r()*W+t*sp*u)%(W+60))-30,y=y0+14*u+r()*(y1-y0-28*u);
+      ctx.save();ctx.translate(x,y);ctx.scale(1,0.55+r()*0.45);drawRBC(0,0,11*u,false);ctx.restore();}
+  }
+}
+
+/* ---------- labels overlay ---------- */
+function pill(c,text,x,y,color){const u=Math.max(.75,W/520);c.font=`700 ${12.5*u}px Nunito, sans-serif`;
+  const w=c.measureText(text).width+14*u,h=22*u;const R=W/2;y=Math.min(Math.max(y,R*.2),R*1.8);
+  const hc=Math.sqrt(Math.max(0,R*R-Math.pow(Math.abs(y-R)+h/2,2)))-10;
+  x=Math.min(Math.max(x,R-hc+w/2),R+hc-w/2);
+  rr(c,x-w/2,y-h/2,w,h,h/2);c.fillStyle='rgba(255,255,255,.95)';c.fill();c.lineWidth=1.5;c.strokeStyle=color;c.stroke();
+  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y+0.5);return x;}
+function lab(text,ax,ay,lx,ly,color='#1d2433'){const c=octx;
+  const ms=document.createElement('canvas').getContext('2d');const u=Math.max(.75,W/520);ms.font=`700 ${12.5*u}px Nunito, sans-serif`;
+  const w=ms.measureText(text).width+14*u,h=22*u,R=W/2;ly=Math.min(Math.max(ly,R*.2),R*1.8);
+  const hc=Math.sqrt(Math.max(0,R*R-Math.pow(Math.abs(ly-R)+h/2,2)))-10;lx=Math.min(Math.max(lx,R-hc+w/2),R+hc-w/2);
+  c.beginPath();c.moveTo(ax,ay);c.lineTo(lx,ly);c.lineWidth=1.6;c.strokeStyle=color;c.stroke();
+  c.beginPath();c.arc(ax,ay,3.2,0,6.29);c.fillStyle=color;c.fill();c.strokeStyle='#fff';c.lineWidth=1;c.stroke();pill(c,text,lx,ly,color);}
+function drawLabels(){octx.clearRect(0,0,W,W);
+  const magTxt='×'+S.mag;const u=W/520;
+  octx.font=`800 ${13*u}px Nunito`;octx.fillStyle='rgba(255,255,255,.9)';
+  if(!S.labels)return;
+  if(S.mag===40){
+    if(S.spec==='leaf'){lab('epidermis: the layer that covers the leaf',W*.32,W*.31,W*.5,W*.12,'#2e6b1f');pill(octx,'Zoom in to see the cells',W/2,W*.88,'#2457c5');}
+    if(S.spec==='skin'){lab('epidermis (outer layer of skin)',W*.25,170*u+25*u,W*.4,W*.13,'#8a3b2a');lab('hair',338*u,150*u,W*.78,W*.26,'#5a3b2b');lab('blood vessels',W*.3,385*u,W*.36,W*.84,'#c0504d');}
+    if(S.spec==='blood'){lab('blood vessel wall',W*.7,W/2-100*u,W*.7,W*.17,'#8a3b2a');lab('blood cells flowing',W*.42,W/2,W*.4,W*.8,'#b23535');}
+    return;}
+  if(S.mag===100){pill(octx,'Zoom to ×400 for labels',W/2,W*.9,'#2457c5');return;}
+  const k=scaleK();
+  if(S.spec==='leaf'){const c=WORLD.leaf.center;const P=(fx,fy)=>toScreen(c.x+fx,c.y+fy);
+    let p;p=P(2,c.h*.25);lab('cell wall',p[0],p[1],W*.2,W*.2,'#2e6b1f');
+    p=P(6,c.h*.8);lab('cell membrane',p[0],p[1],W*.22,W*.8,'#2e6b1f');
+    p=P(c.w*.45,c.h-8);lab('cytoplasm',p[0],p[1],W*.72,W*.84,'#2e6b1f');
+    p=P(c.w*.5,c.h*.45);lab('vacuole',p[0],p[1],W*.8,W*.22,'#2e6b1f');
+    p=P(c.nx*c.w,c.ny*c.h);lab('nucleus',p[0],p[1],c.nx<.5?W*.1:W*.9,W*.5,'#2e6b1f');}
+  if(S.spec==='skin'){const c=WORLD.skin.center;const [cx,cy]=toScreen(c.x,c.y);const col=S.stain?'#5b2d8a':'#444a5a';
+    lab('nucleus',cx+c.nx*k,cy+c.ny*k,W*.82,W*.2,col);
+    const e=c.pts[2];lab('cell membrane',cx+e[0]*k,cy+e[1]*k,W*.24,W*.84,col);
+    const d=c.dots[3];lab(S.stain?'cytoplasm (purple)':'cytoplasm',cx+c.pts[5][0]*k*.5,cy+c.pts[5][1]*k*.5,W*.2,W*.18,col);}
+  if(S.spec==='blood'){const [cx,cy]=toScreen(0,0);lab('red blood cell',cx+30*k,cy+18*k,W*.8,W*.82,'#a81f1f');
+    lab('pale centre: thinner, no nucleus',cx,cy,W*.32,W*.86,'#a81f1f');
+    const w=WORLD.blood.wbc;const [wx,wy]=toScreen(w.x,w.y);if(wx>0&&wx<W&&wy>0&&wy<W)lab(S.stain?'white blood cell (has a nucleus)':'white blood cell (add stain!)',wx,wy-30*k,W*.62,W*.12,'#5b2d8a');}
+}
+
+/* ---------- main loop ---------- */
+function frame(t){if(document.getElementById('p-scope').classList.contains('on')&&W>0){
+  ctx.save();ctx.clearRect(0,0,W,W);ctx.beginPath();ctx.arc(W/2,W/2,W/2,0,6.29);ctx.clip();
+  if(S.mag===40)drawContext(t);else ({leaf:drawLeafCells,skin:drawSkinCells,blood:drawBloodCells})[S.spec](t);
+  const g=ctx.createRadialGradient(W/2,W/2,W*.3,W/2,W/2,W/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,W);
+  ctx.restore();drawLabels();}
+  requestAnimationFrame(frame);}
+
+function applyFilters(){const tgt=SPEC[S.spec].target,off=Math.abs(S.focus-tgt);const blur=Math.min(12,off/3.2);
+  const br=0.45+S.light/100*0.75;cv.style.filter=`blur(${blur.toFixed(1)}px) brightness(${br.toFixed(2)})`;
+  const ff=document.getElementById('focusflag');
+  if(off<=5){ff.textContent='✅ In focus';ff.style.color='#2e8b57';}else{ff.textContent=off<15?'Almost… keep turning':'🔍 Blurry: turn the focus wheel';ff.style.color='#b7791f';}
+  ov.style.opacity=off<=8?1:0.25;}
+
+/* ---------- controls ---------- */
+document.getElementById('mag').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mag=+b.dataset.m;S.panX=S.panY=0;
+  document.querySelectorAll('#mag button').forEach(x=>x.classList.toggle('sel',x===b));updateHint();});
+document.getElementById('focus').oninput=e=>{S.focus=+e.target.value;applyFilters();updateHint();};
+document.getElementById('light').oninput=e=>{S.light=+e.target.value;applyFilters();};
+document.getElementById('stain').onchange=e=>{S.stain=e.target.checked;updateHint();};
+document.getElementById('labels').onchange=e=>{S.labels=e.target.checked;};
+document.getElementById('specs').addEventListener('click',e=>{const b=e.target.closest('.spec');if(!b)return;
+  S.spec=b.dataset.s;S.panX=S.panY=0;S.focus=[15,85,10][['leaf','skin','blood'].indexOf(S.spec)];document.getElementById('focus').value=S.focus;
+  document.querySelectorAll('.spec').forEach(x=>x.classList.toggle('on',x===b));buildObs();applyFilters();});
+let drag=null;
+ov.addEventListener('pointerdown',e=>{if(S.mag===40)return;drag={x:e.clientX,y:e.clientY};ov.setPointerCapture(e.pointerId);ov.style.cursor='grabbing';});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const k=scaleK();S.panX+=(e.clientX-drag.x)/k;S.panY+=(e.clientY-drag.y)/k;
+  S.panX=Math.max(-700,Math.min(700,S.panX));S.panY=Math.max(-700,Math.min(700,S.panY));drag={x:e.clientX,y:e.clientY};});
+ov.addEventListener('pointerup',()=>{drag=null;ov.style.cursor='grab';});
+
+function updateHint(){const h=document.getElementById('hint'),sp=SPEC[S.spec];const inF=Math.abs(S.focus-sp.target)<=5;
+  let m;if(!inF)m='💡 The picture is blurry. Slowly move the <b>Focus</b> slider until it is sharp.';
+  else if(S.mag===40)m='💡 Sharp! This is where the sample comes from. Now zoom in to <b>×100</b>, then <b>×400</b>.';
+  else if(S.mag===100)m='💡 You can see many cells. Zoom to <b>×400</b> to see the parts of one cell.';
+  else if(!S.stain)m=`💡 Tick <b>Add stain</b> (${sp.stainName}). Stains colour the parts of the cell so you can see them better.`;
+  else m='💡 Great view! Drag the slide to look around, then answer the questions.';h.innerHTML=m;}
+
+/* ---------- observation card ---------- */
+function choice(boxId,fbId,opts,correct,key,goodMsg){const box=document.getElementById(boxId),fb=document.getElementById(fbId);box.innerHTML='';fb.textContent='';fb.className='fb';
+  opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o;
+    b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.className='btn');
+      if(o===correct){b.className='btn good';fb.textContent='✓ '+goodMsg;fb.className='fb good';S.ans[S.spec+key]=true;}
+      else{b.className='btn bad';fb.textContent='✗ Not quite. Look again at the microscope.';fb.className='fb bad';S.ans[S.spec+key]=false;}
+      checkDone();};
+    if(S.ans[S.spec+key]&&o===correct){b.className='btn good';fb.textContent='✓ '+goodMsg;fb.className='fb good';}
+    box.appendChild(b);});}
+function buildObs(){const sp=SPEC[S.spec];document.getElementById('obsTitle').textContent='Observation card: '+sp.name;
+  choice('q1','fb1',['Plant','Animal'],sp.q1,'1',sp.q1==='Plant'?'Correct: it comes from a plant (a leaf).':'Correct: it comes from an animal.');
+  choice('q2','fb2',TYPES,sp.q2,'2','Correct!');
+  document.getElementById('q3t').textContent=sp.q3.t;
+  choice('q3','fb3',sp.q3.opts,sp.q3.a,'3',{leaf:'Yes: plant cells have a cell wall.',skin:'Right: animal cells have no cell wall.',blood:'Right: human red blood cells have no nucleus.'}[S.spec]);
+  const f=document.getElementById('fact');f.innerHTML=sp.fact;f.classList.toggle('on',!!S.done[S.spec]);updateHint();}
+function checkDone(){const s=S.spec;if(S.ans[s+'1']&&S.ans[s+'2']&&S.ans[s+'3']){S.done[s]=true;document.getElementById('d-'+s).textContent='✓';document.getElementById('fact').classList.add('on');}}
+
+/* ============ LABEL IT ============ */
+const DIAG={
+ leaf:{svg:`<rect x="20" y="40" width="130" height="120" rx="12" fill="#e9f4e1" stroke="#9cc58a" stroke-width="8"/>
+  <rect x="450" y="40" width="130" height="120" rx="12" fill="#e9f4e1" stroke="#9cc58a" stroke-width="8"/>
+  <rect x="20" y="220" width="130" height="120" rx="12" fill="#e9f4e1" stroke="#9cc58a" stroke-width="8"/>
+  <rect x="450" y="220" width="130" height="120" rx="12" fill="#e9f4e1" stroke="#9cc58a" stroke-width="8"/>
+  <rect x="160" y="95" width="280" height="190" rx="16" fill="#e3f1d9" stroke="#6aa84f" stroke-width="12"/>
+  <rect x="170" y="105" width="260" height="170" rx="10" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+  <rect x="215" y="128" width="195" height="124" rx="34" fill="#f6fbff" stroke="#9cc3c9" stroke-width="2"/>
+  <ellipse cx="192" cy="190" rx="16" ry="22" fill="#b5835a" stroke="#7a5230" stroke-width="2"/><circle cx="190" cy="186" r="5" fill="#6b4220"/>`,
+  t:[{id:'cell wall',ax:300,ay:95,bx:300,by:30},{id:'cell membrane',ax:172,ay:262,bx:110,by:360},
+     {id:'nucleus',ax:192,ay:190,bx:75,by:190},{id:'vacuole',ax:320,ay:190,bx:520,by:190},{id:'cytoplasm',ax:400,ay:264,bx:470,by:360}]},
+ skin:{svg:`<path d="M175 120 L270 78 L385 95 L455 170 L430 265 L330 305 L210 290 L150 210 Z" fill="#d8bdf0" stroke="#6d3fa0" stroke-width="3"/>
+  ${Array.from({length:26},(_,i)=>{const a=i*2.4,d=40+(i*37)%70;return `<circle cx="${(300+Math.cos(a)*d*1.3).toFixed(0)}" cy="${(190+Math.sin(a)*d*.85).toFixed(0)}" r="2.6" fill="#7b4bb5"/>`}).join('')}
+  <circle cx="300" cy="188" r="24" fill="#4a2380"/><circle cx="294" cy="182" r="6" fill="#2d1252"/>`,
+  t:[{id:'nucleus',ax:300,ay:188,bx:520,by:60},{id:'cell membrane',ax:445,ay:205,bx:525,by:300},{id:'cytoplasm',ax:220,ay:220,bx:80,by:320}]},
+ blood:{svg:`<defs><radialGradient id="rg"><stop offset="0" stop-color="#f6b9b9"/><stop offset=".45" stop-color="#ee9a9a"/><stop offset=".78" stop-color="#d23c3c"/><stop offset="1" stop-color="#a81f1f"/></radialGradient></defs>
+  <circle cx="220" cy="190" r="115" fill="url(#rg)"/>
+  <path d="M430 120 C470 110 500 110 520 120 C540 130 540 150 520 160 C500 168 490 160 475 160 C460 160 450 168 430 160 C410 150 410 130 430 120 Z" transform="translate(0,60)" fill="#d23c3c" stroke="#a81f1f" stroke-width="2"/>
+  <text x="475" y="255" text-anchor="middle" font-family="Nunito" font-size="14" font-weight="700" fill="#5b6578">side view</text>
+  <text x="220" y="330" text-anchor="middle" font-family="Nunito" font-size="14" font-weight="700" fill="#5b6578">top view</text>`,
+  t:[{id:'cell membrane',ax:315,ay:125,bx:470,by:45},{id:'cytoplasm full of haemoglobin',ax:150,ay:240,bx:85,by:345},{id:'thin centre: no nucleus',ax:220,ay:190,bx:85,by:40}]}
+};
+const DISTRACT=['chloroplast'];
+let LB={d:'leaf',place:{},sel:null};
+function buildLabel(){const D=DIAG[LB.d];const el=document.getElementById('diagram');
+  let lines=D.t.map(t=>`<line x1="${t.ax}" y1="${t.ay}" x2="${t.bx}" y2="${t.by}" stroke="#334" stroke-width="1.6"/><circle cx="${t.ax}" cy="${t.ay}" r="4" fill="#334" stroke="#fff" stroke-width="1.2"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 600 380">${D.svg}${lines}</svg>`+D.t.map((t,i)=>`<div class="drop" data-i="${i}" style="left:${t.bx/6}%;top:${t.by/3.8}%">${LB.place[i]||'?'}</div>`).join('');
+  el.querySelectorAll('.drop').forEach(d=>{d.classList.toggle('filled',!!LB.place[d.dataset.i]);
+    d.onclick=()=>{const i=d.dataset.i;if(LB.sel){LB.place[i]=LB.sel;LB.sel=null;}else if(LB.place[i]){delete LB.place[i];}buildLabel();};
+    d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();LB.place[d.dataset.i]=e.dataTransfer.getData('text');LB.sel=null;buildLabel();};});
+  const names=[...D.t.map(t=>t.id),...DISTRACT].sort();const used=Object.values(LB.place);
+  const ch=document.getElementById('chips');ch.innerHTML='';
+  names.forEach(n=>{const c=document.createElement('button');c.className='chip'+(LB.sel===n?' sel':'')+(used.includes(n)?' used':'');c.textContent=n;c.draggable=true;
+    c.onclick=()=>{LB.sel=LB.sel===n?null:n;buildLabel();};c.ondragstart=e=>e.dataTransfer.setData('text',n);ch.appendChild(c);});
+  document.getElementById('lbFb').textContent='';}
+document.getElementById('lbtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LB={d:b.dataset.d,place:{},sel:null};
+  document.querySelectorAll('#lbtabs button').forEach(x=>x.classList.toggle('sel',x===b));buildLabel();});
+document.getElementById('lbReset').onclick=()=>{LB.place={};LB.sel=null;buildLabel();};
+document.getElementById('lbCheck').onclick=()=>{const D=DIAG[LB.d];let ok=0;
+  document.querySelectorAll('#diagram .drop').forEach(d=>{const i=+d.dataset.i,good=LB.place[i]===D.t[i].id;d.classList.add(good?'good':'bad');if(good)ok++;});
+  const fb=document.getElementById('lbFb');let msg=`${ok} / ${D.t.length} correct.`;
+  if(Object.values(LB.place).includes('chloroplast'))msg+=' 🌿 Trap! Leaf epidermis cells have almost no chloroplasts, so light passes through them. Animal cells never have chloroplasts.';
+  else if(ok===D.t.length)msg+=' 🎉 Excellent!';else msg+=' Tap a red box to remove the label and try again.';
+  fb.textContent=msg;fb.className='fb '+(ok===D.t.length?'good':'bad');};
+
+/* ============ COMPARE ============ */
+const CMP=[
+ {q:'Which living thing?',o:['Plant','Animal'],a:['Plant','Animal','Animal']},
+ {q:'Type of cell',o:['Plant cell','Skin cell','Red blood cell'],a:['Plant cell','Skin cell','Red blood cell']},
+ {q:'Cell wall?',o:['Yes','No'],a:['Yes','No','No']},
+ {q:'Cell membrane?',o:['Yes','No'],a:['Yes','Yes','Yes']},
+ {q:'Nucleus?',o:['Yes','No'],a:['Yes','Yes','No']},
+ {q:'Large vacuole?',o:['Yes','No'],a:['Yes','No','No']},
+ {q:'Shape',o:['Brick-shaped, fit together','Flat, uneven shape','Round disc, thin in the middle'],a:['Brick-shaped, fit together','Flat, uneven shape','Round disc, thin in the middle']},
+ {q:'Main job',o:['Covers and protects the leaf','Covers and protects the body','Carries oxygen'],a:['Covers and protects the leaf','Covers and protects the body','Carries oxygen']}
+];
+function buildCmp(){const t=document.getElementById('cmp');
+  t.innerHTML='<tr><th></th><th>🌿 Leaf epidermis cell</th><th>✋ Skin cell</th><th>🩸 Red blood cell</th></tr>'+
+  CMP.map((r,i)=>`<tr><td>${r.q}</td>${[0,1,2].map(j=>`<td><select data-r="${i}" data-c="${j}"><option value="">choose…</option>${r.o.map(o=>`<option>${o}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+  t.querySelectorAll('select').forEach(s=>s.onchange=()=>s.className='');document.getElementById('cmpFb').textContent='';}
+document.getElementById('cmpCheck').onclick=()=>{let ok=0,n=0;document.querySelectorAll('#cmp select').forEach(s=>{n++;const good=s.value===CMP[s.dataset.r].a[s.dataset.c];s.className=good?'good':'bad';if(good)ok++;});
+  const fb=document.getElementById('cmpFb');fb.textContent=`${ok} / ${n} correct`+(ok===n?' 🎉':'');fb.className='fb '+(ok===n?'good':'bad');};
+document.getElementById('cmpReset').onclick=buildCmp;
+
+/* ============ QUIZ ============ */
+const QZ=[
+ {q:'What is the epidermis of a leaf?',o:['The layer that covers the leaf','The green part that makes food','The stem of the plant','A type of blood cell'],a:0,e:'The epidermis is the outer layer that covers the leaf and protects it.'},
+ {q:'Leaf epidermis cells come from which living thing?',o:['An animal','A plant','A fungus','A bacterium'],a:1,e:'They come from a leaf, so they are plant cells.'},
+ {q:'Which part do leaf epidermis cells have that skin cells do NOT have?',o:['Nucleus','Cell membrane','Cell wall','Cytoplasm'],a:2,e:'Plant cells have a strong cell wall outside the cell membrane. Animal cells like skin cells do not.'},
+ {q:'Which part is found in ALL three cells: leaf epidermis, skin and red blood cell?',o:['Cell wall','Nucleus','Large vacuole','Cell membrane'],a:3,e:'Every cell has a cell membrane. Red blood cells have no nucleus, and only the plant cell has a wall and a large vacuole.'},
+ {q:'What is the main job of red blood cells?',o:['Fight germs','Carry oxygen around the body','Cover the body','Make food'],a:1,e:'Red blood cells carry oxygen. Fighting germs is the job of white blood cells.'},
+ {q:'Why does the centre of a red blood cell look pale?',o:['It is thinner in the middle and has no nucleus','It has a big vacuole','It is full of chloroplasts','It is dying'],a:0,e:'Red blood cells are discs that are thinner in the middle (biconcave). There is no nucleus, which leaves more room for haemoglobin.'},
+ {q:'Which part controls what the cell does?',o:['Cytoplasm','Nucleus','Cell wall','Vacuole'],a:1,e:'The nucleus contains the genetic information and controls the cell.'},
+ {q:'Why do we add a stain (like the purple stain on skin cells)?',o:['To kill the cells','To make the cells bigger','To colour parts of the cell so we can see them clearly','To make the cells move'],a:2,e:'Most cell parts are almost see-through. A stain colours them so we can see them under the microscope.'},
+ {q:'Leaf epidermis cells have almost no chloroplasts. Why is this useful?',o:['So the leaf is white','So light can pass through to the cells below','So they can carry oxygen','So they can move'],a:1,e:'They are see-through, so light reaches the cells underneath, which have many chloroplasts and make food.'},
+ {q:'Which magnification is best to see the parts of ONE cell?',o:['×40','×100','×400','No microscope needed'],a:2,e:'×400 makes each cell big enough to see the nucleus, membrane and other parts.'}
+];
+let QS={i:0,score:0,answered:false};
+function buildQuiz(){const el=document.getElementById('quiz');
+  if(QS.i>=QZ.length){const pct=Math.round(QS.score/QZ.length*100);
+    el.innerHTML=`<h2>Quiz complete!</h2><div class="big">${QS.score} / ${QZ.length}</div><p>${pct>=80?'🌟 Excellent work! You really know your cells.':pct>=50?'👍 Good effort! Go back to the microscope and look again at the parts you missed.':'📚 Keep practising: explore the microscope and the labelling activity, then try again.'}</p><button class="btn primary" id="qAgain">Try again</button>`;
+    document.getElementById('qAgain').onclick=()=>{QS={i:0,score:0,answered:false};buildQuiz();};return;}
+  const q=QZ[QS.i];
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><b>Question ${QS.i+1} of ${QZ.length}</b><span class="muted">Score: ${QS.score}</span></div>
+  <div class="qbar"><i style="width:${QS.i/QZ.length*100}%"></i></div><h2>${q.q}</h2>
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+  <div class="explain" id="qex"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="qNext" style="display:none">Next →</button></div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(QS.answered)return;QS.answered=true;const i=+b.dataset.i;
+    el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('good');});
+    if(i===q.a)QS.score++;else b.classList.add('bad');
+    const ex=document.getElementById('qex');ex.innerHTML=(i===q.a?'<b>✓ Correct!</b> ':'<b>✗ Not quite.</b> ')+q.e;ex.classList.add('on');
+    document.getElementById('qNext').style.display='';});
+  document.getElementById('qNext').onclick=()=>{QS.i++;QS.answered=false;buildQuiz();};}
+
+/* ---------- init ---------- */
+resize();buildObs();applyFilters();buildLabel();buildCmp();buildQuiz();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

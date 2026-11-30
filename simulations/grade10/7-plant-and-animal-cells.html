@@ -1,0 +1,349 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Plant and Animal Cells</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column study bench. Tabs on top, two cells side by side, a sticky fact card that follows the tapped part. */
+:root{
+  --bg:#f2f6f3; --surface:#ffffff; --ink:#15241e; --muted:#586a62; --line:#d3ddd7;
+  --accent:#2447b8; --accent-ink:#ffffff; --soft:#e6ecfb;
+  --good:#1d7f4b; --good-bg:#dff3e6; --bad:#b3362c; --bad-bg:#fbe3df;
+  --c-cyto:#fcf2d2; --c-membrane:#c9752a; --c-wall:#86b653; --c-nucleus:#b892dc; --c-dna:#4a2a7c;
+  --c-ribo:#6f431b; --c-mito:#e2674a; --c-mito-in:#8f2c18; --c-rer:#3f8fc4; --c-ser:#2fa797;
+  --c-golgi:#d6468f; --c-vesicle:#f29ac6; --c-vacuole:#a5d6f3; --c-vac-line:#4b93bd;
+  --c-chloro:#2f8f3f; --c-grana:#17592a;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#18231f; --ink:#e7f0eb; --muted:#9db0a7; --line:#2c3b35;
+  --accent:#8fa9ff; --accent-ink:#0d1533; --soft:#1f2a47;
+  --good:#6fd39a; --good-bg:#173524; --bad:#ff9d92; --bad-bg:#40201c;
+  --c-cyto:#2c3324; --c-membrane:#e09a4f; --c-wall:#6f9c41; --c-nucleus:#9a74c4; --c-dna:#ecdcff;
+  --c-ribo:#e3bd8f; --c-mito:#e2674a; --c-mito-in:#ffd2c4; --c-rer:#56a5d8; --c-ser:#45c2b0;
+  --c-golgi:#e765a6; --c-vesicle:#f29ac6; --c-vacuole:#376f92; --c-vac-line:#8cc9ee;
+  --c-chloro:#3aa64d; --c-grana:#0f3d1c; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#18231f; --ink:#e7f0eb; --muted:#9db0a7; --line:#2c3b35;
+  --accent:#8fa9ff; --accent-ink:#0d1533; --soft:#1f2a47;
+  --good:#6fd39a; --good-bg:#173524; --bad:#ff9d92; --bad-bg:#40201c;
+  --c-cyto:#2c3324; --c-membrane:#e09a4f; --c-wall:#6f9c41; --c-nucleus:#9a74c4; --c-dna:#ecdcff;
+  --c-ribo:#e3bd8f; --c-mito:#e2674a; --c-mito-in:#ffd2c4; --c-rer:#56a5d8; --c-ser:#45c2b0;
+  --c-golgi:#e765a6; --c-vesicle:#f29ac6; --c-vacuole:#376f92; --c-vac-line:#8cc9ee;
+  --c-chloro:#3aa64d; --c-grana:#0f3d1c; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-block:24px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:1.25rem;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:60ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.95rem}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.view{display:flex;flex-direction:column;gap:16px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:680px){.cells{grid-template-columns:1fr}}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+figure h2{font-size:1.05rem}
+figcaption{color:var(--muted);font-size:.88rem;min-height:1.4em}
+svg.cell{width:100%;height:auto;display:block}
+svg.cell [data-part]{cursor:pointer;transition:opacity .2s;outline:none}
+svg.cell.has-sel [data-part]{opacity:.22}
+svg.cell.has-sel [data-part].sel{opacity:1;filter:drop-shadow(0 0 5px var(--accent))}
+svg.cell [data-part]:focus-visible{filter:drop-shadow(0 0 4px var(--accent))}
+svg.cell.locked [data-part]{cursor:default;pointer-events:none}
+@media (prefers-reduced-motion:reduce){svg.cell [data-part]{transition:none}}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+
+.card{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.card h2{font-size:1.3rem}
+.badge{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.card p{margin:0;max-width:65ch}
+.card .mem{color:var(--muted);font-size:.93rem}
+
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:640px;width:100%;margin:0 auto}
+.quiz .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.prompt{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 14px;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.fb{margin:0;font-size:.95rem}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+.next{align-self:flex-start;border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 20px;font-weight:600}
+.score{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+.quizfig{max-width:380px;width:100%;margin:0 auto}
+
+.notes{display:grid;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.types{grid-template-columns:1fr}}
+.types div{background:var(--bg);border-radius:10px;padding:12px}
+.types b{font-family:var(--display);font-size:1.05rem}
+.types p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td.y{color:var(--good);font-weight:600} td.n{color:var(--bad);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Plant and Animal Cells</h1>
+    <p class="lede">Tap any part of a cell to learn its name and its job. Then test yourself with the quizzes.</p>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-v="explore" aria-selected="true">Explore</button>
+    <button class="tab" role="tab" data-v="name" aria-selected="false">Name the part</button>
+    <button class="tab" role="tab" data-v="jobs" aria-selected="false">Jobs quiz</button>
+    <button class="tab" role="tab" data-v="sort" aria-selected="false">Plant or animal?</button>
+    <button class="tab" role="tab" data-v="notes" aria-selected="false">Notes</button>
+  </div>
+
+  <section class="view" id="v-explore">
+    <div class="cells">
+      <figure><h2>Animal cell</h2><div id="ex-animal"></div><figcaption id="cap-animal">Rounded, irregular shape. No cell wall.</figcaption></figure>
+      <figure><h2>Plant cell</h2><div id="ex-plant"></div><figcaption id="cap-plant">Box-like shape, held by the cell wall.</figcaption></figure>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="card" id="card" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="v-name" hidden><div class="quiz" id="q-name"></div></section>
+  <section class="view" id="v-jobs" hidden><div class="quiz" id="q-jobs"></div></section>
+  <section class="view" id="v-sort" hidden><div class="quiz" id="q-sort"></div></section>
+
+  <section class="view" id="v-notes" hidden>
+    <div class="notes">
+      <div class="panel">
+        <h2>Two main types of cell</h2>
+        <div class="types">
+          <div><b>Prokaryotic cells</b><p>No nucleus. The DNA is free in the cytoplasm.<br>Example: a bacterium.</p></div>
+          <div><b>Eukaryotic cells</b><p>Have a nucleus that holds the DNA.<br>Examples: plants, animals, fungi and protists.</p></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Plant cell and animal cell compared</h2>
+        <div class="tw"><table>
+          <thead><tr><th>Feature</th><th>Plant cell</th><th>Animal cell</th></tr></thead>
+          <tbody>
+            <tr><td>Cell wall</td><td class="y">Yes</td><td class="n">No</td></tr>
+            <tr><td>Chloroplasts</td><td class="y">Yes</td><td class="n">No</td></tr>
+            <tr><td>Vacuole</td><td>One large vacuole</td><td>Many small vacuoles</td></tr>
+            <tr><td>Shape</td><td>Fixed, box-like</td><td>Rounded, irregular</td></tr>
+            <tr><td>Cell membrane</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Cytoplasm</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Nucleus with DNA</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Ribosomes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Mitochondria</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Rough ER and smooth ER</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Golgi apparatus and vesicles</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h2>Remember these three</h2>
+        <p style="margin:0">Only plant cells have a <b>cell wall</b>, <b>chloroplasts</b> and one <b>large vacuole</b>.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const PARTS = {
+  membrane:{name:"Cell membrane",where:"both",color:"--c-membrane",job:"Controls what enters and what leaves the cell.",mem:"Think of it as the gate of the cell."},
+  cytoplasm:{name:"Cytoplasm",where:"both",color:"--c-cyto",job:"A jelly-like liquid that fills the cell. The other parts float in it and many chemical reactions happen here.",mem:"Everything inside the cell sits in the cytoplasm."},
+  nucleus:{name:"Nucleus",where:"both",color:"--c-nucleus",job:"Controls the activities of the cell. It holds the DNA.",mem:"The control centre of the cell."},
+  dna:{name:"DNA",where:"both",color:"--c-dna",job:"Carries the genetic information: the instructions for how the cell is built and how it works.",mem:"The instruction book, kept inside the nucleus."},
+  ribosomes:{name:"Ribosomes",where:"both",color:"--c-ribo",job:"Tiny dots that make proteins.",mem:"The smallest part in the drawing. Some are free, some sit on the rough ER."},
+  mito:{name:"Mitochondria",where:"both",color:"--c-mito",job:"Release energy from food by respiration.",mem:"The power station of the cell."},
+  rer:{name:"Rough ER",where:"both",color:"--c-rer",job:"Folded membranes covered with ribosomes. Proteins are made here and moved through the cell.",mem:"Rough because ribosomes sit on its surface. It lies next to the nucleus."},
+  ser:{name:"Smooth ER",where:"both",color:"--c-ser",job:"Folded membranes with no ribosomes. Makes lipids (fats).",mem:"Smooth because it has no ribosomes."},
+  golgi:{name:"Golgi apparatus",where:"both",color:"--c-golgi",job:"Changes, packs and sends out proteins to where they are needed.",mem:"The post office of the cell."},
+  vesicle:{name:"Vesicle",where:"both",color:"--c-vesicle",job:"A small bubble that carries substances from one place in the cell to another.",mem:"The delivery parcels. Many come from the Golgi apparatus."},
+  vacuole:{name:"Vacuole",where:"differs",color:"--c-vacuole",job:"Stores water and dissolved substances.",mem:"Plant cell: one large vacuole that keeps the cell firm. Animal cell: many small vacuoles."},
+  wall:{name:"Cell wall",where:"plant",color:"--c-wall",job:"A strong outer layer made of cellulose. It supports the cell and gives it a fixed shape.",mem:"Only in plant cells. It lies outside the cell membrane."},
+  chloroplast:{name:"Chloroplast",where:"plant",color:"--c-chloro",job:"Contains green chlorophyll. Uses light to make food by photosynthesis.",mem:"Only in plant cells. This is why plants are green."}
+};
+const ORDER = ["wall","membrane","cytoplasm","nucleus","dna","ribosomes","mito","rer","ser","golgi","vesicle","vacuole","chloroplast"];
+const has = (cell,id)=> cell==="plant" || PARTS[id].where!=="plant";
+const pname = (cell,id)=> id==="vacuole" ? (cell==="plant"?"Large vacuole":"Small vacuoles") : PARTS[id].name;
+
+/* ---------- drawing ---------- */
+const g=(id,inner)=>`<g data-part="${id}" tabindex="0" role="button" aria-label="${PARTS[id].name}">${inner}</g>`;
+const ribo=(pts)=>g("ribosomes",pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="transparent"/><circle cx="${x}" cy="${y}" r="3.2" fill="var(--c-ribo)"/>`).join(""));
+function mito(cx,cy,rot,s){ s=s||1; let d=`M${cx-24*s} ${cy}`; const a=7*s,w=8*s;
+  d+=` l${w/2} ${-a}`; for(let i=0;i<5;i++) d+=` l${w} ${i%2?-2*a:2*a}`; d+=` l${w/2} ${a}`;
+  return `<g transform="rotate(${rot} ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy}" rx="${32*s}" ry="${16*s}" fill="var(--c-mito)" stroke="var(--c-mito-in)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--c-mito-in)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>`; }
+function chloro(cx,cy,rx,ry){ let s=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--c-chloro)" stroke="var(--c-grana)" stroke-width="1.5"/>`;
+  [-0.5,0,0.5].forEach(k=>{ s+=`<rect x="${cx+k*rx-3.5}" y="${cy-ry*0.5}" width="7" height="${ry}" rx="2" fill="var(--c-grana)"/>`; }); return s; }
+function dna(cx,cy){ return g("dna",`<circle cx="${cx}" cy="${cy}" r="21" fill="transparent"/><path d="M${cx-18} ${cy-7} c8 -14 14 10 20 -2 s10 14 15 0 M${cx-16} ${cy+10} c6 -12 14 12 20 0 s8 -10 13 2" fill="none" stroke="var(--c-dna)" stroke-width="3" stroke-linecap="round"/>`); }
+const dots=(pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--c-ribo)"/>`).join("");
+const tube=(d,c,w)=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+function animalSVG(){
+  const blob="M200 30 C290 20 370 80 372 165 C374 250 310 318 205 315 C100 312 28 255 30 165 C32 85 110 40 200 30Z";
+  return `<svg class="cell" viewBox="0 0 400 340" role="group" aria-label="Animal cell diagram">`+
+  g("cytoplasm",`<path d="${blob}" fill="var(--c-cyto)"/>`)+
+  g("membrane",`<path d="${blob}" fill="none" stroke="transparent" stroke-width="16"/><path d="${blob}" fill="none" stroke="var(--c-membrane)" stroke-width="6"/>`)+
+  g("vacuole",[[150,95,14],[255,85,12],[332,150,9],[120,128,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--c-vacuole)" stroke="var(--c-vac-line)" stroke-width="1.5"/>`).join(""))+
+  g("rer",tube("M159 175 A58 58 0 0 0 252 204","--c-rer",9)+tube("M147 185 A72 72 0 0 0 256 219","--c-rer",9)+dots([[171,197],[190,213],[215,218],[240,213],[164,211],[190,228],[221,232],[249,224]]))+
+  g("ser",tube("M270 120 C300 110 300 140 275 142 C300 146 305 172 278 170 C300 176 300 200 280 196","--c-ser",8))+
+  g("nucleus",`<circle cx="215" cy="160" r="42" fill="var(--c-nucleus)" stroke="var(--c-dna)" stroke-width="2"/>`)+
+  dna(215,160)+
+  g("mito",mito(95,175,-35)+mito(285,248,15,0.85))+
+  g("golgi",tube("M108 240 Q142 228 176 240","--c-golgi",8)+tube("M102 255 Q142 243 182 255","--c-golgi",8)+tube("M110 270 Q142 258 174 270","--c-golgi",8))+
+  g("vesicle",[[200,268,6.5],[216,286,5.5],[196,292,4.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--c-vesicle)" stroke="var(--c-golgi)" stroke-width="1.5"/>`).join(""))+
+  ribo([[70,140],[180,70],[230,58],[300,95],[345,205],[245,290],[150,296],[62,222],[110,100],[330,110]])+
+  `</svg>`;
+}
+function plantSVG(){
+  return `<svg class="cell" viewBox="0 0 400 340" role="group" aria-label="Plant cell diagram">`+
+  g("wall",`<rect x="20" y="20" width="360" height="300" rx="18" fill="var(--c-wall)"/>`)+
+  g("cytoplasm",`<rect x="34" y="34" width="332" height="272" rx="12" fill="var(--c-cyto)"/>`)+
+  g("membrane",`<rect x="34" y="34" width="332" height="272" rx="12" fill="none" stroke="transparent" stroke-width="12"/><rect x="34" y="34" width="332" height="272" rx="12" fill="none" stroke="var(--c-membrane)" stroke-width="4.5"/>`)+
+  g("vacuole",`<rect x="180" y="70" width="125" height="170" rx="45" fill="var(--c-vacuole)" stroke="var(--c-vac-line)" stroke-width="2"/>`)+
+  g("rer",tube("M125 157 A50 50 0 0 1 125 243","--c-rer",9)+tube("M136 149 A62 62 0 0 1 136 251","--c-rer",9)+dots([[141,171],[150,200],[141,229],[154,169],[162,200],[154,231]]))+
+  g("ser",tube("M55 75 C95 65 120 70 120 82 C120 94 60 90 60 102 C60 114 120 110 122 122 C123 132 85 134 70 132","--c-ser",8))+
+  g("nucleus",`<circle cx="100" cy="200" r="36" fill="var(--c-nucleus)" stroke="var(--c-dna)" stroke-width="2"/>`)+
+  dna(100,200)+
+  g("mito",mito(335,185,90,0.9))+
+  g("golgi",tube("M200 262 Q250 250 300 262","--c-golgi",8)+tube("M195 276 Q250 264 305 276","--c-golgi",8)+tube("M203 290 Q250 278 297 290","--c-golgi",8))+
+  g("chloroplast",chloro(335,100,22,13)+chloro(80,280,26,14)+chloro(335,268,20,13)+chloro(240,52,24,11))+
+  g("vesicle",[[335,232,6],[170,270,5.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--c-vesicle)" stroke="var(--c-golgi)" stroke-width="1.5"/>`).join(""))+
+  ribo([[160,58],[300,55],[348,62],[50,150],[140,292],[348,298],[50,240],[155,112]])+
+  `</svg>`;
+}
+const cellSVG=(c)=>c==="plant"?plantSVG():animalSVG();
+function mark(svg,id){ svg.classList.toggle("has-sel",!!id); svg.querySelectorAll("[data-part]").forEach(e=>e.classList.toggle("sel",e.dataset.part===id)); }
+
+/* ---------- explore ---------- */
+const $=(s)=>document.querySelector(s);
+$("#ex-animal").innerHTML=animalSVG(); $("#ex-plant").innerHTML=plantSVG();
+const exA=$("#ex-animal svg"), exP=$("#ex-plant svg"), card=$("#card"), chips=$("#chips");
+let sel=null;
+chips.innerHTML=ORDER.map(id=>`<button class="chip" data-id="${id}" aria-pressed="false"><i style="background:var(${PARTS[id].color});border:1px solid var(--line)"></i>${PARTS[id].name}</button>`).join("");
+const BADGE={both:"In both cells",plant:"Plant cell only",differs:"Different in each cell"};
+function select(id){
+  sel = (id===sel) ? null : id;
+  mark(exA, sel && has("animal",sel) ? sel : (sel? "none":null)); mark(exP, sel);
+  chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c.dataset.id===sel));
+  const capA=$("#cap-animal"), capP=$("#cap-plant");
+  capA.textContent="Rounded, irregular shape. No cell wall."; capP.textContent="Box-like shape, held by the cell wall.";
+  if(!sel){ card.innerHTML=`<div class="top"><h2>Tap a part</h2></div><p>Tap any part in a cell, or pick a name from the list. The same part lights up in both cells so you can compare them.</p>`; return; }
+  const p=PARTS[sel];
+  if(p.where==="plant") capA.textContent="Animal cells do not have a "+p.name.toLowerCase()+".";
+  if(sel==="vacuole"){ capA.textContent="Many small vacuoles."; capP.textContent="One large vacuole."; }
+  card.innerHTML=`<div class="top"><h2>${p.name}</h2><span class="badge">${BADGE[p.where]}</span></div><p>${p.job}</p><p class="mem">${p.mem}</p>`;
+}
+function wire(svg){
+  svg.addEventListener("click",e=>{ const t=e.target.closest("[data-part]"); if(t) select(t.dataset.part); });
+  svg.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const t=e.target.closest("[data-part]"); if(t){ e.preventDefault(); select(t.dataset.part);} } });
+}
+wire(exA); wire(exP);
+chips.addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(c) select(c.dataset.id); });
+select(null);
+
+/* ---------- quiz engine ---------- */
+const shuffle=(a)=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function quiz(root, make){
+  let qs, i, score, answered;
+  function start(){ qs=make(); i=0; score=0; show(); }
+  function show(){
+    answered=false; const q=qs[i];
+    root.innerHTML=`<div class="meta"><span>Question ${i+1} of ${qs.length}</span><span>Score ${score}</span></div>
+      <div class="bar"><span style="width:${(i/qs.length)*100}%"></span></div>
+      ${q.cell?`<div class="quizfig">${cellSVG(q.cell)}</div>`:""}
+      <p class="prompt">${q.prompt}</p>
+      <div class="opts">${q.options.map(o=>`<button class="opt">${o}</button>`).join("")}</div>
+      <div class="after"></div>`;
+    if(q.cell){ const s=root.querySelector("svg"); s.classList.add("locked"); mark(s,q.part); }
+    root.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>pick(b)));
+  }
+  function pick(b){
+    if(answered) return; answered=true; const q=qs[i]; const ok=b.textContent===q.answer; if(ok) score++;
+    root.querySelectorAll(".opt").forEach(o=>{ o.disabled=true; if(o.textContent===q.answer) o.classList.add("right"); else if(o===b) o.classList.add("wrong"); });
+    root.querySelector(".meta span:last-child").textContent="Score "+score;
+    const last=i===qs.length-1;
+    root.querySelector(".after").innerHTML=`<p class="fb">${ok?'<b class="ok">Correct.</b>':'<b class="no">Not quite.</b> The answer is <b>'+q.answer+'</b>.'} ${q.explain||""}</p><p style="margin:12px 0 0"><button class="next">${last?"See my score":"Next question"}</button></p>`;
+    const n=root.querySelector(".next"); n.addEventListener("click",()=>{ if(last) end(); else { i++; show(); } }); n.focus();
+  }
+  function end(){
+    const pct=score/qs.length;
+    const msg= pct===1?"Perfect. You know these cells very well." : pct>=0.7?"Good work. Check the ones you missed and try again." : "Keep practising. Go back to Explore, then try again.";
+    root.innerHTML=`<p class="prompt">Your score</p><p class="score">${score} / ${qs.length}</p><p class="fb">${msg}</p><p style="margin:0"><button class="next">Try again</button></p>`;
+    root.querySelector(".next").addEventListener("click",start);
+  }
+  start();
+}
+const names=(cell)=>ORDER.filter(id=>has(cell,id)).map(id=>pname(cell,id));
+
+quiz($("#q-name"),()=>{
+  const pool=[]; ["animal","plant"].forEach(c=>ORDER.forEach(id=>{ if(has(c,id)) pool.push([c,id]); }));
+  return shuffle(pool).slice(0,10).map(([c,id])=>{
+    const ans=pname(c,id);
+    return {cell:c,part:id,prompt:`This is ${c==="plant"?"a plant":"an animal"} cell. Which part is lit up?`,
+      options:shuffle([ans,...shuffle(names(c).filter(n=>n!==ans)).slice(0,3)]),answer:ans,explain:PARTS[id].job};
+  });
+});
+
+quiz($("#q-jobs"),()=>{
+  const all=ORDER.map(id=>PARTS[id].name);
+  const jobQs=shuffle(ORDER).slice(0,7).map(id=>{ const ans=PARTS[id].name;
+    return {prompt:"Which part does this job?<br><span style=\"font-family:var(--body);font-weight:400;font-size:1rem\">"+PARTS[id].job+"</span>",
+      options:shuffle([ans,...shuffle(all.filter(n=>n!==ans)).slice(0,3)]),answer:ans,explain:PARTS[id].mem}; });
+  const fixed=[
+    {prompt:"Which of these is a prokaryotic cell?",options:["Bacterium","Plant cell","Animal cell","Fungus cell"],answer:"Bacterium",explain:"A bacterium has no nucleus. Plants, animals, fungi and protists have eukaryotic cells."},
+    {prompt:"Plant cells and animal cells are both…",options:["Eukaryotic cells","Prokaryotic cells","Bacteria","Cells without a nucleus"],answer:"Eukaryotic cells",explain:"Both have a nucleus that holds the DNA."},
+    {prompt:"Which three parts are found in plant cells but not in animal cells?",options:["Cell wall, chloroplasts, large vacuole","Nucleus, ribosomes, cytoplasm","Cell membrane, mitochondria, Golgi apparatus","Rough ER, smooth ER, vesicles"],answer:"Cell wall, chloroplasts, large vacuole",explain:"All the other parts are in both cells."},
+    {prompt:"What sits on the surface of the rough ER and makes it look rough?",options:["Ribosomes","Vesicles","Chloroplasts","Vacuoles"],answer:"Ribosomes",explain:"Smooth ER has no ribosomes."},
+    {prompt:"In plant and animal cells, where is the DNA found?",options:["In the nucleus","In the vacuole","In the cell wall","In the Golgi apparatus"],answer:"In the nucleus",explain:"The nucleus holds the DNA and controls the cell."}
+  ].map(q=>Object.assign({},q,{options:shuffle(q.options)}));
+  return shuffle(jobQs.concat(shuffle(fixed).slice(0,3)));
+});
+
+quiz($("#q-sort"),()=>{
+  const P="Plant cell",A="Animal cell",B="Both";
+  const S=[["It has a cell wall.",P,"The cell wall is found only in plant cells."],["It has chloroplasts.",P,"Chloroplasts are only in plant cells."],
+    ["It has one large vacuole.",P,"Animal cells have many small vacuoles instead."],["It has many small vacuoles.",A,"Plant cells have one large vacuole."],
+    ["It has a cell membrane.",B,"Every cell has a cell membrane."],["It has a nucleus with DNA.",B,"Both are eukaryotic cells."],
+    ["It has mitochondria.",B,"Both need energy from respiration."],["It has ribosomes.",B,"Both need to make proteins."],
+    ["It has cytoplasm.",B,"Cytoplasm fills both cells."],["It makes its own food by photosynthesis.",P,"Photosynthesis happens in chloroplasts."],
+    ["It has a Golgi apparatus.",B,"Both pack and send proteins."],["It has rough ER and smooth ER.",B,"Both types of ER are in both cells."],
+    ["It has no cell wall.",A,"Only the cell membrane surrounds an animal cell."],["It is a eukaryotic cell.",B,"Plants and animals both have eukaryotic cells."],
+    ["It has a fixed, box-like shape.",P,"The strong cell wall holds the shape."],["It has a rounded, irregular shape.",A,"There is no cell wall to hold a fixed shape."]];
+  return shuffle(S).slice(0,10).map(([t,a,e])=>({prompt:t,options:[P,A,B],answer:a,explain:e}));
+});
+
+/* ---------- tabs ---------- */
+$("#tabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab"); if(!t) return;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b===t));
+  document.querySelectorAll(".view").forEach(v=>{ v.hidden = v.id!=="v-"+t.dataset.v; });
+});
+})();
+</script>
+
+</body></html>

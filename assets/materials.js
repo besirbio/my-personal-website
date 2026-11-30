@@ -212,12 +212,17 @@ window.MATERIALS = [
 },
 {
 "code": "1",
-"title": "Chemical composition of the cell",
+"title": "Plant and animal cells",
 "res": [
 {
 "type": "textbook",
 "label": "Textbook",
-"href": "pdfs/grade10/1. Chemical composition of the cell - Textbook.pdf"
+"href": "pdfs/grade10/7. Plant and Animal Cells.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lesson",
+"href": "simulations/grade10/7-plant-and-animal-cells.html"
 }
 ],
 "gradeLabel": "Grade 10",
@@ -225,12 +230,17 @@ window.MATERIALS = [
 },
 {
 "code": "2",
-"title": "Organic molecules: the building blocks of life",
+"title": "Cells under the microscope",
 "res": [
 {
 "type": "textbook",
 "label": "Textbook",
-"href": "pdfs/grade10/2.Organic Molecules The Building Blocks of Life - Textbook.pdf"
+"href": "pdfs/grade10/8. Cells Under the Microscope.pdf"
+},
+{
+"type": "interactive",
+"label": "Microscope lab",
+"href": "simulations/grade10/8-cell-lab-microscope.html"
 }
 ],
 "gradeLabel": "Grade 10",
@@ -238,12 +248,17 @@ window.MATERIALS = [
 },
 {
 "code": "3",
-"title": "Non-cellular forms",
+"title": "Diffusion and osmosis",
 "res": [
 {
 "type": "textbook",
 "label": "Textbook",
-"href": "pdfs/grade10/3 Non-cellular forms - Textbook.pdf"
+"href": "pdfs/grade10/9. Diffusion and Osmosis.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lesson",
+"href": "simulations/grade10/9-diffusion-and-osmosis.html"
 }
 ],
 "gradeLabel": "Grade 10",
@@ -251,17 +266,17 @@ window.MATERIALS = [
 },
 {
 "code": "4",
-"title": "Two basic cell types and their structure",
+"title": "Membrane transport and homeostasis",
 "res": [
 {
 "type": "textbook",
 "label": "Textbook",
-"href": "pdfs/grade10/4. Two basic cell types and the structure - Textbook.pdf"
+"href": "pdfs/grade10/10. Membrane Transport and Homeostasis.pdf"
 },
 {
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade10/4. Two basic cell types and the structure - Presentation.pdf"
+"type": "interactive",
+"label": "Study lab",
+"href": "simulations/grade10/10-membrane-transport-homeostasis.html"
 }
 ],
 "gradeLabel": "Grade 10",
@@ -269,210 +284,12 @@ window.MATERIALS = [
 },
 {
 "code": "5",
-"title": "Cell wall, cell membrane, cytoplasm and nucleus",
+"title": "Nucleic acids and genetic information",
 "res": [
 {
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/5. Basic cell structures.pdf"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "6",
-"title": "Viruses",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/7.1 Viruses.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/viruses.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "7",
-"title": "Bacteria",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/7.2 Bacteria.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/bacteria.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "8",
-"title": "Bacteria in your life",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/8.1 Bacteria in your life.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/bacteriainyourlife.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "9",
-"title": "Protists",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/8.2 Protists.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/protists.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "10",
-"title": "Fungi",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/9.1 Fungi.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MFungi.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "11",
-"title": "Plants",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/9.2 Plants.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MPlants.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "12",
-"title": "Seedless plants",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/10.1 Seedless Plants.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MSeedless plants.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "13",
-"title": "Seed plants",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/10.2 Seed Plants.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MSeed plants.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "14",
-"title": "Animals: general features",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/11.1 Animals General.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MAnimals General.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "15",
-"title": "Sponges, cnidarians, flatworms and roundworms",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/11.2 Sponges, Cnidarians, Flatworms, and Roundworms.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MSponges, Cnidarians, Flatworms, and Roundworms.html"
-}
-],
-"gradeLabel": "Grade 10",
-"page": "grade10.html"
-},
-{
-"code": "16",
-"title": "Molluscs and segmented worms",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade10/12.1 Mollusks and Segmented Worms.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MMollusks and Segmented Worms.html"
+"type": "interactive",
+"label": "Interactive lesson",
+"href": "simulations/grade10/11-nucleic-acids-genetic-information.html"
 }
 ],
 "gradeLabel": "Grade 10",

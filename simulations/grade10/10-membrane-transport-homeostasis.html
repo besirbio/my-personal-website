@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Membrane Transport & Homeostasis — Study Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B2D42;--blue:#1d4ed8;--red:#d62828;--black:#1f2328;--board:#fdfdfb;
+--marker:'Kalam','Comic Sans MS','Chalkboard SE','Segoe Print',cursive;--sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#8f959d;font-family:var(--sans);color:var(--black)}
+.frame{margin:8px;border-radius:12px;background:linear-gradient(#e1e4e8,#b2b7be);padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.boardwrap{background:var(--board);border-radius:5px;padding:12px 16px 0;
+ box-shadow:inset 0 0 0 1px #cfd3d8,inset 0 2px 16px rgba(0,0,0,.08);
+ background-image:radial-gradient(ellipse at 18% 28%,rgba(110,130,165,.06),transparent 42%),radial-gradient(ellipse at 78% 72%,rgba(110,130,165,.05),transparent 45%)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--marker);font-size:36px;margin:0;line-height:1;color:var(--black)}
+h1 .amp{color:var(--red)}
+.sub{font:600 15px var(--sans);color:#555;margin-top:4px}
+.dots{display:flex;gap:6px;align-items:center}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 13px var(--sans);cursor:pointer;color:var(--ink)}
+.dots button.done{background:#dbe7ff}
+.dots button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+#atpBanner{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;background:#ffe3e3;border:2px solid var(--red);font:700 15px var(--sans);color:#8b0000}
+body.noatp #atpBanner{display:block}
+.board{display:grid;grid-template-columns:minmax(240px,1fr) minmax(560px,2.5fr) minmax(260px,1.08fr);gap:14px;margin-top:10px;padding-bottom:14px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{position:relative;border:2.5px solid var(--black);border-radius:16px 10px 18px 12px;padding:9px 11px 11px;background:rgba(255,255,255,.7);transition:box-shadow .3s}
+.card.current{box-shadow:0 0 0 4px rgba(29,78,216,.28)}
+.card h2{font-family:var(--marker);font-size:23px;margin:0 0 5px;line-height:1.1;display:flex;align-items:center;gap:6px;cursor:pointer}
+.card h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;font:700 14px var(--sans);flex:none}
+.card h2 .sp{flex:1}
+.blue{color:var(--blue)} .red{color:var(--red)}
+.focusbtn{border:2px solid var(--ink);background:#fff;border-radius:8px;font:700 14px var(--sans);padding:2px 7px;cursor:pointer;color:var(--ink)}
+.cover{position:absolute;inset:-3px;border-radius:inherit;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+ background:#fff7b0;border:2.5px solid #d8c64a;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:opacity .45s,transform .45s;text-align:center;padding:10px}
+.cover b{font-family:var(--marker);font-size:26px;color:#5b4b00}
+.cover span{font:600 14px var(--sans);color:#7a6a10}
+.card:not(.covered) .cover{opacity:0;pointer-events:none;transform:translateY(-14px) rotate(-2deg)}
+.zone{border:3px dashed;border-radius:18px;padding:6px 10px 10px}
+.zone.passive{border-color:var(--blue);background:rgba(29,78,216,.03)}
+.zone.active{border-color:var(--red);background:rgba(214,40,40,.03)}
+.zone>h3{font-family:var(--marker);font-size:25px;margin:0 0 6px;text-align:center}
+.zone>h3 code{font-family:var(--marker);background:none}
+.row{display:grid;gap:10px}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+canvas{width:100%;display:block;border-radius:10px;border:2px solid var(--ink);background:#fff;touch-action:manipulation;cursor:pointer}
+.ctrls{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.sm{font:600 13px var(--sans);padding:5px 9px;border-radius:8px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.sm:hover{background:#f0f3f8}
+.sm.on{background:var(--ink);color:#fff}
+.sm.redb{border-color:var(--red);color:var(--red)} .sm.redb.on{background:var(--red);color:#fff}
+.readout{font:600 13.5px var(--sans);margin-top:6px;display:grid;gap:3px}
+.bar{display:flex;align-items:center;gap:6px}
+.bar i{display:inline-block;height:10px;border-radius:5px;border:1.5px solid var(--ink);min-width:2px}
+.bar .lbl{width:92px;flex:none}
+details.predict{margin-top:7px;border:2px dashed #888;border-radius:10px;padding:5px 9px;background:#fffdf3}
+details.predict summary{font:700 14px var(--sans);cursor:pointer}
+details.predict p{margin:6px 0 2px;font:14px/1.4 var(--sans)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.terms{display:grid;gap:8px}
+.term{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;min-height:54px;transition:background .2s}
+.term .t{font-family:var(--marker);font-size:20px;line-height:1.1}
+.term .d{display:none;font:14.5px/1.4 var(--sans)}
+.term.flip{background:#eef4ff}
+.term.flip .t{font-size:16px;color:var(--blue)}
+.term.flip .d{display:block}
+.hint{font:13px var(--sans);color:#666;margin:4px 0 0}
+.stagelist{margin:6px 0 0;padding-left:0;list-style:none;font:13.5px/1.35 var(--sans);display:grid;gap:2px}
+.stagelist li{padding:3px 8px;border-radius:7px;border:1.5px solid transparent}
+.stagelist li.cur{background:#ffe8e8;border-color:var(--red);font-weight:700}
+.why{display:grid;gap:8px}
+.whyc{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer}
+.whyc .h{font-family:var(--marker);font-size:20px;display:flex;gap:8px;align-items:center}
+.whyc .b{display:none;font:14.5px/1.45 var(--sans);margin-top:4px}
+.whyc.open .b{display:block}
+.scen{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;margin-bottom:8px}
+.scen .q{font:15px/1.45 var(--sans)}
+.blank{display:inline-block;min-width:90px;border-bottom:2.5px solid var(--ink);text-align:center;font-weight:700;padding:0 4px}
+.blank.ok{color:#137a2a;border-color:#137a2a}
+.opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.opts button.bad{border-color:var(--red);color:var(--red);animation:shake .35s}
+.opts button.good{border-color:#137a2a;background:#e3f6e7;color:#137a2a}
+.fb{font:14px/1.4 var(--sans);margin-top:5px;display:none}
+.fb.show{display:block}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.exit .ask{font-family:var(--marker);font-size:21px;color:var(--red);line-height:1.15}
+.pool{display:flex;flex-wrap:wrap;gap:5px;min-height:36px;margin:6px 0}
+.chip{font:600 13.5px var(--sans);padding:5px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff;cursor:pointer}
+.chip.ok{border-color:#137a2a;background:#e3f6e7}
+.chip.no{border-color:var(--red);background:#ffe8e8}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bin{border:2.5px dashed var(--ink);border-radius:12px;padding:5px;min-height:78px}
+.bin h4{margin:0 0 4px;font:700 14px var(--sans)}
+.bin.stop{border-color:var(--red)} .bin.go{border-color:#137a2a}
+.bin .pool{margin:0}
+footer.tools{position:sticky;bottom:0;z-index:20;margin:0 -16px;padding:8px 14px;background:rgba(253,253,251,.97);border-top:2.5px solid var(--ink);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:0 0 5px 5px}
+.info{flex:1 1 380px;min-width:260px}
+.info .it{font-family:var(--marker);font-size:21px;line-height:1.1;color:var(--blue)}
+.info .ix{font:14.5px/1.4 var(--sans);color:#222;margin-top:2px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tb button,.tb select{font:700 14px var(--sans);padding:8px 11px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.tb button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.tb .sep{width:1px;height:30px;background:#bbb;margin:0 2px}
+#atpBtn.off{background:var(--red);border-color:var(--red);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(20,25,35,.62);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.ovbox{background:var(--board);border-radius:16px;border:3px solid var(--ink);max-width:96vw;max-height:94vh;overflow:auto;padding:12px 14px;position:relative}
+#focusBody{width:min(1150px,94vw)}
+#focusBody .card{background:#fff}
+#focusBody .card canvas{width:min(100%,calc(64vh * var(--ar)));margin:0 auto}
+.closeX{position:absolute;right:10px;top:8px;z-index:8;font:700 18px var(--sans);border:2px solid var(--ink);background:#fff;border-radius:10px;width:38px;height:38px;cursor:pointer}
+#quizBox{width:min(640px,94vw)}
+#quizBox h2{font-family:var(--marker);font-size:28px;margin:0 0 6px}
+.qq{font:600 17px/1.4 var(--sans);margin:8px 0}
+.qopts{display:grid;gap:7px}
+.qopts button{text-align:left;font:15px var(--sans);padding:10px 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer}
+.qopts button.good{background:#e3f6e7;border-color:#137a2a}
+.qopts button.bad{background:#ffe8e8;border-color:var(--red)}
+.qfb{font:15px/1.45 var(--sans);margin-top:8px;min-height:22px}
+#tip{position:fixed;z-index:60;max-width:300px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 11px;font:14px/1.4 var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.2);display:none}
+#tip b{color:var(--blue)}
+@media (max-width:1250px){.board{grid-template-columns:1fr 1fr}.board .col.center{grid-column:1 / -1;order:-1}}
+@media (max-width:820px){.board{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}h1{font-size:28px}}
+@media (max-width:560px){.row3,.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="frame"><div class="boardwrap">
+<header class="top">
+  <div>
+    <h1>Membrane Transport <span class="amp">&amp;</span> Homeostasis</h1>
+    <div class="sub">Grade 10 Biology · Study Lab Simulator · click anything on the board to learn more</div>
+  </div>
+  <div class="dots" id="dots"></div>
+</header>
+<div id="atpBanner">⚠ ATP supply is OFF — watch which processes stop (active) and which keep going (passive).</div>
+
+<main class="board">
+<!-- LEFT -->
+<div class="col">
+  <section class="card" id="s1">
+    <div class="cover"><b>1 · The Hill</b><span>tap to reveal</span></div>
+    <h2><span class="n">1</span><span class="sp">Energy &amp; the hill</span><button class="focusbtn" title="Enlarge">⤢</button></h2>
+    <canvas id="cv-hill" style="aspect-ratio:340/230;--ar:1.478"></canvas>
+    <div class="readout">
+      <div><span class="blue">⬇ PASSIVE</span> = rolls down by itself · <b>no ATP</b></div>
+      <div><span class="red">⬆ ACTIVE</span> = pushed uphill · <b>+ ATP</b></div>
+    </div>
+  </section>
+  <section class="card" id="s2">
+    <div class="cover"><b>2 · Key Terms</b><span>tap to reveal</span></div>
+    <h2><span class="n">2</span><span class="sp">Key terms</span></h2>
+    <div class="terms">
+      <div class="term"><div class="t">Selectively permeable</div><div class="d">The membrane lets <b>some</b> substances cross but not others (depends on size, charge and polarity).</div></div>
+      <div class="term"><div class="t">Concentration gradient<br><span class="blue">[High]</span> → <span class="red">[Low]</span></div><div class="d">The difference in concentration between two regions. Substances naturally move <b>down</b> it, from high to low.</div></div>
+      <div class="term"><div class="t">Homeostasis = dynamic balance</div><div class="d">Keeping the internal environment (water, ions, glucose, temperature) stable while conditions outside keep changing.</div></div>
+    </div>
+    <p class="hint">Tap a term to flip it.</p>
+  </section>
+</div>
+
+<!-- CENTER -->
+<div class="col center">
+  <div class="zone passive">
+    <h3 class="blue">PASSIVE TRANSPORT · [High] → [Low] · NO ATP</h3>
+    <div class="row row3">
+      <section class="card" id="s3">
+        <div class="cover"><b>3 · Simple diffusion</b><span>tap to reveal</span></div>
+        <h2 class="blue"><span class="n">3</span><span class="sp">Simple diffusion</span><button class="focusbtn">⤢</button></h2>
+        <canvas id="cv-diff" style="aspect-ratio:360/260;--ar:1.385"></canvas>
+        <div class="ctrls">
+          <button class="sm" id="diffAdd">+ O₂ outside</button>
+          <button class="sm" id="diffAddC">+ CO₂ inside</button>
+          <button class="sm" id="diffReset">↺</button>
+        </div>
+        <div class="readout" id="ro-diff"></div>
+        <details class="predict"><summary>🤔 Predict: will O₂ ever stop moving?</summary><p>No! Molecules keep moving randomly. At <b>equilibrium</b> they still cross, but equally in both directions — so there is no <b>net</b> movement.</p></details>
+      </section>
+      <section class="card" id="s4">
+        <div class="cover"><b>4 · Facilitated diffusion</b><span>tap to reveal</span></div>
+        <h2 class="blue"><span class="n">4</span><span class="sp">Facilitated diffusion</span><button class="focusbtn">⤢</button></h2>
+        <canvas id="cv-fac" style="aspect-ratio:360/260;--ar:1.385"></canvas>
+        <div class="ctrls">
+          <button class="sm on" id="gateBtn">Channel gate: OPEN</button>
+          <button class="sm" id="facReset">↺</button>
+        </div>
+        <div class="readout" id="ro-fac"></div>
+        <details class="predict"><summary>🤔 Predict: can the carrier move glucose from LOW to HIGH?</summary><p>No. Carriers work in both directions, but more glucose binds on the high side, so the <b>net</b> flow is always down the gradient. Moving against it would need ATP.</p></details>
+      </section>
+      <section class="card" id="s5">
+        <div class="cover"><b>5 · Osmosis (H₂O)</b><span>tap to reveal</span></div>
+        <h2 class="blue"><span class="n">5</span><span class="sp">Osmosis (H₂O)</span><button class="focusbtn">⤢</button></h2>
+        <canvas id="cv-osm" style="aspect-ratio:360/260;--ar:1.385"></canvas>
+        <div class="ctrls">
+          <button class="sm on" id="osmCompare">Compare 3</button>
+          <button class="sm" id="osmLab">🧪 Lab</button>
+          <span id="osmLabCtrls" style="display:none;gap:5px">
+            <button class="sm on" id="osmAnimal">Red blood cell</button>
+            <button class="sm" id="osmPlant">Plant cell</button>
+          </span>
+        </div>
+        <div id="osmSlider" style="display:none;margin-top:6px">
+          <label style="font:600 14px var(--sans)">Outside solution: <span id="saltVal">0.9</span>% NaCl <span style="color:#666">(cell ≈ 0.9%)</span></label>
+          <input type="range" id="salt" min="0" max="3" step="0.1" value="0.9">
+        </div>
+        <div class="readout" id="ro-osm"></div>
+        <details class="predict"><summary>🤔 Predict: why doesn't a plant cell burst in pure water?</summary><p>The rigid <b>cellulose cell wall</b> pushes back. The cell becomes <b>turgid</b> (firm) instead of bursting — which is what keeps plants upright.</p></details>
+      </section>
+    </div>
+  </div>
+
+  <div class="zone active">
+    <h3 class="red">ACTIVE TRANSPORT · [Low] → [High] · REQUIRES ATP</h3>
+    <div class="row row2">
+      <section class="card" id="s6">
+        <div class="cover"><b>6 · Na⁺/K⁺ pump</b><span>tap to reveal</span></div>
+        <h2 class="red"><span class="n">6</span><span class="sp">Na⁺/K⁺ pump</span><button class="focusbtn">⤢</button></h2>
+        <canvas id="cv-pump" style="aspect-ratio:440/280;--ar:1.571"></canvas>
+        <div class="ctrls">
+          <button class="sm on" id="pumpAuto">▶ Auto cycle</button>
+          <button class="sm" id="pumpStep">Next stage ▶|</button>
+          <button class="sm" id="pumpReset">↺</button>
+        </div>
+        <ol class="stagelist" id="stagelist">
+          <li>1 · 3 Na⁺ from the cytoplasm bind to the pump</li>
+          <li>2 · ATP → ADP + P; P attaches (phosphorylation)</li>
+          <li>3 · Pump changes shape → 3 Na⁺ released outside</li>
+          <li>4 · 2 K⁺ from outside bind</li>
+          <li>5 · P released → pump returns to original shape</li>
+          <li>6 · 2 K⁺ released into the cytoplasm</li>
+        </ol>
+        <div class="readout" id="ro-pump"></div>
+      </section>
+      <section class="card" id="s7">
+        <div class="cover"><b>7 · Bulk transport</b><span>tap to reveal</span></div>
+        <h2 class="red"><span class="n">7</span><span class="sp">Bulk transport</span><button class="focusbtn">⤢</button></h2>
+        <canvas id="cv-bulk" style="aspect-ratio:440/280;--ar:1.571"></canvas>
+        <div class="ctrls">
+          <button class="sm on" id="bkBoth">Both</button>
+          <button class="sm" id="bkEndo">Endocytosis</button>
+          <button class="sm" id="bkExo">Exocytosis</button>
+        </div>
+        <div class="readout">
+          <div><b>Endocytosis</b> — membrane folds <b>in</b> around a large particle → vesicle enters the cell (e.g. white blood cell engulfing bacteria = phagocytosis).</div>
+          <div><b>Exocytosis</b> — vesicle fuses with the membrane → contents released <b>out</b> (e.g. hormones, digestive enzymes, neurotransmitters).</div>
+        </div>
+        <details class="predict"><summary>🤔 Predict: does the cell get bigger after exocytosis?</summary><p>The vesicle's membrane becomes part of the cell membrane, so the membrane gains area. Endocytosis removes membrane — the two balance each other.</p></details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="col">
+  <section class="card" id="s8">
+    <div class="cover"><b>8 · Why it matters</b><span>tap to reveal</span></div>
+    <h2><span class="n">8</span><span class="sp">Why it matters: homeostasis</span></h2>
+    <div class="why">
+      <div class="whyc"><div class="h">💧 Osmoregulation</div><div class="b">Controlling water balance by <b>osmosis</b>. Kidneys reabsorb water from filtrate; root hair cells take in water from soil; freshwater protists pump out extra water with contractile vacuoles. Blood must stay isotonic so red blood cells don't burst or shrink.</div></div>
+      <div class="whyc"><div class="h">⚡ Nerve &amp; muscle signals</div><div class="b">The <b>Na⁺/K⁺ pump</b> keeps Na⁺ high outside and K⁺ high inside. This makes the inside negative (resting potential ≈ −70 mV). When Na⁺ channels open, Na⁺ rushes in by <b>facilitated diffusion</b> → nerve impulse and muscle contraction.</div></div>
+      <div class="whyc"><div class="h">🍎 Nutrient &amp; waste control</div><div class="b">Glucose enters cells via <b>carrier proteins</b>; O₂ in and CO₂ out by <b>simple diffusion</b>; gut cells absorb nutrients by diffusion and <b>active transport</b>; proteins and hormones are secreted by <b>exocytosis</b>.</div></div>
+    </div>
+    <p class="hint">Tap a card to open it.</p>
+  </section>
+  <section class="card" id="s9">
+    <div class="cover"><b>9 · Practice</b><span>tap to reveal</span></div>
+    <h2><span class="n">9</span><span class="sp">Practice scenarios</span></h2>
+    <div id="scenarios"></div>
+  </section>
+  <section class="card exit" id="s10">
+    <div class="cover"><b>10 · Exit ticket</b><span>tap to reveal</span></div>
+    <h2 class="red"><span class="n">10</span><span class="sp">Exit ticket</span></h2>
+    <div class="ask">No ATP = What stops? What continues?</div>
+    <p class="hint" style="margin-top:2px">Tap a process to move it: pool → STOPS → CONTINUES.</p>
+    <div class="pool" id="exitPool"></div>
+    <div class="bins">
+      <div class="bin stop"><h4 class="red">⛔ STOPS</h4><div class="pool" id="exitStop"></div></div>
+      <div class="bin go"><h4 style="color:#137a2a">✅ CONTINUES</h4><div class="pool" id="exitGo"></div></div>
+    </div>
+    <div class="ctrls">
+      <button class="sm" id="exitCheck">✔ Check</button>
+      <button class="sm" id="exitReveal">👁 Reveal answer</button>
+      <button class="sm redb" id="exitTest">🧪 Test it: cut ATP on the board</button>
+    </div>
+    <div class="fb" id="exitFb"></div>
+  </section>
+</div>
+</main>
+
+<footer class="tools">
+  <div class="info"><div class="it" id="infoTitle"></div><div class="ix" id="infoText"></div></div>
+  <div class="tb">
+    <button id="prevBtn">◀ Prev</button>
+    <button id="nextBtn" class="primary">Next ▶</button>
+    <button id="allBtn">Show all</button>
+    <span class="sep"></span>
+    <button id="playBtn">⏸ Pause</button>
+    <select id="speedSel" title="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button id="atpBtn" title="Switch the cell's ATP supply on/off">ATP: ON</button>
+    <button id="muteBtn" title="Sound">🔊</button>
+    <span class="sep"></span>
+    <button id="quizBtn">✅ Quick check</button>
+    <button id="resetBtn">↺ Reset board</button>
+    <button id="fsBtn" title="Fullscreen">⛶</button>
+  </div>
+</footer>
+</div></div>
+
+<div class="overlay" id="focus"><div class="ovbox" id="focusBody"><button class="closeX" id="focusClose">✕</button></div></div>
+<div class="overlay" id="quiz"><div class="ovbox" id="quizBox"><button class="closeX" id="quizClose">✕</button><div id="quizInner"></div></div></div>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const G={playing:true,speed:1,atp:true,muted:false};
+const COL={mem:'#F4A261',tail:'#D9853B',cyto:'#FFF3D6',out:'#EAF4FB',ink:'#2B2D42',prot:'#219EBC',protD:'#16708A',glu:'#FFB703',water:'#8ECAE6',o2:'#4CC9F0',co2:'#6C757D',atp:'#FFD60A',atpR:'#E63946',na:'#9B5DE5',k:'#06D6A0',rbc:'#D62828',wall:'#8AB17D',blue:'#1d4ed8',red:'#d62828'};
+
+/* ---------- sound ---------- */
+let AC=null;
+function blip(f=520,d=0.09,type='sine',vol=0.04){ if(G.muted) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(vol,AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+d+0.03);}catch(e){} }
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip'); let tipT=0;
+function showTip(html,x,y){ tip.innerHTML=html; tip.style.display='block'; const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=clamp(x+12,6,innerWidth-w-6)+'px'; tip.style.top=clamp(y+12,6,innerHeight-h-6)+'px'; tipT=performance.now(); blip(700,0.06); }
+document.addEventListener('click',()=>{ if(performance.now()-tipT>60) tip.style.display='none'; });
+
+/* ---------- drawing helpers ---------- */
+function font(sz,w=600){return `${w} ${sz}px Inter,system-ui,sans-serif`;}
+function txt(ctx,s,x,y,o={}){ctx.font=font(o.size||13,o.weight||700);ctx.fillStyle=o.color||COL.ink;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'middle';ctx.fillText(s,x,y);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+function pill(ctx,s,x,y,o={}){const sz=o.size||12;ctx.font=font(sz,700);const w=ctx.measureText(s).width+14,h=sz+9;rr(ctx,x-w/2,y-h/2,w,h,h/2);ctx.fillStyle=o.bg||'#fff';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=o.stroke||COL.ink;ctx.stroke();ctx.fillStyle=o.color||COL.ink;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y+0.5);return w;}
+function circle(ctx,x,y,r,fill,stroke=COL.ink,lw=1.5){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();}}
+function arrow(ctx,x1,y1,x2,y2,color,lw=3,hd=9){const a=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*hd*0.6,y2-Math.sin(a)*hd*0.6);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));ctx.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));ctx.closePath();ctx.fill();}
+function hex(ctx,x,y,r,fill){ctx.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6+Math.PI/6;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=COL.ink;ctx.stroke();}
+function ion(ctx,x,y,type,a=1){ctx.globalAlpha=a;const c=type==='na'?COL.na:COL.k;circle(ctx,x,y,8,c,COL.ink,1.5);txt(ctx,type==='na'?'Na⁺':'K⁺',x,y+0.5,{size:type==='na'?7.5:8.5,color:type==='na'?'#fff':'#063',weight:800,align:'center'});ctx.globalAlpha=1;}
+function drawO2(ctx,x,y){circle(ctx,x-3.2,y,4.2,COL.o2,COL.ink,1.2);circle(ctx,x+3.2,y,4.2,COL.o2,COL.ink,1.2);}
+function drawCO2(ctx,x,y){circle(ctx,x-6.5,y,3.4,'#CED4DA',COL.ink,1.1);circle(ctx,x+6.5,y,3.4,'#CED4DA',COL.ink,1.1);circle(ctx,x,y,4.2,COL.co2,COL.ink,1.2);}
+function star(ctx,x,y,r1,r2,n,fill,stroke){ctx.beginPath();for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=i*Math.PI/n-Math.PI/2;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=1.6;ctx.strokeStyle=stroke;ctx.stroke();}}
+function atpBadge(ctx,x,y,s=1,label='ATP'){ctx.save();ctx.translate(x,y);ctx.scale(s,s);star(ctx,0,0,17,9,9,COL.atp,COL.atpR);txt(ctx,label,0,0.5,{size:9,align:'center',color:'#7a0000',weight:800});ctx.restore();}
+function warn(ctx,W,H,s){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(0,0,W,H);pill(ctx,s,W/2,H/2,{size:14,bg:'#ffe3e3',stroke:COL.red,color:'#8b0000'});}
+function sideLabels(ctx,W,H,mY,top,bot){txt(ctx,top,8,12,{size:11,color:'#3d5a80'});txt(ctx,bot,8,H-11,{size:11,color:'#8a5a00'});}
+function bgSplit(ctx,W,H,mY){ctx.fillStyle=COL.out;ctx.fillRect(0,0,W,mY);ctx.fillStyle=COL.cyto;ctx.fillRect(0,mY,W,H-mY);}
+
+/* bilayer along any centre-line */
+function resample(pts,step){const out=[pts[0].slice()];let acc=0;
+  for(let i=1;i<pts.length;i++){let x0=pts[i-1][0],y0=pts[i-1][1];const x1=pts[i][0],y1=pts[i][1];let seg=Math.hypot(x1-x0,y1-y0);
+    while(acc+seg>=step&&seg>0){const t=(step-acc)/seg;x0+=(x1-x0)*t;y0+=(y1-y0)*t;out.push([x0,y0]);seg=Math.hypot(x1-x0,y1-y0);acc=0;}
+    acc+=seg;}
+  return out;}
+function bilayer(ctx,pts,half=11,closed=false){
+  if(pts.length<2) return;
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts)ctx.lineTo(p[0],p[1]);if(closed)ctx.closePath();
+  ctx.lineJoin='round';ctx.lineCap='butt';ctx.strokeStyle='rgba(244,162,97,0.22)';ctx.lineWidth=half*2;ctx.stroke();
+  const s=resample(pts,8.5);const n=s.length;const heads=[];
+  for(let i=0;i<n;i++){const a=s[Math.max(0,i-1)],b=s[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;
+    const p=s[i];ctx.strokeStyle=COL.tail;ctx.lineWidth=1.3;ctx.lineCap='round';
+    for(const sg of [1,-1]){ctx.beginPath();ctx.moveTo(p[0]+nx*sg*(half-3.5),p[1]+ny*sg*(half-3.5));ctx.lineTo(p[0]+nx*sg*1.5+dx/L*1.2,p[1]+ny*sg*1.5+dy/L*1.2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(p[0]+nx*sg*(half-3.5)+dx/L*2.2,p[1]+ny*sg*(half-3.5)+dy/L*2.2);ctx.lineTo(p[0]+nx*sg*1.5+dx/L*2.8,p[1]+ny*sg*1.5+dy/L*2.8);ctx.stroke();
+      heads.push([p[0]+nx*sg*half,p[1]+ny*sg*half]);}}
+  for(const h of heads)circle(ctx,h[0],h[1],3.9,COL.mem,COL.ink,1.15);}
+function flatBilayer(ctx,x0,x1,y,gaps=[],half=11){let segs=[[x0,x1]];
+  for(const g of gaps){const ns=[];for(const s of segs){if(g[1]<=s[0]||g[0]>=s[1]){ns.push(s);continue;}if(g[0]>s[0])ns.push([s[0],g[0]]);if(g[1]<s[1])ns.push([g[1],s[1]]);}segs=ns;}
+  for(const s of segs) if(s[1]-s[0]>6) bilayer(ctx,[[s[0]+4,y],[s[1]-4,y]],half);}
+/* transporter: two halves with a cavity; o=1 open to top, 0 open to bottom */
+function transporter(ctx,cx,cy,w,h,o,fill=COL.prot){const top=cy-h/2,bot=cy+h/2,mt=2+24*o,mb=2+24*(1-o);
+  for(const sg of [-1,1]){ctx.beginPath();ctx.moveTo(cx+sg*mt/2,top);ctx.quadraticCurveTo(cx+sg*(w*0.55),top-6,cx+sg*w,top+4);
+    ctx.quadraticCurveTo(cx+sg*(w+5),cy,cx+sg*w,bot-4);ctx.quadraticCurveTo(cx+sg*(w*0.55),bot+6,cx+sg*mb/2,bot);
+    ctx.lineTo(cx+sg*7,cy);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=COL.ink;ctx.lineJoin='round';ctx.stroke();
+    ctx.beginPath();ctx.arc(cx+sg*w*0.6,top+10,3,0,TAU);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fill();}}
+
+/* random walk + membrane */
+function walk(p,dt,sp){p.vx+=(Math.random()*2-1)*sp*9*dt;p.vy+=(Math.random()*2-1)*sp*9*dt;const v=Math.hypot(p.vx,p.vy)||1;if(v>sp){p.vx*=sp/v;p.vy*=sp/v;}else if(v<sp*0.45){p.vx*=1.06;p.vy*=1.06;}}
+function move(p,dt,W,H,mY,half,r,canEnter){let nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
+  if(nx<r){nx=r;p.vx=Math.abs(p.vx);} if(nx>W-r){nx=W-r;p.vx=-Math.abs(p.vx);}
+  if(ny<r){ny=r;p.vy=Math.abs(p.vy);} if(ny>H-r){ny=H-r;p.vy=-Math.abs(p.vy);}
+  const inB=y=>y>mY-half-r&&y<mY+half+r;
+  if(!inB(p.y)&&inB(ny)&&!canEnter(p,nx)){ny=p.y;p.vy=-p.vy;}
+  p.x=nx;p.y=ny;}
+function mk(type,x,y,sp=50){const a=Math.random()*TAU;return{type,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp};}
+function bar(label,n,max,color){return `<div class="bar"><span class="lbl">${label}</span><i style="width:${Math.max(2,n/max*110)}px;background:${color}"></i><span>${n}</span></div>`;}
+
+/* ---------- sim framework ---------- */
+const sims=[];
+function Sim(id,W,H,opts){const c=document.getElementById(id);const s=Object.assign({c,ctx:c.getContext('2d'),W,H,scale:1,frame:0},opts);
+  new ResizeObserver(()=>fit(s)).observe(c);fit(s);
+  c.addEventListener('click',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+    const info=s.hit&&s.hit(x,y);if(info){e.stopPropagation();showTip(info,e.clientX,e.clientY);}});
+  s.init();sims.push(s);return s;}
+function fit(s){const r=s.c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);
+  s.c.width=Math.round(r.width*dpr);s.c.height=Math.round(r.width*s.H/s.W*dpr);s.scale=s.c.width/s.W;}
+
+/* ================= 1. HILL ================= */
+const hill=Sim('cv-hill',340,230,{
+  init(){this.tp=0;this.ua=0.08;this.L=[22,206];this.P=[170,52];this.R=[318,206];},
+  slope(A,B,u){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);let n=[-dy/L,dx/L];if(n[1]>0)n=[-n[0],-n[1]];return{x:A[0]+dx*u,y:A[1]+dy*u,d:[dx/L,dy/L],n,len:L};},
+  update(dt){this.tp=(this.tp+dt)%3.4;
+    if(G.atp){this.ua+=dt*0.19;if(this.ua>0.86){this.ua=0.08;}}
+    else{this.ua=Math.max(0.08,this.ua-dt*0.12);} },
+  draw(ctx){const {W,H}=this;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.beginPath();ctx.moveTo(this.L[0],this.L[1]);ctx.quadraticCurveTo(150,40,this.P[0],this.P[1]);ctx.lineTo(this.R[0],this.R[1]);ctx.closePath();
+    ctx.beginPath();ctx.moveTo(this.L[0],this.L[1]);ctx.lineTo(this.P[0],this.P[1]);ctx.lineTo(this.R[0],this.R[1]);ctx.closePath();
+    ctx.fillStyle='#EEF1E6';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=COL.ink;ctx.lineJoin='round';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(6,206);ctx.lineTo(W-6,206);ctx.stroke();
+    pill(ctx,'[High]',this.P[0],this.P[1]-18,{size:12,bg:'#fff'});
+    pill(ctx,'[Low]',32,218,{size:11});pill(ctx,'[Low]',W-32,218,{size:11});
+    /* passive boulder (right) */
+    let f=clamp(this.tp/2.6,0,1);f=f*f;const sR=this.slope(this.P,this.R,0.06+0.86*f);
+    const bx=sR.x+sR.n[0]*14,by=sR.y+sR.n[1]*14;
+    ctx.save();ctx.translate(bx,by);ctx.rotate(f*sR.len*0.86/14);circle(ctx,0,0,14,'#A8B3C2',COL.ink,2.2);ctx.beginPath();ctx.moveTo(-6,-3);ctx.lineTo(3,-7);ctx.moveTo(-2,6);ctx.lineTo(7,2);ctx.strokeStyle=COL.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+    const a0=this.slope(this.P,this.R,0.2),a1=this.slope(this.P,this.R,0.8);
+    arrow(ctx,a0.x+a0.n[0]*42,a0.y+a0.n[1]*42,a1.x+a1.n[0]*42,a1.y+a1.n[1]*42,COL.blue,3.5,12);
+    txt(ctx,'PASSIVE',W-44,22,{size:13,color:COL.blue,align:'center',weight:800});txt(ctx,'no ATP',W-44,38,{size:12,color:COL.blue,align:'center'});
+    /* active boulder (left) */
+    const u=this.ua,sL=this.slope(this.L,this.P,u);const cx=sL.x+sL.n[0]*15,cy=sL.y+sL.n[1]*15;
+    const pulse=0.5+0.5*Math.sin(performance.now()/180);
+    if(G.atp){const g=ctx.createRadialGradient(cx,cy,8,cx,cy,34+pulse*6);g.addColorStop(0,'rgba(230,57,70,.45)');g.addColorStop(1,'rgba(230,57,70,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,42,0,TAU);ctx.fill();}
+    circle(ctx,cx,cy,15,'#A8B3C2',COL.ink,2.2);
+    /* stick figure pushing */
+    const fp=this.slope(this.L,this.P,Math.max(0,u-0.15)),fp2=this.slope(this.L,this.P,Math.max(0,u-0.21));
+    const d=sL.d,hip=[fp.x+d[0]*7,fp.y-20],sh=[hip[0]+d[0]*12,hip[1]-13+d[1]*4],head=[sh[0]+d[0]*3-2,sh[1]-10];
+    ctx.strokeStyle=COL.ink;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(fp.x,fp.y-1);ctx.lineTo(hip[0],hip[1]);ctx.lineTo(fp2.x,fp2.y-1);ctx.moveTo(hip[0],hip[1]);ctx.lineTo(sh[0],sh[1]);
+    ctx.lineTo(cx-d[0]*15,cy-d[1]*15+2);ctx.moveTo(sh[0],sh[1]);ctx.lineTo(cx-d[0]*14-3,cy-d[1]*14+8);ctx.stroke();circle(ctx,head[0],head[1],6,'#fff',COL.ink,2.4);
+    if(G.atp){const k=(performance.now()/700)%1;atpBadge(ctx,head[0]-14,head[1]-18-k*10,0.8+0.2*pulse);}
+    else{pill(ctx,'no ATP… 😩',Math.max(48,head[0]-6),head[1]-22,{size:11,bg:'#ffe3e3',stroke:COL.red,color:'#8b0000'});}
+    const b0=this.slope(this.L,this.P,0.2),b1=this.slope(this.L,this.P,0.82);
+    arrow(ctx,b0.x+b0.n[0]*44,b0.y+b0.n[1]*44,b1.x+b1.n[0]*44,b1.y+b1.n[1]*44,COL.red,3.5,12);
+    txt(ctx,'ACTIVE',44,22,{size:13,color:COL.red,align:'center',weight:800});txt(ctx,'+ ATP',44,38,{size:12,color:COL.red,align:'center'});},
+  hit(x,y){if(x<this.P[0])return '<b>Active transport</b> = pushing the boulder <b>up</b> the hill. Moving a substance from LOW to HIGH concentration needs energy from <b>ATP</b>. Switch ATP off and watch the boulder roll back!';
+    return '<b>Passive transport</b> = the boulder rolls <b>down</b> by itself. Substances move from HIGH to LOW concentration using their own kinetic energy — <b>no ATP</b>.';}
+});
+
+/* ================= 3. SIMPLE DIFFUSION ================= */
+const diff=Sim('cv-diff',360,260,{mY:132,half:12,
+  init(){this.ps=[];const top=()=>rnd(10,this.mY-22),bot=()=>rnd(this.mY+22,this.H-10);
+    for(let i=0;i<34;i++)this.ps.push(mk('o2',rnd(10,350),top(),60));for(let i=0;i<4;i++)this.ps.push(mk('o2',rnd(10,350),bot(),60));
+    for(let i=0;i<4;i++)this.ps.push(mk('co2',rnd(10,350),top(),60));for(let i=0;i<26;i++)this.ps.push(mk('co2',rnd(10,350),bot(),60));
+    for(let i=0;i<5;i++)this.ps.push(mk('glu',rnd(20,340),rnd(14,this.mY-26),30));},
+  add(type,side,n=10){for(let i=0;i<n;i++)this.ps.push(mk(type,rnd(10,350),side==='top'?rnd(10,40):rnd(this.H-40,this.H-10),60));},
+  update(dt){for(const p of this.ps){const g=p.type==='glu';walk(p,dt,g?30:72);move(p,dt,this.W,this.H,this.mY,this.half,g?9:5,q=>q.type!=='glu');}
+    if(++this.frame%12===0)this.readout();},
+  readout(){let c={o2t:0,o2b:0,ct:0,cb:0};for(const p of this.ps){if(p.type==='glu')continue;const t=p.y<this.mY;if(p.type==='o2')t?c.o2t++:c.o2b++;else t?c.ct++:c.cb++;}
+    const m=Math.max(c.o2t,c.o2b,c.ct,c.cb,1);
+    $('#ro-diff').innerHTML=bar('O₂ outside',c.o2t,m,COL.o2)+bar('O₂ inside',c.o2b,m,COL.o2)+bar('CO₂ outside',c.ct,m,'#ADB5BD')+bar('CO₂ inside',c.cb,m,'#ADB5BD');},
+  draw(ctx){const {W,H,mY}=this;bgSplit(ctx,W,H,mY);flatBilayer(ctx,0,W,mY,[],this.half);
+    sideLabels(ctx,W,H,mY,'OUTSIDE (tissue fluid)','INSIDE (cytoplasm)');
+    for(const p of this.ps){if(p.type==='o2')drawO2(ctx,p.x,p.y);else if(p.type==='co2')drawCO2(ctx,p.x,p.y);else hex(ctx,p.x,p.y,8,COL.glu);}
+    pill(ctx,'O₂ ↓   CO₂ ↑',W-52,14,{size:11,bg:'#fff'});},
+  hit(x,y){let best=null,bd=14;for(const p of this.ps){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}
+    if(best){if(best.type==='o2')return '<b>Oxygen (O₂)</b>: small and non-polar, so it slips straight between the phospholipids. High outside → diffuses <b>into</b> the cell. No ATP.';
+      if(best.type==='co2')return '<b>Carbon dioxide (CO₂)</b>: made by respiration inside the cell, so it is high inside → diffuses <b>out</b>. No ATP.';
+      return '<b>Glucose</b>: too large and polar to cross the bilayer — it bounces off. It needs a <b>carrier protein</b> (see Facilitated diffusion).';}
+    if(Math.abs(y-this.mY)<16)return '<b>Phospholipid bilayer</b>: hydrophilic phosphate <b>heads</b> face the water on both sides; hydrophobic fatty-acid <b>tails</b> point inward. This makes the membrane <b>selectively permeable</b>.';
+    return y<this.mY?'<b>Outside the cell</b>: O₂ concentration is high here.':'<b>Inside the cell</b>: O₂ is used up by respiration, so it stays low; CO₂ builds up.';}
+});
+$('#diffAdd').onclick=()=>{diff.add('o2','top');blip(600);};
+$('#diffAddC').onclick=()=>{diff.add('co2','bot');blip(450);};
+$('#diffReset').onclick=()=>{diff.init();diff.readout();};
+
+/* ================= 4. FACILITATED DIFFUSION ================= */
+const fac=Sim('cv-fac',360,260,{mY:132,half:12,lo:98,hi:120,pw:13,cx:262,
+  init(){this.gate=true;this.ps=[];const top=()=>rnd(12,this.mY-24),bot=()=>rnd(this.mY+24,this.H-12);
+    for(let i=0;i<22;i++)this.ps.push(mk('na',rnd(12,348),top(),60));for(let i=0;i<3;i++)this.ps.push(mk('na',rnd(12,348),bot(),60));
+    for(let i=0;i<12;i++)this.ps.push(mk('glu',rnd(14,346),top(),40));for(let i=0;i<2;i++)this.ps.push(mk('glu',rnd(14,346),bot(),40));
+    this.car={st:'out',t:0,o:1,b:null};this.setGate(true);},
+  setGate(v){this.gate=v;const b=$('#gateBtn');b.textContent='Channel gate: '+(v?'OPEN':'CLOSED');b.classList.toggle('on',v);},
+  update(dt){const {mY,half,lo,hi}=this;
+    for(const p of this.ps){if(p.bound)continue;
+      if(p.type==='na'){walk(p,dt,70);const r=7;move(p,dt,this.W,this.H,mY,half,r,(q,nx)=>this.gate&&nx>lo+r&&nx<hi-r);
+        if(p.y>mY-half-r&&p.y<mY+half+r)p.x=clamp(p.x,lo+r,hi-r);}
+      else{walk(p,dt,42);move(p,dt,this.W,this.H,mY,half,9,()=>false);}}
+    /* carrier state machine */
+    const c=this.car;c.t+=dt;const site=()=>({x:this.cx,y:mY-(c.o-0.5)*16});
+    const tryBind=(side)=>{for(const p of this.ps){if(p.type!=='glu'||p.bound)continue;const ty=side==='top'?mY-34:mY+34;
+        if((side==='top'?p.y<mY:p.y>mY)&&Math.hypot(p.x-this.cx,p.y-ty)<34){p.bound=true;c.b=p;c.t=0;return true;}}return false;};
+    if(c.st==='out'){c.o=Math.min(1,c.o+dt*2);if(!c.b)tryBind('top');if((c.b&&c.t>0.35)||c.t>2.4){c.st='flipIn';c.t=0;}}
+    else if(c.st==='flipIn'){c.o=1-ease(c.t/0.8);if(c.t>=0.8){c.o=0;c.st='in';c.t=0;if(c.b){const p=c.b;p.bound=false;p.x=this.cx;p.y=mY+half+14;p.vy=45;p.vx=rnd(-20,20);c.b=null;blip(520,0.07);}}}
+    else if(c.st==='in'){if(!c.b)tryBind('bot');if((c.b&&c.t>0.35)||c.t>2.4){c.st='flipOut';c.t=0;}}
+    else if(c.st==='flipOut'){c.o=ease(c.t/0.8);if(c.t>=0.8){c.o=1;c.st='out';c.t=0;if(c.b){const p=c.b;p.bound=false;p.x=this.cx;p.y=mY-half-14;p.vy=-45;c.b=null;}}}
+    if(c.b){const s=site();c.b.x=lerp(c.b.x,s.x,0.3);c.b.y=lerp(c.b.y,s.y,0.3);}
+    if(++this.frame%12===0)this.readout();},
+  readout(){let n={nt:0,nb:0,gt:0,gb:0};for(const p of this.ps){const t=p.y<this.mY;if(p.type==='na')t?n.nt++:n.nb++;else t?n.gt++:n.gb++;}
+    const m=Math.max(n.nt,n.nb,n.gt,n.gb,1);
+    $('#ro-fac').innerHTML=bar('Na⁺ outside',n.nt,m,COL.na)+bar('Na⁺ inside',n.nb,m,COL.na)+bar('Glucose out',n.gt,m,COL.glu)+bar('Glucose in',n.gb,m,COL.glu);},
+  draw(ctx){const {W,H,mY,half,lo,hi,pw,cx}=this;bgSplit(ctx,W,H,mY);
+    flatBilayer(ctx,0,W,mY,[[lo-pw-2,hi+pw+2],[cx-26,cx+26]],half);
+    /* channel */
+    for(const x of [lo-pw,hi]){rr(ctx,x,mY-half-7,pw,half*2+14,5);ctx.fillStyle=COL.prot;ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=COL.ink;ctx.stroke();}
+    if(!this.gate){rr(ctx,lo-4,mY-half-12,hi-lo+8,7,3);ctx.fillStyle=COL.protD;ctx.fill();ctx.stroke();}
+    transporter(ctx,cx,mY,22,half*2+16,this.car.o);
+    sideLabels(ctx,W,H,mY,'OUTSIDE · Na⁺ & glucose HIGH','INSIDE · low');
+    for(const p of this.ps){if(p.type==='na')ion(ctx,p.x,p.y,'na');else hex(ctx,p.x,p.y,8,COL.glu);}
+    txt(ctx,'channel',(lo+hi)/2,mY+half+22,{size:11,align:'center',color:COL.protD});
+    txt(ctx,'carrier',cx,mY+half+24,{size:11,align:'center',color:COL.protD});},
+  hit(x,y){const {mY,lo,hi,pw,cx}=this;
+    if(x>lo-pw-6&&x<hi+pw+6&&Math.abs(y-mY)<30){this.setGate(!this.gate);blip(this.gate?660:330);return `<b>Channel protein</b> (gate now ${this.gate?'OPEN':'CLOSED'}): a water-filled pore specific to one ion (here Na⁺). Gated channels open and close. Ions still move only <b>down</b> their gradient — no ATP.`;}
+    if(Math.abs(x-cx)<30&&Math.abs(y-mY)<34)return '<b>Carrier protein</b>: glucose binds, the protein changes shape, and releases it on the other side. Passive: net movement is high → low, no ATP.';
+    let best=null,bd=13;for(const p of this.ps){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}
+    if(best)return best.type==='na'?'<b>Sodium ion (Na⁺)</b>: charged, so the hydrophobic tails repel it — it can only cross through a <b>channel protein</b>.':'<b>Glucose</b>: large and polar — crosses only with a <b>carrier protein</b>.';
+    if(Math.abs(y-mY)<16)return '<b>Bilayer</b>: blocks ions and large polar molecules — they need proteins to help (“facilitate”) them across.';
+    return null;}
+});
+$('#gateBtn').onclick=()=>{fac.setGate(!fac.gate);blip(fac.gate?660:330);};
+$('#facReset').onclick=()=>{fac.init();fac.readout();};
+
+/* ================= 5. OSMOSIS ================= */
+function cellPath(ctx,x,y,r,cren){ctx.beginPath();for(let i=0;i<=72;i++){const a=i/72*TAU;const rr_=r*(1+cren*0.11*Math.sin(a*13));ctx.lineTo(x+rr_*Math.cos(a),y+rr_*Math.sin(a));}ctx.closePath();}
+function drawRBC(ctx,x,y,r,cren,swell){cellPath(ctx,x,y,r,cren);ctx.fillStyle=COL.rbc;ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle=COL.ink;ctx.stroke();
+  const pr=r*0.42*(1-clamp(swell,0,1));if(pr>1){circle(ctx,x,y,pr,'#EE7A7A',null);}
+  ctx.beginPath();ctx.arc(x-r*0.35,y-r*0.38,r*0.14,0,TAU);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();}
+function waterArrows(ctx,x,y,r,dir,n,ph){/* dir 1=in, -1=out, 0=both */
+  for(let i=0;i<n;i++){const a=i/n*TAU+0.3;const k=(ph+i*0.17)%1;
+    const dirs=dir===0?[(i%2?1:-1)]:[dir];for(const d of dirs){const r0=d>0?r+22:r+2,r1=d>0?r+4:r+24;const rr0=lerp(r0,r1,k*0.4),rr1=lerp(r0,r1,0.6+k*0.4);
+      ctx.globalAlpha=0.35+0.65*Math.sin(k*Math.PI);arrow(ctx,x+rr0*Math.cos(a),y+rr0*Math.sin(a),x+rr1*Math.cos(a),y+rr1*Math.sin(a),'#2b7bb9',2.4,7);ctx.globalAlpha=1;}}}
+const osm=Sim('cv-osm',360,260,{
+  init(){this.mode=this.mode||'compare';this.cell=this.cell||'animal';this.t=0;this.ph=0;this.salt=+$('#salt').value;this.size=1;this.burst=false;
+    this.sol=[];for(let i=0;i<60;i++){let x,y;do{x=rnd(20,340);y=rnd(60,246);}while(Math.hypot(x-180,y-150)<92);this.sol.push([x,y]);}
+    this.inside=[];for(let i=0;i<13;i++){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*0.7;this.inside.push([Math.cos(a)*r,Math.sin(a)*r]);}
+    this.wm=[];for(let i=0;i<26;i++)this.wm.push(mk('w',rnd(14,346),rnd(56,248),25));
+    this.cmpSol=[[],[],[]];[3,8,18].forEach((n,k)=>{for(let i=0;i<n;i++){let x,y;do{x=rnd(14,106);y=rnd(70,240);}while(Math.hypot(x-60,y-155)<46);this.cmpSol[k].push([x,y]);}});},
+  target(){const c=this.salt,D=c-0.9;
+    if(this.cell==='animal'){if(D<0)return 1+Math.min(0.45,-D*0.55);return 1-Math.min(0.36,D*0.17);}
+    if(D<-0.05)return 1.0;if(D<=0.05)return 0.93;return 0.93-Math.min(0.33,D*0.16);},
+  update(dt){this.ph=(this.ph+dt*0.8)%1;this.t+=dt;if(this.t>8)this.t=0;
+    for(const w of this.wm){walk(w,dt,28);w.x=clamp(w.x+w.vx*dt,14,346);w.y=clamp(w.y+w.vy*dt,56,248);}
+    if(this.mode==='lab'){const tg=this.target();if(!this.burst){this.size+=(tg-this.size)*Math.min(1,dt*0.9);
+      if(this.cell==='animal'&&this.salt<0.35&&this.size>1.41){this.burst=true;blip(180,0.25,'triangle',0.06);}}}
+    if(++this.frame%15===0)this.readout();},
+  readout(){if(this.mode==='compare'){$('#ro-osm').innerHTML='<div><b>Hypotonic</b>: fewer solutes outside → water moves <b>in</b> → cell swells and may burst (haemolysis).</div><div><b>Isotonic</b>: equal → no <b>net</b> movement → normal biconcave cell.</div><div><b>Hypertonic</b>: more solutes outside → water moves <b>out</b> → cell shrinks (crenation).</div>';return;}
+    const D=this.salt-0.9;const ton=Math.abs(D)<0.05?'ISOTONIC':D<0?'HYPOTONIC':'HYPERTONIC';
+    const net=Math.abs(D)<0.05?'no net movement (in = out)':D<0?'net water moves INTO the cell':'net water moves OUT of the cell';
+    let res;if(this.cell==='animal')res=this.burst?'💥 cell burst — haemolysis':Math.abs(D)<0.05?'normal biconcave shape':D<0?'swelling':'shrinking — crenation';
+    else res=Math.abs(D)<0.05?'flaccid (soft)':D<0?'TURGID — wall stops it bursting':'PLASMOLYSED — membrane pulls away from the wall';
+    $('#ro-osm').innerHTML=`<div>Solution is <b style="color:${D<0?COL.blue:D>0?COL.red:'#137a2a'}">${ton}</b> to the cell → ${net}.</div><div>Result: <b>${res}</b></div>`;},
+  drawCompare(ctx){const labels=[['HYPOtonic','water IN'],['ISOtonic','no net change'],['HYPERtonic','water OUT']];
+    let p=ease(clamp(this.t/5,0,1));
+    for(let k=0;k<3;k++){const x0=k*120;ctx.save();ctx.beginPath();ctx.rect(x0,0,120,260);ctx.clip();
+      rr(ctx,x0+6,52,108,200,10);ctx.fillStyle='#E3F2FB';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#5c7a92';ctx.stroke();
+      for(const w of this.wm){const wx=x0+(w.x/360)*120+0;if(w.y>56)circle(ctx,x0+6+((w.x*3)%104),w.y,2,COL.water,null);}
+      for(const s of this.cmpSol[k])circle(ctx,x0+s[0],s[1],3.4,'#F2C14E',COL.ink,1);
+      const cx=x0+60,cy=155;let r=26,cren=0,sw=0;
+      if(k===0){r=26*(1+0.36*p);sw=p;}if(k===2){r=26*(1-0.28*p);cren=p;}
+      if(k===0&&this.t>5.6){for(let i=0;i<10;i++){const a=i/10*TAU;const d=r+ (this.t-5.6)*18;circle(ctx,cx+d*Math.cos(a),cy+d*Math.sin(a),3,COL.rbc,COL.ink,1);}
+        star(ctx,cx,cy,r*0.9,r*0.5,10,'rgba(214,40,40,.25)',COL.rbc);pill(ctx,'lysis!',cx,cy,{size:11,bg:'#ffe3e3'});}
+      else{drawRBC(ctx,cx,cy,r,cren,sw);waterArrows(ctx,cx,cy,r,k===0?1:k===2?-1:0,k===1?6:5,this.ph);}
+      ctx.restore();
+      pill(ctx,labels[k][0],x0+60,16,{size:11.5,bg:k===1?'#e3f6e7':'#fff'});txt(ctx,labels[k][1],x0+60,38,{size:11,align:'center',color:'#2b7bb9'});}},
+  drawLab(ctx){const {W,H}=this;rr(ctx,6,46,W-12,H-52,12);ctx.fillStyle='#E3F2FB';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#5c7a92';ctx.stroke();
+    for(const w of this.wm)circle(ctx,w.x,w.y,2.2,COL.water,null);
+    const n=Math.round(this.salt*14);for(let i=0;i<n&&i<this.sol.length;i++)circle(ctx,this.sol[i][0],this.sol[i][1],3.6,'#F2C14E',COL.ink,1);
+    const cx=180,cy=150,D=this.salt-0.9;
+    if(this.cell==='animal'){const r=52*this.size;
+      if(this.burst){for(let i=0;i<14;i++){const a=i/14*TAU+0.2;const d=r*0.9+Math.sin(i)*8;ctx.beginPath();ctx.arc(cx+d*0.2*Math.cos(a),cy+d*0.2*Math.sin(a),d,a-0.12,a+0.12);ctx.strokeStyle=COL.rbc;ctx.lineWidth=4;ctx.stroke();}
+        for(const p of this.inside)circle(ctx,cx+p[0]*r*1.6,cy+p[1]*r*1.6,3.6,'#F2C14E',COL.ink,1);pill(ctx,'💥 haemolysis',cx,cy,{size:13,bg:'#ffe3e3',stroke:COL.red});}
+      else{const cren=clamp((1-this.size)/0.3,0,1),sw=clamp((this.size-1)/0.35,0,1);drawRBC(ctx,cx,cy,r,cren,sw);
+        for(const p of this.inside)circle(ctx,cx+p[0]*r,cy+p[1]*r,3.3,'#F2C14E',COL.ink,1);}
+      if(!this.burst)waterArrows(ctx,cx,cy,r,Math.abs(D)<0.05?0:D<0?1:-1,Math.abs(D)<0.05?6:clamp(Math.round(Math.abs(D)*3)+3,3,9),this.ph);}
+    else{const ww=170,wh=124;rr(ctx,cx-ww/2,cy-wh/2,ww,wh,14);ctx.fillStyle='#F3F8EE';ctx.fill();ctx.lineWidth=7;ctx.strokeStyle=COL.wall;ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle=COL.ink;
+      rr(ctx,cx-ww/2-4,cy-wh/2-4,ww+8,wh+8,16);ctx.stroke();rr(ctx,cx-ww/2+4,cy-wh/2+4,ww-8,wh-8,12);ctx.stroke();
+      const s=this.size,pw_=(ww-14)*s,ph_=(wh-14)*s;rr(ctx,cx-pw_/2,cy-ph_/2,pw_,ph_,Math.min(20,12+(1-s)*60));ctx.fillStyle='#C8E6C9';ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle=COL.mem;ctx.stroke();
+      rr(ctx,cx-pw_*0.36,cy-ph_*0.34,pw_*0.72,ph_*0.68,14);ctx.fillStyle='rgba(142,202,230,.75)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=COL.ink;ctx.stroke();
+      for(let i=0;i<5;i++)circle(ctx,cx-pw_*0.42+ (i%2)*pw_*0.84,cy-ph_*0.3+i*ph_*0.14,4.5,COL.wall,COL.ink,1);
+      for(const p of this.inside)circle(ctx,cx+p[0]*pw_*0.45,cy+p[1]*ph_*0.42,3,'#F2C14E',COL.ink,1);
+      waterArrows(ctx,cx,cy,Math.min(pw_,ph_)/2,Math.abs(D)<0.05?0:D<0?1:-1,Math.abs(D)<0.05?6:clamp(Math.round(Math.abs(D)*3)+3,3,9),this.ph);
+      txt(ctx,'cell wall',cx+ww/2-4,cy-wh/2-12,{size:11,color:'#3d6b2f',align:'right'});}
+    const ton=Math.abs(D)<0.05?'ISOTONIC':D<0?'HYPOTONIC':'HYPERTONIC';pill(ctx,ton+' · '+this.salt.toFixed(1)+'% NaCl',W/2,22,{size:12.5,bg:D<-0.04?'#e6efff':D>0.04?'#ffe8e8':'#e3f6e7'});
+    txt(ctx,'● solute  · water',W-14,H-14,{size:10.5,align:'right',color:'#555'});},
+  draw(ctx){ctx.fillStyle='#fff';ctx.fillRect(0,0,this.W,this.H);this.mode==='compare'?this.drawCompare(ctx):this.drawLab(ctx);},
+  hit(x,y){if(this.mode==='compare'){const k=Math.floor(x/120);return ['<b>Hypotonic solution</b>: lower solute concentration (more water) than the cell. Water enters by osmosis — an animal cell swells and can burst (<b>lysis</b>).','<b>Isotonic solution</b> (≈0.9% NaCl, like blood plasma): water moves in and out equally — no <b>net</b> change.','<b>Hypertonic solution</b>: higher solute concentration than the cell. Water leaves — the red blood cell shrinks and becomes spiky (<b>crenation</b>).'][clamp(k,0,2)];}
+    return this.cell==='animal'?'<b>Red blood cell</b>: has no cell wall, so it can burst in a hypotonic solution. Water crosses through the bilayer and through <b>aquaporin</b> channel proteins.':'<b>Plant cell</b>: water moves in/out of the vacuole. The cell wall prevents bursting → <b>turgid</b>. In a hypertonic solution the membrane pulls away from the wall → <b>plasmolysis</b>.';}
+});
+function osmMode(m){osm.mode=m;$('#osmCompare').classList.toggle('on',m==='compare');$('#osmLab').classList.toggle('on',m==='lab');
+  $('#osmSlider').style.display=m==='lab'?'block':'none';$('#osmLabCtrls').style.display=m==='lab'?'inline-flex':'none';osm.t=0;osm.size=1;osm.burst=false;osm.readout();}
+function osmCell(c){osm.cell=c;$('#osmAnimal').classList.toggle('on',c==='animal');$('#osmPlant').classList.toggle('on',c==='plant');osm.size=c==='animal'?1:0.93;osm.burst=false;osm.readout();}
+$('#osmCompare').onclick=()=>osmMode('compare');$('#osmLab').onclick=()=>osmMode('lab');
+$('#osmAnimal').onclick=()=>osmCell('animal');$('#osmPlant').onclick=()=>osmCell('plant');
+$('#salt').oninput=e=>{osm.salt=+e.target.value;$('#saltVal').textContent=osm.salt.toFixed(1);if(osm.burst&&osm.salt>=0.35){osm.burst=false;osm.size=1;}osm.readout();};
+
+/* ================= 6. Na+/K+ PUMP ================= */
+const STG=[{k:'bindNa',d:1.6,li:0},{k:'atp',d:1.7,li:1},{k:'flipOut',d:1.0,li:2},{k:'relNa',d:1.2,li:2},{k:'bindK',d:1.6,li:3},{k:'relP',d:0.8,li:4},{k:'flipIn',d:1.0,li:4},{k:'relK',d:1.2,li:5}];
+const pump=Sim('cv-pump',440,280,{mY:142,half:12,cx:220,
+  init(){this.ions=[];this.si=-1;this.t=0;this.o=0;this.P=0;this.atpObj=null;this.adp=null;this.auto=this.auto!==false;this.cnt={na:0,k:0,atp:0};this.burst=0;
+    const top=()=>rnd(26,this.mY-26),bot=()=>rnd(this.mY+26,this.H-24);
+    for(let i=0;i<14;i++)this.ions.push(this.mkI('na',top()));for(let i=0;i<4;i++)this.ions.push(this.mkI('na',bot()));
+    for(let i=0;i<3;i++)this.ions.push(this.mkI('k',top()));for(let i=0;i<12;i++)this.ions.push(this.mkI('k',bot()));
+    this.enter(0);},
+  mkI(type,y,x){const p=mk(type,x??this.freeX(),y,40);p.st='free';p.a=1;return p;},
+  freeX(){let x;do{x=rnd(14,this.W-14);}while(Math.abs(x-this.cx)<52);return x;},
+  site(i,type){const py=this.mY-(this.o-0.5)*18;if(type==='na')return[[this.cx-11,py+6],[this.cx,py-6],[this.cx+11,py+6]][i];return[[this.cx-8,py],[this.cx+8,py]][i];},
+  grab(type,side,n){const top=side==='top';let pool=this.ions.filter(p=>p.st==='free'&&p.type===type&&(top?p.y<this.mY:p.y>this.mY));
+    pool.sort((a,b)=>Math.hypot(a.x-this.cx,a.y-this.mY)-Math.hypot(b.x-this.cx,b.y-this.mY));
+    while(pool.length<n){const p=this.mkI(type,top?16:this.H-16);p.a=0;this.ions.push(p);pool.push(p);}
+    pool.slice(0,n).forEach((p,i)=>{p.st='fly';p.fly={x0:p.x,y0:p.y,t:0,d:1.2,site:i};});},
+  release(type,side){const top=side==='top';this.ions.filter(p=>p.st==='bound'&&p.type===type).forEach(p=>{p.st='fly';p.fly={x0:p.x,y0:p.y,t:0,d:1.0,to:[this.cx+rnd(-60,60),top?rnd(30,this.mY-40):rnd(this.mY+40,this.H-30)]};});},
+  balance(type,side){const top=side==='top';const free=this.ions.filter(p=>p.st==='free'&&p.type===type);const here=free.filter(p=>top?p.y<this.mY:p.y>this.mY);
+    const cap=type==='na'?(top?16:6):(top?5:14);while(here.length>cap){const p=here.splice(Math.floor(Math.random()*here.length),1)[0];p.st='fade';}},
+  enter(i){this.si=i;this.t=0;const k=STG[i].k;
+    if(k==='bindNa')this.grab('na','bot',3);
+    if(k==='atp'){this.atpObj=null;this.adp=null;}
+    if(k==='relNa'){this.release('na','top');this.cnt.na+=3;blip(760,0.08);}
+    if(k==='bindK')this.grab('k','top',2);
+    if(k==='relK'){this.release('k','bot');this.cnt.k+=2;blip(560,0.08);}
+    $$('#stagelist li').forEach((li,j)=>li.classList.toggle('cur',j===STG[i].li));this.readout();},
+  advance(){const k=STG[this.si].k;if(k==='atp'&&!this.P)return false;this.enter((this.si+1)%STG.length);if(this.si===0){this.balance('na','top');this.balance('k','bot');}return true;},
+  update(dt){const st=STG[this.si],k=st.k;
+    if(k==='atp'){if(!G.atp&&!this.P){this.stall=true;}else{this.stall=false;this.t+=dt;}}
+    else{this.stall=false;this.t+=dt;}
+    if(k==='atp'&&!this.stall){if(this.t<1.0)this.atpObj={x:lerp(this.cx+150,this.cx+36,ease(this.t)),y:lerp(this.H-24,this.mY+this.half+24,ease(this.t))};
+      else if(!this.P){this.P=1;this.atpObj=null;this.burst=0.6;this.adp={x:this.cx+36,y:this.mY+this.half+24,t:0};this.cnt.atp++;blip(300,0.18,'triangle',0.05);this.readout();}}
+    if(this.adp){this.adp.t+=dt;this.adp.x+=dt*60;this.adp.y+=dt*30;if(this.adp.t>1.4)this.adp=null;}
+    if(this.burst>0)this.burst-=dt;
+    if(k==='flipOut')this.o=ease(this.t/st.d);if(k==='flipIn')this.o=1-ease(this.t/st.d);
+    if(k==='relP'&&this.t>st.d*0.5)this.P=Math.max(0,this.P-dt*3);
+    for(const p of this.ions){
+      if(p.st==='free'||p.st==='fade'){walk(p,dt,40);move(p,dt,this.W,this.H,this.mY,this.half+6,8,()=>false);
+        if(Math.abs(p.x-this.cx)<46&&Math.abs(p.y-this.mY)<56){p.vx+=Math.sign(p.x-this.cx||1)*30*dt*10;}
+        if(p.st==='fade'){p.a-=dt*0.8;if(p.a<=0)p.dead=true;}else if(p.a<1)p.a=Math.min(1,p.a+dt*1.5);}
+      else if(p.st==='fly'){const f=p.fly;f.t+=dt;const e=ease(f.t/f.d);const tgt=f.to||this.site(f.site,p.type);p.x=lerp(f.x0,tgt[0],e);p.y=lerp(f.y0,tgt[1],e);p.a=Math.min(1,p.a+dt*2);
+        if(f.t>=f.d){if(f.to){p.st='free';p.vx=rnd(-30,30);p.vy=(p.y<this.mY?-1:1)*30;}else{p.st='bound';p.site=f.site;}}}
+      else if(p.st==='bound'){const s=this.site(p.site,p.type);p.x=s[0];p.y=s[1];}}
+    this.ions=this.ions.filter(p=>!p.dead);
+    if(this.si>=0&&this.t>=st.d&&this.auto)this.advance();},
+  readout(){$('#ro-pump').innerHTML=`<div>Na⁺ pumped out: <b style="color:${COL.na}">${this.cnt.na}</b> · K⁺ pumped in: <b style="color:#0a8a66">${this.cnt.k}</b> · ATP used: <b style="color:${COL.atpR}">${this.cnt.atp}</b></div><div>Ratio always <b>3 Na⁺ : 2 K⁺ : 1 ATP</b> → more + charge leaves → inside stays negative (≈ −70 mV).</div>`;},
+  draw(ctx){const {W,H,mY,half,cx}=this;bgSplit(ctx,W,H,mY);flatBilayer(ctx,0,W,mY,[[cx-40,cx+40]],half);
+    transporter(ctx,cx,mY,32,half*2+40,this.o);
+    if(this.P>0){ctx.globalAlpha=this.P;circle(ctx,cx+26,mY+half+12,8,COL.atp,COL.ink,1.6);txt(ctx,'P',cx+26,mY+half+12.5,{size:10,align:'center',color:'#7a0000',weight:800});ctx.globalAlpha=1;}
+    if(this.burst>0){star(ctx,cx+30,mY+half+18,26*(1-this.burst)+10,8,10,'rgba(255,214,10,.7)',COL.atpR);}
+    for(const p of this.ions)ion(ctx,p.x,p.y,p.type,clamp(p.a,0,1));
+    if(this.atpObj)atpBadge(ctx,this.atpObj.x,this.atpObj.y,1);
+    if(this.adp){ctx.globalAlpha=clamp(1-this.adp.t/1.4,0,1);pill(ctx,'ADP',this.adp.x,this.adp.y,{size:11,bg:'#fff3b0'});ctx.globalAlpha=1;}
+    sideLabels(ctx,W,H,mY,'OUTSIDE · Na⁺ HIGH · K⁺ low','INSIDE · K⁺ HIGH · Na⁺ low');
+    pill(ctx,'Na⁺/K⁺ pump',cx,mY+half+44,{size:11,bg:'#dff3f8',stroke:COL.protD});
+    arrow(ctx,W-28,mY+40,W-28,mY-40,COL.na,3,10);txt(ctx,'Na⁺',W-28,mY+52,{size:11,align:'center',color:COL.na});
+    arrow(ctx,W-60,mY-40,W-60,mY+40,'#0a8a66',3,10);txt(ctx,'K⁺',W-60,mY-52,{size:11,align:'center',color:'#0a8a66'});
+    if(this.stall)warn(ctx,W,H,'⚠ No ATP — the pump stalls with 3 Na⁺ stuck inside');},
+  hit(x,y){const {cx,mY}=this;if(this.atpObj&&Math.hypot(x-this.atpObj.x,y-this.atpObj.y)<20||Math.hypot(x-cx-28,y-mY-26)<14)return '<b>ATP → ADP + P</b>: splitting ATP releases energy. The phosphate attaches to the pump (<b>phosphorylation</b>) and changes its shape.';
+    if(Math.abs(x-cx)<40&&Math.abs(y-mY)<44)return '<b>Na⁺/K⁺ pump</b> (Na⁺/K⁺-ATPase): a carrier protein that uses <b>1 ATP</b> to move <b>3 Na⁺ out</b> and <b>2 K⁺ in</b> — both <b>against</b> their concentration gradients. About ⅓ of your resting energy goes into these pumps!';
+    let best=null,bd=13;for(const p of this.ions){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}
+    if(best)return best.type==='na'?'<b>Na⁺</b>: kept HIGH outside the cell by the pump.':'<b>K⁺</b>: kept HIGH inside the cell by the pump.';
+    return null;}
+});
+$('#pumpAuto').onclick=()=>{pump.auto=!pump.auto;$('#pumpAuto').classList.toggle('on',pump.auto);$('#pumpAuto').textContent=pump.auto?'▶ Auto cycle':'⏸ Manual (use Next stage)';};
+$('#pumpStep').onclick=()=>{const st=STG[pump.si];
+  /* finish the current stage instantly, then move on */
+  if(st.k==='atp'&&!pump.P){if(!G.atp){blip(160,0.2,'square',0.03);return;}pump.t=1.0;pump.update(0.001);}
+  pump.ions.forEach(p=>{if(p.st==='fly'){p.fly.t=p.fly.d;}});const sv=pump.auto;pump.auto=false;pump.update(0.0001);
+  if(st.k==='flipOut')pump.o=1;if(st.k==='flipIn')pump.o=0;if(st.k==='relP')pump.P=0;pump.advance();pump.auto=sv;};
+$('#pumpReset').onclick=()=>{pump.init();};
+
+/* ================= 7. BULK TRANSPORT ================= */
+const bulk=Sim('cv-bulk',440,280,{mY:84,cx:220,
+  init(){this.mode=this.mode||'both';this.cur=this.mode==='exo'?'exo':'endo';this.t=0;this.dots=null;},
+  setMode(m){this.mode=m;this.cur=m==='exo'?'exo':'endo';this.t=0;this.dots=null;['bkBoth','bkEndo','bkExo'].forEach(id=>$('#'+id).classList.toggle('on',(id==='bkBoth'&&m==='both')||(id==='bkEndo'&&m==='endo')||(id==='bkExo'&&m==='exo')));},
+  update(dt){if(!G.atp){this.stall=true;return;}this.stall=false;this.t+=dt;
+    if(this.t>6.2){this.t=0;this.dots=null;if(this.mode==='both')this.cur=this.cur==='endo'?'exo':'endo';}
+    if(this.cur==='exo'){if(!this.dots){this.dots=[];for(let i=0;i<9;i++){const a=rnd(0,TAU),r=rnd(0,15);this.dots.push({ox:Math.cos(a)*r,oy:Math.sin(a)*r,x:0,y:0,vx:0,vy:0,free:false});}}
+      const v=this.exoV();for(const d of this.dots){if(!d.free){d.x=v.x+d.ox;d.y=v.y+d.oy;if(this.t>2.3){d.free=true;d.vx=rnd(-40,40);d.vy=rnd(-80,-50);}}
+        else{d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y<this.mY-16){walk(d,dt,30);}d.x=clamp(d.x,8,this.W-8);d.y=clamp(d.y,8,this.H-8);}}}},
+  exoV(){const t=this.t;const y=lerp(this.H-36,this.mY+40,ease(t/2.2));return{x:this.cx,y,a:t<2.3?1:clamp(1-(t-2.3)/0.5,0,1)};},
+  membrane(){const t=this.t,mY=this.mY;let d=0,s=50;
+    if(this.cur==='endo'){if(t>1.2&&t<=3.0){const k=ease((t-1.2)/1.8);d=k*96;s=lerp(56,28,k);}else if(t>3.0&&t<3.4){d=96*(1-ease((t-3.0)/0.4));s=28;}}
+    else{if(t>2.2&&t<=2.7){d=lerp(0,62,ease((t-2.2)/0.5));s=30;}else if(t>2.7&&t<4.4){d=62*(1-ease((t-2.7)/1.7));s=lerp(30,60,ease((t-2.7)/1.7));}}
+    const pts=[];for(let x=-4;x<=this.W+4;x+=2){pts.push([x,mY+d*Math.exp(-Math.pow((x-this.cx)/s,2))]);}return{pts,d};},
+  draw(ctx){const {W,H,mY,cx}=this,t=this.t;bgSplit(ctx,W,H,mY);
+    if(this.cur==='endo'){const m=this.membrane();
+      ctx.fillStyle=COL.out;ctx.beginPath();ctx.moveTo(0,0);for(const p of m.pts)ctx.lineTo(p[0],p[1]);ctx.lineTo(W,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle=COL.cyto;ctx.beginPath();ctx.moveTo(0,H);for(const p of m.pts)ctx.lineTo(p[0],p[1]+0.1);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+      bilayer(ctx,m.pts,10);
+      let px=cx,py,va=1;if(t<=1.2)py=lerp(16,mY-28,ease(t/1.2));else if(t<=3.0)py=mY+m.d-28;else{py=lerp(mY+68,H-48,ease((t-3.4)/1.8));va=t>5.2?clamp(1-(t-5.2)/0.9,0,1):1;}
+      ctx.globalAlpha=va;if(t>3.0){const vr=30;const vp=[];for(let i=0;i<=40;i++){const a=i/40*TAU;vp.push([px+vr*Math.cos(a),py+vr*Math.sin(a)]);}ctx.fillStyle='#EAF4FB';ctx.beginPath();ctx.arc(px,py,vr,0,TAU);ctx.fill();bilayer(ctx,vp,7,true);}
+      this.particle(ctx,px,py);ctx.globalAlpha=1;
+      if(t>1.2&&t<1.9)atpBadge(ctx,cx+58,mY+30,0.9);
+      pill(ctx,'ENDOCYTOSIS · into the cell',112,H-16,{size:12,bg:'#fff'});arrow(ctx,W-30,30,W-30,H-40,COL.red,3.5,12);}
+    else{const m=this.membrane();
+      ctx.fillStyle=COL.out;ctx.beginPath();ctx.moveTo(0,0);for(const p of m.pts)ctx.lineTo(p[0],p[1]);ctx.lineTo(W,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle=COL.cyto;ctx.beginPath();ctx.moveTo(0,H);for(const p of m.pts)ctx.lineTo(p[0],p[1]+0.1);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+      const v=this.exoV();
+      if(t<=2.3||v.a>0){ctx.globalAlpha=t<2.3?1:v.a;ctx.fillStyle='#E6F0FA';ctx.beginPath();ctx.arc(v.x,v.y,28,0,TAU);ctx.fill();const vp=[];for(let i=0;i<=40;i++){const a=i/40*TAU;vp.push([v.x+28*Math.cos(a),v.y+28*Math.sin(a)]);}bilayer(ctx,vp,7,true);ctx.globalAlpha=1;}
+      bilayer(ctx,m.pts,10);
+      if(this.dots)for(const d of this.dots){ctx.globalAlpha=t>5.4?clamp(1-(t-5.4)/0.8,0,1):1;hex(ctx,d.x,d.y,5,COL.prot);ctx.globalAlpha=1;}
+      if(t<0.8)atpBadge(ctx,cx+50,H-40,0.9);
+      pill(ctx,'EXOCYTOSIS · out of the cell',112,H-16,{size:12,bg:'#fff'});arrow(ctx,W-30,H-40,W-30,30,COL.red,3.5,12);}
+    txt(ctx,'OUTSIDE',8,12,{size:11,color:'#3d5a80'});txt(ctx,'CYTOPLASM',8,mY+24,{size:11,color:'#8a5a00'});
+    if(this.stall)warn(ctx,W,H,'⚠ No ATP — vesicles cannot form or move');},
+  particle(ctx,x,y){ctx.save();ctx.translate(x,y);rr(ctx,-20,-11,40,22,11);ctx.fillStyle='#90BE6D';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=COL.ink;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,0);ctx.bezierCurveTo(28,-6,30,6,36,0);ctx.stroke();circle(ctx,-8,-2,2.5,'#577590',null);circle(ctx,5,3,2.5,'#577590',null);ctx.restore();},
+  hit(x,y){if(this.cur==='endo')return y<this.mY-6&&this.t<1.3?'<b>Large particle</b> (e.g. a bacterium): far too big for channel or carrier proteins.':'<b>Endocytosis</b>: the membrane folds inward, surrounds the particle and pinches off a <b>vesicle</b>. Needs ATP (the cytoskeleton moves the membrane). Phagocytosis = “cell eating”; pinocytosis = “cell drinking”.';
+    return '<b>Exocytosis</b>: a vesicle (often from the Golgi body) moves to the membrane, fuses with it and releases its contents outside — e.g. insulin, digestive enzymes, neurotransmitters. Needs ATP.';}
+});
+$('#bkBoth').onclick=()=>bulk.setMode('both');$('#bkEndo').onclick=()=>bulk.setMode('endo');$('#bkExo').onclick=()=>bulk.setMode('exo');
+
+/* ================= main loop ================= */
+let last=performance.now();
+function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const d=G.playing?dt*G.speed:0;
+  for(const s of sims){if(!s.c.width){fit(s);if(!s.c.width)continue;}const card=s.c.closest('.card');if(card.classList.contains('covered'))continue;
+    if(d>0)s.update(d);const ctx=s.ctx;ctx.setTransform(s.scale,0,0,s.scale,0,0);ctx.clearRect(0,0,s.W,s.H);s.draw(ctx);}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+/* ================= steps ================= */
+const STEPS=[
+ {id:'s1',t:'1 · The hill: passive vs active',x:'Passive transport is like a boulder rolling DOWN a hill: substances move from high to low concentration on their own — no ATP. Active transport is like pushing a boulder UP: moving from low to high concentration needs energy from ATP.'},
+ {id:'s2',t:'2 · Key terms',x:'A selectively permeable membrane lets some substances through but not others. A concentration gradient is a difference in concentration. Homeostasis is a dynamic balance of the internal environment. Tap each term to flip it.'},
+ {id:'s3',t:'3 · Simple diffusion',x:'Small, non-polar molecules (O₂, CO₂) pass straight through the phospholipid bilayer from high to low concentration until equilibrium. Glucose is too large and polar — it bounces off. Try “+ O₂ outside” and watch the bars.'},
+ {id:'s4',t:'4 · Facilitated diffusion',x:'Ions and large polar molecules need membrane proteins. Channel proteins are pores (Na⁺) that can open and close; carrier proteins change shape (glucose). Still passive: down the gradient, no ATP. Close the gate and see what happens.'},
+ {id:'s5',t:'5 · Osmosis',x:'Osmosis is the diffusion of WATER across a selectively permeable membrane, from a dilute solution (more water) to a concentrated solution (less water). Open 🧪 Lab and move the salt slider — try both the red blood cell and the plant cell.'},
+ {id:'s6',t:'6 · The Na⁺/K⁺ pump',x:'Active transport: one ATP per cycle moves 3 Na⁺ OUT and 2 K⁺ IN, both against their concentration gradients. Switch to Manual and step through the 6 stages; click the pump or the ATP to learn more.'},
+ {id:'s7',t:'7 · Bulk transport',x:'Very large particles travel in vesicles. Endocytosis: the membrane folds in and pinches off a vesicle (into the cell). Exocytosis: a vesicle fuses with the membrane and releases its contents (out of the cell). Both need ATP.'},
+ {id:'s8',t:'8 · Why it matters: homeostasis',x:'Membrane transport keeps the internal environment stable: water balance (osmoregulation), nerve and muscle signals (Na⁺/K⁺ gradients) and nutrient intake / waste removal. Tap each card.'},
+ {id:'s9',t:'9 · Practice scenarios',x:'Apply what you learned: choose the correct word for each blank. A wrong choice gives a hint — try again!'},
+ {id:'s10',t:'10 · Exit ticket',x:'Imagine a cell with NO ATP. Sort each process: does it stop or continue? Then press “Test it” to cut the ATP supply on the whole board and check your prediction.'}];
+let step=1,showAll=false;
+const dots=$('#dots');STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=s.t;b.onclick=()=>goStep(i+1);dots.appendChild(b);});
+function setInfo(i){$('#infoTitle').textContent=STEPS[i-1].t;$('#infoText').textContent=STEPS[i-1].x;}
+function applySteps(){STEPS.forEach((s,i)=>{const el=document.getElementById(s.id);el.classList.toggle('covered',!showAll&&i+1>step);el.classList.toggle('current',i+1===step);});
+  [...dots.children].forEach((b,i)=>{b.classList.toggle('cur',i+1===step);b.classList.toggle('done',showAll||i+1<step);});
+  setInfo(step);$('#allBtn').textContent=showAll?'Teacher reveal':'Show all';$('#prevBtn').disabled=step<=1;$('#nextBtn').disabled=step>=STEPS.length;
+  sims.forEach(fit);}
+function goStep(n){step=clamp(n,1,STEPS.length);applySteps();const el=document.getElementById(STEPS[step-1].id);
+  const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-90)el.scrollIntoView({behavior:'smooth',block:'center'});}
+$('#nextBtn').onclick=()=>{goStep(step+1);blip(620,0.06);};$('#prevBtn').onclick=()=>goStep(step-1);
+$('#allBtn').onclick=()=>{showAll=!showAll;applySteps();};
+STEPS.forEach((s,i)=>{const el=document.getElementById(s.id);el.querySelector('.cover').onclick=e=>{e.stopPropagation();goStep(i+1);blip(620,0.06);};
+  el.querySelector('h2').addEventListener('click',e=>{if(e.target.closest('.focusbtn'))return;step=i+1;applySteps();});});
+
+/* ================= toolbar ================= */
+function setPlay(v){G.playing=v;$('#playBtn').textContent=v?'⏸ Pause':'▶ Play';}
+$('#playBtn').onclick=()=>setPlay(!G.playing);
+$('#speedSel').onchange=e=>G.speed=+e.target.value;
+function setATP(v){G.atp=v;document.body.classList.toggle('noatp',!v);const b=$('#atpBtn');b.textContent='ATP: '+(v?'ON':'OFF');b.classList.toggle('off',!v);
+  $('#exitTest').classList.toggle('on',!v);$('#exitTest').textContent=v?'🧪 Test it: cut ATP on the board':'🔋 Restore ATP';blip(v?700:200,0.15,'triangle',0.05);}
+$('#atpBtn').onclick=()=>setATP(!G.atp);
+$('#muteBtn').onclick=()=>{G.muted=!G.muted;$('#muteBtn').textContent=G.muted?'🔇':'🔊';};
+$('#fsBtn').onclick=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}catch(e){}};
+$('#resetBtn').onclick=()=>{setATP(true);setPlay(true);showAll=false;sims.forEach(s=>s.init());osmMode('compare');osmCell('animal');bulk.setMode('both');pump.auto=true;$('#pumpAuto').classList.add('on');$('#pumpAuto').textContent='▶ Auto cycle';
+  fac.setGate(true);$$('.term').forEach(t=>t.classList.remove('flip'));$$('.whyc').forEach(t=>t.classList.remove('open'));$$('details.predict').forEach(d=>d.open=false);buildScen();buildExit();goStep(1);window.scrollTo({top:0,behavior:'smooth'});};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'){goStep(step+1);}else if(e.key==='ArrowLeft'){goStep(step-1);}else if(e.key===' '){e.preventDefault();setPlay(!G.playing);}else if(e.key==='Escape'){closeFocus();$('#quiz').classList.remove('open');}});
+
+/* terms + why cards */
+$$('.term').forEach(t=>t.onclick=()=>{t.classList.toggle('flip');blip(560,0.05);});
+$$('.whyc').forEach(t=>t.onclick=()=>{t.classList.toggle('open');blip(560,0.05);});
+
+/* ================= focus mode ================= */
+let F=null;
+$$('.focusbtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openFocus(b.closest('.card'));}));
+function openFocus(card){if(F)closeFocus();const ph=document.createElement('div');ph.style.height=card.offsetHeight+'px';card.parentNode.insertBefore(ph,card);
+  F={card,ph};$('#focusBody').appendChild(card);$('#focus').classList.add('open');card.querySelector('.focusbtn').style.visibility='hidden';setTimeout(()=>sims.forEach(fit),30);}
+function closeFocus(){if(!F)return;F.card.querySelector('.focusbtn').style.visibility='';F.ph.replaceWith(F.card);F=null;$('#focus').classList.remove('open');setTimeout(()=>sims.forEach(fit),30);}
+$('#focusClose').onclick=closeFocus;$('#focus').addEventListener('click',e=>{if(e.target.id==='focus')closeFocus();});
+
+/* ================= practice scenarios ================= */
+const SCEN=[
+ {q:'<b>O₂ in the lungs:</b> O₂ moves from the alveoli (high) into the blood (low) by',opts:['simple diffusion','active transport','osmosis','exocytosis'],a:0,
+  ok:'✔ O₂ is small and non-polar and moves down its gradient — straight through the bilayer, no ATP.',hint:'Is O₂ moving down or up its gradient? Is it small and non-polar?'},
+ {q:'<b>Marine fish in freshwater:</b> freshwater is ',tail:' to the fish’s cells, so water moves into its cells by osmosis.',opts:['hypotonic','hypertonic','isotonic'],a:0,
+  ok:'✔ Freshwater has a LOWER solute concentration than the fish’s cells → water enters → cells swell. The fish must get rid of the extra water (osmoregulation).',hint:'Which solution has fewer dissolved salts — the sea or the river?'},
+ {q:'<b>Root hairs absorbing minerals:</b> nitrate ions are at a LOWER concentration in the soil than in the root, so they are taken in by',opts:['active transport','simple diffusion','osmosis','facilitated diffusion'],a:0,
+  ok:'✔ Moving ions from LOW to HIGH concentration is against the gradient → carrier proteins + ATP from respiration. (That’s why waterlogged soil with no O₂ harms roots!)',hint:'Low → High means pushing the boulder uphill…'}];
+function buildScen(){const box=$('#scenarios');box.innerHTML='';
+  SCEN.forEach((s,i)=>{const d=document.createElement('div');d.className='scen';
+    const order=s.opts.map((o,j)=>j).sort(()=>Math.random()-0.5);
+    d.innerHTML=`<div class="q">${s.q} <span class="blank" id="bl${i}">?</span>${s.tail||'.'}</div><div class="opts">${order.map(j=>`<button class="sm" data-j="${j}">${s.opts[j]}</button>`).join('')}<button class="sm" data-r="1">👁 reveal</button></div><div class="fb" id="fb${i}"></div>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=d.querySelector('.fb'),bl=d.querySelector('.blank');
+      if(b.dataset.r||+b.dataset.j===s.a){bl.textContent=s.opts[s.a];bl.classList.add('ok');d.querySelectorAll('button[data-j]').forEach(x=>{if(+x.dataset.j===s.a)x.classList.add('good');});fb.innerHTML=s.ok;fb.classList.add('show');blip(880,0.1);}
+      else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.innerHTML='✘ Not quite. Hint: '+s.hint;fb.classList.add('show');blip(200,0.12,'square',0.025);}});
+    box.appendChild(d);});}
+buildScen();
+
+/* ================= exit ticket ================= */
+const EXIT=[['Simple diffusion','go'],['Facilitated diffusion','go'],['Osmosis','go'],['Na⁺/K⁺ pump','stop'],['Endocytosis','stop'],['Exocytosis','stop']];
+function buildExit(){const pool=$('#exitPool');pool.innerHTML='';$('#exitStop').innerHTML='';$('#exitGo').innerHTML='';$('#exitFb').classList.remove('show');
+  EXIT.slice().sort(()=>Math.random()-0.5).forEach(([n,a])=>{const c=document.createElement('button');c.className='chip';c.textContent=n;c.dataset.a=a;c.dataset.p='pool';
+    c.onclick=()=>{c.classList.remove('ok','no');const nxt={pool:'stop',stop:'go',go:'pool'}[c.dataset.p];c.dataset.p=nxt;({pool:$('#exitPool'),stop:$('#exitStop'),go:$('#exitGo')})[nxt].appendChild(c);blip(560,0.05);};pool.appendChild(c);});}
+buildExit();
+$('#exitCheck').onclick=()=>{let ok=0,placed=0;$$('#s10 .chip').forEach(c=>{c.classList.remove('ok','no');if(c.dataset.p!=='pool'){placed++;const good=c.dataset.p===c.dataset.a;c.classList.add(good?'ok':'no');if(good)ok++;}});
+  const fb=$('#exitFb');fb.innerHTML=placed<6?`${ok} of ${placed} placed correctly — keep sorting (${6-placed} left).`:(ok===6?'🎉 6/6! Now press “Test it” and watch the board.':`${ok}/6 correct — fix the red ones.`);fb.classList.add('show');blip(ok===6?880:420,0.1);};
+$('#exitReveal').onclick=()=>{$$('#s10 .chip').forEach(c=>{c.dataset.p=c.dataset.a;(c.dataset.a==='stop'?$('#exitStop'):$('#exitGo')).appendChild(c);c.classList.remove('no');c.classList.add('ok');});
+  const fb=$('#exitFb');fb.innerHTML='<b>STOPS:</b> all active transport — the Na⁺/K⁺ pump, endocytosis and exocytosis need energy from ATP.<br><b>CONTINUES:</b> simple diffusion, facilitated diffusion and osmosis — they use the molecules’ own kinetic energy. <i>But</i> without the pump, gradients slowly run down, so passive movement stops once concentrations become equal.';fb.classList.add('show');};
+$('#exitTest').onclick=()=>setATP(!G.atp);
+
+/* ================= quick check quiz ================= */
+const QUIZ=[
+ {q:'Which process REQUIRES ATP?',o:['Simple diffusion','Osmosis','The Na⁺/K⁺ pump','Facilitated diffusion'],a:2,e:'The pump moves ions against their gradients, so it needs energy from ATP. The others are passive.'},
+ {q:'A red blood cell is placed in distilled water. What happens?',o:['It shrinks (crenation)','It swells and may burst (haemolysis)','Nothing changes','It becomes plasmolysed'],a:1,e:'Distilled water is hypotonic, so water enters by osmosis. With no cell wall, the cell can burst.'},
+ {q:'How is facilitated diffusion different from simple diffusion?',o:['It uses ATP','It moves substances from low to high','It uses channel or carrier proteins','It only moves water'],a:2,e:'Both are passive (high → low, no ATP), but facilitated diffusion needs membrane proteins.'},
+ {q:'In ONE cycle the Na⁺/K⁺ pump moves…',o:['2 Na⁺ out and 3 K⁺ in','3 Na⁺ out and 2 K⁺ in','3 Na⁺ in and 2 K⁺ out','1 Na⁺ out and 1 K⁺ in'],a:1,e:'3 Na⁺ out, 2 K⁺ in, using 1 ATP.'},
+ {q:'A white blood cell engulfs a bacterium. This is…',o:['Exocytosis','Osmosis','Endocytosis (phagocytosis)','Facilitated diffusion'],a:2,e:'The membrane surrounds the bacterium and forms a vesicle — endocytosis (“cell eating”).'},
+ {q:'Why can O₂ cross the bilayer directly but glucose cannot?',o:['O₂ is small and non-polar; glucose is large and polar','Glucose is charged like an ion','O₂ uses ATP','Glucose is a gas'],a:0,e:'The hydrophobic tails let small non-polar molecules through but block large polar ones.'},
+ {q:'A plant cell in a very concentrated salt solution becomes…',o:['Turgid','Plasmolysed','Lysed','Isotonic'],a:1,e:'Water leaves the vacuole and the membrane pulls away from the cell wall — plasmolysis.'}];
+let QI=0,QS=0,QA=false;
+function renderQ(){const box=$('#quizInner');if(QI>=QUIZ.length){box.innerHTML=`<h2>Quick check — done!</h2><div class="qq">Score: ${QS} / ${QUIZ.length}</div><div class="qfb">${QS===QUIZ.length?'🌟 Perfect — membrane master!':QS>=5?'👍 Great work. Review any you missed on the board.':'📚 Go back through steps 3–7 and try again.'}</div><div class="ctrls"><button class="sm" id="qAgain">↺ Try again</button></div>`;$('#qAgain').onclick=()=>{QI=0;QS=0;renderQ();};return;}
+  const q=QUIZ[QI];QA=false;box.innerHTML=`<h2>Quick check</h2><div style="font:600 14px var(--sans);color:#666">Question ${QI+1} of ${QUIZ.length} · score ${QS}</div><div class="qq">${q.q}</div><div class="qopts">${q.o.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div class="qfb" id="qfb"></div><div class="ctrls"><button class="sm" id="qNext" style="display:none">Next ▶</button></div>`;
+  box.querySelectorAll('.qopts button').forEach(b=>b.onclick=()=>{if(QA)return;QA=true;const i=+b.dataset.i;const good=i===q.a;if(good)QS++;
+    box.querySelectorAll('.qopts button').forEach(x=>{if(+x.dataset.i===q.a)x.classList.add('good');});if(!good)b.classList.add('bad');
+    $('#qfb').innerHTML=(good?'✔ Correct! ':'✘ Not quite. ')+q.e;$('#qNext').style.display='inline-block';blip(good?880:200,0.12,good?'sine':'square',good?0.04:0.025);});
+  $('#qNext').onclick=()=>{QI++;renderQ();};}
+$('#quizBtn').onclick=()=>{QI=0;QS=0;renderQ();$('#quiz').classList.add('open');};
+$('#quizClose').onclick=()=>$('#quiz').classList.remove('open');
+$('#quiz').addEventListener('click',e=>{if(e.target.id==='quiz')$('#quiz').classList.remove('open');});
+
+/* init */
+applySteps();diff.readout();fac.readout();osm.readout();pump.readout();
+</script>
+</body>
+</html>
