@@ -196,31 +196,14 @@ GRADES = [
      L('13.1', 'Mendelian genetics', pdf('grade11', '13.1 Mendelian_Genetics.pdf')),
    ])]},
  {'id': 'grade12', 'num': '12', 'label': 'Grade 12', 'mm_page': 'mindmappings12thgrade.html',
-  'intro': 'Human anatomy and physiology: skeleton, muscles, skin, blood, breathing, excretion and the nervous system.',
-  'terms': [
-   ('First semester', [
-     L('1.1', 'The human body plan', pdf('grade12', '1.1 The Human Body Plan - Reading.pdf', 'Textbook'), sl('grade12', '1.1 The Human Body plan - Presentation.pdf')),
-     L('1.2', 'The skeletal system', pdf('grade12', '1.2 The Skeletal System - Reading.pdf', 'Textbook'), sl('grade12', '1.2 The Skeletal System - Presentation.pdf')),
-     L('1.3', 'The human skeleton: anatomy', pdf('grade12', '1.3 The Human Skeleton - anatomy - Reading.pdf', 'Textbook'), sl('grade12', '1.3 The Human Skeleton - anatomy - presentation.pdf')),
-     L('2.1', 'The muscular system: structure and function', pdf('grade12', '2.1 The Muscular System - structure and function - Reading.pdf', 'Textbook'), sl('grade12', '2.1 The Muscular System - structure and function - Presentation.pdf')),
-     L('3.1', 'Muscle–bone movement and muscle fatigue', pdf('grade12', '3.1 Muscle-bone movement and muscle fatigue - Textbook.pdf', 'Textbook'), sl('grade12', '3.1 Muscle-bone movement and muscle fatigue - Presentation.pdf')),
-     L('3.2', 'The integumentary system', pdf('grade12', '3.2 The Integumentary System - Textbook.pdf', 'Textbook'), sl('grade12', '3.2 The Integumentary System - Presentation.pdf')),
-   ]),
-   ('Second semester', [
-     L('', 'Blood composition', pdf('grade12', 'Blood Composition.pdf')),
-     L('', 'Blood groups', pdf('grade12', 'Blood Groups.pdf'), pdf('grade12', 'Blood Types Exercise and Homework.pdf', 'Exercises & homework'), ('interactive', 'Blood typing game', 'https://www.labxchange.org/library/items/lb:LabXchange:9e1a1712:lx_simulation:1'), ('interactive', 'Compatibility chart', 'https://i0.wp.com/www.compoundchem.com/wp-content/uploads/2018/01/Blood-Types-Compatibilities.png?ssl=1')),
-     L('', 'Respiratory system', pdf('grade12', 'Respiratory System - Main.pdf'), mm('Respiratory System.html')),
-     L('', 'Excretory system', pdf('grade12', 'Excretory system - Main.pdf'), mm('Excretory System.html')),
-     L('', 'Excretory system: water control', pdf('grade12', 'Excretory System - Water Control.pdf'), mm('Excretory System - Water Control.html')),
-     L('', 'Excretory system disorders', pdf('grade12', 'Excretory System Disorders.pdf'), mm('Excretory System - Disorders.html')),
-     L('13.1', 'Neurons and nerve impulses', pdf('grade12', '13.1 Neurons and nerve impulses.pdf'), mm('MNeurons and nerve impulses.html')),
-     L('13.2', 'Neurons and nerve impulses, part 2', pdf('grade12', '13.2 Neurons and nerve impulses 1.pdf'), mm('MNeurons and nerve impulses 1.html')),
-     L('', 'Central nervous system: the brain', mm('MCNS - Brain.html')),
-     L('15.1', 'Central nervous system: the spinal cord', pdf('grade12', '15.1 CNS - Spinal Cord.pdf'), mm('MCNS - Spinal cord.html')),
-     L('16.1', 'Sensory systems', pdf('grade12', '16.1 Sensory Systems.pdf'), mm('MSensory systems.html')),
-     L('16.2', 'Sensory systems, part 2', pdf('grade12', '16.2 Sensory Systems.pdf'), mm('MSensory Systems 1.html')),
-     L('17.1', 'Menstruation', pdf('grade12', '17.1 Menstruation.pdf'), mm('MMenstruation12.html')),
-     L('17.2', 'Spermatogenesis', pdf('grade12', '17.2 Spermatogenesis.pdf')),
+  'intro': 'Human anatomy and physiology: the skin, nutrients, digestion and its disorders, the heart, blood vessels, blood and the lymphatic system.',
+  'terms': [('Lessons', [
+     L('3.2', 'The integumentary system: inside the skin', ('interactive', 'Simulation', 'simulations/grade12/3.2-inside-the-skin.html')),
+     L('4', 'Nutrients', ('interactive', 'Interactive study lab', 'simulations/grade12/4-nutrients-study-lab.html')),
+     L('5', 'The digestive system: the journey of a bite', ('interactive', 'Simulation', 'simulations/grade12/5-journey-of-a-bite.html')),
+     L('7.1', 'Digestive system disorders', ('interactive', 'Disorders explorer', 'simulations/grade12/7.1-digestive-disorders-explorer.html')),
+     L('8', 'The heart and blood vessels', sl('grade12', '8. Heart and Blood Vessels.pptx', 'Slides (PowerPoint)')),
+     L('9', 'Blood and the lymphatic system', sl('grade12', '9. Blood and Lymphatic System.pptx', 'Slides (PowerPoint)'), ('interactive', 'Vessels & lymph lab', 'simulations/grade12/9-vessels-and-lymph-lab.html')),
    ])]},
  {'id': 'grade13', 'num': '13', 'label': 'Grade 13', 'mm_page': 'mindmappings13thgrade.html',
   'intro': 'Cellular respiration, cell division, DNA and homeostasis — State Matura preparation.',
@@ -253,9 +236,7 @@ GRADES = [
 ]
 
 # extra mind-map files (duplicates) -> grade for back link
-EXTRA_MM = {'CNS - Spinal cord.html': 'grade12', 'CNS - Brain.html': 'grade12', 'Sensory systems.html': 'grade12',
-            'Sensory Systems 1.html': 'grade12', 'Neurons and nerve impulses.html': 'grade12',
-            'Neurons and nerve impulses 1.html': 'grade12', 'Menstruation12.html': 'grade12'}
+EXTRA_MM = {}
 
 TYPE_LABEL = {'textbook': 'Reading (PDF)', 'slides': 'Slides', 'mindmap': 'Mind map', 'interactive': 'Interactive', 'video': 'Video'}
 

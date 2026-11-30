@@ -1,0 +1,779 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Inside the Skin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: lab-notebook workbench. Tabs across the top, each tab = live specimen stage + side panel with controls and notes. */
+:root{
+  --bg:#f4eef1; --panel:#fffbfc; --stage:#fdf6f3; --ink:#2b1c27; --muted:#6c5867; --line:#e5d4dc;
+  --accent:#ad2752; --accent-ink:#ffffff; --chip:#f4e4ea; --good:#2b8455; --bad:#bf3a2a;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15101a; --panel:#211925; --stage:#1b1420; --ink:#f3e8ee; --muted:#b9a6b5; --line:#3b2d40;
+  --accent:#ff7fa6; --accent-ink:#2a0d19; --chip:#2e2234; --good:#62d398; --bad:#ff8c76; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15101a; --panel:#211925; --stage:#1b1420; --ink:#f3e8ee; --muted:#b9a6b5; --line:#3b2d40;
+  --accent:#ff7fa6; --accent-ink:#2a0d19; --chip:#2e2234; --good:#62d398; --bad:#ff8c76; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 clamp(34px,6vw,58px)/1 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+nav.tabs button{flex:none;font:700 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:900px){.panel{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.stage svg,.stage canvas{display:block;width:100%;height:auto}
+.stage .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font:500 12px var(--mono);color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.duo>div+div{border-left:1px solid var(--line)}
+@media (max-width:620px){.duo{grid-template-columns:1fr}.duo>div+div{border-left:0;border-top:1px solid var(--line)}}
+.duo h3{font:700 15px var(--display);margin:12px 14px 0}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+aside h2{font:700 22px/1.15 var(--display);margin:0;text-wrap:balance}
+aside h3{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
+aside p{margin:0}
+.info{background:var(--chip);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.info b{font:700 17px var(--display);color:var(--accent)}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.ctrl output{font:700 14px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.scale{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:700 14px var(--body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.check input{accent-color:var(--accent);width:18px;height:18px}
+.status{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.status li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.status span:last-child{font-weight:700;text-align:right}
+.pill{font:700 12px var(--mono);padding:2px 8px;border-radius:999px;background:var(--chip)}
+.pill.hot{background:var(--bad);color:var(--panel)}
+.pill.cold{background:#3d6fc4;color:#fff}
+.pill.ok{background:var(--good);color:var(--panel)}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button{font:500 13px var(--body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.parts button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.swatch{height:46px;border-radius:10px;border:1px solid var(--line)}
+.meter{height:10px;background:var(--chip);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);width:0}
+.note{font-size:14px;color:var(--muted)}
+#xs-svg [data-part]{cursor:pointer}
+#xs-svg .sel:not(.lab),#hair-svg .sel{filter:drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 6px var(--accent))}
+.lbl{font:700 13px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--stage);stroke-width:4px;stroke-linejoin:round}
+.lbl.big{font:800 15px var(--display);letter-spacing:.02em}
+.lab.sel .lbl{fill:var(--accent)}
+.lead{stroke:var(--ink);stroke-width:1.2;opacity:.65}
+#hair-svg [data-part]{cursor:pointer}
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.q p{margin:0;font-weight:700}
+.q .opts{display:flex;flex-direction:column;gap:6px}
+.q .opts button{text-align:left;font:15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.q .opts button.right{background:var(--good);color:var(--panel);border-color:var(--good)}
+.q .opts button.wrong{background:var(--bad);color:var(--panel);border-color:var(--bad)}
+.q .why{font-size:14px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score strong{font:800 34px var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.hw{background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.hw h2{font:800 24px var(--display);margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Biology · 3.2 The Integumentary System</span>
+  <h1>Inside the Skin</h1>
+  <p class="lede">Explore the skin as a living organ. Change the temperature, follow a cell from birth to shedding, turn up the sun, grow a nail. Tap any structure to read about it.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="xs" aria-selected="true">Skin cross-section</button>
+  <button role="tab" data-tab="epi" aria-selected="false">Epidermis layers</button>
+  <button role="tab" data-tab="mel" aria-selected="false">Melanin &amp; UV</button>
+  <button role="tab" data-tab="gl" aria-selected="false">Glands</button>
+  <button role="tab" data-tab="nail" aria-selected="false">Nails</button>
+  <button role="tab" data-tab="hair" aria-selected="false">Hair</button>
+  <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+</nav>
+
+<!-- CROSS-SECTION -->
+<section class="panel" id="p-xs" role="tabpanel">
+  <div class="stage">
+    <svg id="xs-svg" viewBox="0 0 800 500" role="img" aria-label="Cross-section of skin with hair, glands, vessels and nerves"></svg>
+    <div class="cap"><span>Tap any structure to identify it</span><span>Environment: <b id="xs-tread">22 °C</b></span></div>
+  </div>
+  <aside>
+    <h2>The skin keeps you at 37 °C</h2>
+    <div class="ctrl">
+      <label for="xs-temp">Outside temperature <output id="xs-tout">22 °C</output></label>
+      <input id="xs-temp" type="range" min="0" max="44" value="22">
+      <div class="scale"><span>Freezing</span><span>Comfortable</span><span>Heat wave</span></div>
+    </div>
+    <ul class="status" id="xs-status"></ul>
+    <label class="check"><input type="checkbox" id="xs-labels" checked> Show labels</label>
+    <div class="info" id="xs-info"><b>Tap a structure</b><span>Try the hair, a gland, a blood vessel or one of the three layers.</span></div>
+  </aside>
+</section>
+
+<!-- EPIDERMIS -->
+<section class="panel" id="p-epi" role="tabpanel" hidden>
+  <div class="stage">
+    <canvas id="epi-cv" aria-label="Animated layers of the epidermis"></canvas>
+    <div class="cap"><span>Cells are born at the bottom and pushed up</span><span id="epi-day">Day 0</span></div>
+  </div>
+  <aside>
+    <h2>A cell's journey to the surface</h2>
+    <p class="note">New cells form in the stratum basale. As they move up they flatten, fill with keratin, die, and finally flake off. The trip takes about 4 weeks.</p>
+    <div class="row">
+      <button class="btn primary" id="epi-play">Pause</button>
+      <button class="btn" id="epi-rub">Rub the skin</button>
+    </div>
+    <div class="ctrl">
+      <label for="epi-speed">Speed <output id="epi-sout">1×</output></label>
+      <input id="epi-speed" type="range" min="0.25" max="4" step="0.25" value="1">
+    </div>
+    <ul class="status">
+      <li><span>Tracked cell is in</span><span id="epi-track" class="pill">—</span></li>
+      <li><span>Dead cells shed</span><span id="epi-shed">0</span></li>
+    </ul>
+    <h3>Layers and cells</h3>
+    <div class="parts" id="epi-parts"></div>
+    <div class="info" id="epi-info"><b>Follow the outlined cell</b><span>It starts life in the stratum basale. Tap a layer to highlight it.</span></div>
+  </aside>
+</section>
+
+<!-- MELANIN -->
+<section class="panel" id="p-mel" role="tabpanel" hidden>
+  <div class="stage">
+    <canvas id="mel-cv" aria-label="UV rays and melanin in the epidermis"></canvas>
+    <div class="cap"><span>Violet = UV rays · brown dots = melanin granules</span><span>Red flash = UV reaches dividing cells</span></div>
+  </div>
+  <aside>
+    <h2>What makes skin light or dark?</h2>
+    <div class="ctrl">
+      <label for="mel-uv">Sun exposure (UV) <output id="mel-uvo">60%</output></label>
+      <input id="mel-uv" type="range" min="0" max="100" value="60">
+    </div>
+    <div class="ctrl">
+      <label for="mel-cap">Melanin capacity in the DNA <output id="mel-capo">40%</output></label>
+      <input id="mel-cap" type="range" min="0" max="100" value="40">
+      <div class="scale"><span>Very little</span><span>A lot</span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="mel-screen"> Apply sunscreen</label>
+    <div class="ctrl"><label>Resulting skin colour</label><div class="swatch" id="mel-sw"></div></div>
+    <ul class="status">
+      <li><span>Melanin made</span><span id="mel-m">—</span></li>
+      <li><span>UV reaching the stratum basale</span><span id="mel-reach">—</span></li>
+    </ul>
+    <div class="info"><b>The DNA sets the limit</b><span>Melanocytes make melanin and pass it to nearby cells, where it shields the nucleus like an umbrella. Sun makes them work harder, but the maximum is limited by the DNA in the melanocyte's nucleus. More melanin = darker skin; less melanin = lighter skin. Pregnancy and Addison's disease can also darken skin.</span></div>
+  </aside>
+</section>
+
+<!-- GLANDS -->
+<section class="panel" id="p-gl" role="tabpanel" hidden>
+  <div class="stage">
+    <div class="duo">
+      <div><h3>Sweat gland</h3><canvas id="sw-cv" aria-label="Sweat gland animation"></canvas></div>
+      <div><h3>Oil (sebaceous) gland</h3><canvas id="sb-cv" aria-label="Sebaceous gland animation"></canvas></div>
+    </div>
+    <div class="cap"><span>Both are exocrine glands: they release their product through a duct</span></div>
+  </div>
+  <aside>
+    <h2>Two exocrine glands</h2>
+    <h3>Sweat gland</h3>
+    <div class="ctrl">
+      <label for="sw-act">Activity <output id="sw-acto">Resting</output></label>
+      <input id="sw-act" type="range" min="0" max="100" value="20">
+      <div class="scale"><span>Resting</span><span>Walking</span><span>Running</span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="sw-on" checked> Sweat glands working</label>
+    <ul class="status">
+      <li><span>Body temperature</span><span id="sw-temp" class="pill ok">37.0 °C</span></li>
+    </ul>
+    <p class="note">Sweat is mostly water, with salts (white) and urea (green), so it also removes some wastes. When it evaporates it carries heat away.</p>
+    <h3>Oil gland</h3>
+    <div class="ctrl">
+      <label for="sb-act">Oil production <output id="sb-acto">Normal</output></label>
+      <input id="sb-act" type="range" min="0" max="100" value="40">
+      <div class="scale"><span>Low</span><span>Teenage years</span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="sb-block"> Dead cells block the opening</label>
+    <p class="note" id="sb-note">Sebum flows into the hair follicle and spreads over hair and skin, keeping them soft and waterproof.</p>
+  </aside>
+</section>
+
+<!-- NAILS -->
+<section class="panel" id="p-nail" role="tabpanel" hidden>
+  <div class="stage">
+    <canvas id="nail-cv" aria-label="Side view of a fingertip and nail growth"></canvas>
+    <div class="cap"><span>Fingernails grow about 3 mm per month</span><span id="nail-read">Day 0 · 0.0 mm grown</span></div>
+  </div>
+  <aside>
+    <h2>How a nail grows</h2>
+    <div class="ctrl">
+      <label for="nail-days">Time <output id="nail-dout">Day 0</output></label>
+      <input id="nail-days" type="range" min="0" max="180" value="0">
+      <div class="scale"><span>Today</span><span>3 months</span><span>6 months</span></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="nail-play">Play</button>
+      <button class="btn" id="nail-mark">Mark the nail</button>
+      <button class="btn" id="nail-trim">Trim</button>
+    </div>
+    <label class="check"><input type="checkbox" id="nail-labels" checked> Show labels</label>
+    <p class="note" id="nail-note">Press “Mark the nail” to put a dot near the lunula, then press Play and watch it move.</p>
+    <h3>Parts of the nail</h3>
+    <div class="parts" id="nail-parts"></div>
+    <div class="info" id="nail-info"><b>Nail root</b><span>Nails start in the nail root, hidden under the cuticle. New cells made there push the older cells forward.</span></div>
+  </aside>
+</section>
+
+<!-- HAIR -->
+<section class="panel" id="p-hair" role="tabpanel" hidden>
+  <div class="stage">
+    <svg id="hair-svg" viewBox="0 0 760 300" role="img" aria-label="Layers of a hair: cuticle, cortex, medulla"></svg>
+    <div class="cap"><span>Left: cut across · Right: layers peeled back</span><span>Tap a layer</span></div>
+  </div>
+  <aside>
+    <h2>Three layers in every hair</h2>
+    <div class="ctrl">
+      <label for="hair-mel">Melanin in the cortex <output id="hair-melo">Brown</output></label>
+      <input id="hair-mel" type="range" min="0" max="100" value="55">
+      <div class="scale"><span>Blonde</span><span>Black</span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="hair-fine"> Fine or light blonde hair</label>
+    <div class="info" id="hair-info"><b>Cortex</b><span>The middle layer. It gives hair its strength, moisture, colour and texture. Hair colour comes from melanin stored here.</span></div>
+    <p class="note">The hair shaft grows from the hair bulb deep in the dermis. Cells in the bulb get food from the hair papilla, a small knot of blood vessels. See it in the skin cross-section tab.</p>
+  </aside>
+</section>
+
+<!-- QUIZ -->
+<section id="p-quiz" role="tabpanel" hidden>
+  <div class="wrap">
+    <div class="score"><strong id="qz-score">0 / 10</strong><span class="note">Tap an answer. Each question explains the right answer.</span><button class="btn" id="qz-reset">Start again</button></div>
+    <div class="quiz" id="qz"></div>
+    <div class="hw">
+      <span class="eyebrow">Homework</span>
+      <h2>What was the first human skin colour?</h2>
+      <p>Use the Melanin &amp; UV tab to help you think. The first humans lived in Africa, close to the equator. How strong is UV there, and what would happen to people with very little melanin? Write your answer with a reason.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+function hex(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));}
+function mix(c1,c2,t){const a=hex(c1),b=hex(c2);return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')';}
+function mix3(c1,c2,c3,t){return t<.5?mix(c1,c2,t*2):mix(c2,c3,(t-.5)*2);}
+let TK={};function readTokens(){const cs=getComputedStyle(document.documentElement);['--stage','--ink','--muted','--accent','--panel','--line','--chip'].forEach(k=>TK[k]=cs.getPropertyValue(k).trim());}
+readTokens();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function setupCanvas(cv,W,H){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c;}
+function label(ctx,t,x,y,align='left',size=15,col){ctx.font=`700 ${size}px "JetBrains Mono", monospace`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=TK['--stage'];ctx.strokeText(t,x,y);ctx.fillStyle=col||TK['--ink'];ctx.fillText(t,x,y);}
+function lead(ctx,x1,y1,x2,y2){ctx.strokeStyle=TK['--ink'];ctx.globalAlpha=.6;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=TK['--ink'];ctx.beginPath();ctx.arc(x1,y1,2.5,0,7);ctx.fill();}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+function showInfo(el,[t,b]){el.innerHTML='';const h=document.createElement('b');h.textContent=t;const s=document.createElement('span');s.textContent=b;el.append(h,s);}
+
+/* ================= CROSS-SECTION ================= */
+const XS=(()=>{
+  const svg=$('#xs-svg');
+  const surfY=x=>92+3*Math.sin(x/37), djY=x=>146+10*Math.sin(x/24+1), hypoY=x=>368+5*Math.sin(x/70);
+  const L={};['hypo','dermis','vessels','nerves','epi','tint','bump','sweat','hair','muscle','fx','labels'].forEach(k=>L[k]=S('g',{},svg));
+  L.tint.style.pointerEvents='none';L.fx.style.pointerEvents='none';
+  function band(top,bot){let d='M0 '+top(0).toFixed(1);for(let x=10;x<=800;x+=10)d+=` L${x} ${top(x).toFixed(1)}`;for(let x=800;x>=0;x-=10)d+=` L${x} ${bot(x).toFixed(1)}`;return d+'Z';}
+  S('path',{d:band(hypoY,()=>500),fill:'#f6dc95','data-part':'hypodermis'},L.hypo);
+  for(let y=388,r=0;y<500;y+=25,r++)for(let x=(r%2)*15;x<815;x+=30)S('circle',{cx:(x+3*Math.sin(x*y)).toFixed(1),cy:y,r:12.5,fill:'#f9e7ad',stroke:'#d9b24c','stroke-width':1.5,'data-part':'adipose'},L.hypo);
+  S('path',{d:band(djY,hypoY),fill:'#f3c3b8','data-part':'dermis'},L.dermis);
+  for(let i=0;i<16;i++){const y=175+i*12;let d=`M0 ${y}`;for(let x=20;x<=800;x+=20)d+=` L${x} ${(y+3*Math.sin(x/15+i)).toFixed(1)}`;S('path',{d,fill:'none',stroke:'#e7a698','stroke-width':1,opacity:.6,'pointer-events':'none'},L.dermis);}
+  // vessels
+  const art=S('path',{d:'M0 380 C200 372 420 392 800 378',fill:'none',stroke:'#d9363e','stroke-width':9,'stroke-linecap':'round','data-part':'arteriole'},L.vessels);
+  const ven=S('path',{d:'M0 400 C240 408 440 390 800 404',fill:'none',stroke:'#3d6fc4','stroke-width':10,'stroke-linecap':'round','data-part':'venule'},L.vessels);
+  const caps=[];[455,505,575,625].forEach(x=>{const t=djY(x)+12;
+    caps.push(S('path',{d:`M${x-6} 384 L${x-6} ${t+4} Q${x} ${t-8} ${x+6} ${t+4}`,fill:'none',stroke:'#d9363e','stroke-width':3,'data-part':'capillary'},L.vessels));
+    caps.push(S('path',{d:`M${x+6} ${t+4} L${x+6} 398`,fill:'none',stroke:'#3d6fc4','stroke-width':3,'data-part':'capillary'},L.vessels));});
+  // nerves
+  S('path',{d:'M535 500 C533 455 540 410 535 360 C531 300 545 240 540 168 M540 168 l-10 -12 M540 168 l2 -16 M540 168 l12 -10',fill:'none',stroke:'#e1b03a','stroke-width':3.5,'stroke-linecap':'round','data-part':'sensory'},L.nerves);
+  [[12,18],[8,12],[4,6]].forEach(([rx,ry],i)=>S('ellipse',{cx:535,cy:345,rx,ry,fill:i?'#f7e3a4':'#f5d98a',stroke:'#c99a2c','stroke-width':1.2,'data-part':'sensory'},L.nerves));
+  const motor=S('path',{fill:'none',stroke:'#d0892a','stroke-width':3,'stroke-dasharray':'7 4','data-part':'motor'},L.nerves);
+  // epidermis
+  S('path',{d:band(surfY,djY),fill:'#eaa688','data-part':'epidermis'},L.epi);
+  S('path',{d:band(surfY,x=>surfY(x)+8),fill:'#f5d5b8','data-part':'epidermis'},L.epi);
+  let bd='M0 '+djY(0);for(let x=10;x<=800;x+=10)bd+=` L${x} ${djY(x).toFixed(1)}`;
+  S('path',{d:bd,fill:'none',stroke:'#c4704f','stroke-width':4,'data-part':'epidermis'},L.epi);
+  const tintR=S('path',{d:band(surfY,hypoY),fill:'#ff2e2e',opacity:0},L.tint), tintB=S('path',{d:band(surfY,hypoY),fill:'#7fb0ff',opacity:0},L.tint);
+  // sweat gland
+  let cd='';for(let i=0;i<=140;i++){const t=i/140*Math.PI*6,x=690+20*Math.cos(t)+7*Math.sin(2.3*t),y=338+13*Math.sin(t)+6*Math.cos(1.7*t);cd+=(i?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+  S('path',{d:cd,fill:'none',stroke:'#a87b45','stroke-width':10,'stroke-linejoin':'round','data-part':'sweat'},L.sweat);
+  S('path',{d:cd,fill:'none',stroke:'#ecd3a2','stroke-width':6.5,'stroke-linejoin':'round','data-part':'sweat'},L.sweat);
+  const py=surfY(700);let dd='';const y0=322;
+  for(let y=y0;y>py;y-=2){const s=(y0-y)/(y0-py);const x=692+8*s+(4+2*s)*Math.sin(y/(10-6*s));dd+=(dd?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+  dd+=` L700 ${py.toFixed(1)}`;
+  S('path',{d:dd,fill:'none',stroke:'#a87b45','stroke-width':8,'stroke-linejoin':'round','data-part':'sweat'},L.sweat);
+  const duct=S('path',{d:dd,fill:'none',stroke:'#ecd3a2','stroke-width':4.5,'stroke-linejoin':'round','data-part':'sweat'},L.sweat);
+  S('ellipse',{cx:700,cy:py,rx:6,ry:3,fill:'#7a4b33','data-part':'pore'},L.sweat);
+  const ductLen=duct.getTotalLength();
+  // hairs
+  function makeHair(ex,bx,by,anchor){
+    const ey=surfY(ex)+2, dx=bx-ex, dy=by-ey, len=Math.hypot(dx,dy), d={x:dx/len,y:dy/len}, n={x:d.y,y:-d.x};
+    const grp=S('g',{},L.hair);
+    S('line',{x1:bx,y1:by,x2:ex,y2:ey,stroke:'#d89c7c','stroke-width':22,'stroke-linecap':'round','data-part':'follicle'},grp);
+    const sc={x:ex+d.x*len*.3+n.x*25,y:ey+d.y*len*.3+n.y*25};
+    S('line',{x1:sc.x,y1:sc.y,x2:ex+d.x*len*.26,y2:ey+d.y*len*.26,stroke:'#e2c06a','stroke-width':6,'data-part':'sebaceous'},grp);
+    [[0,0,13],[10,12,10],[-6,14,9],[12,-8,9]].forEach(([ox,oy,r])=>S('circle',{cx:sc.x+ox,cy:sc.y+oy,r,fill:'#f5da8c',stroke:'#c9a043','stroke-width':1.5,'data-part':'sebaceous'},grp));
+    S('line',{x1:bx,y1:by,x2:ex,y2:ey,stroke:'#6b3f27','stroke-width':6,'stroke-linecap':'round','data-part':'hair'},grp);
+    S('ellipse',{cx:bx,cy:by,rx:15,ry:14,fill:'#7b4529',stroke:'#4f2a18','stroke-width':1.5,'data-part':'bulb'},grp);
+    S('circle',{cx:bx+d.x*7,cy:by+d.y*7,r:5,fill:'#e0525a','data-part':'bulb'},grp);
+    const shaft=S('path',{fill:'none',stroke:'#5b351f','stroke-width':5,'stroke-linecap':'round','data-part':'hair'},grp);
+    const bump=S('ellipse',{cx:ex,cy:ey-1,rx:20,ry:1,fill:'#f5d5b8','data-part':'epidermis'},L.bump);
+    const muscle=S('path',{fill:'#d0676b',stroke:'#a8454c','stroke-width':1.2,'data-part':'arrector'},L.muscle);
+    return {ex,ey,bx,by,d,n,len,grp,shaft,bump,muscle,anchor};
+  }
+  const hairs=[makeHair(350,262,322,{x:428,y:168}),makeHair(172,98,318,{x:244,y:168})];
+  // labels
+  const LABELS=[
+    ['Epidermis','epidermis',null,null,8,124,'start',1],['Dermis','dermis',null,null,8,262,'start',1],['Hypodermis','hypodermis',null,null,8,452,'start',1],
+    ['Hair','hair',440,34,466,22,'start'],['Sweat pore','pore',702,90,730,58,'start'],['Sebaceous gland','sebaceous',364,162,392,124,'start'],
+    ['Arrector pili muscle','arrector',382,192,402,222,'start'],['Hair follicle','follicle',300,215,228,232,'end'],['Hair bulb','bulb',258,330,214,350,'end'],
+    ['Sweat gland','sweat',710,326,796,288,'end'],['Arteriole','arteriole',770,378,796,358,'end'],['Venule','venule',770,404,796,428,'end'],
+    ['Sensory nerve','sensory',538,300,560,280,'start'],['Motor nerve','motor',300,470,318,486,'start'],['Adipose tissue','adipose',430,450,452,470,'start'],['Capillaries','capillary',625,200,646,232,'start']];
+  LABELS.forEach(([t,part,x,y,lx,ly,anc,big])=>{const g=S('g',{'data-part':part,class:'lab'},L.labels);
+    if(x!=null){S('line',{x1:x,y1:y,x2:lx+(anc==='start'?-3:3),y2:ly-4,class:'lead'},g);S('circle',{cx:x,cy:y,r:2.5,fill:'currentColor',class:'lead'},g);}
+    const tx=S('text',{x:lx,y:ly,'text-anchor':anc,class:'lbl'+(big?' big':'')},g);tx.textContent=t;});
+  $('#xs-labels').addEventListener('change',e=>L.labels.style.display=e.target.checked?'':'none');
+  const INFO={
+    epidermis:['Epidermis','The outer layer. Many layers of flat, scale-like epithelial cells. The top cells are dead and full of keratin; they rub off every day and are replaced by new cells from the dividing bottom layer. It has no blood vessels. In the cold, this is where goosebumps rise.'],
+    dermis:['Dermis','The inner layer of the skin, made of living cells. It holds sensory neurons, blood vessels, muscle fibres, hair follicles and glands. Collagen fibres make it strong and stretchy.'],
+    hypodermis:['Hypodermis','The layer under the skin, mostly fat (adipose) tissue. It insulates the body, stores energy and cushions what lies beneath. Larger blood vessels run through it.'],
+    adipose:['Adipose tissue','Fat cells in the hypodermis. Fat is a poor conductor of heat, so this layer helps keep body heat in.'],
+    hair:['Hair','A thread of dead, keratin-filled cells. When the arrector pili muscle contracts, the hair stands up and traps a layer of warm air (very useful for furry animals).'],
+    follicle:['Hair follicle','A tube-shaped pocket of epidermis that reaches down into the dermis. The hair grows inside it.'],
+    bulb:['Hair bulb','The swollen base of the follicle. Its cells divide to make the hair. The red papilla brings blood with food and oxygen.'],
+    sebaceous:['Sebaceous (oil) gland','An exocrine gland that releases oily sebum into the hair follicle. Sebum keeps hair and skin soft and waterproof.'],
+    arrector:['Arrector pili muscle','A tiny smooth muscle joining the follicle to the epidermis. When you are cold or scared it contracts, pulls the hair upright and makes a goosebump. Move the slider to the cold side.'],
+    sweat:['Sweat gland','A coiled exocrine gland deep in the dermis. When the body is hot it releases sweat up the duct. Evaporating sweat cools the skin. Sweat also removes some wastes (salts, urea).'],
+    pore:['Sweat pore','The opening of the sweat duct on the skin surface.'],
+    arteriole:['Arteriole','A small artery bringing warm blood to the skin. When you are hot it widens (vasodilation) so more heat is lost; when cold it narrows (vasoconstriction) to keep heat in.'],
+    venule:['Venule','A small vein that carries blood away from the skin, back towards the heart.'],
+    capillary:['Capillaries','Tiny loops of blood vessels in the dermal papillae, just under the epidermis. The epidermis gets its food and oxygen from here.'],
+    sensory:['Sensory nerve','Carries messages about touch, pressure, pain and temperature from receptors in the skin to the brain. The oval ending is a pressure receptor.'],
+    motor:['Motor nerve','Carries messages from the brain to the arrector pili muscle, telling it to contract.']};
+  const info=$('#xs-info');
+  svg.addEventListener('click',e=>{const t=e.target.closest('[data-part]');if(!t)return;const p=t.dataset.part;
+    svg.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));svg.querySelectorAll(`[data-part="${p}"]`).forEach(n=>n.classList.add('sel'));
+    if(INFO[p])showInfo(info,INFO[p]);});
+  function rot(p,cx,cy,deg){const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return {x:cx+(p.x-cx)*c-(p.y-cy)*s,y:cy+(p.x-cx)*s+(p.y-cy)*c};}
+  const st={cold:0,hot:0};
+  function update(T){
+    const cold=clamp((18-T)/16,0,1),hot=clamp((T-27)/13,0,1);st.cold=cold;st.hot=hot;
+    hairs.forEach((h,i)=>{
+      const ang=-16*cold;h.grp.setAttribute('transform',`rotate(${ang.toFixed(2)} ${h.ex} ${h.ey})`);
+      const up={x:-h.d.x,y:-h.d.y},a=.95*(1-cold*.9),u={x:up.x*Math.cos(a)-up.y*Math.sin(a),y:up.x*Math.sin(a)+up.y*Math.cos(a)};
+      const c={x:h.ex+up.x*40,y:h.ey+up.y*40},e={x:c.x+u.x*85,y:c.y+u.y*85};
+      h.shaft.setAttribute('d',`M${h.ex} ${h.ey} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`);
+      const at=rot({x:h.ex+h.d.x*h.len*.6+h.n.x*9,y:h.ey+h.d.y*h.len*.6+h.n.y*9},h.ex,h.ey,ang);
+      const A=h.anchor,mx=(A.x+at.x)/2,my=(A.y+at.y)/2,L2=Math.hypot(A.x-at.x,A.y-at.y),px=-(A.y-at.y)/L2,pyy=(A.x-at.x)/L2,w=4+8*cold;
+      h.muscle.setAttribute('d',`M${at.x.toFixed(1)} ${at.y.toFixed(1)} Q${(mx+px*w*2).toFixed(1)} ${(my+pyy*w*2).toFixed(1)} ${A.x} ${A.y} Q${(mx-px*w*2).toFixed(1)} ${(my-pyy*w*2).toFixed(1)} ${at.x.toFixed(1)} ${at.y.toFixed(1)}Z`);
+      h.bump.setAttribute('ry',(1+9*cold).toFixed(1));
+      if(i===0)motor.setAttribute('d',`M300 500 C300 440 ${(mx-10).toFixed(1)} ${(my+90).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`);
+    });
+    art.setAttribute('stroke-width',(9+6*hot-4*cold).toFixed(1));ven.setAttribute('stroke-width',(10+4*hot-3*cold).toFixed(1));
+    caps.forEach(c=>{c.setAttribute('stroke-width',(3+2.5*hot-1.5*cold).toFixed(1));c.setAttribute('opacity',(.75+.25*hot-.45*cold).toFixed(2));});
+    tintR.setAttribute('opacity',(hot*.2).toFixed(3));tintB.setAttribute('opacity',(cold*.16).toFixed(3));
+    $('#xs-tout').textContent=$('#xs-tread').textContent=T+' °C';
+    const rows=[['Hair',cold>.15?['Standing up · goosebumps','cold']:['Lying flat','']],
+      ['Arrector pili',cold>.15?['Contracting','cold']:['Relaxed','']],
+      ['Arterioles',hot>.1?['Widened · more heat lost','hot']:cold>.15?['Narrowed · heat kept in','cold']:['Normal','ok']],
+      ['Sweat glands',hot>.1?['Releasing sweat','hot']:['Resting','']],
+      ['Skin colour',hot>.3?['Flushed red','hot']:cold>.5?['Pale','cold']:['Normal','ok']]];
+    $('#xs-status').innerHTML=rows.map(([a,[b,c]])=>`<li><span>${a}</span><span class="pill ${c}">${b}</span></li>`).join('');
+  }
+  const tIn=$('#xs-temp');tIn.addEventListener('input',()=>update(+tIn.value));update(+tIn.value);
+  const drops=[];let acc=0,bv=0;const wisps=[];
+  const bead=S('ellipse',{cx:700,cy:py,rx:0,ry:0,fill:'#8fd0f7',stroke:'#2f7fb8','stroke-width':1},L.fx);
+  function tick(dt){
+    if(st.hot>.05){acc+=dt*st.hot*5;while(acc>1){acc--;drops.push({s:0,el:S('circle',{r:3,fill:'#8fd0f7',stroke:'#2f7fb8','stroke-width':1},L.fx)});}}
+    for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.s+=dt*110;if(d.s>=ductLen){d.el.remove();drops.splice(i,1);bv=Math.min(1,bv+.14);continue;}
+      const p=duct.getPointAtLength(d.s);d.el.setAttribute('cx',p.x.toFixed(1));d.el.setAttribute('cy',p.y.toFixed(1));}
+    if(bv>0){bv=Math.max(0,bv-dt*.18);if(Math.random()<bv*dt*4)wisps.push({x:700+(Math.random()-.5)*14,y:py-8,life:1,el:S('path',{d:'M0 0 q5 -6 0 -12 q-5 -6 0 -12',fill:'none',stroke:'#6fb6e6','stroke-width':2,'stroke-linecap':'round'},L.fx)});}
+    bead.setAttribute('rx',(bv?4+12*bv:0).toFixed(1));bead.setAttribute('ry',(bv?2+5*bv:0).toFixed(1));bead.setAttribute('cy',(py-(2+5*bv)+1).toFixed(1));
+    for(let i=wisps.length-1;i>=0;i--){const w=wisps[i];w.life-=dt*.8;w.y-=dt*30;if(w.life<=0){w.el.remove();wisps.splice(i,1);continue;}w.el.setAttribute('transform',`translate(${w.x} ${w.y})`);w.el.setAttribute('opacity',w.life.toFixed(2));}
+  }
+  return {tick};
+})();
+
+/* ================= EPIDERMIS ================= */
+const EPI=(()=>{
+  const cv=$('#epi-cv'),W=800,H=460,ctx=setupCanvas(cv,W,H);
+  let sim=0.02,speed=1,playing=true,shed=0,rub=0,sel=null;
+  const N=12,base=H-62,top=46,Hh=base-24-top,cw=54,cols=Math.ceil(W/cw)+1;
+  const g=a=>(26*a-10*a*a)/16;
+  const yOf=a=>base-24-Hh*g(a);
+  const prev=new Float32Array((cols+2)*N).fill(.5);const flakes=[];
+  const BANDS=[['basale','Stratum basale',0,.14],['spinosum','Stratum spinosum',.14,.55],['granulosum','Stratum granulosum',.55,.72],['lucidum','Stratum lucidum',.72,.79],['corneum','Stratum corneum',.79,1.02]];
+  const INFO={
+    basale:['Stratum basale','The deepest layer: one row of column-shaped cells resting on the dermis. These cells divide again and again; each new cell pushes the older ones upward. Melanocytes and Merkel cells live here.'],
+    spinosum:['Stratum spinosum','The “spiny layer”. Several rows of keratinocytes held together by strong connections. They begin to make keratin.'],
+    granulosum:['Stratum granulosum','The cells fill with dark granules, flatten, and their nuclei break down. They release fats that make the skin waterproof.'],
+    lucidum:['Stratum lucidum','A thin, clear band of dead cells. It is found only in thick skin, on the palms and the soles of the feet.'],
+    corneum:['Stratum corneum','The top layer: many rows of dead, flat cells packed with keratin. They protect against scraping, germs and water loss, and they are shed every day.'],
+    keratinocyte:['Keratinocyte','The main cell of the epidermis. It makes keratin, a tough protein. The outlined cell in the animation is a keratinocyte.'],
+    melanocyte:['Melanocyte','A cell with long arms (dendrites) in the stratum basale. It makes the pigment melanin and passes it to keratinocytes to protect them from UV.'],
+    merkel:['Merkel cell','A touch receptor cell in the stratum basale, connected to a sensory neuron. It helps you feel light touch and texture.']};
+  const parts=$('#epi-parts'),info=$('#epi-info');
+  [['corneum','Corneum'],['lucidum','Lucidum'],['granulosum','Granulosum'],['spinosum','Spinosum'],['basale','Basale'],['keratinocyte','Keratinocyte'],['melanocyte','Melanocyte'],['merkel','Merkel cell']].forEach(([k,t])=>{
+    const b=document.createElement('button');b.textContent=t;b.onclick=()=>{sel=k;parts.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));showInfo(info,INFO[k]);draw();};parts.append(b);});
+  const STOPS=[[0,'#e2834f'],[.14,'#ec9f68'],[.5,'#f1b47c'],[.62,'#f3c28c'],[.74,'#f7dbb6'],[.85,'#f6e6d2'],[1,'#f3e9de']];
+  function col(a){for(let i=1;i<STOPS.length;i++)if(a<=STOPS[i][0]){const[a0,c0]=STOPS[i-1],[a1,c1]=STOPS[i];return mix(c0,c1,(a-a0)/(a1-a0));}return STOPS[STOPS.length-1][1];}
+  function bandName(a){return BANDS.find(b=>a>=b[2]&&a<b[3])||BANDS[4];}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // dermis
+    ctx.fillStyle='#f0aa9e';ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,base-8+6*Math.sin(x/40));ctx.lineTo(W,H);ctx.fill();
+    ctx.fillStyle='#d9534f';for(let x=60;x<W;x+=180){ctx.globalAlpha=.5;rr(ctx,x,base+24,120,8,4);ctx.fill();}ctx.globalAlpha=1;
+    const cells=[];
+    for(let c=-1;c<cols;c++){const ph=((c%2)+2)%2*.5/N;
+      for(let k=0;k<N;k++){const a=(sim+k/N+ph)%1;const idx=(c+1)*N+k;
+        if(a<prev[idx]-.5){shed++;flakes.push({x:c*cw+cw/2,y:yOf(1),vx:(Math.random()-.3)*20*(1+rub*3),vy:-12-Math.random()*14-rub*30,r:Math.random()*6.28,life:1});}
+        prev[idx]=a;cells.push({c,k,a});}}
+    cells.sort((p,q)=>q.a-p.a);
+    for(const{c,k,a}of cells){
+      const y=yOf(a),sp=Hh*(26-20*a)/(16*N),h=Math.max(5,sp*.95),isB=a<.14,w=cw*(isB?.82:.9+.55*a),x=c*cw+cw/2;
+      const tracked=(c===7&&k===0);
+      ctx.fillStyle=col(a);ctx.strokeStyle=a>.79?'#cfab84':'#c77a4c';ctx.lineWidth=1.2;
+      rr(ctx,x-w/2,y-h/2,w,h,Math.min(8,h/2));ctx.fill();ctx.stroke();
+      if(a<.72){const nr=Math.max(1.5,6.5*(1-a/.8));ctx.fillStyle='#8a76c6';ctx.beginPath();ctx.ellipse(x,y,nr*(1+a),nr*(1-a*.4),0,0,7);ctx.fill();}
+      if(a>.5&&a<.74){ctx.fillStyle='#8c4a2c';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x-w*.35+i*w*.17,y+(i%2?-2:2),1.6,0,7);ctx.fill();}}
+      if(a>.14&&a<.5){ctx.strokeStyle='#c77a4c';ctx.lineWidth=1;for(let i=-1;i<=1;i+=2){ctx.beginPath();ctx.moveTo(x+i*w/2,y);ctx.lineTo(x+i*(w/2+4),y);ctx.stroke();}}
+      if(a<.045){ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-a/.045;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-h/2+2);ctx.lineTo(x,y+h/2-2);ctx.stroke();ctx.globalAlpha=1;}
+      if(tracked){ctx.strokeStyle=TK['--accent'];ctx.lineWidth=3;rr(ctx,x-w/2-3,y-h/2-3,w+6,h+6,8);ctx.stroke();$('#epi-track').textContent=bandName(a)[1];}
+    }
+    // melanocyte
+    const mx=W*.3,my=base-20;ctx.strokeStyle='#7a5a52';ctx.lineWidth=5;ctx.lineCap='round';
+    [[-50,-70],[-10,-95],[35,-80],[60,-40]].forEach(([dx,dy])=>{ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+dx*.3,my+dy*.6,mx+dx,my+dy);ctx.stroke();});
+    ctx.fillStyle='#9a7a70';ctx.beginPath();ctx.ellipse(mx,my,22,15,0,0,7);ctx.fill();ctx.fillStyle='#5a3a6a';ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.fill();
+    ctx.fillStyle='#3d2416';[[-50,-70],[-10,-95],[35,-80],[60,-40]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(mx+dx,my+dy,4,0,7);ctx.fill();});
+    // merkel
+    const kx=W*.72,ky=base-18;ctx.strokeStyle='#e8b83c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(kx+10,H);ctx.quadraticCurveTo(kx+30,base+20,kx+4,ky+8);ctx.stroke();
+    ctx.fillStyle='#2f9be0';ctx.beginPath();ctx.ellipse(kx,ky,20,15,-.3,0,7);ctx.fill();ctx.fillStyle='#1a5c8a';ctx.beginPath();ctx.arc(kx-2,ky-2,6,0,7);ctx.fill();
+    // flakes
+    for(const f of flakes){ctx.save();ctx.globalAlpha=Math.max(0,f.life);ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.fillStyle='#f3e9de';ctx.strokeStyle='#cfab84';rr(ctx,-24,-4,48,8,4);ctx.fill();ctx.stroke();ctx.restore();}
+    // band chips
+    BANDS.forEach(([k,n,a0,a1])=>{const y0=yOf(Math.min(1,a1)),y1=yOf(a0),ym=(y0+y1)/2;
+      if(sel===k){ctx.fillStyle=TK['--accent'];ctx.globalAlpha=.16;ctx.fillRect(0,y0,W,y1-y0);ctx.globalAlpha=1;ctx.setLineDash([6,5]);ctx.strokeStyle=TK['--accent'];ctx.lineWidth=2;ctx.strokeRect(1,y0,W-2,y1-y0);ctx.setLineDash([]);}
+      ctx.font='700 13px "JetBrains Mono", monospace';const tw=ctx.measureText(n).width;ctx.fillStyle=TK['--panel'];ctx.globalAlpha=.9;rr(ctx,W-tw-24,ym-11,tw+16,22,11);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle=sel===k?TK['--accent']:TK['--ink'];ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(n,W-tw-16,ym);});
+    label(ctx,'Dermis',12,base+40,'left',14);
+    if(sel==='melanocyte'||sel==='merkel'||sel==='keratinocyte'){const p=sel==='melanocyte'?[mx,my]:sel==='merkel'?[kx,ky]:null;
+      if(p){ctx.strokeStyle=TK['--accent'];ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],34,0,7);ctx.stroke();label(ctx,sel==='melanocyte'?'Melanocyte':'Merkel cell',p[0],p[1]+48,'center',14,TK['--accent']);}}
+    label(ctx,'Shed dead cells',14,22,'left',13,TK['--muted']);
+    $('#epi-shed').textContent=shed;
+    const days=sim*28;$('#epi-day').textContent=`Day ${Math.floor(days)} · ${Math.floor(days/7)} wk ${Math.floor(days%7)} d`;
+  }
+  function tick(dt){if(playing){sim+=dt*speed*(1+rub*4)/40;rub=Math.max(0,rub-dt*.6);}
+    for(let i=flakes.length-1;i>=0;i--){const f=flakes[i];f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=dt*.6;f.life-=dt*.5;if(f.life<=0||f.y<-20)flakes.splice(i,1);}draw();}
+  $('#epi-play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';};
+  $('#epi-rub').onclick=()=>{rub=1;};
+  $('#epi-speed').oninput=e=>{speed=+e.target.value;$('#epi-sout').textContent=speed+'×';};
+  return {tick};
+})();
+
+/* ================= MELANIN ================= */
+const MEL=(()=>{
+  const cv=$('#mel-cv'),W=800,H=440,ctx=setupCanvas(cv,W,H);
+  let uv=.6,cap=.4,screen=false,m=.25,acc=0,gacc=0;const rays=[],sparks=[],flashes=[],gran=[];
+  const rowsY=[132,178,224,270,312],basalY=350,dermisY=380,skinTop=100,MX=400,MY=356;
+  const tips=[[150,318],[260,300],[340,292],[460,292],[540,300],[650,318]];
+  const cells=[];rowsY.forEach((y,i)=>{for(let x=(i%2)*32-10;x<W+40;x+=64)cells.push({x,y,seed:Math.random()*6});});
+  const target=()=>clamp(.06+cap*(.42+.58*uv)*.94,0,1);
+  function p(){return .1+.6*m;}
+  function draw(dt){
+    ctx.clearRect(0,0,W,H);
+    // sky
+    const sg=ctx.createLinearGradient(0,0,0,skinTop);sg.addColorStop(0,`rgba(255,214,90,${.15+.35*uv})`);sg.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,skinTop);
+    ctx.fillStyle=`rgba(255,196,40,${.4+.6*uv})`;ctx.beginPath();ctx.arc(62,44,24,0,7);ctx.fill();
+    ctx.strokeStyle=`rgba(255,196,40,${.4+.6*uv})`;ctx.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(62+Math.cos(a)*30,44+Math.sin(a)*30);ctx.lineTo(62+Math.cos(a)*40,44+Math.sin(a)*40);ctx.stroke();}
+    // tissue
+    ctx.fillStyle='#f1c39a';ctx.fillRect(0,skinTop,W,dermisY-skinTop);
+    ctx.fillStyle='#f0aa9e';ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,dermisY+5*Math.sin(x/40));ctx.lineTo(W,H);ctx.fill();
+    // basal row
+    for(let x=0;x<W;x+=34){ctx.fillStyle='#e08a58';ctx.strokeStyle='#b8693f';ctx.lineWidth=1;rr(ctx,x+2,basalY-14,30,30,7);ctx.fill();ctx.stroke();ctx.fillStyle='#7d68b8';ctx.beginPath();ctx.arc(x+17,basalY+1,6,0,7);ctx.fill();}
+    // keratinocytes
+    const dots=Math.round(m*12);
+    for(const c of cells){ctx.fillStyle='#f6cf9f';ctx.strokeStyle='#d39a66';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(c.x,c.y,29,20,0,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#8f7cc8';ctx.beginPath();ctx.arc(c.x,c.y+3,8,0,7);ctx.fill();
+      ctx.fillStyle='#3b2214';for(let i=0;i<dots;i++){const a=Math.PI*(1.1+.8*i/Math.max(1,11)),r=11+(i%2)*3;ctx.beginPath();ctx.arc(c.x+Math.cos(a)*r,c.y+3+Math.sin(a)*r,2.1,0,7);ctx.fill();}}
+    // whole-skin pigment tint
+    ctx.fillStyle=`rgba(70,35,15,${m*.5})`;ctx.fillRect(0,skinTop,W,dermisY-skinTop);
+    // melanocyte
+    ctx.strokeStyle='#8a5a3c';ctx.lineWidth=7;ctx.lineCap='round';tips.forEach(([tx,ty])=>{ctx.beginPath();ctx.moveTo(MX,MY);ctx.quadraticCurveTo((MX+tx)/2,MY-10,tx,ty);ctx.stroke();});
+    ctx.fillStyle='#a8714c';ctx.beginPath();ctx.ellipse(MX,MY,34,20,0,0,7);ctx.fill();ctx.fillStyle='#5b3a73';ctx.beginPath();ctx.arc(MX,MY+2,10,0,7);ctx.fill();
+    ctx.strokeStyle='#ffd66b';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=20;i++){const x=MX-7+i*.7,y=MY+2+Math.sin(i*1.2)*3;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+    // granules travel
+    gacc+=dt*m*14;while(gacc>1){gacc--;gran.push({d:Math.floor(Math.random()*tips.length),t:0});}
+    ctx.fillStyle='#2a160c';for(let i=gran.length-1;i>=0;i--){const g=gran[i];g.t+=dt*.7;if(g.t>=1){gran.splice(i,1);continue;}const[tx,ty]=tips[g.d],t=g.t,cx=(MX+tx)/2,cy=MY-10;
+      const x=(1-t)*(1-t)*MX+2*(1-t)*t*cx+t*t*tx,y=(1-t)*(1-t)*MY+2*(1-t)*t*cy+t*t*ty;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}
+    // sunscreen film
+    if(screen){ctx.fillStyle='rgba(235,245,255,.75)';ctx.fillRect(0,skinTop-12,W,12);label(ctx,'Sunscreen',W-12,skinTop-24,'right',13);}
+    // rays
+    acc+=dt*uv*18;while(acc>1){acc--;rays.push({x:110+Math.random()*(W-130),y:-10,row:0,checked:false});}
+    for(let i=rays.length-1;i>=0;i--){const r=rays[i];const oy=r.y;r.y+=dt*230;
+      if(screen&&!r.checked&&r.y>=skinTop-12){r.checked=true;if(Math.random()<.85){sparks.push({x:r.x,y:skinTop-8,l:1,c:'#ffffff'});rays.splice(i,1);continue;}}
+      if(r.row<rowsY.length&&r.y>=rowsY[r.row]-10){r.row++;if(Math.random()<p()){sparks.push({x:r.x,y:r.y,l:1,c:'#6b3a1c'});rays.splice(i,1);continue;}}
+      if(r.y>=basalY-10){flashes.push({x:r.x,y:basalY,l:1});rays.splice(i,1);continue;}
+      ctx.strokeStyle='#8b5cf6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.x,r.y-18);for(let k=1;k<=3;k++)ctx.lineTo(r.x+(k%2?4:-4),r.y-18+k*6);ctx.stroke();}
+    for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.l-=dt*2.5;if(s.l<=0){sparks.splice(i,1);continue;}ctx.globalAlpha=s.l;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,4+6*(1-s.l),0,7);ctx.fill();ctx.globalAlpha=1;}
+    for(let i=flashes.length-1;i>=0;i--){const s=flashes[i];s.l-=dt*1.6;if(s.l<=0){flashes.splice(i,1);continue;}ctx.globalAlpha=s.l;ctx.strokeStyle='#ff2d2d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.x,s.y,6+14*(1-s.l),0,7);ctx.stroke();ctx.globalAlpha=1;}
+    label(ctx,'UV rays',100,40,'left',14);label(ctx,'Keratinocytes',12,rowsY[0]-28,'left',13);label(ctx,'Melanocyte',MX+44,MY+6,'left',14);label(ctx,'Stratum basale',12,basalY+30,'left',13);label(ctx,'Dermis',12,H-18,'left',13);
+  }
+  function readouts(){
+    $('#mel-sw').style.background=mix3('#f7ddcc','#c08458','#3e2418',m);
+    $('#mel-m').textContent=Math.round(m*100)+'%';
+    const reach=(screen?.15:1)*Math.pow(1-p(),5)*uv;$('#mel-reach').textContent=Math.round(reach*100)+'%';
+  }
+  function tick(dt){m+=(target()-m)*Math.min(1,dt*.8);draw(dt);readouts();}
+  $('#mel-uv').oninput=e=>{uv=e.target.value/100;$('#mel-uvo').textContent=e.target.value+'%';};
+  $('#mel-cap').oninput=e=>{cap=e.target.value/100;$('#mel-capo').textContent=e.target.value+'%';};
+  $('#mel-screen').onchange=e=>screen=e.target.checked;
+  return {tick};
+})();
+
+/* ================= GLANDS ================= */
+const GL=(()=>{
+  const W=400,H=420;
+  const sc=setupCanvas($('#sw-cv'),W,H),bc=setupCanvas($('#sb-cv'),W,H);
+  const surf=x=>70+3*Math.sin(x/30),epiB=x=>118+7*Math.sin(x/22);
+  function skin(ctx){ctx.fillStyle='#f3c3b8';ctx.fillRect(0,0,W,H);ctx.clearRect(0,0,W,60);
+    ctx.fillStyle='#f3c3b8';ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8)ctx.lineTo(x,surf(x));ctx.lineTo(W,H);ctx.fill();
+    ctx.fillStyle='#eaa688';ctx.beginPath();ctx.moveTo(0,surf(0));for(let x=0;x<=W;x+=8)ctx.lineTo(x,surf(x));for(let x=W;x>=0;x-=8)ctx.lineTo(x,epiB(x));ctx.fill();
+    ctx.fillStyle='#f5d5b8';ctx.beginPath();ctx.moveTo(0,surf(0));for(let x=0;x<=W;x+=8)ctx.lineTo(x,surf(x));for(let x=W;x>=0;x-=8)ctx.lineTo(x,surf(x)+7);ctx.fill();
+    ctx.fillStyle='#f6dc95';ctx.fillRect(0,H-30,W,30);}
+  // sweat geometry
+  const coil=[];for(let i=0;i<=120;i++){const t=i/120*Math.PI*6;coil.push([200+30*Math.cos(t)+9*Math.sin(2.3*t),340+18*Math.sin(t)+7*Math.cos(1.7*t)]);}
+  const duct=[];const y0=318,py=surf(200);for(let y=y0;y>=py;y-=2){const s=(y0-y)/(y0-py);duct.push([200+(5+3*s)*Math.sin(y/(11-6*s)),y]);}
+  const dl=[0];for(let i=1;i<duct.length;i++)dl.push(dl[i-1]+Math.hypot(duct[i][0]-duct[i-1][0],duct[i][1]-duct[i-1][1]));const DL=dl[dl.length-1];
+  function at(s){let i=1;while(i<dl.length-1&&dl[i]<s)i++;const t=(s-dl[i-1])/(dl[i]-dl[i-1]||1);return [lerp(duct[i-1][0],duct[i][0],t),lerp(duct[i-1][1],duct[i][1],t)];}
+  let act=.2,on=true,bodyT=37,sacc=0,bead=0;const drops=[],vap=[];
+  function line(ctx,pts,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
+  function drawSweat(dt){
+    const ctx=sc;ctx.clearRect(0,0,W,H);skin(ctx);
+    // vessel near coil
+    ctx.strokeStyle='#d9363e';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,385);ctx.bezierCurveTo(120,372,280,398,400,382);ctx.stroke();
+    line(ctx,coil,15,'#a87b45');line(ctx,coil,10,'#ecd3a2');line(ctx,duct,11,'#a87b45');line(ctx,duct,6.5,'#ecd3a2');
+    const rate=on?(.3+act*5):0;sacc+=dt*rate;while(sacc>1){sacc--;drops.push({s:0,k:Math.random()});}
+    for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.s+=dt*90;if(d.s>=DL){drops.splice(i,1);bead=Math.min(1,bead+.12);continue;}const[x,y]=at(d.s);
+      ctx.fillStyle='#8fd0f7';ctx.strokeStyle='#2f7fb8';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke();
+      if(d.k<.3){ctx.fillStyle='#ffffff';ctx.fillRect(x-1.5,y-1.5,3,3);}else if(d.k<.45){ctx.fillStyle='#3fae5a';ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill();}}
+    if(bead>0){bead=Math.max(0,bead-dt*.22);if(Math.random()<bead*dt*5)vap.push({x:200+(Math.random()-.5)*30,y:py-10,l:1});
+      ctx.fillStyle='#8fd0f7';ctx.strokeStyle='#2f7fb8';ctx.beginPath();ctx.ellipse(200,py-2-5*bead,5+16*bead,2+6*bead,0,0,7);ctx.fill();ctx.stroke();}
+    for(let i=vap.length-1;i>=0;i--){const v=vap[i];v.l-=dt*.7;v.y-=dt*28;if(v.l<=0){vap.splice(i,1);continue;}ctx.globalAlpha=v.l;ctx.strokeStyle='#e0533d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.quadraticCurveTo(v.x+6,v.y-7,v.x,v.y-14);ctx.quadraticCurveTo(v.x-6,v.y-21,v.x,v.y-28);ctx.stroke();ctx.globalAlpha=1;}
+    ctx.fillStyle='#7a4b33';ctx.beginPath();ctx.ellipse(200,py,6,3,0,0,7);ctx.fill();
+    label(ctx,'Pore',228,py-26,'left',14);lead(ctx,204,py-2,224,py-22);
+    label(ctx,'Duct',236,200,'left',14);lead(ctx,206,205,230,200);
+    label(ctx,'Sweat gland',250,300,'left',14);lead(ctx,226,330,250,306);
+    label(ctx,'Heat leaves with',12,24,'left',12,TK['--muted']);label(ctx,'evaporating sweat',12,40,'left',12,TK['--muted']);
+    // body temp model
+    const heat=act*1.6,cool=on?Math.min(heat,(.3+act*5)/5*1.5):0,tgt=37+heat-cool;bodyT+=(tgt-bodyT)*Math.min(1,dt*.6);
+    const t=$('#sw-temp');t.textContent=bodyT.toFixed(1)+' °C'+(bodyT>37.6?' · overheating':'');t.className='pill '+(bodyT>37.6?'hot':'ok');
+  }
+  // sebaceous
+  const fol={bx:170,by:360,ox:200,oy:surf(200)},blobs=[];let sact=.4,block=false,film=0,trapped=0,bacc=0;
+  const gl={x:250,y:200};
+  function folPt(t){return [lerp(fol.bx,fol.ox,t),lerp(fol.by,fol.oy,t)];}
+  function drawSeb(dt){
+    const ctx=bc;ctx.clearRect(0,0,W,H);skin(ctx);
+    const swell=Math.min(1,trapped/25);
+    // follicle
+    ctx.strokeStyle='#d89c7c';ctx.lineWidth=34;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fol.bx,fol.by);ctx.lineTo(fol.ox,fol.oy+4);ctx.stroke();
+    if(swell>0){ctx.fillStyle=`rgba(224,70,70,${.25+.35*swell})`;ctx.beginPath();ctx.ellipse(190,150,20+28*swell,30+20*swell,-.12,0,7);ctx.fill();}
+    ctx.strokeStyle='#c98c6c';ctx.lineWidth=20;ctx.beginPath();ctx.moveTo(fol.bx,fol.by);ctx.lineTo(fol.ox,fol.oy+4);ctx.stroke();
+    // gland lobes
+    const gs=1+swell*.25;ctx.fillStyle='#f5da8c';ctx.strokeStyle='#c9a043';ctx.lineWidth=1.5;
+    [[0,0,26],[22,22,20],[-8,30,18],[26,-14,18],[8,-26,16]].forEach(([ox,oy,r])=>{ctx.beginPath();ctx.arc(gl.x+ox,gl.y+oy,r*gs,0,7);ctx.fill();ctx.stroke();});
+    ctx.fillStyle='#e6c25d';for(let i=0;i<9;i++){ctx.beginPath();ctx.arc(gl.x-10+(i%3)*14,gl.y-12+Math.floor(i/3)*14,3,0,7);ctx.fill();}
+    ctx.strokeStyle='#e2c06a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(gl.x-18,gl.y-8);ctx.lineTo(192,175);ctx.stroke();
+    // hair
+    const shine=Math.min(1,film);ctx.strokeStyle='#5b351f';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(fol.bx,fol.by);ctx.lineTo(fol.ox,fol.oy);ctx.quadraticCurveTo(212,30,280,8);ctx.stroke();
+    if(shine>.05){ctx.strokeStyle=`rgba(255,236,170,${.7*shine})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(fol.ox+2,fol.oy);ctx.quadraticCurveTo(214,30,280,10);ctx.stroke();}
+    ctx.fillStyle='#7b4529';ctx.beginPath();ctx.arc(fol.bx,fol.by,17,0,7);ctx.fill();ctx.fillStyle='#e0525a';ctx.beginPath();ctx.arc(fol.bx-2,fol.by+6,6,0,7);ctx.fill();
+    // film on surface
+    if(film>0){ctx.fillStyle=`rgba(240,200,80,${Math.min(.75,film*.6)})`;const fw=40+film*150;ctx.beginPath();for(let x=200-fw;x<=200+fw;x+=6)ctx.lineTo(x,surf(x)-1);for(let x=200+fw;x>=200-fw;x-=6)ctx.lineTo(x,surf(x)-3-3*film);ctx.fill();}
+    if(block){ctx.fillStyle='#f3e9de';ctx.strokeStyle='#bfa184';ctx.lineWidth=1.5;for(let i=0;i<5;i++){rr(ctx,184+(i%2)*6,fol.oy-4+i*5,26,6,3);ctx.fill();ctx.stroke();}}
+    // blobs
+    bacc+=dt*(.4+sact*4);while(bacc>1){bacc--;blobs.push({ph:0,t:0});}
+    for(let i=blobs.length-1;i>=0;i--){const b=blobs[i];let x,y;
+      if(b.ph===0){b.t+=dt*1.1;const s=Math.min(1,b.t);x=lerp(gl.x-18,192,s);y=lerp(gl.y-8,175,s);if(b.t>=1){b.ph=1;b.t=(175-fol.by)/(fol.oy-fol.by);}}
+      else{const lim=block?.84:1.02;b.t=Math.min(lim,b.t+dt*.25);[x,y]=folPt(Math.min(1,b.t));
+        if(b.t>=1.02){blobs.splice(i,1);film=Math.min(1.4,film+.03);continue;}
+        if(block&&b.t>=.84){if(!b.stuck){b.stuck=1;trapped++;}x+=(Math.random()-.5)*10*swell;}}
+      if(block&&trapped>30&&b.stuck){blobs.splice(i,1);trapped--;continue;}
+      ctx.fillStyle='#f0c84a';ctx.strokeStyle='#b08a1d';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();ctx.stroke();}
+    if(!block&&trapped>0){trapped=0;blobs.forEach(b=>b.stuck=0);}
+    film=Math.max(0,film-dt*.04);
+    label(ctx,'Sebaceous gland',W-12,gl.y+66,'right',14);label(ctx,'Hair follicle',12,260,'left',14);lead(ctx,178,280,120,268);
+    label(ctx,'Sebum',W-12,40,'right',14);lead(ctx,300,surf(300)-4,W-60,46);
+    const n=$('#sb-note');n.textContent=block?(trapped>12?'Sebum is trapped behind the plug. The follicle swells and gets inflamed: a pimple is forming.':'Dead cells plug the opening. Watch the sebum build up inside the follicle.'):'Sebum flows into the hair follicle and spreads over hair and skin, keeping them soft and waterproof.';
+  }
+  $('#sw-act').oninput=e=>{act=e.target.value/100;$('#sw-acto').textContent=act<.33?'Resting':act<.66?'Walking':'Running';};
+  $('#sw-on').onchange=e=>on=e.target.checked;
+  $('#sb-act').oninput=e=>{sact=e.target.value/100;$('#sb-acto').textContent=sact<.3?'Low':sact<.7?'Normal':'High';};
+  $('#sb-block').onchange=e=>block=e.target.checked;
+  return {tick(dt){drawSweat(dt);drawSeb(dt);}};
+})();
+
+/* ================= NAILS ================= */
+const NAIL=(()=>{
+  const cv=$('#nail-cv'),W=800,H=380,ctx=setupCanvas(cv,W,H);
+  let days=0,playing=false,trimmed=0,markDay=null,showL=true,sel='root';const cellsP=[];let cacc=0;
+  const PXD=3.15,CUT=240,TIP=650;const plateY=x=>x<CUT?lerp(186,163,(x-176)/(CUT-176)):158+((x-430)/220)**2*7;
+  const INFO={
+    plate:['Nail plate','The hard, visible part of the nail. It is made of flat, dead cells packed with keratin.'],
+    bed:['Nail bed','The flat skin surface under the nail plate. The plate slides forward along it as it grows. Blood vessels in the bed make nails look pink.'],
+    root:['Nail root','Where the nail starts, hidden under the cuticle and the proximal nail fold.'],
+    matrix:['Nail matrix','Living cells at the base of the root. They divide to make new nail cells, which push the older cells forward. These cells flatten and harden with keratin.'],
+    cuticle:['Cuticle','A thin strip of dead skin that seals the gap between the skin fold and the nail plate, keeping germs out.'],
+    lunula:['Lunula','The pale half-moon at the base of the nail. It is the visible front part of the matrix.'],
+    fold:['Proximal nail fold','The fold of skin that covers the nail root. Lateral nail folds frame the sides of the nail.'],
+    edge:['Free edge','The part of the nail that grows beyond the fingertip. This is the part you trim.'],
+    bone:['Bone','The last bone of the finger (distal phalanx). The nail protects the fingertip and helps you pick up small things.']};
+  const parts=$('#nail-parts'),info=$('#nail-info');
+  [['root','Nail root'],['matrix','Matrix'],['cuticle','Cuticle'],['lunula','Lunula'],['fold','Proximal fold'],['plate','Nail plate'],['bed','Nail bed'],['edge','Free edge'],['bone','Bone']].forEach(([k,t])=>{
+    const b=document.createElement('button');b.textContent=t;if(k===sel)b.classList.add('on');b.onclick=()=>{sel=k;parts.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));showInfo(info,INFO[k]);};parts.append(b);});
+  const LBL={fold:['Proximal nail fold',200,140,90,40],cuticle:['Cuticle',248,158,222,78],lunula:['Lunula',268,162,330,40],plate:['Nail plate',470,158,470,78],
+    root:['Nail root',212,176,190,360],matrix:['Matrix',184,190,80,330],bed:['Nail bed',520,174,500,360],bone:['Bone',400,265,330,330]};
+  function draw(dt){
+    ctx.clearRect(0,0,W,H);
+    const free=Math.max(8,22+days*PXD-trimmed),edgeX=TIP+free;
+    // finger
+    ctx.fillStyle='#ebb79a';ctx.strokeStyle='#c4825f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,122);ctx.bezierCurveTo(110,118,190,120,236,150);ctx.lineTo(244,166);ctx.lineTo(TIP,168);
+    ctx.bezierCurveTo(720,176,742,245,700,292);ctx.bezierCurveTo(660,338,520,345,0,342);ctx.closePath();ctx.fill();ctx.stroke();
+    // tendon
+    ctx.fillStyle='#f3eee4';ctx.strokeStyle='#cfc6b2';ctx.lineWidth=1;rr(ctx,-10,198,240,12,6);ctx.fill();ctx.stroke();
+    // bone
+    ctx.fillStyle='#efe0c0';ctx.strokeStyle='#c4ab76';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,218);ctx.bezierCurveTo(200,208,420,218,515,232);ctx.bezierCurveTo(580,242,585,292,520,296);ctx.bezierCurveTo(420,302,200,292,0,290);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#d8c08c';for(let i=0;i<40;i++){const x=20+(i*53)%480,y=232+(i*29)%52;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}
+    // nail bed
+    ctx.fillStyle='#ee9aa0';ctx.beginPath();for(let x=CUT;x<=TIP;x+=10)ctx.lineTo(x,plateY(x)+3);for(let x=TIP;x>=CUT;x-=10)ctx.lineTo(x,plateY(x)+14);ctx.fill();
+    // matrix
+    ctx.fillStyle='#de6f84';ctx.beginPath();ctx.ellipse(186,192,22,9,-.35,0,7);ctx.fill();
+    // matrix cells moving
+    if(dt>0){cacc+=dt*6;while(cacc>1){cacc--;cellsP.push({x:176});}}
+    for(let i=cellsP.length-1;i>=0;i--){const c=cellsP[i];c.x+=dt*40;if(c.x>CUT+20){cellsP.splice(i,1);continue;}const s=(c.x-176)/(CUT+20-176);
+      ctx.fillStyle=mix('#f2a2b0','#f4ece2',s);ctx.globalAlpha=1-s*.7;rr(ctx,c.x-5,plateY(c.x)-4+s*2,10,8-s*4,2);ctx.fill();ctx.globalAlpha=1;}
+    // plate
+    ctx.lineCap='round';ctx.strokeStyle='#f1e2d4';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(176,186);for(let x=180;x<=Math.min(edgeX,TIP);x+=6)ctx.lineTo(x,plateY(x));
+    if(edgeX>TIP){const k=(edgeX-TIP);ctx.quadraticCurveTo(TIP+k*.6,plateY(TIP),edgeX,plateY(TIP)+k*.15);}ctx.stroke();
+    ctx.strokeStyle='#c9ad90';ctx.lineWidth=1.2;ctx.stroke();
+    if(edgeX>TIP){ctx.strokeStyle='#fbf6ee';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(TIP,plateY(TIP));ctx.quadraticCurveTo(TIP+(edgeX-TIP)*.6,plateY(TIP),edgeX,plateY(TIP)+(edgeX-TIP)*.15);ctx.stroke();}
+    // lunula
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(262,plateY(262),22,4,0,0,7);ctx.fill();
+    // fold & cuticle
+    ctx.fillStyle='#ebb79a';ctx.beginPath();ctx.moveTo(150,128);ctx.bezierCurveTo(190,128,222,138,238,152);ctx.lineTo(244,160);ctx.bezierCurveTo(225,166,205,170,190,175);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f6dccb';ctx.strokeStyle='#d7a98a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(238,154);ctx.lineTo(258,158);ctx.lineTo(256,162);ctx.lineTo(240,161);ctx.closePath();ctx.fill();ctx.stroke();
+    // mark
+    if(markDay!==null){const mx=262+(days-markDay)*PXD;if(mx<edgeX-2&&mx>=262){ctx.fillStyle='#2c6fd6';ctx.beginPath();ctx.arc(mx,plateY(Math.min(mx,TIP))-1,6,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}}
+    // labels
+    if(showL){Object.entries(LBL).forEach(([k,[t,x,y,lx,ly]])=>{lead(ctx,x,y,lx,ly+(ly<y?10:-10));label(ctx,t,lx,ly,'center',14,k===sel?TK['--accent']:undefined);});
+      lead(ctx,Math.min(edgeX-6,TIP+free*.6),plateY(TIP)+2,700,40+10);label(ctx,'Free edge',700,40,'center',14,sel==='edge'?TK['--accent']:undefined);}
+    // highlight
+    const HL={plate:[450,160,90,14],bed:[460,174,80,10],root:[208,176,36,14],matrix:[186,192,30,14],cuticle:[248,158,16,10],lunula:[262,163,28,10],fold:[205,145,45,22],edge:[edgeX-free/2,plateY(TIP)+2,free/2+8,12],bone:[400,258,150,40]};
+    const h=HL[sel];if(h){ctx.strokeStyle=TK['--accent'];ctx.lineWidth=2.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.ellipse(h[0],h[1],h[2],h[3],0,0,7);ctx.stroke();ctx.setLineDash([]);}
+    const mm=days*.1;$('#nail-read').textContent=`Day ${Math.round(days)} · ${mm.toFixed(1)} mm grown`;$('#nail-dout').textContent='Day '+Math.round(days);
+    if(markDay!==null){const mx=262+(days-markDay)*PXD;const n=$('#nail-note');n.textContent=mx>=edgeX-2?'The dot has grown out and been cut off. The whole nail plate has been replaced by new cells.':mx>TIP?'The dot has reached the free edge. Trim the nail to remove it.':`The dot has moved ${((days-markDay)*.1).toFixed(1)} mm from the lunula. New cells from the root push it forward.`;}
+  }
+  const range=$('#nail-days');
+  function tick(dt){if(playing){days=Math.min(180,days+dt*10);range.value=Math.round(days);if(days>=180){playing=false;$('#nail-play').textContent='Play';}}draw(playing?dt:dt*.4);}
+  range.oninput=e=>{const nd=+e.target.value;if(nd<days&&markDay!==null&&nd<markDay)markDay=null;if(nd<days)trimmed=Math.min(trimmed,22+nd*PXD-8);days=nd;};
+  $('#nail-play').onclick=e=>{if(days>=180){days=0;trimmed=0;markDay=null;}playing=!playing;e.target.textContent=playing?'Pause':'Play';};
+  $('#nail-mark').onclick=()=>{markDay=days;$('#nail-note').textContent='Dot placed at the lunula. Now press Play.';};
+  $('#nail-trim').onclick=()=>{trimmed=22+days*PXD-8;};
+  $('#nail-labels').onchange=e=>showL=e.target.checked;
+  return {tick};
+})();
+
+/* ================= HAIR ================= */
+(()=>{
+  const svg=$('#hair-svg');
+  const INFO={medulla:['Medulla','The innermost layer, a soft core of loosely packed cells. It may be missing altogether, especially in fine or light blonde hair.'],
+    cortex:['Cortex','The middle layer. It gives hair its strength, moisture, colour and texture. Hair colour comes from melanin stored here.'],
+    cuticle:['Cuticle','The outermost layer. Hard, overlapping cells lie like roof shingles or fish scales and protect the cortex.']};
+  const cx=120,cy=150;
+  const cut=S('g',{},svg);
+  const cu=S('circle',{cx,cy,r:96,fill:'#d9c3a3',stroke:'#9b7e57','stroke-width':2,'data-part':'cuticle'},cut);
+  for(let i=0;i<36;i++){const a=i*Math.PI/18;S('line',{x1:cx+Math.cos(a)*84,y1:cy+Math.sin(a)*84,x2:cx+Math.cos(a+.12)*96,y2:cy+Math.sin(a+.12)*96,stroke:'#9b7e57','stroke-width':1.2,'data-part':'cuticle'},cut);}
+  const co=S('circle',{cx,cy,r:83,fill:'#8a5a2b','data-part':'cortex'},cut);
+  const fib=[];for(let i=0;i<70;i++){const r=24+Math.random()*55,a=Math.random()*6.28;fib.push(S('circle',{cx:cx+Math.cos(a)*r,cy:cy+Math.sin(a)*r,r:2+Math.random()*2.5,fill:'#000',opacity:.25,'data-part':'cortex'},cut));}
+  const me=S('circle',{cx,cy,r:20,fill:'#f2e2c4',stroke:'#c9ae86','stroke-width':1.5,'data-part':'medulla'},cut);
+  // strand
+  const st=S('g',{},svg);const x0=250,x1=740,y0=100,y1=200;
+  const coS=S('rect',{x:x0,y:y0+8,width:x1-x0-10,height:y1-y0-16,rx:42,fill:'#8a5a2b','data-part':'cortex'},st);
+  for(let i=0;i<9;i++){const y=y0+18+i*8.5;let d=`M${x0+30} ${y}`;for(let x=x0+40;x<=560;x+=20)d+=` L${x} ${(y+1.5*Math.sin(x/9+i)).toFixed(1)}`;S('path',{d,fill:'none',stroke:'#000',opacity:.18,'stroke-width':1.5,'data-part':'cortex'},st);}
+  const meS=S('rect',{x:x0+8,y:y0+38,width:200,height:24,rx:12,fill:'#f2e2c4',stroke:'#c9ae86','stroke-width':1.5,'data-part':'medulla'},st);
+  const cuG=S('g',{'data-part':'cuticle'},st);
+  S('rect',{x:540,y:y0,width:x1-540,height:y1-y0,rx:8,fill:'#d9c3a3',stroke:'#9b7e57','stroke-width':2,'data-part':'cuticle'},cuG);
+  for(let x=548;x<x1;x+=18)for(let r=0;r<4;r++){const y=y0+12+r*25+((x/18)%2)*6;S('path',{d:`M${x} ${y+16} q 10 -18 22 -6`,fill:'none',stroke:'#9b7e57','stroke-width':1.6,'data-part':'cuticle'},cuG);}
+  const L=S('g',{},svg);
+  [['Cuticle','cuticle',cx+70,cy-66,cx+95,24],['Cortex','cortex',cx+40,cy+30,cx+95,282],['Medulla','medulla',cx,cy,cx-70,282],
+   ['Medulla','medulla',350,150,350,240],['Cortex','cortex',480,118,470,60],['Cuticle','cuticle',650,110,650,60]].forEach(([t,p,x,y,lx,ly],i)=>{
+    const g=S('g',{'data-part':p,class:'lab h'+i},L);S('line',{x1:x,y1:y,x2:lx,y2:ly+(ly<y?6:-14),class:'lead'},g);const tx=S('text',{x:lx,y:ly,'text-anchor':'middle',class:'lbl'},g);tx.textContent=t;});
+  const medLab=[...L.querySelectorAll('[data-part="medulla"]')];
+  svg.addEventListener('click',e=>{const t=e.target.closest('[data-part]');if(!t)return;const p=t.dataset.part;svg.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));svg.querySelectorAll(`[data-part="${p}"]`).forEach(n=>n.classList.add('sel'));showInfo($('#hair-info'),INFO[p]);});
+  function upd(){const v=$('#hair-mel').value/100;const c=mix3('#e9c97e','#7a4a22','#1d1310',v);co.setAttribute('fill',c);coS.setAttribute('fill',c);
+    $('#hair-melo').textContent=v<.2?'Blonde':v<.45?'Light brown':v<.7?'Brown':v<.88?'Dark brown':'Black';
+    const fine=$('#hair-fine').checked;me.style.display=meS.style.display=fine?'none':'';medLab.forEach(n=>n.style.display=fine?'none':'');}
+  $('#hair-mel').oninput=upd;$('#hair-fine').onchange=upd;upd();
+})();
+
+/* ================= QUIZ ================= */
+(()=>{
+  const Q=[
+    ['Which is the outermost layer of the skin?',['Dermis','Epidermis','Hypodermis','Cortex'],1,'The epidermis is the outer layer; the dermis lies beneath it.'],
+    ['The top layers of the epidermis are mostly…',['Living, dividing cells','Fat cells','Dead cells filled with keratin','Blood vessels'],2,'They are dead keratin-filled cells that rub off every day.'],
+    ['Where are new epidermal cells made?',['Stratum corneum','Stratum basale','Stratum lucidum','Hypodermis'],1,'Cells in the stratum basale divide and push older cells upward.'],
+    ['Which cell makes melanin?',['Merkel cell','Keratinocyte','Melanocyte','Neuron'],2,'Melanocytes make melanin and pass it to nearby keratinocytes.'],
+    ['What sets the maximum amount of melanin a person can make?',['The DNA in the melanocyte nucleus','The amount of sweat','The thickness of the dermis','Sunscreen'],0,'Sun increases melanin production, but the limit is set by the DNA in the melanocyte nucleus.'],
+    ['Which layer contains blood vessels, nerves, hair follicles and glands?',['Epidermis','Dermis','Stratum corneum','Nail plate'],1,'The dermis is the living inner layer that holds these structures.'],
+    ['Sweat glands and oil glands are exocrine glands. This means they…',['Release hormones into the blood','Release their secretions through ducts','Have no cells','Only work at night'],1,'Exocrine glands release their secretions through ducts.'],
+    ['What happens when the arrector pili muscle contracts?',['Sweat is released','The hair stands up and a goosebump forms','The nail grows','Blood vessels widen'],1,'It pulls the follicle so the hair stands upright, making a goosebump.'],
+    ['Where does a nail start growing?',['At the free edge','In the nail root, under the cuticle','In the nail bed at the tip','In the lunula only'],1,'New cells at the root (matrix) push older nail cells forward along the nail bed.'],
+    ['Which layer of a hair gives it strength, moisture, colour and texture?',['Medulla','Cuticle','Cortex','Follicle'],2,'The cortex is the middle layer and holds the melanin that colours hair.']];
+  const box=$('#qz');let score=0,done=0;
+  function render(){box.innerHTML='';score=0;done=0;$('#qz-score').textContent='0 / '+Q.length;
+    Q.forEach(([q,opts,ans,why],i)=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent=(i+1)+'. '+q;const o=document.createElement('div');o.className='opts';const w=document.createElement('div');w.className='why';
+      opts.forEach((t,j)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+        if(j===ans){score++;b.classList.add('right');w.textContent='Correct. '+why;}else{b.classList.add('wrong');o.children[ans].classList.add('right');w.textContent='Not quite. '+why;}
+        $('#qz-score').textContent=score+' / '+Q.length;};o.append(b);});
+      d.append(p,o,w);box.append(d);});}
+  $('#qz-reset').onclick=render;render();
+})();
+
+/* ================= TABS + LOOP ================= */
+let active='xs';const ticks={xs:XS.tick,epi:EPI.tick,mel:MEL.tick,gl:GL.tick,nail:NAIL.tick};
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{active=b.dataset.tab;$$('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('[role=tabpanel]').forEach(p=>p.hidden=p.id!=='p-'+active);try{localStorage.setItem('skin-tab',active)}catch(e){}});
+Object.values(ticks).forEach(f=>f(0));
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const f=ticks[active];if(f)f(dt);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

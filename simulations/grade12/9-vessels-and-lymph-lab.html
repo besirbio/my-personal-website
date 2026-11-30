@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vessels and Lymph Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, clinical teaching lab for Grade 12 — exact, legible, projected in class
+   IDEA: a physiology bench: a live vessel under the lens with gauges beside it
+   PICTURE: one large living canvas per scene — vessel, blood, tissue fluid, lymphatics — moving
+   COLOUR and TYPE: wine red dominant, venous blue support, lymph green accent; Source Serif titles, Source Sans body
+   LAYOUT: tabs on top, canvas left with live readouts, controls and explanation right; stacks under 900px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf6f7,#1b0e13);--panel:light-dark(#ffffff,#26141b);--ink:light-dark(#2a1018,#f6e9ec);
+  --muted:light-dark(#6b5a5e,#c4aab1);--line:light-dark(#ead9dc,#43262f);--wine:light-dark(#9e1430,#ff6b85);
+  --blue:light-dark(#2d6a9f,#7fb4e6);--green:light-dark(#2f7d4d,#77cf96);--amber:#d88a17;--soft:light-dark(#f6ecee,#321a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",Calibri,Arial,sans-serif;overflow-x:clip}
+header{padding:18px max(3vw,14px) 0;display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;justify-content:space-between}
+h1{font:700 clamp(24px,3vw,34px)/1.05 "Source Serif 4",Cambria,serif;margin:0;color:var(--wine);text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 15px "Source Sans 3",sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-selected=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:14px max(3vw,14px) 22px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;aspect-ratio:5/3;width:100%;border-radius:12px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.m{background:var(--soft);border-radius:12px;padding:8px 12px}
+.m b{display:block;font:700 clamp(20px,2.2vw,28px)/1.1 "Source Serif 4",serif;white-space:nowrap}
+.m span{font-size:13px;color:var(--muted)}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h2{font:700 18px/1.2 "Source Serif 4",serif;margin:0 0 8px}
+.ctl{margin:10px 0 4px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.ctl label output{color:var(--wine);font-weight:700}
+input[type=range]{width:100%;height:30px;accent-color:var(--wine)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.presets button,.tog{font:600 14px "Source Sans 3",sans-serif;padding:8px 12px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.presets button:hover,.tog:hover{border-color:var(--wine)}
+.tog[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.tog.bad[aria-pressed=false]{background:#b3172f;color:#fff}
+.explain p{margin:0 0 8px;font-size:15.5px}
+.explain .key{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:15px}
+.q{font-size:15px}.q summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Blood vessels and lymph: a live lab</h1>
+    <p class="sub">Biology · Grade 12 · Change the controls and watch the vessel respond</p>
+  </div>
+  <nav role="tablist" aria-label="Scenes">
+    <button role="tab" id="t-tone" aria-selected="true">1 · Vasoconstriction &amp; vasodilation</button>
+    <button role="tab" id="t-htn" aria-selected="false">2 · Hypertension</button>
+    <button role="tab" id="t-lymph" aria-selected="false">3 · Lymph formation</button>
+  </nav>
+</header>
+<main>
+  <section class="stage">
+    <div class="fig"><canvas id="cv" aria-label="Animated simulation"></canvas></div>
+    <div class="meters" id="meters"></div>
+  </section>
+  <aside>
+    <div class="card" id="controls"></div>
+    <div class="card explain" id="explain"></div>
+    <div class="card q" id="question"></div>
+  </aside>
+</main>
+
+<script>
+{
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const VW = 1000, VH = 600;
+let scale = 1;
+const resize = () => {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  scale = cv.width / VW;
+};
+const ro = new ResizeObserver(resize); ro.observe(cv);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+};
+const C = { wine:'#9e1430', red:'#c8202f', blue:'#2d6a9f', green:'#2f7d4d', lgreen:'#5fb77c', amber:'#e3a13b', ink:'#2a1018' };
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- drawing helpers ---------- */
+function rbc(x, y, r, rot = 0, deox = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const g = ctx.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r);
+  g.addColorStop(0, deox ? '#a5405e' : '#f2595a'); g.addColorStop(.75, deox ? '#7a2346' : '#c41e2e'); g.addColorStop(1, deox ? '#4f1530' : '#850d1d');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * .62, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(110,10,25,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, r * .42, r * .22, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function label(t, x, y, o = {}) {
+  ctx.font = `${o.bold ? 700 : 600} ${o.size || 17}px "Source Sans 3", sans-serif`;
+  const w = ctx.measureText(t).width + 18, h = (o.size || 17) + 12;
+  const bx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  ctx.fillStyle = o.bg || 'rgba(255,255,255,.93)';
+  ctx.beginPath(); ctx.roundRect(bx, y - h / 2, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = o.color || C.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(t, bx + 9, y + 1);
+}
+function arrow(x1, y1, x2, y2, col, w = 4) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * w * 2, y2 - Math.sin(a) * w * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(a - .45) * w * 4, y2 - Math.sin(a - .45) * w * 4);
+  ctx.lineTo(x2 - Math.cos(a + .45) * w * 4, y2 - Math.sin(a + .45) * w * 4); ctx.fill();
+}
+function bg(top, bottom) {
+  const g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, top); g.addColorStop(1, bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+}
+function tissueCells(seed, y0, y1, alpha = 1, spread = 1) {
+  let s = seed;
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 26; i++) {
+    const x = r() * VW, y = lerp(y0, y1, r()), rr = 26 + r() * 16;
+    ctx.fillStyle = `rgba(240,200,170,${.55 * alpha})`; ctx.beginPath(); ctx.ellipse(x, y, rr * spread, rr * .8, r() * 3, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(150,90,110,${.45 * alpha})`; ctx.beginPath(); ctx.arc(x + 4, y - 2, 6, 0, 7); ctx.fill();
+  }
+}
+
+/* ---------- UI helpers ---------- */
+const $ = id => document.getElementById(id);
+function slider(id, name, min, max, val, fmt) {
+  return `<div class="ctl"><label for="${id}">${name}<output id="${id}-o"></output></label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" data-fmt="${fmt}"></div>`;
+}
+const fmts = {
+  tone: v => v < 40 ? 'Relaxed' : v > 60 ? 'Contracted' : 'Resting',
+  pct: v => v + '%', lvl: v => ['Very low', 'Low', 'Normal', 'High', 'Very high'][Math.round(v / 25)],
+  bpm: v => v + ' bpm', mm: v => v + ' mmHg', age: v => v + ' yrs'
+};
+function bindSliders() {
+  document.querySelectorAll('#controls input[type=range]').forEach(el => {
+    const out = $(el.id + '-o'), f = fmts[el.dataset.fmt];
+    const upd = () => { out.textContent = f(+el.value); state[el.id] = +el.value; };
+    el.addEventListener('input', upd); upd();
+  });
+}
+function setSlider(id, v) { const el = $(id); if (!el) return; el.value = v; el.dispatchEvent(new Event('input')); }
+function meters(list) {
+  $('meters').innerHTML = list.map(([id, lab]) => `<div class="m"><b id="${id}">–</b><span>${lab}</span></div>`).join('');
+}
+const setText = (id, t, col) => { const e = $(id); if (e) { e.textContent = t; if (col) e.style.color = col; } };
+
+let state = {}, scene = 'tone', t0 = performance.now();
+
+/* =========================================================
+   SCENE 1 — VASOCONSTRICTION & VASODILATION
+   ========================================================= */
+const S1 = {
+  cells: [], heat: [], nerve: [],
+  setup() {
+    $('controls').innerHTML = `<h2>Controls</h2>
+      ${slider('tone', 'Smooth muscle in the arteriole wall', 0, 100, 50, 'tone')}
+      <p class="small">Slide left for vasodilation, right for vasoconstriction.</p>
+      <div class="presets">
+        <button data-v="85">Cold day (skin)</button><button data-v="15">Hot day (skin)</button>
+        <button data-v="80">Adrenaline (gut, skin)</button><button data-v="20">Exercise (muscle)</button>
+        <button data-v="50">Reset</button></div>`;
+    bindSliders();
+    $('controls').querySelectorAll('.presets button').forEach(b => b.onclick = () => this.target = +b.dataset.v);
+    this.target = null; this.r = 1;
+    meters([['m1', 'Lumen diameter'], ['m2', 'Blood flow'], ['m3', 'Resistance'], ['m4', 'Heat lost from skin']]);
+    $('question').innerHTML = `<details><summary>Question for the class</summary>
+      <p>Halving an arteriole's radius cuts blood flow to about 1/16. Use the simulation to explain why such a small change in muscle tone has such a big effect.</p>
+      <p class="small"><b>Answer:</b> flow is proportional to radius⁴ (Poiseuille's law), so (½)⁴ = 1/16. Small diameter changes give large flow changes: this is how the body redirects blood.</p></details>`;
+    this.cells = Array.from({ length: 70 }, () => ({ x: rand(0, VW), y: rand(-1, 1), rot: rand(0, 3) }));
+  },
+  update(dt) {
+    if (this.target !== null) {
+      const v = lerp(state.tone, this.target, Math.min(1, dt * 3));
+      setSlider('tone', Math.round(v));
+      if (Math.abs(v - this.target) < .6) { setSlider('tone', this.target); this.target = null; }
+    }
+    const want = 1.45 - state.tone / 100 * .9;   // 1.45 (dilated) … 0.55 (constricted)
+    this.r = lerp(this.r, want, Math.min(1, dt * 4));
+    const r = this.r, flow = r ** 4, v = r * r;
+    this.cells.forEach(c => {
+      c.x += 120 * v * dt * 2.2;
+      if (c.x > VW + 30) { c.x = -30; c.y = rand(-1, 1); }
+      c.rot += dt;
+    });
+    // sympathetic nerve impulses: more when constricted
+    if (Math.random() < dt * (state.tone / 100) * 6) this.nerve.push({ p: 0 });
+    this.nerve.forEach(n => n.p += dt * .7); this.nerve = this.nerve.filter(n => n.p < 1);
+    // heat waves at skin: more when dilated
+    if (Math.random() < dt * flow * 2.4) this.heat.push({ x: rand(120, 880), y: 120, a: 1 });
+    this.heat.forEach(h => { h.y -= 40 * dt; h.a -= dt * .6; }); this.heat = this.heat.filter(h => h.a > 0);
+    setText('m1', Math.round(r * 100) + '%');
+    setText('m2', '×' + flow.toFixed(2), flow > 1.15 ? C.red : flow < .85 ? C.blue : null);
+    setText('m3', '×' + (1 / flow).toFixed(2), 1 / flow > 1.15 ? C.red : null);
+    setText('m4', flow > 1.6 ? 'High' : flow < .6 ? 'Low' : 'Normal');
+    const mode = r > 1.12 ? 'dil' : r < .88 ? 'con' : 'rest';
+    if (mode !== this.mode) { this.mode = mode; this.explain(mode); }
+  },
+  explain(m) {
+    const T = {
+      dil: ['Vasodilation', 'The smooth muscle in the arteriole wall <b>relaxes</b>. The lumen widens, resistance falls and much more blood flows through.',
+        'In skin arterioles this brings warm blood close to the surface, so more heat is lost (red, flushed skin on a hot day). In exercising muscle it delivers extra O₂ and glucose.'],
+      con: ['Vasoconstriction', 'Sympathetic nerves make the circular smooth muscle <b>contract</b>. The lumen narrows, resistance rises and less blood flows through.',
+        'In the skin this keeps warm blood deep in the body (pale skin on a cold day). Narrowing many arterioles at once raises blood pressure.'],
+      rest: ['Resting tone', 'The arteriole wall is partly contracted. From here it can widen or narrow to send blood where it is needed.',
+        'Arterioles are the "taps" of the circulation: they control both blood flow to each organ and overall blood pressure.']
+    }[m];
+    $('explain').innerHTML = `<h2>${T[0]}</h2><p>${T[1]}</p><p>${T[2]}</p>
+      <p class="key">Flow ∝ radius⁴ · Resistance ∝ 1 / radius⁴</p>`;
+  },
+  draw() {
+    const r = this.r, cy = 330, R = 92 * r, wall = clamp(30 / r, 20, 58);
+    bg(dark() ? '#3a1d22' : '#f4d9c8', dark() ? '#2b1418' : '#ecc3b0');
+    // skin surface
+    ctx.fillStyle = dark() ? '#4a2a2e' : '#f8e6da'; ctx.fillRect(0, 0, VW, 130);
+    ctx.fillStyle = dark() ? '#6b3c3f' : '#e7b9a3'; ctx.fillRect(0, 126, VW, 6);
+    label('Skin surface', 20, 30, { size: 15 });
+    this.heat.forEach(h => {
+      ctx.strokeStyle = `rgba(227,120,40,${h.a})`; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(h.x + (i % 2 ? 8 : -8), h.y - 6 - i * 10, h.x, h.y - 12 - i * 10);
+      ctx.stroke();
+    });
+    tissueCells(7, 140, 600, .8);
+    // vessel wall: muscle bands
+    const top = cy - R - wall, bot = cy + R;
+    const wg = ctx.createLinearGradient(0, top, 0, cy);
+    wg.addColorStop(0, '#9c3838'); wg.addColorStop(1, '#e48a8a');
+    ctx.fillStyle = wg; ctx.fillRect(0, top, VW, wall);
+    const wg2 = ctx.createLinearGradient(0, bot, 0, bot + wall);
+    wg2.addColorStop(0, '#e48a8a'); wg2.addColorStop(1, '#9c3838');
+    ctx.fillStyle = wg2; ctx.fillRect(0, bot, VW, wall);
+    ctx.strokeStyle = 'rgba(255,210,210,.6)'; ctx.lineWidth = 2;
+    for (let x = 10; x < VW; x += 16) {
+      ctx.beginPath(); ctx.ellipse(x, top + wall / 2, 5, wall / 2 - 3, 0, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, bot + wall / 2, 5, wall / 2 - 3, 0, 0, 7); ctx.stroke();
+    }
+    // endothelium
+    ctx.fillStyle = '#fbe3df'; ctx.fillRect(0, cy - R - 4, VW, 4); ctx.fillRect(0, bot, VW, 4);
+    // lumen
+    ctx.fillStyle = '#5c0a18'; ctx.fillRect(0, cy - R, VW, 2 * R);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, cy - R, VW, 2 * R); ctx.clip();
+    this.cells.forEach(c => rbc(c.x, cy + c.y * (R - 14), 16, c.rot));
+    ctx.restore();
+    // nerve
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(0, top - 34); ctx.bezierCurveTo(300, top - 60, 600, top - 10, VW, top - 30); ctx.stroke(); ctx.setLineDash([]);
+    this.nerve.forEach(n => { const x = n.p * VW; ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(x, top - 34 + Math.sin(n.p * 6) * 14, 7, 0, 7); ctx.fill(); });
+    label('Sympathetic nerve', 640, top - 56, { size: 15, color: '#8a5a00' });
+    // flow arrow + labels
+    arrow(40, cy, 40 + 70 + 120 * r * r * .6, cy, 'rgba(255,255,255,.85)', 5);
+    label('Smooth muscle (tunica media)', 330, top + wall / 2, { size: 15 });
+    label('Lumen', 700, cy, { size: 15 });
+    // cross-section inset
+    const ix = 880, iy = 520, s = .55;
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.roundRect(ix - 100, iy - 92, 200, 168, 14); ctx.fill();
+    ctx.fillStyle = '#b44747'; ctx.beginPath(); ctx.arc(ix, iy, (R + wall) * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fbe3df'; ctx.beginPath(); ctx.arc(ix, iy, R * s + 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5c0a18'; ctx.beginPath(); ctx.arc(ix, iy, R * s, 0, 7); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.font = '600 14px "Source Sans 3"'; ctx.textAlign = 'center'; ctx.fillText('Cross-section', ix, iy - 76); ctx.textAlign = 'left';
+  }
+};
+
+/* =========================================================
+   SCENE 2 — HYPERTENSION
+   ========================================================= */
+const S2 = {
+  trace: [], years: 0, damage: 0, cells: [],
+  setup() {
+    $('controls').innerHTML = `<h2>Controls</h2>
+      ${slider('salt', 'Salt intake → blood volume', 0, 100, 50, 'lvl')}
+      ${slider('tpr', 'Arteriole narrowing (resistance)', 0, 100, 50, 'lvl')}
+      ${slider('stiff', 'Artery stiffness (age, smoking)', 0, 100, 10, 'lvl')}
+      ${slider('hr', 'Heart rate', 50, 120, 70, 'bpm')}
+      <div class="presets"><button id="p-healthy">Healthy</button><button id="p-risk">Unhealthy lifestyle</button>
+      <button id="p-treat">Treatment</button><button id="p-ff">Fast-forward 10 years</button></div>`;
+    bindSliders();
+    const P = (a, b, c, d) => { setSlider('salt', a); setSlider('tpr', b); setSlider('stiff', c); setSlider('hr', d); };
+    $('p-healthy').onclick = () => { P(50, 50, 10, 70); this.years = 0; this.damage = 0; };
+    $('p-risk').onclick = () => P(80, 75, 60, 80);
+    $('p-treat').onclick = () => P(40, 45, Math.max(10, state.stiff - 10), 68);
+    $('p-ff').onclick = () => { this.ff = 10; };
+    meters([['m1', 'Blood pressure'], ['m2', 'Category'], ['m3', 'Cardiac output'], ['m4', 'Years simulated']]);
+    $('question').innerHTML = `<details><summary>Question for the class</summary>
+      <p>Hypertension is called the "silent killer". Using the simulation, explain why the heart muscle thickens and why arteries become damaged over years.</p>
+      <p class="small"><b>Answer:</b> the left ventricle must pump against a higher pressure every beat, so its muscle enlarges (hypertrophy) and stiffens. High pressure damages the endothelium, so plaque forms (atherosclerosis), narrowing arteries further and raising pressure more. There are usually no symptoms until a heart attack, stroke or kidney damage.</p></details>`;
+    this.cells = Array.from({ length: 40 }, () => ({ x: rand(0, 620), y: rand(-1, 1), rot: rand(0, 3) }));
+    this.trace = []; this.phase = 0; this.cat = '';
+  },
+  calc() {
+    const vol = 1 + (state.salt - 50) / 50 * .15, tpr = 1 + (state.tpr - 50) / 50 * .25, stiff = state.stiff / 100;
+    const co = 5 * (state.hr / 70) * vol * (1 - (state.hr - 70) / 400);   // L/min, filling falls at high HR
+    const mapP = 90 * (co / 5) * tpr * (1 + this.damage * .12);
+    const pp = 36 * (1 + stiff * 1.1) * vol;
+    return { co, sys: Math.round(mapP + pp * 2 / 3), dia: Math.round(mapP - pp / 3), mapP };
+  },
+  update(dt) {
+    const b = this.calc(); this.b = b;
+    this.phase += dt * state.hr / 60;
+    const ph = this.phase % 1;
+    // arterial pressure waveform: fast upstroke, dicrotic notch, decay
+    let p;
+    if (ph < .12) p = b.dia + (b.sys - b.dia) * Math.sin(ph / .12 * Math.PI / 2);
+    else if (ph < .35) p = b.sys - (b.sys - b.dia) * .35 * ((ph - .12) / .23);
+    else if (ph < .4) p = b.sys - (b.sys - b.dia) * .35 + (b.sys - b.dia) * .06 * Math.sin((ph - .35) / .05 * Math.PI);
+    else p = b.dia + (b.sys - b.dia) * .65 * Math.exp(-(ph - .4) * 3.2);
+    this.p = p;
+    this.trace.push(p); if (this.trace.length > 330) this.trace.shift();
+    // long-term damage when pressure is high
+    const over = Math.max(0, b.sys - 130) / 50;
+    if (this.ff > 0) { const step = Math.min(this.ff, dt * 3); this.ff -= step; this.years += step; this.damage = clamp(this.damage + over * step * .09 - (over === 0 ? step * .02 : 0), 0, 1); }
+    this.cells.forEach(c => { c.x += 90 * (b.co / 5) * dt * 2 * (1 + .4 * Math.sin(this.phase * 6.28)); if (c.x > 640) { c.x = -20; c.y = rand(-1, 1); } c.rot += dt; });
+    let cat, col;
+    if (b.sys >= 140 || b.dia >= 90) { cat = 'Hypertension'; col = C.red; }
+    else if (b.sys >= 130 || b.dia >= 85) { cat = 'High normal'; col = '#c77700'; }
+    else if (b.sys >= 120 || b.dia >= 80) { cat = 'Normal'; col = C.green; }
+    else { cat = 'Optimal'; col = C.green; }
+    setText('m1', `${b.sys}/${b.dia}`, col); setText('m2', cat, col);
+    setText('m3', b.co.toFixed(1) + ' L/min'); setText('m4', Math.round(this.years) + ' yrs');
+    const key = cat + (this.damage > .3 ? 'D' : '');
+    if (key !== this.cat) { this.cat = key; this.explain(cat, b); }
+  },
+  explain(cat, b) {
+    const high = cat === 'Hypertension';
+    $('explain').innerHTML = `<h2>${high ? 'Hypertension' : 'Blood pressure: ' + cat.toLowerCase()}</h2>
+      <p>Blood pressure = <b>cardiac output × peripheral resistance</b>. More blood volume (salt), a faster heart or narrower arterioles all raise it. Stiff arteries cannot stretch, so the systolic peak rises most.</p>
+      ${high ? `<p>Pressure stays at or above <b>140/90 mmHg</b>. Press <b>Fast-forward 10 years</b>: the left ventricle wall thickens, the artery wall thickens and plaque builds up, which raises pressure even more (a positive-feedback spiral).</p>`
+             : `<p>Healthy arteries stretch with each beat and recoil between beats, keeping flow smooth. Try the <b>Unhealthy lifestyle</b> preset.</p>`}
+      <p class="key">Categories (European guidelines): optimal &lt; 120/80 · normal &lt; 130/85 · high normal &lt; 140/90 · hypertension ≥ 140/90</p>`;
+  },
+  draw() {
+    const b = this.b, dmg = this.damage;
+    bg(dark() ? '#2b1418' : '#fbf1f2', dark() ? '#22101a' : '#f3e1e4');
+    // --- artery (left) ---
+    const cy = 200, pulse = (this.p - b.dia) / Math.max(1, b.sys - b.dia);
+    const stretch = (1 - state.stiff / 100 * .8) * (1 - dmg * .5);
+    const R = 62 + pulse * 14 * stretch - dmg * 8, wall = 22 + dmg * 18;
+    ctx.fillStyle = '#d98c7c'; ctx.fillRect(20, cy - R - wall, 620, wall); ctx.fillRect(20, cy + R, 620, wall);
+    ctx.fillStyle = '#b8524c'; ctx.fillRect(20, cy - R - wall * .7, 620, wall * .45); ctx.fillRect(20, cy + R + wall * .25, 620, wall * .45);
+    ctx.fillStyle = '#5c0a18'; ctx.fillRect(20, cy - R, 620, 2 * R);
+    ctx.save(); ctx.beginPath(); ctx.rect(20, cy - R, 620, 2 * R); ctx.clip();
+    this.cells.forEach(c => rbc(c.x + 20, cy + c.y * (R - 14), 15, c.rot)); ctx.restore();
+    if (dmg > .05) { // plaques
+      ctx.fillStyle = '#f2d27a';
+      [[180, -1], [380, 1], [520, -1]].forEach(([x, s]) => {
+        ctx.beginPath(); ctx.ellipse(x, cy + s * (R - 2), 55 * dmg + 10, 24 * dmg + 3, 0, 0, 7); ctx.fill();
+      });
+    }
+    // pressure arrows pushing on wall
+    const ar = 10 + pulse * 26 * (b.sys / 120);
+    for (let x = 90; x < 640; x += 110) { arrow(x, cy - 12, x, cy - R + 6 - ar * .2, 'rgba(255,255,255,.55)', 3); arrow(x, cy + 12, x, cy + R - 6 + ar * .2, 'rgba(255,255,255,.55)', 3); }
+    label('Artery wall' + (dmg > .3 ? ' — thickened' : ''), 30, cy - R - wall - 22, { size: 15 });
+    if (dmg > .05) label('Plaque (atherosclerosis)', 300, cy + R + wall + 24, { size: 15, color: '#7a5600' });
+    // --- heart (right) ---
+    const hx = 830, hy = 165, beat = 1 + Math.max(0, Math.sin(this.phase * 6.283)) * .05;
+    const lv = 18 + dmg * 22 + Math.max(0, b.sys - 120) * .05;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(beat, beat);
+    ctx.fillStyle = '#b3172f'; ctx.beginPath(); ctx.ellipse(0, 10, 92, 110, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5c0a18'; ctx.beginPath(); ctx.ellipse(-28, 22, 34, 76 - lv * .5, 0, 0, 7); ctx.fill(); // RV
+    ctx.fillStyle = '#e8a0a0'; ctx.beginPath(); ctx.ellipse(36, 18, 52, 88, 0, 0, 7); ctx.fill();          // LV muscle
+    ctx.fillStyle = '#5c0a18'; ctx.beginPath(); ctx.ellipse(36, 18, Math.max(8, 52 - lv), Math.max(20, 88 - lv), 0, 0, 7); ctx.fill();
+    ctx.restore();
+    label('Left ventricle wall' + (lv > 30 ? ' — thickened' : ''), hx, hy + 145, { size: 15, align: 'center' });
+    // --- pressure trace (bottom) ---
+    const gx = 40, gy = 380, gw = 920, gh = 190, pmin = 40, pmax = 200;
+    ctx.fillStyle = dark() ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy - 20, gw + 40, gh + 34, 14); ctx.fill();
+    const Y = p => gy + gh - (p - pmin) / (pmax - pmin) * gh;
+    ctx.fillStyle = 'rgba(200,32,47,.10)'; ctx.fillRect(gx, Y(200), gw, Y(140) - Y(200));
+    ctx.strokeStyle = 'rgba(200,32,47,.6)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
+    [140, 90].forEach(v => { ctx.beginPath(); ctx.moveTo(gx, Y(v)); ctx.lineTo(gx + gw, Y(v)); ctx.stroke(); });
+    ctx.setLineDash([]);
+    ctx.fillStyle = dark() ? '#f6e9ec' : C.ink; ctx.font = '600 13px "Source Sans 3"';
+    [40, 80, 120, 160, 200].forEach(v => ctx.fillText(v, gx - 4 - ctx.measureText(v).width + 0, Y(v) + 4));
+    ctx.fillStyle = C.red; ctx.fillText('140 systolic limit', gx + 10, Y(140) + 16); ctx.fillText('90 diastolic limit', gx + 10, Y(90) + 16);
+    ctx.strokeStyle = dark() ? '#ff6b85' : C.wine; ctx.lineWidth = 3; ctx.beginPath();
+    this.trace.forEach((p, i) => { const x = gx + 8 + i * (gw - 16) / 330; i ? ctx.lineTo(x, Y(p)) : ctx.moveTo(x, Y(p)); }); ctx.stroke();
+    ctx.fillStyle = dark() ? '#f6e9ec' : C.ink; ctx.font = '700 15px "Source Sans 3"'; ctx.fillText('Arterial pressure (mmHg)', gx + 40, gy - 4);
+  }
+};
+
+/* =========================================================
+   SCENE 3 — LYMPH FORMATION
+   ========================================================= */
+const S3 = {
+  drops: [], lymph: [], tissue: 0, swell: 0, valveT: 0,
+  setup() {
+    $('controls').innerHTML = `<h2>Controls</h2>
+      ${slider('bp', 'Blood pressure at arteriole end', 25, 50, 35, 'mm')}
+      ${slider('prot', 'Plasma proteins (albumin)', 25, 100, 70, 'pct')}
+      ${slider('pump', 'Muscle activity (lymph pump)', 0, 100, 50, 'lvl')}
+      <div class="presets"><button class="tog" id="drain" aria-pressed="true">Lymph drainage: open</button>
+      <button id="p-norm">Reset</button><button id="p-heart">Heart failure</button><button id="p-starve">Low albumin</button></div>`;
+    bindSliders();
+    state.drain = true;
+    $('drain').onclick = e => { state.drain = !state.drain; e.target.setAttribute('aria-pressed', state.drain); e.target.classList.toggle('bad', !state.drain); e.target.textContent = 'Lymph drainage: ' + (state.drain ? 'open' : 'blocked'); };
+    $('p-norm').onclick = () => { setSlider('bp', 35); setSlider('prot', 70); setSlider('pump', 50); if (!state.drain) $('drain').click(); };
+    $('p-heart').onclick = () => { setSlider('bp', 46); setSlider('prot', 70); };
+    $('p-starve').onclick = () => { setSlider('bp', 35); setSlider('prot', 35); };
+    meters([['m1', 'Filtered out per day'], ['m2', 'Reabsorbed per day'], ['m3', 'Becomes lymph per day'], ['m4', 'Tissue fluid']]);
+    $('question').innerHTML = `<details><summary>Question for the class</summary>
+      <p>In elephantiasis, parasitic worms block lymph vessels in the legs. Use the simulation to predict and explain what happens to the legs.</p>
+      <p class="small"><b>Answer:</b> about 3 L/day of tissue fluid is no longer drained, so fluid builds up between cells (oedema) and the limb swells massively. Try "Lymph drainage: blocked".</p></details>`;
+    this.drops = []; this.lymph = []; this.tissue = 0; this.swell = 0; this.cat = '';
+  },
+  calc() {
+    const Pa = state.bp, Pv = Pa * 15.8 / 35, pi = 25 * state.prot / 70;
+    let out = 0, inn = 0; const N = 50;
+    for (let i = 0; i < N; i++) { const x = (i + .5) / N, net = lerp(Pa, Pv, x) - pi; net > 0 ? out += net / N : inn -= net / N; }
+    const k = 20 / 2.604;   // calibrates the normal state to 20 L out, 17 L back
+    return { Pa, Pv, pi, out: out * k, inn: inn * k * .99, lymph: Math.max(0, out * k - inn * k * .99) };
+  },
+  update(dt) {
+    const c = this.calc(); this.c = c;
+    const cap = state.drain ? 3.6 * (0.55 + state.pump / 100 * .9) : 0.15;   // L/day the lymphatics can take
+    const excess = c.lymph - cap;
+    this.tissue = clamp(this.tissue + (excess > 0 ? excess * dt * .08 : -dt * .08), 0, 1);
+    this.swell = lerp(this.swell, this.tissue, dt * 2);
+    // capillary geometry
+    const x0 = 80, x1 = 920;
+    // spawn filtration drops (out) along arteriole half, reabsorption grabs near venous half
+    for (let i = 0; i < 50; i++) {
+      const x = (i + .5) / 50, net = lerp(c.Pa, c.Pv, x) - c.pi;
+      if (net > 0 && Math.random() < net * dt * .22) this.drops.push({ x: lerp(x0, x1, x), y: 296, vx: rand(-10, 10), vy: 0, out: true, prot: Math.random() < .06, age: 0 });
+    }
+    const lymphY = 470;
+    this.drops.forEach(d => {
+      d.age += dt;
+      const side = 1;
+      const nx = clamp((d.x - x0) / (x1 - x0), 0, 1), net = lerp(c.Pa, c.Pv, nx) - c.pi;
+      if (d.state === 'cap') return;
+      if (d.age < .5) { d.vy = side * 60; }
+      else {
+        d.vx += rand(-60, 60) * dt + 14 * dt; d.vy += rand(-60, 60) * dt;
+        // venous end: osmotic pull back into capillary (proteins can't go back)
+        if (net < 0 && !d.prot) { d.vy += -side * (-net) * 6 * dt; }
+        // lymph capillary pulls nearby fluid (below the vessel) when open
+        if (state.drain && d.y > 330) d.vy += 30 * dt;
+        if (!state.drain && d.y > 380) d.vy -= 50 * dt;
+        d.vx *= .98; d.vy *= .98;
+      }
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.x < 10 || d.x > 990) d.vx *= -1;
+      if (d.y < 300) { d.vy = Math.abs(d.vy); d.y = 300; }
+      if (d.age > .5 && d.y < 306 && net < 0) d.dead = true;             // reabsorbed
+      if (state.drain && d.y > lymphY - 26 && d.x > 120 && d.x < 860) {          // entered lymphatic capillary
+        d.dead = true; this.valveT = .4;
+        this.lymph.push({ x: d.x, y: lymphY + rand(-10, 10), prot: d.prot });
+      }
+      if (d.y > 560) d.vy = -Math.abs(d.vy);
+    });
+    const maxDrops = 120 + this.tissue * 260;
+    this.drops = this.drops.filter(d => !d.dead).slice(-maxDrops);
+    const sp = 40 + state.pump * 1.6;
+    this.lymph.forEach(l => { l.x += sp * dt; l.y = lerp(l.y, lymphY, dt * 3); if (l.x > 940) l.dead = true; });
+    this.lymph = this.lymph.filter(l => !l.dead);
+    this.valveT = Math.max(0, this.valveT - dt);
+    setText('m1', c.out.toFixed(1) + ' L'); setText('m2', c.inn.toFixed(1) + ' L');
+    setText('m3', (state.drain ? Math.min(c.lymph, cap) : 0.1).toFixed(1) + ' L');
+    const tl = this.tissue > .5 ? 'Oedema' : this.tissue > .15 ? 'Building up' : 'Normal';
+    setText('m4', tl, this.tissue > .15 ? C.red : C.green);
+    const key = (state.drain ? 'o' : 'b') + (this.tissue > .15 ? 'e' : '') + (c.pi < 20 ? 'p' : '') + (c.Pa > 42 ? 'h' : '');
+    if (key !== this.cat) { this.cat = key; this.explain(); }
+  },
+  explain() {
+    const c = this.c;
+    let extra = '';
+    if (!state.drain) extra = '<p><b>Drainage blocked.</b> Tissue fluid has nowhere to go, so it collects between the cells: <b>oedema</b>. This happens after lymph nodes are removed in cancer surgery, or in elephantiasis.</p>';
+    else if (c.Pa > 42) extra = '<p><b>High capillary pressure</b> (for example in heart failure) pushes out more fluid than the lymphatics can carry, so swelling appears in the ankles and lungs.</p>';
+    else if (c.pi < 20) extra = '<p><b>Low plasma proteins</b> weaken the osmotic pull at the venous end, so less fluid returns. This is why starvation (kwashiorkor) causes a swollen belly.</p>';
+    $('explain').innerHTML = `<h2>How lymph forms</h2>
+      <p><b>Arteriole end:</b> blood (hydrostatic) pressure is higher than the osmotic pull of plasma proteins, so water, O₂, glucose and ions are pushed out to form <b>tissue fluid</b>.</p>
+      <p><b>Venule end:</b> blood pressure has fallen; plasma proteins now draw most of the water back by osmosis.</p>
+      <p>The leftover fluid, with a few leaked proteins, enters <b>blind-ended lymphatic capillaries</b> through overlapping endothelial flaps that open one way. Now it is <b>lymph</b>. Muscles squeeze the vessels; valves stop backflow; lymph passes through lymph nodes and returns to the blood at the subclavian veins.</p>
+      ${extra}`;
+  },
+  draw() {
+    const c = this.c, sw = this.swell;
+    bg(dark() ? lerp2('#2a1a1c', '#1d2a3a', sw) : lerp2('#f6e2d3', '#d9e6f2', sw), dark() ? '#20131a' : lerp2('#efd2c2', '#c9dbee', sw));
+    tissueCells(3, 120, 580, 1, 1 + sw * .25);
+    if (sw > .1) label('Swollen tissue — oedema', 440, 160, { size: 17, bold: true, align: 'center', color: C.red });
+    // blood capillary
+    const x0 = 80, x1 = 920, cy = 260, R = 34;
+    const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#c8202f'); g.addColorStop(1, '#5a3a8c');
+    ctx.fillStyle = '#f2b8b2'; ctx.beginPath(); ctx.roundRect(x0 - 60, cy - R - 6, x1 - x0 + 120, 2 * R + 12, R + 6); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0 - 60, cy - R, x1 - x0 + 120, 2 * R, R); ctx.fill();
+    const tt = (performance.now() / 1000);
+    for (let i = 0; i < 14; i++) { const x = x0 - 40 + ((i * 70 + tt * 90) % (x1 - x0 + 80)); rbc(x, cy + Math.sin(i) * 8, 14, 0, x > 500); }
+    label('Arteriole end', 20, cy - R - 30, { size: 15, color: C.red });
+    label('Venule end', 980, cy - R - 30, { size: 15, align: 'right', color: '#5a3a8c' });
+    // net-pressure arrows along capillary
+    for (let i = 0; i < 7; i++) {
+      const nx = (i + .5) / 7, x = lerp(x0, x1, nx), net = lerp(c.Pa, c.Pv, nx) - c.pi, L = clamp(Math.abs(net) * 3.2, 0, 50);
+      if (L < 4) continue;
+      const col = net > 0 ? 'rgba(200,32,47,.85)' : 'rgba(45,106,159,.9)';
+      if (net > 0) arrow(x, cy + R + 4, x, cy + R + 4 + L, col, 3);
+      else arrow(x, cy + R + 4 + L, x, cy + R + 4, col, 3);
+    }
+    // tissue fluid drops
+    this.drops.forEach(d => { ctx.fillStyle = d.prot ? '#e3a13b' : 'rgba(70,150,220,.85)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.prot ? 6 : 5, 0, 7); ctx.fill(); });
+    // lymphatic capillary (blind end at left) + vessel with valves + node
+    const ly = 470, lr = 28;
+    ctx.fillStyle = state.drain ? '#9fd8b0' : '#b9c4bb';
+    ctx.beginPath(); ctx.roundRect(110, ly - lr, 760, 2 * lr, lr); ctx.fill();
+    ctx.fillStyle = state.drain ? '#e9f8ee' : '#dde3de'; ctx.beginPath(); ctx.roundRect(116, ly - lr + 6, 748, 2 * lr - 12, lr - 6); ctx.fill();
+    // overlapping endothelial flaps along top
+    for (let x = 150; x < 840; x += 42) {
+      const open = state.drain ? (Math.sin(tt * 4 + x) * .5 + .5) * 10 + this.valveT * 10 : 0;
+      ctx.strokeStyle = C.green; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, ly - lr); ctx.lineTo(x + 26, ly - lr + open); ctx.stroke();
+    }
+    // valves inside
+    [380, 620].forEach(x => {
+      const o = 6 + (state.pump / 100) * 8 * (Math.sin(tt * 5) * .5 + .5);
+      ctx.strokeStyle = '#2f7d4d'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x, ly - lr + 6); ctx.lineTo(x + 26, ly - o); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, ly + lr - 6); ctx.lineTo(x + 26, ly + o); ctx.stroke();
+    });
+    this.lymph.forEach(l => { ctx.fillStyle = l.prot ? '#e3a13b' : 'rgba(47,125,77,.9)'; ctx.beginPath(); ctx.arc(l.x, l.y, 5, 0, 7); ctx.fill(); });
+    // lymph node
+    ctx.fillStyle = '#6fbf87'; ctx.beginPath(); ctx.ellipse(915, ly, 58, 40, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3e8e5a'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(895 + (i % 3) * 20, ly - 10 + Math.floor(i / 3) * 20, 7, 0, 7); ctx.fill(); }
+    if (!state.drain) { ctx.strokeStyle = C.red; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(840, ly - 40); ctx.lineTo(880, ly + 40); ctx.moveTo(880, ly - 40); ctx.lineTo(840, ly + 40); ctx.stroke(); }
+    label('Blind end', 30, ly + 52, { size: 14 });
+    label('Lymphatic capillary — one-way flaps', 160, ly - lr - 22, { size: 15, color: '#1f5e37' });
+    label('Valve', 382, ly + lr + 20, { size: 14 });
+    label('Lymph node', 915, ly + 58, { size: 14, align: 'center' });
+    // pressure mini-graph
+    const gx = 610, gy = 40, gw = 300, gh = 100;
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.roundRect(gx - 14, gy - 14, gw + 28, gh + 42, 12); ctx.fill();
+    const Y = p => gy + gh - p / 55 * gh;
+    ctx.fillStyle = 'rgba(200,32,47,.15)'; ctx.beginPath(); ctx.moveTo(gx, Y(c.pi));
+    for (let i = 0; i <= 30; i++) { const x = i / 30, p = lerp(c.Pa, c.Pv, x); ctx.lineTo(gx + x * gw, Y(Math.max(p, c.pi))); }
+    ctx.lineTo(gx + gw, Y(c.pi)); ctx.fill();
+    ctx.fillStyle = 'rgba(45,106,159,.18)'; ctx.beginPath(); ctx.moveTo(gx, Y(c.pi));
+    for (let i = 0; i <= 30; i++) { const x = i / 30, p = lerp(c.Pa, c.Pv, x); ctx.lineTo(gx + x * gw, Y(Math.min(p, c.pi))); }
+    ctx.lineTo(gx + gw, Y(c.pi)); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(gx, Y(c.Pa)); ctx.lineTo(gx + gw, Y(c.Pv)); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(gx, Y(c.pi)); ctx.lineTo(gx + gw, Y(c.pi)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '600 13px "Source Sans 3"'; ctx.fillStyle = C.red; ctx.fillText(`Blood pressure ${Math.round(c.Pa)} → ${Math.round(c.Pv)}`, gx, gy + gh + 18);
+    ctx.fillStyle = C.blue; ctx.fillText(`Osmotic pull ${Math.round(c.pi)} mmHg`, gx + 175, gy + gh + 18);
+    ctx.fillStyle = C.ink; ctx.font = '700 13px "Source Sans 3"'; ctx.fillText('Pressures along the capillary', gx, gy - 2);
+    // legend
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.roundRect(20, 30, 250, 96, 12); ctx.fill();
+    ctx.font = '600 14px "Source Sans 3"';
+    [['rgba(70,150,220,.9)', 'Tissue fluid (water, nutrients)'], ['#e3a13b', 'Leaked plasma protein'], ['rgba(47,125,77,.9)', 'Lymph']].forEach(([col, t], i) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(38, 52 + i * 27, 6, 0, 7); ctx.fill(); ctx.fillStyle = C.ink; ctx.fillText(t, 52, 57 + i * 27);
+    });
+  }
+};
+function lerp2(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t, 0, 1)))).join(',')})`;
+}
+
+/* ---------- scene switching & loop ---------- */
+const SC = { tone: S1, htn: S2, lymph: S3 };
+function go(name) {
+  scene = name; state = {};
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.id === 't-' + name));
+  SC[name].mode = SC[name].cat = undefined;
+  SC[name].setup();
+  if (name === 'tone') SC.tone.explain('rest');
+  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.id.slice(2)));
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000) * (reduce ? .35 : 1); last = now;
+  const S = SC[scene];
+  if (cv.width) {
+    S.update(dt);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, VW, VH);
+    S.draw();
+  }
+  requestAnimationFrame(frame);
+}
+const start = (location.hash || '').slice(1);
+resize(); go(SC[start] ? start : 'tone');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

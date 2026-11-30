@@ -727,355 +727,83 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
-"code": "1.1",
-"title": "The human body plan",
-"res": [
-{
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/1.1 The Human Body Plan - Reading.pdf"
-},
-{
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/1.1 The Human Body plan - Presentation.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "1.2",
-"title": "The skeletal system",
-"res": [
-{
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/1.2 The Skeletal System - Reading.pdf"
-},
-{
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/1.2 The Skeletal System - Presentation.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "1.3",
-"title": "The human skeleton: anatomy",
-"res": [
-{
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/1.3 The Human Skeleton - anatomy - Reading.pdf"
-},
-{
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/1.3 The Human Skeleton - anatomy - presentation.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "2.1",
-"title": "The muscular system: structure and function",
-"res": [
-{
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/2.1 The Muscular System - structure and function - Reading.pdf"
-},
-{
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/2.1 The Muscular System - structure and function - Presentation.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "3.1",
-"title": "Muscle–bone movement and muscle fatigue",
-"res": [
-{
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/3.1 Muscle-bone movement and muscle fatigue - Textbook.pdf"
-},
-{
-"type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/3.1 Muscle-bone movement and muscle fatigue - Presentation.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
 "code": "3.2",
-"title": "The integumentary system",
+"title": "The integumentary system: inside the skin",
 "res": [
 {
-"type": "textbook",
-"label": "Textbook",
-"href": "pdfs/grade12/3.2 The Integumentary System - Textbook.pdf"
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade12/3.2-inside-the-skin.html"
+}
+],
+"gradeLabel": "Grade 12",
+"page": "grade12.html"
 },
+{
+"code": "4",
+"title": "Nutrients",
+"res": [
+{
+"type": "interactive",
+"label": "Interactive study lab",
+"href": "simulations/grade12/4-nutrients-study-lab.html"
+}
+],
+"gradeLabel": "Grade 12",
+"page": "grade12.html"
+},
+{
+"code": "5",
+"title": "The digestive system: the journey of a bite",
+"res": [
+{
+"type": "interactive",
+"label": "Simulation",
+"href": "simulations/grade12/5-journey-of-a-bite.html"
+}
+],
+"gradeLabel": "Grade 12",
+"page": "grade12.html"
+},
+{
+"code": "7.1",
+"title": "Digestive system disorders",
+"res": [
+{
+"type": "interactive",
+"label": "Disorders explorer",
+"href": "simulations/grade12/7.1-digestive-disorders-explorer.html"
+}
+],
+"gradeLabel": "Grade 12",
+"page": "grade12.html"
+},
+{
+"code": "8",
+"title": "The heart and blood vessels",
+"res": [
 {
 "type": "slides",
-"label": "Slides",
-"href": "pdfs/grade12/3.2 The Integumentary System - Presentation.pdf"
+"label": "Slides (PowerPoint)",
+"href": "pdfs/grade12/8. Heart and Blood Vessels.pptx"
 }
 ],
 "gradeLabel": "Grade 12",
 "page": "grade12.html"
 },
 {
-"code": "",
-"title": "Blood composition",
+"code": "9",
+"title": "Blood and the lymphatic system",
 "res": [
 {
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Blood Composition.pdf"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Blood groups",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Blood Groups.pdf"
-},
-{
-"type": "textbook",
-"label": "Exercises & homework",
-"href": "pdfs/grade12/Blood Types Exercise and Homework.pdf"
+"type": "slides",
+"label": "Slides (PowerPoint)",
+"href": "pdfs/grade12/9. Blood and Lymphatic System.pptx"
 },
 {
 "type": "interactive",
-"label": "Blood typing game",
-"href": "https://www.labxchange.org/library/items/lb:LabXchange:9e1a1712:lx_simulation:1"
-},
-{
-"type": "interactive",
-"label": "Compatibility chart",
-"href": "https://i0.wp.com/www.compoundchem.com/wp-content/uploads/2018/01/Blood-Types-Compatibilities.png?ssl=1"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Respiratory system",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Respiratory System - Main.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/Respiratory System.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Excretory system",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Excretory system - Main.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/Excretory System.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Excretory system: water control",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Excretory System - Water Control.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/Excretory System - Water Control.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Excretory system disorders",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/Excretory System Disorders.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/Excretory System - Disorders.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "13.1",
-"title": "Neurons and nerve impulses",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/13.1 Neurons and nerve impulses.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MNeurons and nerve impulses.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "13.2",
-"title": "Neurons and nerve impulses, part 2",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/13.2 Neurons and nerve impulses 1.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MNeurons and nerve impulses 1.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "",
-"title": "Central nervous system: the brain",
-"res": [
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MCNS - Brain.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "15.1",
-"title": "Central nervous system: the spinal cord",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/15.1 CNS - Spinal Cord.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MCNS - Spinal cord.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "16.1",
-"title": "Sensory systems",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/16.1 Sensory Systems.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MSensory systems.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "16.2",
-"title": "Sensory systems, part 2",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/16.2 Sensory Systems.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MSensory Systems 1.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "17.1",
-"title": "Menstruation",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/17.1 Menstruation.pdf"
-},
-{
-"type": "mindmap",
-"label": "Mind map",
-"href": "studying-materials/MMenstruation12.html"
-}
-],
-"gradeLabel": "Grade 12",
-"page": "grade12.html"
-},
-{
-"code": "17.2",
-"title": "Spermatogenesis",
-"res": [
-{
-"type": "textbook",
-"label": "PDF",
-"href": "pdfs/grade12/17.2 Spermatogenesis.pdf"
+"label": "Vessels & lymph lab",
+"href": "simulations/grade12/9-vessels-and-lymph-lab.html"
 }
 ],
 "gradeLabel": "Grade 12",

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digestive Disorders Explorer</title>
+<style>
+:root{--ink:#2B2D42;--bg:#FAF8F3;--card:#fff;--muted:#5f6375;--line:#e4ded2;--accent:#E76F51;--teal:#2A9D8F;--gold:#FFB703}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:14px;padding:12px 22px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:10}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;border:2.5px solid var(--ink);flex:none}
+.top h1{font-size:22px;margin:0;line-height:1.1}
+.top .sub{font-size:14px;color:var(--muted)}
+.top .grow{flex:1}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-weight:650;font-size:15px;display:inline-flex;align-items:center;gap:6px;transition:transform .08s,background .15s}
+.btn:hover{background:#FFF1E6}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:#d65f42}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+main{max-width:1380px;margin:0 auto;padding:18px 22px 40px}
+[hidden]{display:none!important}
+
+/* HOME */
+.home{display:grid;grid-template-columns:380px 1fr;gap:26px;align-items:start}
+.mapcard{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:12px;position:sticky;top:84px}
+.mapcard h2{font-size:16px;margin:4px 6px 6px}
+.mapcard p{font-size:13.5px;color:var(--muted);margin:0 6px 8px}
+svg .pin{cursor:pointer}
+svg .pin circle{transition:r .15s}
+svg .pin:hover circle,svg .pin.hl circle{r:16}
+svg .organ{cursor:pointer;transition:filter .15s}
+svg .organ:hover{filter:brightness(1.12) drop-shadow(0 0 4px #fff)}
+.intro{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px 22px;margin-bottom:18px;display:flex;gap:18px;align-items:center}
+.intro h2{margin:0 0 4px;font-size:24px}
+.intro p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.45}
+.prog{flex:none;text-align:center;min-width:120px}
+.prog b{font-size:28px;display:block}
+.prog span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.dcard{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative;transition:transform .12s,box-shadow .12s}
+.dcard:hover,.dcard.hl{transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+.dcard .row{display:flex;align-items:center;gap:10px}
+.num{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:15px}
+.dcard h3{margin:0;font-size:17.5px;line-height:1.2}
+.dcard .org{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.dcard p{margin:0;font-size:14.5px;color:#454a5e;line-height:1.4}
+.tag{position:absolute;top:10px;right:12px;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1.5px solid var(--ink);background:#FFE8A3}
+.tag.done{background:#B7E4C7;right:auto;left:auto;position:static;margin-left:auto}
+.quizcta{margin-top:18px;background:#14213D;color:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px 22px;display:flex;align-items:center;gap:16px}
+.quizcta h3{margin:0 0 3px;font-size:19px}
+.quizcta p{margin:0;color:#cfd6ea;font-size:14.5px}
+.quizcta .btn{margin-left:auto;flex:none;color:var(--ink)}
+
+/* DETAIL */
+.dhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.dhead h2{margin:0;font-size:26px}
+.dhead .org{font-size:14px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.dhead .sp{flex:1}
+.detail{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:18px;align-items:start}
+.stage{background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.canwrap{position:relative;width:100%;aspect-ratio:960/560;background:#FAF3EA;border-bottom:2px solid var(--ink)}
+canvas{width:100%;height:100%;display:block}
+.status{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;background:#FFF8EC;border-bottom:2px solid var(--line);font-size:16px;line-height:1.4;min-height:56px}
+.status .ic{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid var(--ink);margin-top:1px}
+.controls{padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-bottom:2px solid var(--line)}
+.ctl-slider{display:flex;align-items:center;gap:10px;background:#F4F1EA;border-radius:14px;padding:7px 12px;border:1.5px solid var(--line)}
+.ctl-slider label{font-weight:650;font-size:14.5px;white-space:nowrap}
+.ctl-slider input{width:170px;accent-color:var(--accent)}
+.ctl-slider output{font-weight:800;font-size:14.5px;min-width:86px;color:var(--accent)}
+.toggle{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:6px 14px 6px 6px;background:#fff;font-weight:650;font-size:14.5px}
+.toggle .sw{width:38px;height:22px;border-radius:999px;background:#d9d4c9;position:relative;border:1.5px solid var(--ink);transition:background .15s;flex:none}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:left .15s}
+.toggle[aria-pressed=true] .sw{background:var(--accent)}
+.toggle[aria-pressed=true] .sw::after{left:18px}
+.gctl{padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gctl .lab{font-size:13px;color:var(--muted);font-weight:700;margin-left:6px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;padding:12px 16px;border-bottom:2px solid var(--line)}
+.meter .ml{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:4px}
+.meter .bar{height:14px;border-radius:999px;background:#EEE9DF;border:1.5px solid var(--ink);overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:999px;transition:width .2s}
+.info{background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.predict{padding:16px 18px;background:#14213D;color:#fff}
+.predict .k{font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#FFD60A;text-transform:uppercase}
+.predict .q{font-size:17px;font-weight:650;margin:6px 0 10px;line-height:1.35}
+.opts{display:grid;gap:7px}
+.opt{text-align:left;background:#22315a;border:2px solid #3b4c7a;color:#fff;border-radius:12px;padding:9px 12px;font-size:15px}
+.opt:hover{border-color:#FFD60A}
+.opt.right{background:#2A9D8F;border-color:#B7E4C7}
+.opt.wrong{background:#9d2b3a;border-color:#ffb3b3}
+.why{margin-top:10px;font-size:14.5px;line-height:1.45;color:#e3e8f7}
+.tabs{display:flex;border-bottom:2px solid var(--ink);background:#F4F1EA;overflow-x:auto}
+.tab{flex:1;border:0;background:transparent;padding:11px 8px;font-weight:700;font-size:14px;border-right:1.5px solid var(--line);white-space:nowrap}
+.tab:last-child{border-right:0}
+.tab[aria-selected=true]{background:#fff;color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.tabbody{padding:16px 20px 18px;font-size:16px;line-height:1.55}
+.tabbody p{margin:0 0 8px}
+.tabbody ul{margin:0;padding-left:20px}
+.tabbody li{margin:5px 0}
+.tabbody .note{background:#FFF3D6;border:1.5px solid #f0d58a;border-radius:12px;padding:9px 12px;font-size:14.5px;margin-top:10px}
+.slideTag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;border:1.5px solid var(--ink);background:#B7E4C7}
+.slideTag.extra{background:#FFE8A3}
+
+/* QUIZ */
+.quiz{max-width:860px;margin:0 auto}
+.qcard{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.qcard h4{margin:0 0 10px;font-size:17px;line-height:1.35}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{text-align:left;border:2px solid var(--line);background:#FAF8F3;border-radius:12px;padding:9px 12px;font-size:15px}
+.qopt.sel{border-color:var(--ink);background:#FFF1E6}
+.qopt.right{border-color:#2A9D8F;background:#D8F3DC}
+.qopt.wrong{border-color:#C0392B;background:#FDE2E2}
+.qexp{margin-top:8px;font-size:14.5px;color:var(--muted)}
+.score{font-size:20px;font-weight:800;text-align:center;padding:14px;background:#14213D;color:#fff;border-radius:16px;margin:12px 0}
+@media (max-width:1050px){.home{grid-template-columns:1fr}.mapcard{position:static;max-width:420px;margin:0 auto}.detail{grid-template-columns:1fr}.qopts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 3v6c0 2 2 3 4 3s6 1 6 5-3 6-7 6-6-2-6-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div><h1>Digestive Disorders Explorer</h1><div class="sub">Biology · 7.1 Digestive System Disorders</div></div>
+  <div class="grow"></div>
+  <button class="btn small" id="homeBtn" hidden>⌂ All disorders</button>
+  <button class="btn small" id="quizBtn">✓ Check yourself</button>
+</div>
+<main>
+  <!-- HOME -->
+  <section id="home">
+    <div class="home">
+      <div class="mapcard">
+        <h2>Where does it go wrong?</h2>
+        <p>Click a number or an organ to explore its disorder.</p>
+        <svg id="map" viewBox="0 0 360 520" width="100%" role="img" aria-label="Map of the digestive system with numbered disorders"></svg>
+      </div>
+      <div>
+        <div class="intro">
+          <div>
+            <h2>Most of the time the digestive system works very well…</h2>
+            <p>…but sometimes something disrupts it. Each disorder below has a <b>simulation</b> you can control. Change the conditions, watch what goes wrong, and predict what will happen before you find out.</p>
+          </div>
+          <div class="prog"><b id="progN">0/11</b><span>explored</span></div>
+        </div>
+        <div class="grid" id="cards"></div>
+        <div class="quizcta">
+          <div><h3>Ready? Check yourself</h3><p>10 questions covering all of the disorders.</p></div>
+          <button class="btn" id="quizBtn2">Start the quiz →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="detail" hidden>
+    <div class="dhead">
+      <div class="num" id="dNum">1</div>
+      <div><div class="org" id="dOrg"></div><h2 id="dTitle"></h2></div>
+      <span class="slideTag" id="dTag"></span>
+      <div class="sp"></div>
+      <button class="btn small" id="prevBtn">◀ Previous</button>
+      <button class="btn small" id="nextBtn">Next ▶</button>
+    </div>
+    <div class="detail">
+      <div class="stage">
+        <div class="canwrap"><canvas id="cv"></canvas></div>
+        <div class="status"><div class="ic">i</div><div id="statusTxt"></div></div>
+        <div class="meters" id="meters"></div>
+        <div class="controls" id="controls"></div>
+        <div class="gctl">
+          <button class="btn small" id="playBtn">❚❚ Pause</button>
+          <button class="btn small" id="resetBtn">↺ Reset</button>
+          <span class="lab">Speed</span>
+          <button class="btn small spd" data-s="0.5">½×</button>
+          <button class="btn small spd" data-s="1">1×</button>
+          <button class="btn small spd" data-s="2">2×</button>
+        </div>
+      </div>
+      <div class="info">
+        <div class="predict" id="predict"></div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="tabbody" id="tabbody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" hidden>
+    <div class="quiz">
+      <div class="dhead"><h2>Check yourself: Digestive Disorders</h2><div class="sp"></div><button class="btn small" id="quizReset">↺ Start again</button></div>
+      <div id="qlist"></div>
+      <div style="text-align:center"><button class="btn primary" id="qCheck">Check my answers</button></div>
+      <div id="qscore"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const INK='#2B2D42', W=960, H=560;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hex2rgb(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function lerpColor(a,b,t){t=clamp(t,0,1);const A=hex2rgb(a),B=hex2rgb(b);return`rgb(${Math.round(lerp(A[0],B[0],t))},${Math.round(lerp(A[1],B[1],t))},${Math.round(lerp(A[2],B[2],t))})`;}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function circle(c,x,y,r,fill,stroke,lw){c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=lw||2;c.strokeStyle=stroke;c.stroke();}}
+function pill(c,text,x,y,o={}){
+  const size=o.size||15,bg=o.bg||'#fff',fg=o.fg||INK,align=o.align||'center';
+  c.font=`650 ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;
+  const w=c.measureText(text).width+22,h=size+13;
+  const bx=align==='center'?x-w/2:align==='left'?x:x-w, by=y-h/2;
+  if(o.dot){c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(o.dot[0],o.dot[1]);c.lineTo(clamp(o.dot[0],bx+h/2,bx+w-h/2),y);c.stroke();circle(c,o.dot[0],o.dot[1],3.6,INK);}
+  rr(c,bx,by,w,h,h/2);c.fillStyle=bg;c.fill();c.lineWidth=2;c.strokeStyle=o.border||INK;c.stroke();
+  c.fillStyle=fg;c.textAlign='left';c.textBaseline='middle';c.fillText(text,bx+11,y+1);
+  return w;
+}
+function txt(c,text,x,y,size,color,align,weight){c.font=`${weight||600} ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;c.fillStyle=color||INK;c.textAlign=align||'left';c.textBaseline='middle';c.fillText(text,x,y);}
+function acidDot(c,x,y,a){c.globalAlpha=a==null?1:a;circle(c,x,y,6,'#FF006E',INK,1.3);c.fillStyle='#fff';c.fillRect(x-3,y-.8,6,1.6);c.fillRect(x-.8,y-3,1.6,6);c.globalAlpha=1;}
+function bacterium(c,x,y,ang,col,len,a){c.save();c.globalAlpha=a==null?1:a;c.translate(x,y);c.rotate(ang);c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.moveTo(-len/2,0);c.quadraticCurveTo(-len/2-6,4,-len/2-11,-1);c.stroke();rr(c,-len/2,-5,len,10,5);c.fillStyle=col;c.fill();c.stroke();c.restore();}
+function flame(c,x,y,s,t){const f=1+Math.sin(t*12+x)*0.12;c.save();c.translate(x,y);c.scale(s,s*f);c.beginPath();c.moveTo(0,-18);c.bezierCurveTo(10,-6,10,6,0,10);c.bezierCurveTo(-10,6,-10,-6,0,-18);c.fillStyle='#FF9F1C';c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();c.beginPath();c.moveTo(0,-6);c.bezierCurveTo(5,0,5,5,0,8);c.bezierCurveTo(-5,5,-5,0,0,-6);c.fillStyle='#FFD60A';c.fill();c.restore();}
+function bolt(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(2,-14);c.lineTo(-7,2);c.lineTo(0,2);c.lineTo(-3,14);c.lineTo(8,-3);c.lineTo(1,-3);c.closePath();c.fillStyle='#FFD60A';c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke();c.restore();}
+function hexPath(c,x,y,r){c.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}c.closePath();}
+function hexMol(c,x,y,r,fill,a){c.globalAlpha=a==null?1:a;hexPath(c,x,y,r);c.fillStyle=fill;c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();c.globalAlpha=1;}
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sci(n){if(n<1000)return String(Math.round(n));const e=Math.floor(Math.log10(n));const m=n/Math.pow(10,e);return m.toFixed(1)+' × 10'+String(e).split('').map(d=>SUP[d]).join('');}
+function polyLen(p){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L;}
+function alongPoly(p,L,d){d=clamp(d,0,L[L.length-1]);for(let i=1;i<p.length;i++){if(d<=L[i]){const t=(d-L[i-1])/((L[i]-L[i-1])||1);const x=lerp(p[i-1][0],p[i][0],t),y=lerp(p[i-1][1],p[i][1],t);const ang=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);return{x,y,ang};}}const n=p.length-1;return{x:p[n][0],y:p[n][1],ang:0};}
+function smoothStroke(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;c.quadraticCurveTo(p[i][0],p[i][1],mx,my);}const n=p.length-1;c.lineTo(p[n][0],p[n][1]);}
+function stripes(c,x,y,w,h,col,gap){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.strokeStyle=col;c.lineWidth=2;for(let i=-h;i<w;i+=gap){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+h*0.6,y);c.stroke();}c.restore();}
+function bg(c,col){c.fillStyle=col;c.fillRect(0,0,W,H);}
+
+/* ================= SIMULATIONS ================= */
+
+/* 1. HEARTBURN */
+function simHeartburn(){
+  const CX=530,CY=410,RX=240,RY=112,TL=398,TR=462;
+  const ellY=(x,rx,ry)=>CY-ry*Math.sqrt(Math.max(0,1-((x-CX)/rx)**2));
+  const s={v:{les:90,lying:false},stom:[],ref:[],dmg:0,acc:0,antacid:0,secr:0,t:0,n:0};
+  function newP(){let x,y;do{x=rand(CX-RX,CX+RX);y=rand(CY-RY,CY+RY);}while(((x-CX)/(RX-24))**2+((y-CY)/(RY-24))**2>1);return{x,y,vx:rand(-40,40),vy:rand(-40,40)};}
+  for(let i=0;i<110;i++)s.stom.push(newP());
+  const spots=[];for(let i=0;i<14;i++)spots.push([rand(TL+6,TR-6),rand(70,280),rand(4,9)]);
+  s.controls=[
+    {type:'slider',id:'les',label:'LES (sphincter) strength',min:0,max:100,step:1,fmt:v=>v+'%'+(v>=85?' · tight':v>=50?' · weak':' · very weak')},
+    {type:'toggle',id:'lying',label:'Big meal + lying down'},
+    {type:'button',id:'antacid',label:'💊 Take an antacid'}];
+  s.button=id=>{if(id==='antacid'){s.antacid=4;s.ref.forEach(p=>p.neutral=true);s.stom.splice(0,Math.floor(s.stom.length*0.35));}};
+  s.update=dt=>{
+    s.t+=dt;const str=s.v.les/100,slosh=s.v.lying?2:1;
+    for(const p of s.stom){p.vy+=Math.sin(s.t*2.2+p.x*0.02)*32*dt*slosh;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      const ex=(p.x-CX)/(RX-22),ey=(p.y-CY)/(RY-22);
+      if(ex*ex+ey*ey>1){const d=Math.hypot(ex,ey);p.x=CX+ex/d*(RX-22)*0.99;p.y=CY+ey/d*(RY-22)*0.99;p.vx=-p.vx*0.9+rand(-12,12);p.vy=-p.vy*0.9+rand(-12,12);}
+      const sp=Math.hypot(p.vx,p.vy);if(sp>70){p.vx*=70/sp;p.vy*=70/sp;}}
+    const rate=str<0.85?Math.pow((0.85-str)/0.85,1.1)*(s.v.lying?16:6):0;
+    s.acc+=rate*dt;
+    while(s.acc>=1){s.acc-=1;if(s.stom.length>20){s.stom.pop();s.ref.push({x:rand(TL+12,TR-12),y:305,vy:-rand(90,170)*(s.v.lying?1.35:1),life:rand(2.5,5),neutral:false,a:1});}}
+    for(const p of s.ref){p.life-=dt;if(p.life>0){p.y+=p.vy*dt;p.vy+=55*dt;if(p.vy>0)p.vy=Math.min(p.vy,8);if(p.y<40){p.y=40;p.vy=0;}}else p.y+=110*dt;
+      p.x=clamp(p.x+rand(-25,25)*dt,TL+8,TR-8);if(p.neutral)p.a-=dt*0.7;}
+    s.ref=s.ref.filter(p=>{if(p.neutral&&p.a<=0)return false;if(p.y>310){if(!p.neutral)s.stom.push({x:clamp(p.x,TL+15,TR-15)+60,y:340,vx:rand(-20,20),vy:30});return false;}return true;});
+    if(s.stom.length+s.ref.length<110){s.secr+=dt*6;while(s.secr>=1){s.secr--;s.stom.push(newP());}}
+    s.n=s.ref.filter(p=>!p.neutral).length;
+    if(s.n>0)s.dmg=Math.min(1,s.dmg+s.n*dt*0.006);else s.dmg=Math.max(0,s.dmg-dt*0.012);
+    s.antacid=Math.max(0,s.antacid-dt);
+  };
+  s.draw=c=>{
+    bg(c,'#FAF3EA');const str=s.v.les/100,gap=(TR-TL)*(1-str)*0.95;
+    // stomach wall
+    c.beginPath();c.ellipse(CX,CY,RX+16,RY+16,0,0,Math.PI*2);c.fillStyle='#E07A7A';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    // oesophagus wall
+    c.fillStyle='#E07A7A';c.fillRect(TL-16,14,TR-TL+32,ellY(TL-16,RX+16,RY+16)-14+6);
+    c.beginPath();c.moveTo(TL-16,14);c.lineTo(TL-16,ellY(TL-16,RX+16,RY+16));c.moveTo(TR+16,14);c.lineTo(TR+16,ellY(TR+16,RX+16,RY+16));c.lineWidth=3;c.stroke();
+    // stomach lumen + mucus
+    c.beginPath();c.ellipse(CX,CY,RX,RY,0,0,Math.PI*2);c.fillStyle='#FBE3DA';c.fill();c.lineWidth=8;c.strokeStyle='#95D5B2';c.stroke();c.lineWidth=2;c.strokeStyle=INK;c.beginPath();c.ellipse(CX,CY,RX+4,RY+4,0,0,Math.PI*2);c.stroke();
+    // oesophagus lumen
+    c.fillStyle=lerpColor('#FBE3DA','#E5383B',s.dmg*0.85);c.fillRect(TL,14,TR-TL,296-14);c.fillStyle='#FBE3DA';c.fillRect(TL,296,TR-TL,ellY(TL,RX,RY)-296+12);
+    c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(TL,14);c.lineTo(TL,ellY(TL,RX+4,RY+4));c.moveTo(TR,14);c.lineTo(TR,ellY(TR,RX+4,RY+4));c.stroke();
+    if(s.dmg>0.35){c.globalAlpha=clamp((s.dmg-0.35)/0.5,0,1);for(const sp of spots)circle(c,sp[0],sp[1],sp[2],'#9D0208');c.globalAlpha=1;}
+    // LES flaps
+    const fy=292,half=(TR-TL-gap)/2;
+    rr(c,TL-6,fy-9,half+6,18,9);c.fillStyle='#C9184A';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    rr(c,TR-half,fy-9,half+6,18,9);c.fill();c.stroke();
+    // particles
+    for(const p of s.stom)acidDot(c,p.x,p.y);
+    for(const p of s.ref){if(p.neutral){c.globalAlpha=Math.max(0,p.a);circle(c,p.x,p.y,6,'#ADB5BD',INK,1.2);c.globalAlpha=1;}else acidDot(c,p.x,p.y);}
+    // flames
+    if(s.n>3)for(let i=0;i<3;i++){flame(c,TL-44,95+i*62,1.1,s.t+i);flame(c,TR+44,95+i*62,1.1,s.t+i+2);}
+    // labels
+    pill(c,'Oesophagus · pH ≈ 7 · no mucus layer',140,60,{dot:[TL+4,60],size:14});
+    pill(c,'LES (lower oesophageal sphincter)',160,292,{dot:[TL-4,292],size:14,bg:'#FFE5EC'});
+    pill(c,'Stomach · acid (HCl) pH ≈ 2',790,250,{dot:[700,330],size:14});
+    pill(c,'Mucus layer protects the stomach wall',785,520,{dot:[640,505],size:13.5,bg:'#D8F3DC'});
+    if(s.n>3)pill(c,'🔥 Burning feeling behind the breastbone',720,130,{bg:'#FFF1C1',size:14});
+    if(s.v.lying)pill(c,'Full stomach + lying flat → more pressure on the LES',300,540,{size:13.5,bg:'#FFF1C1'});
+    if(s.antacid>0)pill(c,'Antacid: acid + base → salt + water',720,175,{size:14,bg:'#E9ECEF'});
+  };
+  s.status=()=>{
+    if(s.antacid>0)return'The antacid <b>neutralises</b> acid quickly (acid + base → salt + water). It relieves the burning but does <b>not</b> fix a weak LES.';
+    if(s.dmg>0.55)return'Acid keeps reaching the oesophagus. Its lining is being <b>eroded (oesophagitis)</b>. Long-term reflux can scar the oesophagus.';
+    if(s.n>0)return'The LES does not seal, so <b>acid escapes into the oesophagus</b>. The oesophagus has no protective mucus, so it burns: this is <b>heartburn</b>.';
+    if(s.v.les<85)return'The LES is weaker than normal. Watch the top of the stomach. Acid may soon splash upwards…';
+    return'The LES closes tightly after food passes. <b>Stomach acid stays in the stomach</b>, where mucus protects the wall. Try weakening the LES.';
+  };
+  s.meters=()=>[{l:'Acid in oesophagus',v:Math.min(1,s.n/25),c:'#FF006E'},{l:'Oesophagus lining damage',v:s.dmg,c:'#C0392B'}];
+  return s;
+}
+
+/* 2. PEPTIC ULCER */
+function simUlcer(){
+  const N=24,CW=40,EY=300,EB=346;
+  const s={v:{hp:false,acid:false,nsaid:false},mu:Array(N).fill(60),dep:Array(N).fill(0),acid:[],bac:[],puffs:[],drops:[],acc:0,t:0,heal:0};
+  s.controls=[
+    {type:'toggle',id:'hp',label:'H. pylori infection'},
+    {type:'toggle',id:'nsaid',label:'NSAID painkillers (aspirin, ibuprofen)'},
+    {type:'toggle',id:'acid',label:'Too much stomach acid'},
+    {type:'button',id:'treat',label:'💊 Treat: antibiotics + acid reducers'}];
+  s.button=id=>{if(id==='treat'){s.v.hp=false;s.v.acid=false;s.v.nsaid=false;s.heal=12;}};
+  const col=x=>clamp(Math.floor(x/CW),0,N-1);
+  s.update=dt=>{
+    s.t+=dt;s.heal=Math.max(0,s.heal-dt);
+    if(s.v.hp)while(s.bac.length<12)s.bac.push({x:rand(0,W),y:EY-rand(10,40),a:rand(0,6.28),al:1});
+    if(!s.v.hp)s.bac.forEach(b=>b.al-=dt*0.6);s.bac=s.bac.filter(b=>b.al>0);
+    for(const b of s.bac){b.a+=rand(-2.5,2.5)*dt;b.x=(b.x+Math.cos(b.a)*32*dt+W)%W;const k=col(b.x);const top=EY-s.mu[k];b.y=clamp(b.y+Math.sin(b.a)*16*dt,Math.min(top+5,EY-5),EY-5);if(s.v.hp)s.mu[k]=Math.max(0,s.mu[k]-dt*22);}
+    s.acc+=dt*(s.v.acid?50:20);
+    while(s.acc>=1){s.acc--;if(s.acid.length<220)s.acid.push({x:rand(5,W-5),y:rand(-10,30),vy:rand(50,90),vx:rand(-12,12)});}
+    for(const a of s.acid){a.y+=a.vy*dt;a.x=(a.x+a.vx*dt+W)%W;const k=col(a.x);
+      if(a.y>=EY-s.mu[k]){if(s.mu[k]>10){s.mu[k]=Math.max(0,s.mu[k]-(s.v.acid?1.6:1));s.puffs.push({x:a.x,y:a.y,a:1});}else{s.dep[k]=Math.min(2.6,s.dep[k]+0.07);}a.dead=true;}}
+    s.acid=s.acid.filter(a=>!a.dead);
+    s.puffs.forEach(p=>{p.a-=dt*2;p.y-=dt*10;});s.puffs=s.puffs.filter(p=>p.a>0);
+    const prod=s.v.nsaid?0:6;
+    for(let i=0;i<N;i++)s.mu[i]=Math.min(62,s.mu[i]+(s.dep[i]<1?prod:prod*0.3)*dt);
+    const m2=s.mu.slice();for(let i=0;i<N;i++){const l=s.mu[Math.max(0,i-1)],r=s.mu[Math.min(N-1,i+1)];m2[i]+=(l+r-2*s.mu[i])*dt*1.5;}s.mu=m2;
+    if(!s.v.hp&&!s.v.nsaid)for(let i=0;i<N;i++)if(s.mu[i]>30)s.dep[i]=Math.max(0,s.dep[i]-dt*(s.heal>0?0.14:0.04));
+    for(let i=0;i<N;i++)if(s.dep[i]>1.6&&Math.random()<dt*3)s.drops.push({x:i*CW+rand(8,32),y:EB+(s.dep[i]-1)*70-6,vy:-rand(20,40),a:1});
+    s.drops.forEach(d=>{d.y+=d.vy*dt;d.a-=dt*0.35;});s.drops=s.drops.filter(d=>d.a>0);
+  };
+  s.draw=c=>{
+    bg(c,'#FDF0DC');
+    // muscle + submucosa
+    c.fillStyle='#E8A0A4';c.fillRect(0,420,W,H-420);stripes(c,0,420,W,H-420,'#d98288',16);
+    c.fillStyle='#F6D5C8';c.fillRect(0,EB,W,420-EB);
+    for(let i=0;i<8;i++)circle(c,60+i*120,385,10,'#D62828',INK,1.5);
+    c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(0,420);c.lineTo(W,420);c.moveTo(0,EB);c.lineTo(W,EB);c.stroke();
+    // craters in submucosa
+    for(let i=0;i<N;i++)if(s.dep[i]>1){const d=(s.dep[i]-1)*70;rr(c,i*CW+1,EB-4,CW-2,d+4,8);c.fillStyle='#FDF0DC';c.fill();c.strokeStyle='#8C2F39';c.lineWidth=3;c.stroke();}
+    // epithelium band background (lumen colour = holes show)
+    c.fillStyle='#FDF0DC';c.fillRect(0,EY,W,EB-EY);
+    for(let i=0;i<N;i++){if(s.dep[i]>=1)continue;const top=EY+s.dep[i]*44;rr(c,i*CW+2,top+1,CW-4,EB-top-2,7);c.fillStyle=lerpColor('#F9C6B0','#C0392B',s.dep[i]*1.3);c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();if(s.dep[i]<0.7)circle(c,i*CW+CW/2,Math.max(top+14,328),5,'#7B2CBF');}
+    // mucus
+    c.beginPath();c.moveTo(0,EY);c.lineTo(0,EY-s.mu[0]);for(let i=0;i<N;i++){const x=i*CW+CW/2;c.lineTo(x,EY-s.mu[i]);}c.lineTo(W,EY-s.mu[N-1]);c.lineTo(W,EY);c.closePath();c.fillStyle='rgba(149,213,178,0.85)';c.fill();c.strokeStyle='#40916C';c.lineWidth=2;c.stroke();
+    // bacteria, acid, puffs, drops
+    for(const b of s.bac)bacterium(c,b.x,b.y,b.a+Math.sin(s.t*8+b.x)*0.2,'#80B918',18,b.al);
+    for(const a of s.acid)acidDot(c,a.x,a.y);
+    for(const p of s.puffs){c.globalAlpha=p.a*0.7;circle(c,p.x,p.y,7*(2-p.a),'#ffffff','#95D5B2',1.5);c.globalAlpha=1;}
+    for(const d of s.drops){c.globalAlpha=d.a;circle(c,d.x,d.y,5,'#D62828',INK,1);c.globalAlpha=1;}
+    // labels
+    pill(c,'Stomach lumen: HCl + pepsin, pH ≈ 2',16,40,{align:'left',size:14});
+    pill(c,'Mucus + bicarbonate (neutralises acid)',W-14,EY-90,{align:'right',size:13.5,bg:'#D8F3DC',dot:[W-60,EY-30]});
+    pill(c,'Epithelium',W-14,EY+23,{align:'right',size:13});
+    pill(c,'Submucosa · blood vessels',W-14,400,{align:'right',size:13});
+    pill(c,'Muscle layer',W-14,490,{align:'right',size:13});
+    let mi=0;for(let i=1;i<N;i++)if(s.dep[i]>s.dep[mi])mi=i;
+    if(s.dep[mi]>1)pill(c,s.dep[mi]>1.6?'ULCER: bleeding!':'ULCER: open sore',mi*CW+CW/2,EY-110,{bg:'#FFD6D6',dot:[mi*CW+CW/2,EB+10]});
+    if(s.bac.length&&s.v.hp){const b=s.bac[0];pill(c,'H. pylori lives in the mucus and weakens it',clamp(b.x,230,730),150,{dot:[b.x,b.y],size:13.5,bg:'#EAF6D0'});}
+  };
+  const avgMu=()=>s.mu.reduce((a,b)=>a+b,0)/N;
+  s.status=()=>{const md=Math.max(...s.dep);
+    if(s.heal>0&&md>0.05)return'Treatment: antibiotics kill <b>H. pylori</b> and acid reducers lower the acid. The mucus layer rebuilds and the <b>ulcer slowly heals</b>.';
+    if(md>1.6)return'The ulcer is deep enough to reach <b>blood vessels</b>, so it bleeds. Dark, tarry stool or vomiting blood is a <b>medical emergency</b>.';
+    if(md>1)return'Acid and pepsin have eaten through the lining: an <b>ulcer</b> (open sore) has formed. Typical sign: burning pain in the upper abdomen.';
+    if(avgMu()<35||md>0.1)return'The mucus layer is getting thinner. Acid is starting to reach and <b>damage the epithelium</b>.';
+    if(s.v.hp||s.v.nsaid||s.v.acid)return'A risk factor is switched on. Watch the green <b>mucus layer</b>. Is it keeping up?';
+    return'Healthy stomach: a thick layer of <b>mucus + bicarbonate</b> neutralises acid before it touches the wall. Switch on a risk factor.';};
+  s.meters=()=>[{l:'Mucus protection',v:avgMu()/62,c:'#40916C'},{l:'Stomach wall damage',v:Math.min(1,Math.max(...s.dep)/2.2),c:'#C0392B'}];
+  return s;
+}
+
+/* 3. FOOD POISONING */
+function simFood(){
+  const s={v:{temp:1},N:100,h:0,cooked:false,eaten:false,t2:0,dose:0,pts:[],gut:[],drops:[],tox:[],steam:0,t:0};
+  for(let i=0;i<260;i++){let x,y;do{x=rand(-1,1);y=rand(-1,1);}while(x*x+y*y>1);s.pts.push([250+x*105,300+y*48]);}
+  const TEMPS=['Fridge 4 °C','Room 22 °C','Warm 37 °C'],DBL=[40,1,1/3];
+  s.controls=[
+    {type:'slider',id:'temp',label:'Storage temperature',min:0,max:2,step:1,fmt:v=>TEMPS[v]},
+    {type:'button',id:'cook',label:'🔥 Cook to 75 °C'},
+    {type:'button',id:'eat',label:'🍽 Eat it!'},
+    {type:'button',id:'again',label:'🔄 New raw chicken'}];
+  s.button=id=>{
+    if(id==='cook'&&!s.eaten){s.N=Math.max(1,s.N*1e-6);s.cooked=true;s.steam=3;}
+    if(id==='eat'&&!s.eaten){s.eaten=true;s.dose=s.N;s.t2=0;const L=Math.log10(Math.max(1,s.dose));const k=Math.min(150,Math.round(L*16));s.gut=[];for(let i=0;i<k;i++)s.gut.push({x:rand(530,930),y:rand(-200,-10),ty:rand(120,370),a:1,stuck:false,ph:rand(0,6)});}
+    if(id==='again'){s.N=100;s.h=0;s.cooked=false;s.eaten=false;s.t2=0;s.gut=[];s.drops=[];s.tox=[];}
+  };
+  const sev=()=>{if(!s.eaten)return-1;const L=Math.log10(Math.max(1,s.dose));return L<3?0:L<6?1:2;};
+  const hrs=()=>s.t2*1.3;
+  s.update=dt=>{
+    s.t+=dt;s.steam=Math.max(0,s.steam-dt);
+    if(!s.eaten){s.h+=dt*0.25;s.N=Math.min(1e9,s.N*Math.pow(2,dt*0.25/DBL[s.v.temp]));return;}
+    s.t2+=dt;const sv=sev(),hh=hrs();
+    for(const b of s.gut){if(b.y<b.ty)b.y+=dt*160;else if(sv>0&&hh>1.5){b.stuck=true;b.y=lerp(b.y,b.ty+60,dt*0.5);}b.x+=Math.sin(s.t*3+b.ph)*dt*12;
+      if(sv===0&&hh>1.5)b.a=Math.max(0,b.a-dt*0.5);
+      if(hh>14)b.a=Math.max(0,b.a-dt*0.3);
+      if(b.stuck&&b.a>0.3&&Math.random()<dt*0.25&&s.tox.length<80)s.tox.push({x:b.x,y:b.y,vx:rand(-20,20),vy:rand(-25,5),a:1});}
+    s.tox.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt;t.a-=dt*0.25;});s.tox=s.tox.filter(t=>t.a>0);
+    if(sv>0&&hh>4.5&&hh<14&&Math.random()<dt*(sv===2?14:6))s.drops.push({x:rand(520,940),y:430,vy:-rand(60,110),a:1});
+    s.drops.forEach(d=>{d.y+=d.vy*dt;d.a-=dt*0.3;});s.drops=s.drops.filter(d=>d.a>0&&d.y>90);
+  };
+  const SYM=[['Nausea',2,1],['Cramps',3,1],['Vomiting',3.5,2],['Diarrhoea',4.5,1],['Fever',6,2]];
+  s.draw=c=>{
+    bg(c,'#FAF3EA');
+    // LEFT kitchen
+    c.fillStyle='#FFF7E6';c.fillRect(0,0,480,H);c.fillStyle='#E9D8C4';c.fillRect(0,380,480,H-380);c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(0,380);c.lineTo(480,380);c.stroke();
+    txt(c,'IN THE KITCHEN',24,34,15,'#8a6d4b','left',800);
+    // thermometer
+    const tc=['#4CC9F0','#F4A261','#E63946'][s.v.temp],lvl=[0.12,0.45,0.75][s.v.temp];
+    rr(c,40,90,26,250,13);c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    c.fillStyle='rgba(230,57,70,0.12)';c.fillRect(42,140,22,170);
+    rr(c,46,330-230*lvl,14,230*lvl+10,7);c.fillStyle=tc;c.fill();circle(c,53,345,18,tc,INK,2.5);
+    txt(c,['4 °C','22 °C','37 °C'][s.v.temp],80,345,16,INK,'left',800);
+    c.save();c.translate(30,225);c.rotate(-Math.PI/2);txt(c,'danger zone 5–60 °C',0,0,11.5,'#C0392B','center',700);c.restore();
+    // plate
+    c.beginPath();c.ellipse(255,330,175,68,0,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    c.beginPath();c.ellipse(255,330,135,48,0,0,Math.PI*2);c.strokeStyle='#ddd';c.lineWidth=2;c.stroke();
+    if(!s.eaten){
+      // drumstick
+      rr(c,330,286,80,20,10);c.fillStyle='#FFF8EE';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();circle(c,412,286,12,'#FFF8EE',INK,2);circle(c,412,306,12,'#FFF8EE',INK,2);
+      c.beginPath();c.ellipse(250,300,115,56,-0.05,0,Math.PI*2);c.fillStyle=s.cooked?'#C98A4B':'#F4B6A6';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+      if(s.cooked){c.strokeStyle='#9c6431';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.moveTo(180+i*40,280);c.lineTo(200+i*40,320);c.stroke();}}
+      const vc=Math.min(260,Math.round(Math.log10(Math.max(1,s.N))*29));
+      for(let i=0;i<vc;i++)circle(c,s.pts[i][0],s.pts[i][1],3.3,'#80B918',INK,1);
+      if(s.steam>0){c.globalAlpha=s.steam/3;c.strokeStyle='#adb5bd';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();const x=210+i*40;c.moveTo(x,230);c.bezierCurveTo(x-15,210,x+15,195,x,175-((s.t*30)%20));c.stroke();}c.globalAlpha=1;}
+      pill(c,s.cooked?'Cooked chicken':'Raw chicken',250,385,{size:14});
+    } else txt(c,'Eaten!',255,330,20,'#8a6d4b','center',800);
+    const hh=Math.floor(s.h),mm=Math.floor((s.h-hh)*60/15)*15;
+    pill(c,`⏱ Time stored: ${hh} h ${String(mm).padStart(2,'0')} min`,250,90,{size:15});
+    pill(c,`Bacteria ≈ ${sci(s.N)}`,250,135,{size:16,bg:s.N>1e6?'#FFD6D6':s.N>1e3?'#FFF1C1':'#D8F3DC'});
+    txt(c,'More green dots = more bacteria (log scale)',250,455,13,'#6b5a45','center',600);
+    txt(c,'Raw meat starts with a few bacteria',250,480,13,'#6b5a45','center',600);
+    // RIGHT gut
+    c.fillStyle='#FCE9E2';c.fillRect(490,0,W-490,H);
+    c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(490,0);c.lineTo(490,H);c.stroke();
+    txt(c,'INSIDE THE INTESTINE',510,34,15,'#9a4b3c','left',800);
+    // villi wall
+    c.fillStyle='#F2A7A0';c.beginPath();c.moveTo(490,H);for(let i=0;i<10;i++){const x=500+i*46;c.lineTo(x,470);c.quadraticCurveTo(x+4,425,x+20,425);c.quadraticCurveTo(x+36,425,x+40,470);}c.lineTo(W,470);c.lineTo(W,H);c.closePath();c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    const sv=sev(),hr=hrs();
+    for(const d of s.drops){c.globalAlpha=d.a;circle(c,d.x,d.y,5,'#8ECAE6',INK,1);c.globalAlpha=1;}
+    for(const t of s.tox){c.globalAlpha=t.a;circle(c,t.x,t.y,4,'#9D4EDD',INK,0.8);c.globalAlpha=1;}
+    for(const b of s.gut)if(b.a>0)bacterium(c,b.x,b.y,Math.sin(s.t*2+b.ph),'#80B918',14,b.a);
+    // symptom chips
+    let x=508;for(const [n,h,need] of SYM){const on=sv>=need&&hr>=h&&hr<14;const w=pill(c,n,x,80,{align:'left',size:13.5,bg:on?'#FF8FA3':'#fff',fg:on?'#fff':'#9aa0b4',border:on?INK:'#c9c4b8'});x+=w+6;}
+    if(!s.eaten)pill(c,'Waiting for food… press “Eat it!”',725,250,{size:15,bg:'#fff'});
+    else{
+      pill(c,`Hours after eating: ${Math.min(24,hr).toFixed(1)}`,725,130,{size:14});
+      let m='';
+      if(hr<1.5)m='Food passes through the stomach. Acid kills some microbes.';
+      else if(sv===0)m='Too few bacteria: stomach acid + immune system destroy them 🙂';
+      else if(hr<14)m=sv===2?'High dose: bacteria release toxins, gut lining is irritated':'Bacteria attach to the gut lining and release toxins';
+      else m='Recovery: the body clears the infection. Drink fluids!';
+      pill(c,m,725,175,{size:13.5,bg:sv===0&&hr>=1.5?'#D8F3DC':'#fff'});
+      if(sv>0&&hr>4.5&&hr<14)pill(c,'Water pours into the gut → diarrhoea',725,395,{size:13.5,bg:'#DFF1F9'});
+    }
+  };
+  s.status=()=>{
+    if(!s.eaten){if(s.cooked&&s.N<1000)return'Cooking to <b>75 °C</b> killed almost all bacteria. Leaving cooked food warm lets survivors <b>multiply again</b>, so refrigerate leftovers quickly.';
+      return['In the <b>fridge (4 °C)</b> bacteria hardly multiply. Cold slows them down but does <b>not kill</b> them.','At <b>room temperature</b> bacteria can <b>double about every hour</b>. Watch the count grow.','At <b>37 °C</b> (body temperature) bacteria can double every <b>20 minutes</b>. This is the worst part of the danger zone.'][s.v.temp];}
+    const sv=sev();if(sv===0)return'A small number of bacteria was eaten. <b>Stomach acid and the immune system</b> dealt with them, so there is no illness.';
+    if(sv===1)return'Enough bacteria survived to cause <b>mild food poisoning</b>. Symptoms can start <b>4 hours to 28 days</b> after eating, depending on the microbe.';
+    return'A <b>huge dose</b> of bacteria: toxins irritate the gut, causing vomiting, diarrhoea and fever. The main danger is <b>dehydration</b>, so give oral rehydration solution.';
+  };
+  s.meters=()=>{const sv=sev(),hr=hrs();const ill=sv<=0?0:clamp(sv===2?(hr<14?Math.min(1,hr/6):Math.max(0,1-(hr-14)/6)):(hr<14?Math.min(0.5,hr/10):Math.max(0,0.5-(hr-14)/12)),0,1);
+    return[{l:'Bacteria on the food (log scale)',v:Math.log10(Math.max(1,s.N))/9,c:'#80B918'},{l:'How ill the person is',v:ill,c:'#E63946'}];};
+  return s;
+}
+
+/* 4. GALLSTONES */
+function simGall(){
+  const GB={x:650,y:300,rx:88,ry:52};
+  const PA=[[430,165],[430,250],[520,262],[580,276]];
+  const PB=[[580,276],[520,262],[430,250],[430,415],[470,455]];
+  const PC=[[430,165],[430,250],[430,415],[470,455]];
+  const LA=polyLen(PA),LB=polyLen(PB),LC=polyLen(PC);
+  const s={v:{chol:30},bile:[],gbBile:30,stones:[],moving:[],fats:[],squeeze:0,blockC:false,blockB:false,jaund:0,removed:false,acc:0,acc2:0,t:0,msg:'',msgT:0,stuck:null};
+  for(let i=0;i<4;i++)s.fats.push({x:rand(560,880),y:rand(450,500),r:20});
+  s.controls=[
+    {type:'slider',id:'chol',label:'Cholesterol in bile',min:0,max:100,step:1,fmt:v=>v<40?'Normal':v<70?'High':'Very high'},
+    {type:'button',id:'meal',label:'🍟 Eat a fatty meal'},
+    {type:'button',id:'surgery',label:'🏥 Remove gallbladder'}];
+  s.button=id=>{
+    if(id==='meal'){for(let i=0;i<4;i++)s.fats.push({x:rand(200,500),y:rand(445,505),r:22});if(s.fats.length>18)s.fats.splice(0,s.fats.length-18);if(!s.removed)s.squeeze=3.5;}
+    if(id==='surgery'&&!s.removed){s.removed=true;s.stones=[];s.moving=[];s.blockC=false;s.blockB=false;s.stuck=null;s.gbBile=0;s.msg='Gallbladder removed (cholecystectomy). Bile now trickles straight from the liver.';s.msgT=5;}
+  };
+  function inGB(){let x,y;do{x=rand(-1,1);y=rand(-1,1);}while(x*x+y*y>0.7);return[GB.x+x*GB.rx,GB.y+y*GB.ry];}
+  s.update=dt=>{
+    s.t+=dt;s.msgT=Math.max(0,s.msgT-dt);
+    // bile production
+    s.acc+=dt*(s.removed?5:4);
+    while(s.acc>=1){s.acc--;s.bile.push({d:0,path:s.removed?'C':'A',sp:rand(50,70)});}
+    // squeeze releases gb bile
+    if(s.squeeze>0){s.squeeze-=dt;if(!s.blockC&&s.gbBile>0&&Math.random()<dt*14){s.gbBile--;s.bile.push({d:0,path:'B',sp:rand(80,110)});}
+      for(const st of s.stones)if(!st.out&&Math.random()<dt*0.8){st.out=true;s.moving.push({r:st.r,d:0});}
+      s.stones=s.stones.filter(st=>!st.out);}
+    // stones form
+    if(!s.removed){const rate=Math.max(0,(s.v.chol-40)/60)*2.8;s.acc2+=rate*dt;
+      while(s.acc2>=1){s.acc2--;if(s.stones.length<4||Math.random()<0.25){const p=inGB();s.stones.push({x:p[0],y:p[1],r:2.5});}else{const st=s.stones[Math.floor(Math.random()*s.stones.length)];st.r=Math.min(20,st.r+0.55);}}
+      if(s.stones.length>40)s.stones.splice(0,s.stones.length-40);}
+    // moving stones
+    for(const m of s.moving){if(m.stuck)continue;m.d+=60*dt;
+      if(m.r>11&&m.d>8){m.stuck=true;m.d=8;s.blockC=true;s.msg='A big stone is stuck in the cystic duct: the gallbladder swells and hurts (cholecystitis).';s.msgT=6;}
+      else if(m.r>5.5&&m.d>LB[3]-20){m.stuck=true;m.d=LB[3]-20;s.blockB=true;s.msg='A stone blocks the common bile duct: no bile reaches the duodenum!';s.msgT=6;}
+      else if(m.d>=LB[LB.length-1]){m.done=true;s.msg='A small stone passed into the intestine (painful, “ouch!”).';s.msgT=4;}}
+    s.moving=s.moving.filter(m=>!m.done);
+    // bile particles
+    for(const b of s.bile){b.d+=b.sp*dt;
+      if(b.path==='A'){if(s.blockB&&!s.removed){}if(b.d>=LA[LA.length-1]){b.done=true;s.gbBile=Math.min(60,s.gbBile+1);}}
+      else{const L=b.path==='B'?LB:LC;const limit=s.blockB?(b.path==='B'?LB[3]-34:LC[2]-34):1e9;if(b.d>limit){b.d=limit-rand(0,30);}
+        if(b.d>=L[L.length-1]){b.done=true;const big=s.fats.filter(f=>f.r>6).sort((a,b)=>b.r-a.r)[0];if(big){big.r*=0.7;s.fats.push({x:big.x+rand(-14,14),y:clamp(big.y+rand(-10,10),445,505),r:big.r});}}}}
+    s.bile=s.bile.filter(b=>!b.done);if(s.bile.length>160)s.bile.splice(0,s.bile.length-160);
+    // when blocked, liver bile backs up → jaundice
+    if(s.blockB&&!s.removed)s.jaund=Math.min(1,s.jaund+dt*0.08);else s.jaund=Math.max(0,s.jaund-dt*0.05);
+    for(const f of s.fats){f.x+=dt*12;if(f.x>900)f.x=190;}
+    if(s.fats.length>60)s.fats.splice(0,s.fats.length-60);
+  };
+  s.draw=c=>{
+    bg(c,'#FAF3EA');
+    // liver
+    c.beginPath();c.moveTo(150,70);c.bezierCurveTo(250,10,700,0,820,60);c.bezierCurveTo(870,90,820,150,700,170);c.bezierCurveTo(560,190,300,190,200,160);c.bezierCurveTo(120,140,100,100,150,70);c.closePath();
+    c.fillStyle=lerpColor('#9C4A3B','#C9A227',s.jaund*0.7);c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    // ducts
+    const duct=(p,w,col)=>{smoothStroke(c,p);c.lineCap='round';c.lineJoin='round';c.lineWidth=w+5;c.strokeStyle=INK;c.stroke();smoothStroke(c,p);c.lineWidth=w;c.strokeStyle=col;c.stroke();};
+    const bileCol='#C5D86D';
+    if(!s.removed)duct([[430,165],[430,250],[520,262],[580,276]],16,bileCol);
+    duct([[430,165],[430,250],[430,415],[470,455]],s.jaund>0.2?20:16,bileCol);
+    // duodenum
+    rr(c,160,430,780,90,40);c.fillStyle='#F2A7A0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    rr(c,172,442,756,66,30);c.fillStyle='#FCE4DC';c.fill();
+    // gallbladder
+    if(!s.removed){const sq=s.squeeze>0?0.82+0.06*Math.sin(s.t*10):1,sw=s.blockC?1.12+0.03*Math.sin(s.t*6):1;
+      c.save();c.translate(GB.x,GB.y);c.rotate(0.25);c.scale(sq*sw,sq*sw);c.beginPath();c.ellipse(0,0,GB.rx,GB.ry,0,0,Math.PI*2);c.fillStyle=s.blockC?'#E07A5F':'#9BC53D';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore();
+      c.globalAlpha=0.9;for(let i=0;i<Math.min(s.gbBile,40);i++){const a=i*2.4,r=Math.sqrt(i/40)*0.8;circle(c,GB.x+Math.cos(a)*GB.rx*r*0.9,GB.y+Math.sin(a)*GB.ry*r*0.9,3,'#E9F5A1');}c.globalAlpha=1;
+      for(const st of s.stones){circle(c,st.x,st.y,st.r,'#FFE8A3',INK,1.5);if(st.r>6)circle(c,st.x-st.r*0.3,st.y-st.r*0.3,st.r*0.25,'#fff');}}
+    // bile particles
+    for(const b of s.bile){const P=b.path==='A'?PA:b.path==='B'?PB:PC,L=b.path==='A'?LA:b.path==='B'?LB:LC;const q=alongPoly(P,L,b.d);circle(c,q.x,q.y,3.2,'#6A994E');}
+    for(const m of s.moving){const q=alongPoly(PB,LB,m.d);circle(c,q.x,q.y,Math.min(m.r,14),'#FFE8A3',INK,2);}
+    // fats
+    for(const f of s.fats){circle(c,f.x,f.y,f.r,'#FFD166',INK,1.3);}
+    if(s.blockB||s.blockC){bolt(c,s.blockC?760:470,s.blockC?250:360,1.3);}
+    // labels
+    pill(c,'Liver: makes bile',180,40,{size:14});
+    if(!s.removed)pill(c,'Gallbladder: stores and concentrates bile',830,370,{size:13.5,dot:[700,330],align:'right'});
+    pill(c,'Common bile duct',300,330,{size:13.5,dot:[430,330]});
+    pill(c,'Duodenum: bile emulsifies fat',560,545,{size:13.5});
+    if(s.stones.length&&!s.removed)pill(c,'Gallstones (cholesterol crystals)',W-14,215,{size:13.5,bg:'#FFF1C1',align:'right',dot:[s.stones[0].x,s.stones[0].y]});
+    if(s.jaund>0.3)pill(c,'Bile backs up into the blood → jaundice (yellow skin)',560,70,{size:13.5,bg:'#FFF3B0'});
+    if(s.msgT>0)pill(c,s.msg,480,120,{size:13.5,bg:'#fff'});
+  };
+  s.status=()=>{
+    if(s.removed)return'Without a gallbladder, bile flows <b>straight from the liver</b> to the duodenum. People live normally, but very fatty meals may be harder to digest.';
+    if(s.blockB)return'A stone blocks the <b>common bile duct</b>. No bile reaches the duodenum, so <b>fat droplets stay large</b> (poor fat digestion). Bile backs up, causing <b>jaundice</b>. Surgery is needed.';
+    if(s.blockC)return'A large stone is stuck at the neck of the gallbladder. It <b>swells and becomes inflamed</b>, with severe pain in the upper right abdomen after fatty meals.';
+    if(s.stones.length)return'Too much cholesterol in bile <b>crystallises</b>, and the crystals grow into <b>gallstones</b>. Now eat a fatty meal: the gallbladder contracts. Where will the stones go?';
+    if(s.v.chol>40)return'Bile is now <b>oversaturated with cholesterol</b>. Watch the gallbladder: crystals will start to form…';
+    return'The liver makes bile and the gallbladder <b>stores</b> it. Eat a fatty meal: the gallbladder squeezes bile into the duodenum, where it <b>emulsifies</b> fat into small droplets.';
+  };
+  s.meters=()=>{const avg=s.fats.length?s.fats.reduce((a,f)=>a+f.r,0)/s.fats.length:6;return[{l:'Fat emulsified',v:clamp(1-(avg-4)/18,0,1),c:'#FFB703'},{l:'Gallstone size',v:s.stones.length?Math.max(...s.stones.map(x=>x.r))/20:(s.moving.length?Math.max(...s.moving.map(x=>x.r))/20:0),c:'#C9A227'},{l:'Jaundice',v:s.jaund,c:'#E9C46A'}];};
+  return s;
+}
+
+/* 5. LIVER CIRRHOSIS */
+function simLiver(){
+  const R=26,COLS=17,ROWS=9,HW=Math.sqrt(3)*R;
+  const s={v:{alc:false,hep:false},cells:[],years:0,acc:0,t:0,stopped:0};
+  for(let r=0;r<ROWS;r++)for(let q=0;q<COLS;q++){s.cells.push({x:90+q*HW+(r%2?HW/2:0),y:70+r*R*1.5,r,q,h:1,fat:0,scar:false,inf:0,sus:rand(0.6,1.5)});}
+  const idx=(r,q)=>(r<0||r>=ROWS||q<0||q>=COLS)?null:s.cells[r*COLS+q];
+  function nbrs(c){const o=c.r%2?[[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]]:[[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]];return o.map(([dr,dq])=>idx(c.r+dr,c.q+dq)).filter(Boolean);}
+  s.cells.forEach(c=>c.nb=nbrs(c));
+  s.controls=[
+    {type:'toggle',id:'alc',label:'Heavy alcohol use'},
+    {type:'toggle',id:'hep',label:'Hepatitis B / C virus'},
+    {type:'button',id:'stop',label:'🛑 Stop alcohol + treat hepatitis'}];
+  s.button=id=>{if(id==='stop'){s.v.alc=false;s.v.hep=false;s.stopped=5;}};
+  s.update=dt=>{
+    s.t+=dt;s.years+=dt*0.8;s.stopped=Math.max(0,s.stopped-dt);
+    const any=s.v.alc||s.v.hep;
+    for(const c of s.cells){if(c.scar)continue;
+      if(s.v.alc){c.fat=Math.min(1,c.fat+dt*0.09*c.sus);c.h-=dt*0.022*c.sus*(0.4+c.fat)*rand(0.5,1.5);}
+      if(!any){c.fat=Math.max(0,c.fat-dt*0.12);c.h=Math.min(1,c.h+dt*0.06);}
+      else if(!s.v.alc)c.fat=Math.max(0,c.fat-dt*0.05);
+      c.inf=Math.max(0,c.inf-dt*0.7);
+      if(c.h<=0){c.scar=true;c.h=0;}}
+    if(s.v.hep){s.acc+=dt*7;while(s.acc>=1){s.acc--;const c=s.cells[Math.floor(Math.random()*s.cells.length)];const grp=[c,...c.nb];for(const g of grp)if(!g.scar){g.inf=1;g.h-=0.07*g.sus;if(g.h<=0){g.scar=true;g.h=0;}}}}
+    if(any)for(const c of s.cells)if(!c.scar&&c.h<0.55&&c.nb.filter(n=>n.scar).length>=2&&Math.random()<dt*0.4){c.scar=true;c.h=0;}
+  };
+  const stats=()=>{const n=s.cells.length;const sc=s.cells.filter(c=>c.scar).length/n;const fat=s.cells.reduce((a,c)=>a+c.fat,0)/n;const work=s.cells.reduce((a,c)=>a+(c.scar?0:c.h),0)/n;const inf=s.cells.reduce((a,c)=>a+c.inf,0)/n;return{sc,fat,work,inf};};
+  const stage=st=>st.sc>0.22?3:st.sc>0.04?2:st.fat>0.25||st.inf>0.08?1:0;
+  s.draw=c=>{
+    bg(c,'#FAF3EA');const st=stats(),sg=stage(st);
+    // scar bands
+    c.strokeStyle='#9C948A';c.lineWidth=12;c.lineCap='round';
+    for(const a of s.cells)if(a.scar)for(const b of a.nb)if(b.scar&&b.y*1000+b.x>a.y*1000+a.x){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
+    for(const a of s.cells){
+      hexPath(c,a.x,a.y,R-1.5);
+      if(a.scar){c.fillStyle='#BFB6AA';c.fill();c.strokeStyle='#8d847a';c.lineWidth=1.5;c.stroke();c.strokeStyle='#8d847a';c.lineWidth=1.3;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(a.x-14,a.y+i*7-4);c.quadraticCurveTo(a.x,a.y+i*7+4,a.x+14,a.y+i*7-4);c.stroke();}continue;}
+      c.fillStyle=lerpColor('#B5523B','#E6B8A2',1-a.h);c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke();
+      if(a.inf>0.05){hexPath(c,a.x,a.y,R-4);c.strokeStyle=`rgba(255,0,60,${a.inf})`;c.lineWidth=4;c.stroke();}
+      circle(c,a.x-6,a.y-4,4.5,'#5A189A');
+      const nf=Math.floor(a.fat*4);for(let i=0;i<nf;i++)circle(c,a.x+6+(i%2)*7-3,a.y+2+Math.floor(i/2)*8-3,4,'#FFE066',INK,0.8);
+    }
+    // stage bar
+    const names=['Healthy','Fatty liver / inflammation','Fibrosis (scarring)','Cirrhosis'],notes=['','reversible','partly reversible','permanent'];
+    const cols=['#B5523B','#E9C46A','#BFB6AA','#6c635a'];
+    for(let i=0;i<4;i++){const x=40+i*225;rr(c,x,470,205,58,16);c.fillStyle=i===sg?cols[i]:'#fff';c.fill();c.lineWidth=i===sg?3.5:2;c.strokeStyle=INK;c.stroke();
+      txt(c,names[i],x+102,i===0?499:490,14.5,i===sg&&i!==1?'#fff':INK,'center',800);if(notes[i])txt(c,notes[i],x+102,511,12.5,i===sg&&i!==1?'#f1ece4':'#6b6f80','center',700);
+      if(i<3){c.fillStyle=INK;c.beginPath();c.moveTo(x+210,499);c.lineTo(x+220,493);c.lineTo(x+220,505);c.closePath();c.fill();}}
+    pill(c,`Years: ${Math.floor(s.years)}`,W-20,30,{align:'right',size:15});
+    pill(c,'Liver cells (hepatocytes)',20,30,{align:'left',size:14});
+    if(st.fat>0.2)pill(c,'Fat droplets build up inside cells',480,30,{size:13.5,bg:'#FFF3B0'});
+    if(st.sc>0.04)pill(c,'Scar tissue cannot do the liver’s jobs',480,445,{size:13.5,bg:'#E9E4DC'});
+  };
+  s.status=()=>{const st=stats(),sg=stage(st);
+    if(s.stopped>0&&sg>=2)return'Damage stopped. Remaining cells <b>recover and regenerate</b>, but the grey <b>scar tissue stays</b>. Lost function cannot fully return.';
+    if(s.stopped>0)return'Damage stopped early. The fat clears and cells <b>regenerate</b>, so the liver recovers. Early liver damage is <b>reversible</b>.';
+    if(sg===3)return'<b>Cirrhosis</b>: bands of scar tissue split the liver into nodules. Less bile is made, toxins stay in the blood, and fluid builds up. This damage is <b>permanent</b>.';
+    if(sg===2)return'<b>Fibrosis</b>: dead cells are replaced by grey <b>scar tissue</b>. Scar tissue cannot make bile or remove toxins.';
+    if(sg===1)return s.v.alc?'Alcohol makes <b>fat build up</b> in liver cells (fatty liver). At this stage, stopping drinking lets the liver recover.':'The hepatitis virus causes <b>inflammation</b> (red rings), and infected cells are damaged.';
+    if(s.v.alc||s.v.hep)return'Damage has started. Watch the cells and the years counter…';
+    return'A healthy liver: millions of <b>hepatocytes</b> make bile, store glycogen and remove toxins. The liver can regenerate. Switch on a cause of damage.';};
+  s.meters=()=>{const st=stats();return[{l:'Working liver cells',v:st.work,c:'#B5523B'},{l:'Fat build-up',v:st.fat,c:'#E9C46A'},{l:'Scar tissue',v:st.sc,c:'#8d847a'}];};
+  return s;
+}
+
+/* 6. LACTOSE INTOLERANCE */
+function simLactose(){
+  const VX=[];for(let i=0;i<10;i++)VX.push(45+i*68);
+  const s={v:{lactase:true},mol:[],mono:[],li:[],gas:[],water:[],bac:[],spawn:0,spawnType:'L',abs:0,fer:0,enz:VX.map(x=>({x,y:338,cd:0})),t:0,bloat:0,wet:0};
+  for(let i=0;i<10;i++)s.bac.push({x:rand(760,940),y:rand(100,450),a:rand(0,6)});
+  s.controls=[
+    {type:'toggle',id:'lactase',label:'Makes enough lactase enzyme'},
+    {type:'button',id:'milk',label:'🥛 Drink a glass of milk'},
+    {type:'button',id:'lfree',label:'🥛 Lactose-free milk'}];
+  s.button=id=>{if(id==='milk'){s.spawn+=30;s.spawnType='L';}if(id==='lfree'){s.spawn+=30;s.spawnType='F';}};
+  s.update=dt=>{
+    s.t+=dt;
+    if(s.spawn>0&&Math.random()<dt*10){s.spawn--;const m={x:-20,y:rand(90,300),vx:rand(55,75),vy:rand(-15,15),ph:rand(0,6)};if(s.spawnType==='F'){s.mono.push({x:m.x,y:m.y,vx:m.vx,vy:0,k:'g',a:1,ty:rand(330,360)});s.mono.push({x:m.x+14,y:m.y,vx:m.vx,vy:0,k:'ga',a:1,ty:rand(330,360)});}else s.mol.push(m);}
+    const active=s.v.lactase?s.enz:[s.enz[3]];
+    s.enz.forEach(e=>e.cd=Math.max(0,e.cd-dt));
+    for(const m of s.mol){m.x+=m.vx*dt;m.vy+=rand(-30,30)*dt+(s.v.lactase?6:2)*dt;m.y=clamp(m.y+m.vy*dt,80,320);
+      for(const e of active)if(e.cd<=0&&Math.hypot(m.x-e.x,m.y-e.y)<70){e.cd=0.5;m.split=true;s.mono.push({x:m.x-8,y:m.y,vx:m.vx*0.4,vy:0,k:'g',a:1,ty:rand(330,370)});s.mono.push({x:m.x+8,y:m.y,vx:m.vx*0.4,vy:0,k:'ga',a:1,ty:rand(330,370)});break;}
+      if(m.x>720){m.split=true;s.li.push({x:rand(740,800),y:m.y+rand(0,120),t:rand(1,2.2)});}}
+    s.mol=s.mol.filter(m=>!m.split);
+    for(const m of s.mono){m.x+=m.vx*dt;if(m.y<m.ty)m.y+=dt*70;else{m.a-=dt*1.2;}if(m.a<=0&&!m.counted){m.counted=true;s.abs+=0.5;}if(m.x>715){m.a=0;}}
+    s.mono=s.mono.filter(m=>m.a>0);
+    for(const l of s.li){l.t-=dt;l.x+=rand(-10,10)*dt;if(l.t<=0){l.done=true;s.fer++;for(let i=0;i<3;i++)s.gas.push({x:l.x+rand(-12,12),y:l.y,vy:-rand(25,50),r:rand(5,9)});s.water.push({x:W+5,y:l.y+rand(-20,20),tx:l.x});}}
+    s.li=s.li.filter(l=>!l.done);
+    for(const g of s.gas){g.y+=g.vy*dt;if(g.y<95){g.y=95+rand(0,20);g.vy=0;}g.x=clamp(g.x+rand(-8,8)*dt,742,950);}
+    if(s.gas.length>70)s.gas.splice(0,s.gas.length-70);
+    for(const w of s.water){w.x-=dt*80;if(w.x<w.tx)w.done=true;}s.water=s.water.filter(w=>!w.done);
+    for(const b of s.bac){b.a+=rand(-2,2)*dt;b.x=clamp(b.x+Math.cos(b.a)*14*dt,750,945);b.y=clamp(b.y+Math.sin(b.a)*14*dt,110,450);}
+    s.bloat=clamp(s.gas.length/60,0,1);s.wet=Math.max(0,s.wet+(s.water.length>0?dt*0.12:-dt*0.03));s.wet=Math.min(1,s.wet);
+    if(s.gas.length&&s.spawn===0&&s.li.length===0&&Math.random()<dt*0.6)s.gas.shift();
+  };
+  s.draw=c=>{
+    bg(c,'#FCE9E2');
+    c.fillStyle='#EBD9C6';c.fillRect(730,60,W-730,H-60);
+    // villi
+    c.fillStyle='#F2A7A0';c.beginPath();c.moveTo(0,H);c.lineTo(0,440);for(const x of VX){c.lineTo(x-24,440);c.lineTo(x-24,360);c.quadraticCurveTo(x-24,334,x,334);c.quadraticCurveTo(x+24,334,x+24,360);c.lineTo(x+24,440);}c.lineTo(725,440);c.lineTo(725,H);c.closePath();c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    c.strokeStyle='#D62828';c.lineWidth=3;for(const x of VX){c.beginPath();c.moveTo(x,440);c.lineTo(x,352);c.stroke();}
+    c.beginPath();c.moveTo(0,470);c.lineTo(725,470);c.lineWidth=12;c.strokeStyle='#D62828';c.stroke();
+    // divider
+    c.strokeStyle=INK;c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.moveTo(728,60);c.lineTo(728,H);c.stroke();c.setLineDash([]);
+    // enzymes
+    s.enz.forEach((e,i)=>{const on=s.v.lactase||i===3;if(!on)return;c.save();c.translate(e.x,e.y-6);const op=e.cd>0?0.5:0.15;c.beginPath();c.arc(0,0,13,op,Math.PI*2-op);c.lineTo(0,0);c.closePath();c.fillStyle='#219EBC';c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke();c.restore();});
+    for(const m of s.mol){hexMol(c,m.x-9,m.y,9,'#FFB703');hexMol(c,m.x+9,m.y,9,'#FFE08A');}
+    for(const m of s.mono)hexMol(c,m.x,m.y,9,m.k==='g'?'#FFB703':'#FFE08A',m.a);
+    for(const l of s.li){hexMol(c,l.x-9,l.y,9,'#FFB703');hexMol(c,l.x+9,l.y,9,'#FFE08A');}
+    for(const b of s.bac)bacterium(c,b.x,b.y,b.a,'#80B918',16);
+    for(const g of s.gas)circle(c,g.x,g.y,g.r,'rgba(255,255,255,0.75)','#6C757D',1.5);
+    for(const w of s.water)circle(c,w.x,w.y,5,'#8ECAE6',INK,1);
+    // labels
+    txt(c,'SMALL INTESTINE',20,30,15,'#9a4b3c','left',800);txt(c,'LARGE INTESTINE',745,30,15,'#7a5c3c','left',800);
+    pill(c,'Lactase enzyme',150,395,{size:13,dot:[VX[2],328],bg:'#D7F0F7'});
+    pill(c,'Lactose (milk sugar)',380,60,{size:13.5,bg:'#FFF1C1'});
+    pill(c,'glucose + galactose → absorbed into blood',360,515,{size:13.5});
+    pill(c,'Bacteria ferment lactose',845,500,{size:13});
+    if(s.gas.length>8)pill(c,'Gas → bloating, cramps',845,75,{size:13,bg:'#fff'});
+    if(s.water.length)pill(c,'Water drawn in → diarrhoea',845,540,{size:12.5,bg:'#DFF1F9'});
+    if(!s.mol.length&&!s.mono.length&&s.spawn===0)pill(c,'Press “Drink a glass of milk”',360,200,{size:15});
+  };
+  s.status=()=>{
+    if(s.spawnType==='F'&&(s.spawn>0||s.mono.length))return'Lactose-free milk already has lactase added: lactose is <b>pre-split into glucose + galactose</b>, which are absorbed easily, with no symptoms.';
+    if(!s.v.lactase&&(s.li.length||s.gas.length>5))return'Without enough lactase, lactose is <b>not digested</b>. In the large intestine bacteria <b>ferment</b> it, producing <b>gas</b> (bloating, cramps), and the sugar <b>draws water in</b> (diarrhoea).';
+    if(!s.v.lactase)return'This person makes <b>very little lactase</b>. Most people’s lactase production falls after childhood. Give them a glass of milk…';
+    if(s.mol.length||s.mono.length)return'<b>Lactase</b> on the villi splits each lactose into <b>glucose + galactose</b>, which are small enough to be absorbed into the blood.';
+    return'Lactose (milk sugar) is a disaccharide. It must be split by the enzyme <b>lactase</b> before it can be absorbed. Try drinking milk with and without lactase.';};
+  s.meters=()=>{const tot=s.abs+s.fer;return[{l:'Lactose digested & absorbed',v:tot?s.abs/tot:0,c:'#FFB703'},{l:'Gas & bloating',v:s.bloat,c:'#6C757D'},{l:'Watery stool',v:s.wet,c:'#8ECAE6'}];};
+  return s;
+}
+
+/* 7. COELIAC */
+function simCoeliac(){
+  const NV=12,HMAX=230,HMIN=34,BASE=520;
+  const s={v:{coeliac:true,gluten:false},h:Array(NV).fill(HMAX),inf:Array(NV).fill(0),p:[],imm:[],acc:0,accG:0,absR:1,t:0};
+  const vx=i=>60+i*76;
+  s.controls=[
+    {type:'toggle',id:'coeliac',label:'Person has coeliac disease'},
+    {type:'toggle',id:'gluten',label:'Eats gluten (bread, pasta)'},
+    {type:'button',id:'gf',label:'🌾✖ Start a gluten-free diet'}];
+  s.button=id=>{if(id==='gf')s.v.gluten=false;};
+  const tip=x=>{let best=BASE;for(let i=0;i<NV;i++)if(Math.abs(x-vx(i))<26)best=BASE-s.h[i];return best;};
+  const vi=x=>{for(let i=0;i<NV;i++)if(Math.abs(x-vx(i))<26)return i;return-1;};
+  s.update=dt=>{
+    s.t+=dt;s.acc+=dt*7;
+    while(s.acc>=1){s.acc--;s.p.push({x:-10,y:rand(80,240),vx:rand(60,90),vy:rand(10,40),k:'n',a:1});}
+    if(s.v.gluten){s.accG+=dt*3.5;while(s.accG>=1){s.accG--;s.p.push({x:-10,y:rand(80,240),vx:rand(60,80),vy:rand(15,40),k:'g',a:1});}}
+    for(const p of s.p){if(p.abs){p.a-=dt*2;p.y+=dt*30;continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=rand(-20,30)*dt;
+      if(p.y<70){p.y=70;p.vy=Math.abs(p.vy);}
+      const ty=tip(p.x);
+      if(p.y>ty-6){const i=vi(p.x);
+        if(p.k==='n'){if(i>=0&&!p.tried){p.tried=true;if(Math.random()<s.h[i]/HMAX){p.abs=true;s.absR=lerp(s.absR,1,0.05);continue;}}p.y=ty-8;p.vy=-Math.abs(p.vy)-10;}
+        else{if(i>=0&&s.v.coeliac){s.inf[i]=1;s.h[i]=Math.max(HMIN,s.h[i]-9);if(s.imm.length<40)s.imm.push({x:vx(i)+rand(-16,16),y:BASE-s.h[i]+rand(10,40),a:1});p.abs=true;}else if(i>=0){p.abs=true;}else{p.y=ty-8;p.vy=-Math.abs(p.vy);}}
+      }
+      if(p.x>W+10){p.gone=true;if(p.k==='n')s.absR=lerp(s.absR,0,0.05);}}
+    s.p=s.p.filter(p=>!p.gone&&p.a>0);if(s.p.length>250)s.p.splice(0,s.p.length-250);
+    for(let i=0;i<NV;i++){s.inf[i]=Math.max(0,s.inf[i]-dt*0.35);if(s.inf[i]<0.05)s.h[i]=Math.min(HMAX,s.h[i]+dt*(s.v.gluten&&s.v.coeliac?0.5:5));}
+    s.imm.forEach(m=>m.a-=dt*0.35);s.imm=s.imm.filter(m=>m.a>0);
+  };
+  s.draw=c=>{
+    bg(c,'#FCF1E8');
+    c.fillStyle='#F2A7A0';c.fillRect(0,BASE,W,H-BASE);
+    for(let i=0;i<NV;i++){const x=vx(i),h=s.h[i];
+      rr(c,x-25,BASE-h,50,h+20,25);c.fillStyle=lerpColor('#F4A7A0','#E5383B',s.inf[i]*0.8);c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+      c.strokeStyle='#D62828';c.lineWidth=3;c.beginPath();c.moveTo(x-8,BASE+10);c.lineTo(x-8,BASE-h+22);c.quadraticCurveTo(x,BASE-h+12,x+8,BASE-h+22);c.lineTo(x+8,BASE+10);c.stroke();
+      if(h>HMAX*0.55){c.strokeStyle=INK;c.lineWidth=1.3;for(let k=-3;k<=3;k++){const a=-Math.PI/2+k*0.32;c.beginPath();c.moveTo(x+Math.cos(a)*25,BASE-h+25+Math.sin(a)*25);c.lineTo(x+Math.cos(a)*32,BASE-h+25+Math.sin(a)*32);c.stroke();}}}
+    c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(0,BASE);c.lineTo(W,BASE);c.stroke();
+    for(const m of s.imm){c.globalAlpha=m.a;circle(c,m.x,m.y,8,'#ffffff',INK,1.6);circle(c,m.x+2,m.y-1,3.5,'#7B2CBF');c.globalAlpha=1;}
+    for(const p of s.p){c.globalAlpha=p.a;if(p.k==='n')circle(c,p.x,p.y,5,'#FFB703',INK,1.2);else{c.beginPath();for(let k=0;k<7;k++){const a=k/7*Math.PI*2,r=k%2?6:9;c.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r);}c.closePath();c.fillStyle='#A0522D';c.fill();c.lineWidth=1.3;c.strokeStyle=INK;c.stroke();}c.globalAlpha=1;}
+    pill(c,'Nutrients',20,40,{align:'left',size:13.5,bg:'#FFF1C1'});
+    if(s.v.gluten)pill(c,'Gluten (protein from wheat, barley, rye)',130,40,{align:'left',size:13.5,bg:'#F1DCC9'});
+    pill(c,'Villus (with microvilli)',W-20,40,{align:'right',size:13.5,dot:[vx(11),BASE-s.h[11]+8]});
+    if(s.imm.length)pill(c,'Immune cells attack the lining',W/2,BASE-s.h[6]-40,{size:13.5,bg:'#fff',dot:[s.imm[0].x,s.imm[0].y]});
+    pill(c,'Blood capillaries carry absorbed nutrients away',W/2,545,{size:13});
+  };
+  const surf=()=>s.h.reduce((a,b)=>a+b,0)/(NV*HMAX);
+  s.status=()=>{const sf=surf();
+    if(s.v.gluten&&!s.v.coeliac)return'Without coeliac disease, gluten is digested like any other protein. <b>No immune reaction</b>, and the villi stay healthy.';
+    if(s.v.gluten&&sf<0.45)return'The villi are now <b>flattened</b>. The absorbing surface is much smaller, so many nutrients pass straight through and are lost. This leads to weight loss, tiredness and <b>anaemia</b>.';
+    if(s.v.gluten)return'In coeliac disease, gluten triggers the <b>immune system to attack the villi</b>. They become inflamed and start to <b>shrink</b>.';
+    if(sf<0.97)return'On a <b>gluten-free diet</b> the immune attack stops and the villi <b>slowly regrow</b>. Absorption recovers, but the diet must be <b>lifelong</b>.';
+    return'Healthy small intestine: tall <b>villi</b> with microvilli give a huge surface area, so most nutrients are absorbed. Switch on “Eats gluten”.';};
+  s.meters=()=>[{l:'Absorbing surface (villi height)',v:surf(),c:'#F4A7A0'},{l:'Nutrients absorbed',v:s.absR,c:'#FFB703'}];
+  return s;
+}
+
+/* 8. APPENDICITIS */
+function simAppendix(){
+  const P=[[330,388],[334,430],[350,468],[380,496],[420,508],[455,500]],LA=polyLen(P),L=LA[LA.length-1];
+  const ST=[
+    ['Healthy appendix','The appendix is a small, finger-shaped pouch attached to the <b>caecum</b> (start of the large intestine). Its contents can drain freely. It is a <b>vestigial organ</b> in humans.'],
+    ['Blockage','A hard piece of stool (<b>faecalith</b>) or swollen lymph tissue <b>blocks the opening</b>. Mucus and bacteria are now trapped inside.'],
+    ['Bacteria multiply','Trapped bacteria <b>multiply rapidly</b> and pressure builds. Pain often begins as a dull ache <b>around the navel</b>.'],
+    ['Inflammation and swelling','The appendix <b>swells, turns red and fills with pus</b> as white blood cells arrive. Pain moves to the <b>lower right abdomen</b>, with fever, nausea and loss of appetite.'],
+    ['Burst (perforation)','Not treated in time, the swollen wall <b>bursts</b>. Bacteria spread into the abdominal cavity, causing <b>peritonitis</b>, a medical emergency.'],
+    ['Appendectomy','Surgeons <b>remove the appendix</b> (often by keyhole surgery) and give antibiotics. People live perfectly normally without it.']];
+  const TEMP=[37.0,37.1,37.6,38.4,39.6,37.2],INF=[0,0.1,0.35,0.8,1,0.1],RISK=[0,0.15,0.35,0.75,1,0];
+  const s={v:{},stage:0,st:0,bac:[],leak:[],wbc:[],sw:1,t:0,inf:0,risk:0};
+  for(let i=0;i<80;i++)s.bac.push({d:rand(0.18,0.95),o:rand(-1,1),ph:rand(0,6)});
+  s.controls=[
+    {type:'button',id:'back',label:'◀ Previous stage'},
+    {type:'button',id:'next',label:'Next stage ▶'},
+    {type:'button',id:'op',label:'🏥 Operate: appendectomy'}];
+  s.button=id=>{if(id==='next'&&s.stage<5){s.stage++;s.st=0;}if(id==='back'&&s.stage>0){s.stage--;s.st=0;}if(id==='op'&&s.stage>=2&&s.stage<5){s.stage=5;s.st=0;}
+    if(s.stage<4)s.leak=[];};
+  s.disabled=id=>(id==='back'&&s.stage===0)||(id==='next'&&s.stage===5)||(id==='op'&&(s.stage<2||s.stage===5));
+  s.update=dt=>{s.t+=dt;s.st+=dt;const g=s.stage>=3&&s.stage<5?1.75:1;s.sw=lerp(s.sw,g,dt*1.5);s.inf=lerp(s.inf,INF[s.stage],dt*2);s.risk=lerp(s.risk,RISK[s.stage],dt*2);
+    if(s.stage===3&&s.wbc.length<26&&Math.random()<dt*6)s.wbc.push({x:560,y:rand(380,540),tx:rand(0.2,0.95),a:1,p:0});
+    if(s.stage!==3&&s.stage!==4)s.wbc=[];
+    s.wbc.forEach(w=>{w.p=Math.min(1,w.p+dt*0.5);});
+    if(s.stage===4&&s.leak.length<120&&Math.random()<dt*25){const q=alongPoly(P,LA,L*rand(0.4,0.9));s.leak.push({x:q.x,y:q.y,vx:rand(-50,50),vy:rand(-40,40),ang:rand(0,6)});}
+    s.leak.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=0.995;b.vy*=0.995;});};
+  s.draw=c=>{
+    bg(c,s.stage===4?lerpColor('#FAF3EA','#FFD6D6',0.5+0.2*Math.sin(s.t*4)):'#FAF3EA');
+    // ileum
+    rr(c,40,250,250,64,32);c.fillStyle='#F2A7A0';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    // colon + caecum
+    rr(c,268,30,124,370,58);c.fillStyle='#C8956D';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    c.fillStyle='#C8956D';c.fillRect(262,256,20,52);
+    c.strokeStyle='#a87650';c.lineWidth=2;for(let y=80;y<360;y+=55){c.beginPath();c.moveTo(272,y);c.quadraticCurveTo(330,y+14,388,y);c.stroke();}
+    // appendix
+    const sw=s.sw,inflCol=lerpColor('#E8A598','#D62828',s.inf);
+    const show=s.stage<5;
+    const drawApp=(off,alpha)=>{c.save();c.globalAlpha=alpha;c.translate(off[0],off[1]);smoothStroke(c,P);c.lineCap='round';c.lineJoin='round';c.lineWidth=26*sw+6;c.strokeStyle=INK;c.stroke();smoothStroke(c,P);c.lineWidth=26*sw;c.strokeStyle=inflCol;c.stroke();smoothStroke(c,P);c.lineWidth=9*sw;c.strokeStyle=s.stage>=3?'#F1E3A0':'#FBD9D3';c.stroke();c.restore();};
+    if(show)drawApp([0,0],1);else{
+      drawApp([280,-10],0.35+0.15*Math.sin(s.t*2));
+      circle(c,330,394,14,'#C8956D',INK,3);c.strokeStyle=INK;c.lineWidth=2.5;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(322+k*7,388);c.lineTo(330+k*7,402);c.moveTo(330+k*7,388);c.lineTo(322+k*7,402);c.stroke();}
+      pill(c,'Removed appendix',720,470,{size:14});pill(c,'Stitched stump',200,430,{size:14,dot:[322,396]});}
+    if(show&&s.stage>=1){circle(c,331,396,13,'#6B3E1E',INK,2);circle(c,327,392,3,'#8c5a33');}
+    if(show&&s.stage>=2){const n=s.stage===2?Math.min(80,Math.floor(10+s.st*14)):80;for(let i=0;i<n;i++){const b=s.bac[i];const q=alongPoly(P,LA,L*b.d);const nx=-Math.sin(q.ang),ny=Math.cos(q.ang);bacterium(c,q.x+nx*b.o*7*sw,q.y+ny*b.o*7*sw,q.ang+Math.sin(s.t*3+b.ph)*0.4,'#80B918',9);}}
+    for(const w of s.wbc){const q=alongPoly(P,LA,L*w.tx);circle(c,lerp(w.x,q.x,w.p),lerp(w.y,q.y+14,w.p),7,'#fff',INK,1.5);}
+    if(s.stage===4){c.strokeStyle=INK;c.lineWidth=2.5;const q=alongPoly(P,LA,L*0.7);c.beginPath();c.moveTo(q.x-12,q.y-14);c.lineTo(q.x-2,q.y-4);c.lineTo(q.x-8,q.y+4);c.lineTo(q.x+4,q.y+16);c.stroke();for(const b of s.leak)bacterium(c,b.x,b.y,b.ang,'#80B918',9);}
+    // labels
+    pill(c,'Large intestine (ascending colon)',470,60,{size:13.5,dot:[392,90]});
+    pill(c,'Small intestine (ileum)',160,220,{size:13.5});
+    pill(c,'Caecum',470,330,{size:13.5,dot:[392,340]});
+    if(show)pill(c,s.stage>=3?'Swollen, inflamed appendix full of pus':'Appendix (~9 cm)',230,520,{size:13.5,dot:[352,470],bg:s.stage>=3?'#FFD6D6':'#fff'});
+    if(show&&s.stage>=1)pill(c,'Blockage (faecalith)',140,370,{size:13.5,dot:[318,396]});
+    // stage title
+    pill(c,`Stage ${s.stage+1} of 6: ${ST[s.stage][0]}`,W/2+40,24,{size:16,bg:'#14213D',fg:'#fff'});
+    // mini body
+    const bx=790,by=110;c.save();c.translate(bx,by);
+    circle(c,0,0,26,'#FFF3E6',INK,2.5);rr(c,-58,32,116,190,40);c.fillStyle='#FFF3E6';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
+    circle(c,0,128,3,INK);txt(c,'navel',10,128,11,'#6b6f80','left',600);
+    let pp=null;if(s.stage===2)pp=[0,122];if(s.stage===3)pp=[lerp(0,-28,Math.min(1,s.st/2)),lerp(122,168,Math.min(1,s.st/2))];if(s.stage===4)pp=[-10,150];
+    if(pp){const r=s.stage===4?60:18+6*Math.sin(s.t*5);const g=c.createRadialGradient(pp[0],pp[1],2,pp[0],pp[1],r);g.addColorStop(0,'rgba(230,57,70,0.9)');g.addColorStop(1,'rgba(230,57,70,0)');c.fillStyle=g;c.beginPath();c.arc(pp[0],pp[1],r,0,7);c.fill();}
+    c.restore();
+    txt(c,'Where it hurts',bx,by-44,14,INK,'center',800);
+    txt(c,'(patient’s right = your left)',bx,by+242,12,'#6b6f80','center',600);
+    // thermometer
+    const tx=905,ty=80;rr(c,tx-9,ty,18,170,9);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();const lv=clamp((TEMP[s.stage]-36.5)/3.5,0.05,1);rr(c,tx-5,ty+165-150*lv,10,150*lv+5,5);c.fillStyle='#E63946';c.fill();circle(c,tx,ty+180,14,'#E63946',INK,2);
+    txt(c,TEMP[s.stage].toFixed(1)+' °C',tx,ty+212,13.5,INK,'center',800);
+  };
+  s.status=()=>ST[s.stage][1]+(s.stage===3?' <i>Decide: operate now, or wait?</i>':'');
+  s.meters=()=>[{l:'Inflammation',v:s.inf,c:'#D62828'},{l:'Risk of bursting',v:s.risk,c:'#9D0208'}];
+  return s;
+}
+
+/* 9. CONSTIPATION & DIARRHOEA */
+function simBowel(){
+  const X0=40,X1=900,Y0=175,Y1=325;
+  const s={v:{speed:50},blobs:[],drops:[],acc:0,t:0,bw:1,lastW:null,phase:0};
+  const vel=()=>40*Math.exp(s.v.speed*0.032);
+  s.controls=[
+    {type:'slider',id:'speed',label:'Speed through the colon',min:0,max:100,step:1,fmt:v=>v<30?'Slow':v<70?'Normal':'Fast'},
+    {type:'button',id:'lowfib',label:'🍔 Low fibre + little water',set:{speed:14}},
+    {type:'button',id:'inf',label:'🦠 Gut infection',set:{speed:88}},
+    {type:'button',id:'healthy',label:'🥦 Fibre + water + exercise',set:{speed:50}}];
+  s.button=()=>{};
+  const cls=w=>w>0.6?2:w>0.2?1:0;
+  s.update=dt=>{
+    s.t+=dt;const v=vel();s.phase+=v*dt*0.03;s.acc+=dt;
+    if(s.acc>1.5){s.acc=0;if(s.blobs.length<26)s.blobs.push({x:X0-40,y:(Y0+Y1)/2+rand(-18,18),w:1,ph:rand(0,6)});}
+    for(const b of s.blobs){b.x+=v*dt;const loss=Math.min(b.w,0.15*dt);b.w-=loss;if(b.w>0.02&&Math.random()<loss*45&&s.drops.length<200)s.drops.push({x:b.x+rand(-15,15),y:Y1+4,vy:rand(60,90),st:0});
+      if(b.x>X1+30){b.out=true;s.lastW=b.w;}}
+    s.blobs=s.blobs.filter(b=>!b.out);
+    for(const d of s.drops){if(d.st===0){d.y+=d.vy*dt;if(d.y>=400){d.y=400;d.st=1;}}else d.x+=120*dt;}
+    s.drops=s.drops.filter(d=>d.x<W+10);
+    if(s.lastW!=null&&s.lastW>0.6)s.bw=Math.max(0,s.bw-dt*0.03*(s.lastW-0.45)*4);else s.bw=Math.min(1,s.bw+dt*0.02);
+  };
+  s.draw=c=>{
+    bg(c,'#FAF3EA');const v=vel();
+    // capillary
+    c.lineCap='round';c.beginPath();c.moveTo(20,400);c.lineTo(W-20,400);c.lineWidth=20;c.strokeStyle=INK;c.stroke();c.lineWidth=15;c.strokeStyle='#D62828';c.stroke();
+    // walls with peristalsis
+    const wall=(top)=>{c.beginPath();const yb=top?Y0-55:Y1+55;c.moveTo(X0-30,yb);for(let x=X0-30;x<=X1+40;x+=8){const sq=12*Math.max(0,Math.sin(x*0.022-s.phase));c.lineTo(x,top?Y0+sq:Y1-sq);}c.lineTo(X1+40,yb);c.closePath();c.fillStyle='#E8A598';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();};
+    c.fillStyle='#FCEBDD';c.fillRect(X0-30,Y0,X1-X0+70,Y1-Y0);wall(true);wall(false);
+    // drops
+    for(const d of s.drops)circle(c,d.x,d.y,4.5,'#8ECAE6',INK,1);
+    // blobs
+    for(const b of s.blobs){const dry=1-b.w,col=lerpColor('#D9B27C','#5C3A1E',dry),y=b.y+Math.sin(s.t*3+b.ph)*3;
+      if(b.w>0.6){c.beginPath();for(let k=0;k<=16;k++){const a=k/16*Math.PI*2,r=1+0.12*Math.sin(a*3+s.t*5+b.ph);c.lineTo(b.x+Math.cos(a)*34*r,y+Math.sin(a)*20*r);}c.closePath();c.fillStyle=col;c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke();for(let k=0;k<3;k++)circle(c,b.x-14+k*14,y-4+(k%2)*8,3.5,'#8ECAE6');}
+      else if(b.w>0.2){rr(c,b.x-32,y-14,64,28,14);c.fillStyle=col;c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke();}
+      else{for(let k=0;k<4;k++)circle(c,b.x-16+k*11,y+(k%2?6:-6),9,col,INK,1.5);}}
+    // labels
+    pill(c,'Large intestine (colon): absorbs water',W/2,40,{size:15});
+    pill(c,'Watery waste from small intestine',150,95,{size:13.5,dot:[X0+10,Y0+30]});
+    pill(c,'→ rectum',W-20,95,{size:13.5,align:'right'});
+    pill(c,'Water absorbed into the blood',W/2,440,{size:13.5,bg:'#DFF1F9'});
+    const T=(X1-X0)/v;pill(c,`Time in colon ≈ ${Math.round(T*8)} h`,170,440,{size:13.5,bg:'#FFF1C1'});
+    // result icons
+    const names=[['Hard, dry lumps','Constipation','#5C3A1E'],['Soft & formed','Normal','#9C6B3C'],['Watery','Diarrhoea','#D9B27C']];
+    const cur=s.lastW==null?-1:cls(s.lastW);
+    txt(c,'Leaving the body:',40,505,15,INK,'left',800);
+    for(let i=0;i<3;i++){const x=200+i*250;rr(c,x,478,230,58,16);c.fillStyle=i===cur?'#FFF1C1':'#fff';c.fill();c.lineWidth=i===cur?3.5:1.6;c.strokeStyle=i===cur?INK:'#c9c4b8';c.stroke();
+      const ix=x+34,iy=507;if(i===0)for(let k=0;k<3;k++)circle(c,ix-10+k*10,iy+(k%2?4:-4),7,names[0][2],INK,1.2);else if(i===1){rr(c,ix-20,iy-9,40,18,9);c.fillStyle=names[1][2];c.fill();c.lineWidth=1.2;c.strokeStyle=INK;c.stroke();}else{c.beginPath();c.ellipse(ix,iy+3,22,9,0,0,7);c.fillStyle=names[2][2];c.fill();c.lineWidth=1.2;c.strokeStyle=INK;c.stroke();circle(c,ix-6,iy,3,'#8ECAE6');}
+      txt(c,names[i][1],x+66,iy-9,15,INK,'left',800);txt(c,names[i][0],x+66,iy+11,13,'#6b6f80','left',600);}
+  };
+  s.status=()=>{const sp=s.v.speed;
+    if(sp<30)return'Waste moves <b>slowly</b>, so the colon has too long to absorb water. The faeces become <b>hard and dry</b> and are difficult to pass: <b>constipation</b>. Fibre and water help.';
+    if(sp>=70)return s.bw<0.6?'Waste rushes through, <b>too little water is absorbed</b> and it is lost in watery faeces. The body is getting <b>dehydrated</b>, which is dangerous especially for babies! Give oral rehydration solution.':'Waste moves <b>too fast</b>. There is no time to absorb water, so the faeces are <b>watery: diarrhoea</b>. Watch the body water level.';
+    return'Normal speed: the colon absorbs <b>just the right amount of water</b>, giving soft, formed faeces. Fibre adds bulk and keeps waste moving.';};
+  s.meters=()=>[{l:'Water absorbed back into the blood',v:s.lastW==null?0.6:1-s.lastW,c:'#8ECAE6'},{l:'Body water level (hydration)',v:s.bw,c:s.bw<0.6?'#E63946':'#219EBC'}];
+  return s;
+}
+
+/* 10. IBS & GUT–BRAIN */
+function simIBS(){
+  const X0=300,X1=935,Y0=300,Y1=420,NS=8;
+  const s={v:{stress:15},seg:Array(NS).fill(0).map(()=>({a:10,ta:10})),dots:[],sig:[],gas:[],mode:0,mt:3,trig:0,acc:0,t:0,phase:0,spasm:0};
+  const NP=[[200,175],[230,260],[320,300],[420,305]];const NL=polyLen(NP);
+  for(let i=0;i<22;i++)s.dots.push({x:rand(X0,X1),y:rand(Y0+30,Y1-30)});
+  s.controls=[
+    {type:'slider',id:'stress',label:'Stress / anxiety',min:0,max:100,step:1,fmt:v=>v<30?'Calm':v<65?'Stressed':'Very stressed'},
+    {type:'button',id:'food',label:'🌶 Trigger food (fatty / spicy)'},
+    {type:'button',id:'relax',label:'🧘 Relax: breathing, sleep, exercise',set:{stress:10}}];
+  s.button=id=>{if(id==='food')s.trig=7;};
+  s.update=dt=>{
+    s.t+=dt;s.trig=Math.max(0,s.trig-dt);s.spasm=Math.max(0,s.spasm-dt);
+    const st=clamp(s.v.stress/100+(s.trig>0?0.35:0),0,1);
+    const irr=st>0.3?(st-0.3)/0.7:0;
+    s.mt-=dt;if(s.mt<=0){s.mt=rand(2.5,4.5);s.mode=irr<0.1?0:(Math.random()<0.5?1:2);} if(irr<0.1)s.mode=0;
+    const sp=s.mode===0?70:s.mode===1?lerp(70,240,irr):lerp(70,12,irr);
+    s.phase+=dt*(sp/40);
+    for(const g of s.seg){if(Math.random()<dt*(0.5+irr*2))g.ta=irr>0.1?rand(4,10+irr*45):10;g.a=lerp(g.a,g.ta,dt*3);if(g.a>40&&Math.random()<dt*2)s.spasm=0.6;}
+    for(const d of s.dots){d.x+=sp*dt*rand(0.7,1.3);d.y+=rand(-20,20)*dt;d.y=clamp(d.y,Y0+30,Y1-30);if(d.x>X1)d.x=X0;}
+    s.acc+=dt*(1.2+st*6);while(s.acc>=1){s.acc--;s.sig.push({d:0,dir:1});if(irr>0.2&&Math.random()<0.6)s.sig.push({d:NL[NL.length-1],dir:-1});}
+    s.sig.forEach(q=>q.d+=q.dir*160*dt);s.sig=s.sig.filter(q=>q.d>=0&&q.d<=NL[NL.length-1]);
+    if(Math.random()<dt*irr*8&&s.gas.length<40)s.gas.push({x:rand(X0+20,X1-20),y:rand(Y0+30,Y1-30),r:rand(6,12)});
+    if(irr<0.1&&s.gas.length&&Math.random()<dt*2)s.gas.shift();
+    s.gas.forEach(g=>{g.x+=sp*dt*0.3;if(g.x>X1-10)g.x=X0+10;});
+    s.irr=irr;s.st=st;
+  };
+  s.draw=c=>{
+    bg(c,'#F5F0FA');
+    // brain
+    c.save();c.translate(160,120);c.beginPath();c.ellipse(0,0,95,68,0,0,7);c.fillStyle='#F7B2C1';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    c.strokeStyle='#d17b93';c.lineWidth=3;for(const [x,y,r] of [[-40,-20,22],[10,-30,20],[45,0,20],[-20,20,22],[25,30,18],[-60,15,14]]){c.beginPath();c.arc(x,y,r,0.4,2.8);c.stroke();}
+    c.beginPath();c.moveTo(0,-66);c.quadraticCurveTo(-8,0,0,66);c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.restore();
+    txt(c,'BRAIN',160,215,15,INK,'center',800);
+    // nerve
+    smoothStroke(c,NP);c.lineWidth=9;c.strokeStyle=INK;c.stroke();smoothStroke(c,NP);c.lineWidth=5;c.strokeStyle='#FFE5B4';c.stroke();
+    for(const q of s.sig){const p=alongPoly(NP,NL,q.d);circle(c,p.x,p.y,7,q.dir>0?'#F72585':'#FF9F1C',INK,1.4);}
+    // colon
+    const wall=top=>{c.beginPath();const yb=top?Y0-50:Y1+50;c.moveTo(X0-20,yb);for(let x=X0-20;x<=X1+20;x+=8){const k=clamp(Math.floor((x-X0)/((X1-X0)/NS)),0,NS-1);const amp=s.seg[k].a;const sq=amp*Math.max(0,Math.sin(x*0.025-s.phase));c.lineTo(x,top?Y0+sq:Y1-sq);}c.lineTo(X1+20,yb);c.closePath();c.fillStyle='#C8956D';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();};
+    c.fillStyle='#FBEBD9';c.fillRect(X0-20,Y0,X1-X0+40,Y1-Y0);wall(true);wall(false);
+    for(const g of s.gas)circle(c,g.x,g.y,g.r,'rgba(255,255,255,0.8)','#6C757D',1.5);
+    for(const d of s.dots)circle(c,d.x,d.y,7,'#8B5E34',INK,1.2);
+    if(s.spasm>0){bolt(c,X0+120+((s.t*97)%400),Y0-70,1.4);}
+    txt(c,'LARGE INTESTINE',X0,Y0-80,15,INK,'left',800);
+    pill(c,'Vagus nerve: the gut–brain connection',380,215,{size:13.5,bg:'#FFF1C1'});
+    // legend
+    circle(c,40,265,7,'#F72585',INK,1.4);txt(c,'brain → gut (stress)',54,265,13,INK,'left',650);
+    circle(c,40,292,7,'#FF9F1C',INK,1.4);txt(c,'gut → brain (pain)',54,292,13,INK,'left',650);
+    // mood meter near brain
+    const st=s.st||0;rr(c,280,60,180,18,9);c.fillStyle='#eee';c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();rr(c,280,60,Math.max(18,180*st),18,9);c.fillStyle=lerpColor('#95D5B2','#E63946',st);c.fill();c.stroke();txt(c,'Stress signal',280,45,13,INK,'left',700);
+    // symptom chips
+    const irr=s.irr||0;const chips=[['Pain & cramps',s.spasm>0||irr>0.5],['Bloating & wind',s.gas.length>8],['Diarrhoea / urgency',s.mode===1&&irr>0.2],['Constipation',s.mode===2&&irr>0.2]];
+    let x=40;txt(c,'Symptoms now:',x,515,14,INK,'left',800);x+=120;for(const [n,on] of chips){const w=pill(c,n,x,515,{align:'left',size:13.5,bg:on?'#FF8FA3':'#fff',fg:on?'#fff':'#9aa0b4',border:on?INK:'#c9c4b8'});x+=w+8;}
+    if(s.trig>0)pill(c,'Trigger food irritates the sensitive gut',700,120,{size:13.5,bg:'#FFE5D0'});
+    pill(c,'The gut lining is NOT damaged in IBS',700,60,{size:13.5,bg:'#D8F3DC'});
+  };
+  s.status=()=>{const irr=s.irr||0;
+    if(irr<0.1)return'Brain and gut are calm. <b>Peristalsis</b> is smooth and regular, and waste moves steadily. Try raising the stress level.';
+    if(s.mode===1)return'Stress signals along the <b>vagus nerve</b> make the gut contract <b>too fast and too strongly</b> (spasms), so there is pain, urgency and <b>diarrhoea</b>.';
+    if(s.mode===2)return'Now the gut movements become <b>weak and slow</b>. Waste gets stuck, causing <b>constipation</b>, gas and bloating. IBS often switches between the two.';
+    return'Gut movements are becoming <b>irregular</b>. In IBS the gut is extra sensitive, and the gut also sends pain signals back to the brain.';};
+  s.meters=()=>[{l:'Irregular gut movement',v:s.irr||0,c:'#C8956D'},{l:'Bloating (gas)',v:clamp(s.gas.length/30,0,1),c:'#6C757D'}];
+  return s;
+}
+
+/* 11. EATING DISORDERS: calm, static, non-graphic */
+function simED(){
+  const s={v:{},t:0,controls:[]};
+  s.update=dt=>{s.t+=dt;};
+  s.draw=c=>{
+    bg(c,'#F4F7FB');
+    const cx=330;circle(c,cx,90,46,'#FFF3E6',INK,3);rr(c,cx-80,145,160,300,60);c.fillStyle='#FFF3E6';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
+    c.lineCap='round';c.beginPath();c.moveTo(cx,110);c.lineTo(cx+4,230);c.lineWidth=10;c.strokeStyle='#E8A0A0';c.stroke();
+    c.beginPath();c.ellipse(cx+20,250,34,24,0.3,0,7);c.fillStyle='#F2A7A0';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    c.beginPath();c.moveTo(cx-40,300);c.bezierCurveTo(cx+60,290,cx+60,330,cx-30,340);c.bezierCurveTo(cx-70,350,cx-40,380,cx+30,375);c.lineWidth=10;c.strokeStyle='#C8956D';c.stroke();
+    circle(c,cx,100,6,'#fff',INK,1.5);
+    const items=[[cx+6,100,'Teeth & mouth','Stomach acid from repeated vomiting erodes tooth enamel'],[cx+4,180,'Oesophagus','Irritation and damage from stomach acid'],[cx+40,250,'Stomach','Empties slowly; feeling full quickly, discomfort'],[cx+20,345,'Intestines','Constipation and bloating'],[cx+60,420,'Whole body','Lack of nutrients: weak bones, tiredness']];
+    items.forEach(([x,y,t,d],i)=>{const ly=56+i*82;c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(520,ly+18);c.stroke();circle(c,x,y,4,INK);
+      rr(c,520,ly-4,410,64,16);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.stroke();txt(c,t,538,ly+16,15.5,INK,'left',800);txt(c,d,538,ly+40,13.5,'#454a5e','left',600);});
+    rr(c,30,480,900,64,16);c.fillStyle='#D8F3DC';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    txt(c,'💚 Recovery is possible. If you are worried about yourself or a friend,',52,502,15,INK,'left',700);
+    txt(c,'talk to a trusted adult, the school counsellor or a doctor.',52,526,15,INK,'left',700);
+  };
+  s.status=()=>'Anorexia and bulimia are <b>serious mental health conditions</b>, not diet choices. They harm the digestive system and the whole body. Early help makes recovery more likely.';
+  s.meters=()=>[];
+  return s;
+}
+
+/* ================= CONTENT ================= */
+const DIS=[
+ {name:'Heartburn (acid reflux)',organ:'Oesophagus',col:'#E76F51',slides:true,sim:simHeartburn,
+  blurb:'Acid escapes from the stomach into the oesophagus when the sphincter doesn’t seal.',
+  what:'<p>Stomach acid flows <b>back up into the oesophagus</b>. The <b>lower oesophageal sphincter (LES)</b>, a ring of muscle at the top of the stomach, does not close tightly enough.</p><p>The stomach is protected by mucus, but the <b>oesophagus has no protective mucus layer</b>, so acid irritates it and causes a burning feeling. Long-term reflux (GERD) can <b>erode</b> and scar the oesophagus.</p>',
+  causes:['Weak or relaxed LES','Large, fatty or spicy meals','Lying down soon after eating','Pressure on the stomach (overweight, pregnancy)','Smoking, alcohol, caffeine'],
+  symptoms:['Burning feeling behind the breastbone','Sour taste / acid in the mouth','Cough or sore throat','Pain when swallowing (long-term)'],
+  treat:['Eat smaller meals; don’t lie down for 2–3 hours after eating','Avoid trigger foods','<b>Antacids</b> neutralise acid (quick relief)','Acid-reducing medicines (e.g. PPIs) for frequent reflux','See a doctor if it happens often, because untreated reflux can damage the oesophagus'],
+  predict:{q:'The LES is weak and a person lies down after a big meal. What happens?',o:['Food moves faster into the small intestine','Stomach acid moves up into the oesophagus','The stomach stops producing acid','Bile flows into the stomach'],a:1,why:'A full stomach pushes on the loose sphincter, and lying flat means gravity no longer keeps acid down. Test it: lower the LES strength and switch on “Big meal + lying down”.'}},
+ {name:'Peptic ulcer',organ:'Stomach & duodenum',col:'#D62828',slides:true,sim:simUlcer,
+  blurb:'An open sore where acid eats through the protective lining.',
+  what:'<p>An <b>open sore</b> in the lining of the stomach or duodenum. Normally a thick layer of <b>mucus + bicarbonate</b> protects the wall from acid and pepsin.</p><p>When this protection is weakened, <b>the stomach starts to digest its own wall</b>. Deep ulcers can reach blood vessels and bleed.</p>',
+  causes:['<b>Helicobacter pylori</b> bacteria (most common): live in the mucus and weaken it','Regular use of <b>NSAID painkillers</b> (aspirin, ibuprofen): reduce mucus production','Excess stomach acid','Smoking and alcohol make it worse'],
+  symptoms:['Burning or gnawing pain in the upper abdomen, often when the stomach is empty','Bloating, nausea','Bleeding: dark, tarry stool or vomiting blood (<b>emergency</b>)'],
+  treat:['<b>Antibiotics</b> to kill H. pylori','<b>Acid-reducing</b> medicines let the ulcer heal','Stop NSAIDs where possible','Surgery only for complications (bleeding, perforation)'],
+  note:'Barry Marshall and Robin Warren won the 2005 Nobel Prize for showing that H. pylori causes most ulcers. Marshall even drank a culture of the bacteria to prove it!',
+  predict:{q:'Why doesn’t the stomach normally digest its own wall?',o:['The wall is made of bone-like tissue','A thick mucus + bicarbonate layer protects it','Stomach acid is too weak','Pepsin only works in the mouth'],a:1,why:'Mucus forms a physical barrier and bicarbonate neutralises acid before it reaches the cells. Watch the green layer in the simulation.'}},
+ {name:'Food poisoning',organ:'Stomach & intestines',col:'#80B918',slides:true,sim:simFood,
+  blurb:'Bacteria multiply in badly stored food, and their toxins irritate the gut.',
+  what:'<p>Illness caused by eating food or water contaminated with <b>bacteria</b> (e.g. <i>Salmonella</i>, <i>E. coli</i>, <i>Campylobacter</i>), <b>viruses</b> (norovirus), <b>parasites</b> or their <b>toxins</b>.</p><p>The microbes and toxins irritate the stomach and intestine lining. The gut responds by vomiting and by pouring water into the intestine (diarrhoea) to flush them out.</p>',
+  causes:['Undercooked meat, poultry and eggs','Food left in the <b>danger zone (5–60 °C)</b>, where bacteria multiply quickly','Cross-contamination: raw meat touching ready-to-eat food','Poor hand hygiene; unclean water'],
+  symptoms:['Nausea and vomiting','Diarrhoea, abdominal cramps','Fever, aches','Onset from about <b>4 hours to 28 days</b>, depending on the microbe','Severe cases: dehydration, rarely death'],
+  treat:['Drink plenty of fluids (oral rehydration solution)','Rest; most cases clear in a few days','See a doctor for blood in stool, high fever or signs of dehydration','<b>Prevention:</b> cook thoroughly (≥75 °C), refrigerate quickly (≤5 °C), wash hands, keep raw and cooked food apart'],
+  predict:{q:'Raw chicken is left on the counter at 22 °C for 4 hours. Bacteria double about every hour. How many times more bacteria will there be?',o:['2 ×','4 ×','16 ×','1000 ×'],a:2,why:'4 doublings: 2 × 2 × 2 × 2 = 16 ×. At 37 °C (doubling every 20 min) it would be 12 doublings ≈ 4000 ×!'}},
+ {name:'Gallstones',organ:'Gallbladder',col:'#9BC53D',slides:true,sim:simGall,
+  blurb:'Cholesterol crystals grow into stones that can block the bile ducts.',
+  what:'<p>Hard deposits that form in the gallbladder when bile contains <b>too much cholesterol</b> (or bilirubin). Crystals clump into stones, from a grain of sand to a golf ball in size.</p><p>When the gallbladder contracts after a fatty meal, a stone can get <b>stuck in a duct</b>. Then bile can’t reach the duodenum, so <b>fats are not emulsified</b>.</p>',
+  causes:['Too much cholesterol in bile','Gallbladder not emptying fully','Risk factors: overweight, high-fat diet, rapid weight loss, age over 40, female, family history'],
+  symptoms:['Many people have <b>no symptoms</b>','Sudden severe pain in the upper right abdomen, often after a fatty meal','Nausea, vomiting','Blocked bile duct: <b>jaundice</b> (yellow skin and eyes), pale stool, dark urine'],
+  treat:['Small stones may pass by themselves (“OUCH!”)','Surgery to remove the gallbladder (<b>cholecystectomy</b>); bile then flows straight from the liver','Healthy weight; balanced diet with fibre'],
+  predict:{q:'A stone blocks the common bile duct. Which nutrient will be digested less well?',o:['Starch','Proteins','Fats','Vitamin C'],a:2,why:'Bile emulsifies fat into small droplets so lipase has a bigger surface to work on. No bile means fat stays in large droplets.'}},
+ {name:'Liver cirrhosis',organ:'Liver',col:'#9C4A3B',slides:false,sim:simLiver,
+  blurb:'Long-term damage replaces liver cells with permanent scar tissue.',
+  what:'<p>Long-term damage makes the liver replace healthy cells (<b>hepatocytes</b>) with <b>scar tissue</b>. Early damage (fatty liver, inflammation) can heal, because the liver can regenerate.</p><p>In <b>cirrhosis</b>, the scarring is <b>permanent</b>. The liver makes less bile (poor fat digestion), can’t remove toxins from the blood, and can’t store nutrients properly.</p>',
+  causes:['Heavy alcohol use over many years','Long-term <b>hepatitis B or C</b> virus infection','Fatty liver disease (obesity, type 2 diabetes)'],
+  symptoms:['Tiredness, weakness, weight loss','<b>Jaundice</b>','Swelling of the abdomen and legs (fluid build-up)','Easy bruising and bleeding','Confusion (toxins not removed from the blood)'],
+  treat:['Stop drinking alcohol completely','Antiviral medicines for hepatitis; <b>vaccination</b> against hepatitis B','Healthy weight and diet','Liver transplant in end-stage cirrhosis'],
+  predict:{q:'A person with cirrhosis stops drinking alcohol. What happens to the scar tissue?',o:['It turns back into healthy liver cells','It stays, but stopping prevents more damage','It moves to the gallbladder','It is digested by bile'],a:1,why:'Scar tissue is permanent. Stopping early (fatty liver stage) lets the liver recover fully; stopping later still protects the cells that are left.'}},
+ {name:'Lactose intolerance',organ:'Small intestine',col:'#FFB703',slides:false,sim:simLactose,
+  blurb:'Too little lactase, so milk sugar is fermented by bacteria instead.',
+  what:'<p>The small intestine makes <b>too little lactase</b>, the enzyme that splits <b>lactose</b> (milk sugar) into <b>glucose + galactose</b>.</p><p>Undigested lactose reaches the <b>large intestine</b>. There bacteria <b>ferment</b> it, producing gas, and the sugar draws water in by <b>osmosis</b>.</p>',
+  causes:['Lactase production naturally decreases after childhood in most people of the world','Damage to the small intestine (infection, coeliac disease)','Rarely, being born without lactase'],
+  symptoms:['30 minutes to 2 hours after dairy:','Bloating and wind','Abdominal cramps','Diarrhoea, nausea'],
+  treat:['Limit lactose','<b>Lactose-free</b> milk (lactase already added)','Lactase tablets with dairy meals','Hard cheese and yoghurt are often tolerated','Get calcium from other foods'],
+  note:'It is <b>not</b> a milk allergy: an allergy is an immune reaction to milk <i>protein</i>.',
+  predict:{q:'Undigested lactose reaches the large intestine. What do the bacteria there do with it?',o:['Absorb it into the blood','Ferment it, producing gas','Turn it into protein','Nothing: it stays there'],a:1,why:'Gut bacteria ferment the sugar, producing gases (H₂, CO₂, methane), which cause bloating. The sugar also pulls water in by osmosis, so diarrhoea follows.'}},
+ {name:'Coeliac disease',organ:'Small intestine',col:'#A0522D',slides:false,sim:simCoeliac,
+  blurb:'Gluten triggers an immune attack that flattens the villi.',
+  what:'<p>An <b>autoimmune disease</b>. In people with coeliac disease, eating <b>gluten</b> (a protein in wheat, barley and rye) makes the immune system attack the lining of the small intestine.</p><p>The <b>villi</b> become inflamed and <b>flatten</b>, so the surface area for absorption shrinks and nutrients are lost.</p>',
+  causes:['Immune reaction to gluten','Strong genetic link (runs in families)','Not caused by eating “too much” gluten, and not an allergy'],
+  symptoms:['Diarrhoea, bloating, abdominal pain','Weight loss, tiredness','Anaemia (poor iron absorption)','Children: slow growth'],
+  treat:['<b>Strict, lifelong gluten-free diet</b>: the villi slowly regrow','Read food labels; avoid cross-contamination','There is no medicine that cures it'],
+  predict:{q:'What does it mean for the body when the villi are flattened?',o:['More surface area, more absorption','Less surface area, less absorption','Faster digestion of starch','More bile is produced'],a:1,why:'Villi (and microvilli) give the small intestine a huge surface area. Flatten them and far fewer nutrients can be absorbed.'}},
+ {name:'Appendicitis',organ:'Appendix',col:'#C1121F',slides:true,sim:simAppendix,
+  blurb:'A blocked appendix fills with bacteria, swells, and can burst.',
+  what:'<p><b>Inflammation of the appendix</b>, a small pouch attached to the caecum. Its opening becomes <b>blocked</b>, bacteria multiply, and it swells and fills with pus.</p><p>If it is not removed in time it can <b>burst</b>, spreading infection into the abdomen (<b>peritonitis</b>).</p>',
+  causes:['Blockage by hard stool (<b>faecalith</b>)','Swollen lymph tissue after an infection','Rarely, a foreign object or tumour'],
+  symptoms:['Pain that starts around the navel and moves to the <b>lower right abdomen</b>','Pain worse when moving, coughing or pressing','Loss of appetite, nausea, vomiting','Mild fever'],
+  treat:['Surgery to remove it: <b>appendectomy</b> (often keyhole)','Antibiotics','Severe abdominal pain needs <b>quick</b> medical help'],
+  note:'Vestigial organ: it has lost most of its original function (in plant-eating ancestors it helped digest cellulose). It may still store helpful gut bacteria.',
+  predict:{q:'Where does appendicitis pain usually settle?',o:['Upper left abdomen','Lower right abdomen','Behind the breastbone','Lower back'],a:1,why:'Pain often starts around the navel, then moves to the lower right abdomen, where the appendix is. Watch the “Where it hurts” figure.'}},
+ {name:'Constipation & diarrhoea',organ:'Large intestine',col:'#8B5E34',slides:true,sim:simBowel,
+  blurb:'Two sides of one coin: how fast waste moves decides how much water is absorbed.',
+  what:'<p>The large intestine’s main job is to <b>absorb water</b> from undigested waste. How long waste stays there decides how much water is absorbed.</p><p><b>Too slow</b>: too much water absorbed, so faeces are hard and dry (<b>constipation</b>).<br><b>Too fast</b>: too little water absorbed, so faeces are watery (<b>diarrhoea</b>), with a risk of <b>dehydration</b>.</p>',
+  causes:['<b>Constipation:</b> low-fibre diet, not drinking enough, lack of exercise, ignoring the urge, some medicines','<b>Diarrhoea:</b> infections (bacteria, viruses), food intolerances, irritated gut, stress'],
+  symptoms:['<b>Constipation:</b> infrequent, hard stools; straining; bloating','<b>Diarrhoea:</b> frequent watery stools, cramps; dehydration (thirst, dark urine, dizziness), which is especially dangerous in infants'],
+  treat:['<b>Constipation:</b> more fibre (fruit, vegetables, wholegrains), water, exercise','<b>Diarrhoea:</b> oral rehydration solution (water + salts + glucose), hand washing','See a doctor if it lasts more than 2 days, or quickly for babies'],
+  predict:{q:'Waste moves very slowly through the large intestine. The faeces will be…',o:['Watery','Hard and dry','Full of undigested protein','Bright green'],a:1,why:'More time in the colon means more water is absorbed back into the blood, so what is left becomes hard and dry.'}},
+ {name:'IBS & the gut–brain connection',organ:'Large intestine + brain',col:'#7B2CBF',slides:true,sim:simIBS,
+  blurb:'The gut looks healthy but moves irregularly, and stress makes it worse.',
+  what:'<p><b>Irritable bowel syndrome (IBS)</b> is a common long-term condition in which the gut <b>moves irregularly</b> and is <b>extra sensitive</b>, even though it looks healthy.</p><p>The gut and brain are linked by the <b>vagus nerve</b> (the <b>gut–brain axis</b>). Stress and emotions change how the gut moves, and gut signals affect mood.</p>',
+  causes:['Oversensitive gut nerves','Altered gut–brain signalling','Stress and anxiety','Trigger foods (fatty, spicy, some carbohydrates)','After a gut infection; changes in gut bacteria'],
+  symptoms:['Abdominal pain and cramping, often relieved by moving the bowels','Diarrhoea, constipation, or both','Bloating and swelling of the stomach','Excessive wind (flatulence)','Sudden urgent need to move the bowels'],
+  treat:['Find and reduce trigger foods','Regular meals, fibre, water','Stress management: exercise, sleep, breathing, talking therapy','Medicines for symptoms','IBS does <b>not</b> damage the gut or lead to cancer'],
+  predict:{q:'Can stress change how the intestines move?',o:['No: the gut works completely on its own','Yes: brain and gut signal each other through nerves','Only in animals','Only after surgery'],a:1,why:'The vagus nerve carries signals both ways. That’s why you can get “butterflies” or need the toilet before an exam.'}},
+ {name:'Eating disorders',organ:'Whole body',col:'#219EBC',slides:true,sim:simED,
+  blurb:'Anorexia and bulimia are mental health conditions that also harm digestion.',
+  what:'<p><b>Anorexia nervosa</b> and <b>bulimia nervosa</b> are serious <b>mental health conditions</b>, not diet choices. They affect how a person thinks about food, weight and body shape.</p><p>They also harm the <b>digestive system</b> and the whole body.</p>',
+  causes:['A mix of genetic, psychological and social factors','Pressure about appearance; low self-esteem, anxiety','Nobody “chooses” to have an eating disorder'],
+  symptoms:['<b>Anorexia:</b> severe restriction of food, intense fear of gaining weight, distorted body image','<b>Bulimia:</b> episodes of overeating followed by vomiting or other compensating behaviour','<b>Digestive effects:</b> stomach acid damages teeth and the oesophagus; slow stomach emptying; constipation; lack of nutrients'],
+  treat:['Treatment by a team: doctor, psychologist, dietitian','Recovery is possible, especially with <b>early help</b>','If you are worried about yourself or a friend, talk to a trusted adult, the school counsellor or a doctor'],
+  predict:{q:'Why does repeated vomiting damage the teeth?',o:['Food particles scratch them','Stomach acid erodes the enamel','Vomiting removes calcium from bones','Saliva stops being produced'],a:1,why:'Stomach acid (pH ≈ 2) dissolves tooth enamel, the same acid that causes heartburn when it reaches the oesophagus.'}}
+];
+
+const QUIZ=[
+ {q:'Which structure fails to close properly in heartburn?',o:['Pyloric sphincter','Lower oesophageal sphincter (LES)','Epiglottis','Anal sphincter'],a:1,e:'The LES at the top of the stomach should stop acid moving back up.'},
+ {q:'What is the most common cause of stomach ulcers?',o:['Salmonella','Helicobacter pylori','Eating spicy food','Lactobacillus'],a:1,e:'H. pylori weakens the protective mucus layer.'},
+ {q:'Why is food left at 37 °C more dangerous than food in the fridge?',o:['Bacteria are killed by cold but not by warmth','Bacteria multiply much faster at warm temperatures','Food loses vitamins faster','The fridge removes toxins'],a:1,e:'Warmth is ideal for bacteria. Cold slows growth but does not kill them.'},
+ {q:'In constipation, the large intestine…',o:['absorbs too little water','absorbs too much water','produces too much bile','digests too much protein'],a:1,e:'Slow movement gives more time to absorb water, so faeces become hard and dry.'},
+ {q:'What is the main danger of severe diarrhoea, especially in infants?',o:['Constipation later','Dehydration','Gallstones','Jaundice'],a:1,e:'Lots of water and salts are lost, so treat with oral rehydration solution.'},
+ {q:'If a gallstone blocks the common bile duct, which process is affected most?',o:['Starch digestion in the mouth','Emulsification of fats','Protein digestion in the stomach','Water absorption in the colon'],a:1,e:'Bile emulsifies fats. Without it, lipase has a much smaller surface to work on.'},
+ {q:'Lactase breaks lactose down into…',o:['Glucose + fructose','Glucose + galactose','Two glucose molecules','Amino acids'],a:1,e:'Lactose = glucose + galactose; sucrose = glucose + fructose; maltose = glucose + glucose.'},
+ {q:'In coeliac disease, the immune system reacts to…',o:['Lactose','Gluten','Cholesterol','Bile'],a:1,e:'Gluten (in wheat, barley, rye) triggers an attack on the villi.'},
+ {q:'Why is the appendix called a vestigial organ?',o:['It produces digestive enzymes','It has lost most of its original function','It is found only in children','It stores bile'],a:1,e:'In plant-eating ancestors it helped digest cellulose; in humans it has little digestive function.'},
+ {q:'Which stage of liver damage is permanent?',o:['Fatty liver','Mild inflammation','Cirrhosis','All stages heal completely'],a:2,e:'Scar tissue in cirrhosis cannot turn back into liver cells.'}
+];
+
+/* ================= APP ================= */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let cur=-1,sim=null,playing=true,speed=1,lastStatus='',meterEls=[];
+const visited=new Set();
+try{(JSON.parse(localStorage.getItem('dde-visited')||'[]')).forEach(i=>visited.add(i));}catch(e){}
+function saveVisited(){try{localStorage.setItem('dde-visited',JSON.stringify([...visited]));}catch(e){}}
+
+function fitCanvas(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const w=Math.max(300,Math.round(r.width*d)),h=Math.round(w*H/W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
+window.addEventListener('resize',()=>{if(cur>=0)fitCanvas();});
+
+/* --- body map --- */
+const PINS=[[324,128,[184,150]],[324,196,[245,225]],[324,262,[215,330]],[36,262,[140,248]],[36,190,[112,212]],[324,330,[222,352]],[324,392,[196,392]],[36,450,[132,450]],[36,360,[124,360]],[324,452,[258,410]],[324,58,[192,72]]];
+function buildMap(){
+  const o=(d,w)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const organ=(d,fill,i,extra='')=>`<path class="organ" data-i="${i}" d="${d}" fill="${fill}" stroke="${INK}" stroke-width="2.5" ${extra}/>`;
+  const tube=(d,col,w,i)=>`<g class="organ" data-i="${i}">${o(d,w)}<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  let s=`<circle cx="180" cy="52" r="36" fill="#FFF3E6" stroke="${INK}" stroke-width="2.5"/>
+  <path d="M164,84 L164,104 M196,84 L196,104" stroke="${INK}" stroke-width="2.5"/>
+  <path d="M118,104 Q180,94 242,104 L282,140 Q300,300 286,470 Q180,500 74,470 Q60,300 78,140 Z" fill="#FFF3E6" stroke="${INK}" stroke-width="2.5"/>
+  <path d="M168,68 Q180,76 192,68" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+  s+=tube('M180,96 L184,196',  '#E8A0A0',9,0);
+  s+=organ('M96,192 C130,165 205,172 200,196 C196,222 150,246 112,244 C92,240 86,212 96,192 Z','#A0522D',4);
+  s+=organ('M184,194 C232,174 272,198 266,238 C260,274 222,286 198,272 C186,264 190,250 202,246 C216,242 214,216 184,208 Z','#F2A7A0',1);
+  s+=organ('M196,286 C222,276 252,278 266,286 C252,296 220,298 196,294 Z','#F4C27A',-1);
+  s+=`<ellipse class="organ" data-i="3" cx="140" cy="250" rx="10" ry="14" fill="#9BC53D" stroke="${INK}" stroke-width="2.5"/>`;
+  s+=tube('M130,432 L124,312 Q126,300 138,300 L248,300 Q260,300 260,312 L262,420 Q260,446 224,450 L192,452 L190,484','#C8956D',20,8);
+  s+=tube('M152,322 C212,312 232,332 172,342 C122,352 142,372 202,362 C252,352 242,382 182,387 C132,392 152,412 212,407 C242,404 238,422 202,427','#F2A7A0',9,5);
+  s+=tube('M128,434 C126,448 134,458 144,460','#C8956D',7,7);
+  PINS.forEach(([x,y,[tx,ty]],i)=>{s+=`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="${tx}" cy="${ty}" r="3" fill="${INK}"/>`;});
+  PINS.forEach(([x,y],i)=>{s+=`<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="${DIS[i].name}"><circle cx="${x}" cy="${y}" r="14" fill="${DIS[i].col}" stroke="${INK}" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" style="pointer-events:none">${i+1}</text></g>`;});
+  $('map').innerHTML=s;
+  $('map').querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;if(i<0)return;el.addEventListener('click',()=>openDis(i));el.addEventListener('keydown',e=>{if(e.key==='Enter')openDis(i);});
+    el.addEventListener('mouseenter',()=>hl(i,true));el.addEventListener('mouseleave',()=>hl(i,false));});
+}
+function hl(i,on){document.querySelectorAll(`.dcard[data-i="${i}"]`).forEach(c=>c.classList.toggle('hl',on));document.querySelectorAll(`#map .pin[data-i="${i}"]`).forEach(c=>c.classList.toggle('hl',on));}
+function buildCards(){
+  $('cards').innerHTML=DIS.map((d,i)=>`<button class="dcard" data-i="${i}">${d.slides?'':'<span class="tag">EXTRA</span>'}<div class="row"><div class="num" style="background:${d.col}">${i+1}</div><div><div class="org">${d.organ}</div><h3>${d.name}</h3></div>${visited.has(i)?'<span class="tag done">✓</span>':''}</div><p>${d.blurb}</p></button>`).join('');
+  $('cards').querySelectorAll('.dcard').forEach(b=>{const i=+b.dataset.i;b.onclick=()=>openDis(i);b.onmouseenter=()=>hl(i,true);b.onmouseleave=()=>hl(i,false);});
+  $('progN').textContent=`${visited.size}/${DIS.length}`;
+}
+function show(id){['home','detail','quiz'].forEach(s=>$(s).hidden=s!==id);$('homeBtn').hidden=id==='home';window.scrollTo(0,0);}
+function goHome(){cur=-1;sim=null;buildCards();show('home');try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+
+/* --- detail --- */
+function openDis(i){
+  cur=i;const d=DIS[i];visited.add(i);saveVisited();
+  $('dNum').textContent=i+1;$('dNum').style.background=d.col;$('dOrg').textContent=d.organ;$('dTitle').textContent=d.name;
+  $('dTag').textContent=d.slides?'In your slides':'Extra disorder';$('dTag').className='slideTag'+(d.slides?'':' extra');
+  $('prevBtn').disabled=i===0;$('nextBtn').disabled=i===DIS.length-1;
+  show('detail');fitCanvas();startSim();buildInfo();
+  try{history.replaceState(null,'',`#d${i+1}`);}catch(e){}
+}
+function startSim(){
+  sim=DIS[cur].sim();lastStatus='';buildControls();buildMeters();setPlaying(true);
+}
+function buildControls(){
+  const box=$('controls');box.innerHTML='';
+  document.querySelector('.gctl').hidden=!sim.controls.length;if(!sim.controls.length){box.innerHTML='<span style="color:var(--muted);font-size:14.5px">This page is for discussion. Click the tabs on the right to read more.</span>';return;}
+  for(const ct of sim.controls){
+    if(ct.type==='slider'){const w=document.createElement('div');w.className='ctl-slider';w.innerHTML=`<label for="c_${ct.id}">${ct.label}</label><input type="range" id="c_${ct.id}" min="${ct.min}" max="${ct.max}" step="${ct.step}"><output></output>`;
+      const inp=w.querySelector('input'),out=w.querySelector('output');inp.value=sim.v[ct.id];out.textContent=ct.fmt(sim.v[ct.id]);
+      inp.oninput=()=>{sim.v[ct.id]=+inp.value;out.textContent=ct.fmt(+inp.value);};box.appendChild(w);ct.el=inp;ct.out=out;}
+    else if(ct.type==='toggle'){const b=document.createElement('button');b.className='toggle';b.innerHTML=`<span class="sw"></span>${ct.label}`;b.setAttribute('aria-pressed',!!sim.v[ct.id]);b.onclick=()=>{sim.v[ct.id]=!sim.v[ct.id];syncControls();};box.appendChild(b);ct.el=b;}
+    else{const b=document.createElement('button');b.className='btn small';b.textContent=ct.label;b.onclick=()=>{if(ct.set)Object.assign(sim.v,ct.set);sim.button(ct.id);syncControls();};box.appendChild(b);ct.el=b;}
+  }
+  syncControls();
+}
+function syncControls(){if(!sim)return;for(const ct of sim.controls){if(!ct.el)continue;
+  if(ct.type==='slider'){ct.el.value=sim.v[ct.id];ct.out.textContent=ct.fmt(sim.v[ct.id]);}
+  else if(ct.type==='toggle')ct.el.setAttribute('aria-pressed',!!sim.v[ct.id]);
+  else if(sim.disabled)ct.el.disabled=sim.disabled(ct.id);}}
+function buildMeters(){const m=sim.meters();const box=$('meters');box.hidden=!m.length;box.innerHTML=m.map(x=>`<div class="meter"><div class="ml"><span>${x.l}</span><span class="pv">0%</span></div><div class="bar"><div class="fill" style="background:${x.c}"></div></div></div>`).join('');meterEls=[...box.querySelectorAll('.meter')];}
+function updateMeters(){const m=sim.meters();m.forEach((x,i)=>{const el=meterEls[i];if(!el)return;const p=Math.round(clamp(x.v,0,1)*100);el.querySelector('.fill').style.width=p+'%';el.querySelector('.fill').style.background=x.c;el.querySelector('.pv').textContent=p+'%';});}
+function buildInfo(){
+  const d=DIS[cur],p=d.predict;
+  $('predict').innerHTML=`<div class="k">🤔 Predict first</div><div class="q">${p.q}</div><div class="opts">${p.o.map((o,i)=>`<button class="opt" data-k="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div class="why" hidden></div>`;
+  $('predict').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;$('predict').querySelectorAll('.opt').forEach(x=>{x.disabled=true;const kk=+x.dataset.k;if(kk===p.a)x.classList.add('right');else if(kk===k)x.classList.add('wrong');});const w=$('predict').querySelector('.why');w.hidden=false;w.innerHTML=(k===p.a?'<b>✔ Correct!</b> ':'<b>✘ Not quite.</b> ')+p.why;});
+  const tabs=[['What goes wrong',()=>d.what+(d.note?`<div class="note">💡 ${d.note}</div>`:'')],['Causes',()=>`<ul>${d.causes.map(x=>`<li>${x}</li>`).join('')}</ul>`],['Symptoms',()=>`<ul>${d.symptoms.map(x=>`<li>${x}</li>`).join('')}</ul>`],['Treatment & prevention',()=>`<ul>${d.treat.map(x=>`<li>${x}</li>`).join('')}</ul>`]];
+  $('tabs').innerHTML=tabs.map((t,i)=>`<button class="tab" role="tab" data-t="${i}">${t[0]}</button>`).join('');
+  const sel=i=>{$('tabs').querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',+t.dataset.t===i));$('tabbody').innerHTML=tabs[i][1]();};
+  $('tabs').querySelectorAll('.tab').forEach(t=>t.onclick=()=>sel(+t.dataset.t));sel(0);
+}
+function setPlaying(p){playing=p;$('playBtn').textContent=p?'❚❚ Pause':'▶ Play';}
+$('playBtn').onclick=()=>setPlaying(!playing);
+$('resetBtn').onclick=()=>startSim();
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.spd').forEach(x=>x.style.background=x===b?'#FFE8A3':'');});
+document.querySelector('.spd[data-s="1"]').style.background='#FFE8A3';
+$('prevBtn').onclick=()=>{if(cur>0)openDis(cur-1);};
+$('nextBtn').onclick=()=>{if(cur<DIS.length-1)openDis(cur+1);};
+$('homeBtn').onclick=goHome;
+
+/* --- quiz --- */
+let qAns=[];
+function buildQuiz(){qAns=Array(QUIZ.length).fill(-1);$('qscore').innerHTML='';$('qCheck').disabled=false;
+  $('qlist').innerHTML=QUIZ.map((q,i)=>`<div class="qcard"><h4>${i+1}. ${q.q}</h4><div class="qopts">${q.o.map((o,k)=>`<button class="qopt" data-q="${i}" data-k="${k}">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div><div class="qexp" hidden></div></div>`).join('');
+  $('qlist').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{if($('qCheck').disabled)return;const i=+b.dataset.q,k=+b.dataset.k;qAns[i]=k;$('qlist').querySelectorAll(`.qopt[data-q="${i}"]`).forEach(x=>x.classList.toggle('sel',+x.dataset.k===k));});}
+$('qCheck').onclick=()=>{let sc=0;QUIZ.forEach((q,i)=>{const card=$('qlist').children[i];card.querySelectorAll('.qopt').forEach(x=>{const k=+x.dataset.k;x.classList.remove('sel');if(k===q.a)x.classList.add('right');else if(k===qAns[i])x.classList.add('wrong');});const e=card.querySelector('.qexp');e.hidden=false;e.innerHTML=(qAns[i]===q.a?'✔ ':'✘ ')+q.e;if(qAns[i]===q.a)sc++;});
+  $('qCheck').disabled=true;$('qscore').innerHTML=`<div class="score">Score: ${sc} / ${QUIZ.length} ${sc>=9?'🌟 Excellent!':sc>=6?'👍 Good work!':'📚 Explore the simulations again!'}</div>`;$('qscore').scrollIntoView({behavior:'smooth'});};
+$('quizReset').onclick=buildQuiz;
+const openQuiz=()=>{cur=-1;sim=null;buildQuiz();show('quiz');};
+$('quizBtn').onclick=openQuiz;$('quizBtn2').onclick=openQuiz;
+
+/* --- loop --- */
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000)*speed;last=now;
+  if(sim&&cur>=0){if(playing)sim.update(dt);fitCanvas();sim.draw(ctx);const st=sim.status();if(st!==lastStatus){$('statusTxt').innerHTML=st;lastStatus=st;}updateMeters();if(sim.disabled)syncControls();}
+  requestAnimationFrame(loop);}
+
+buildMap();buildCards();
+const m=(location.hash||'').match(/^#d(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=DIS.length)openDis(+m[1]-1);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

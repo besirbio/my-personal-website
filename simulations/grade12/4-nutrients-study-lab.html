@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutrients – Interactive Study Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7F0;--ink:#1E2230;--muted:#5D6475;--line:#E9E1D3;--carb:#E8862A;--prot:#D63E66;--lip:#C99410;--vit:#7353D1;--min:#1F8A93;--wat:#2B7BE4;--ok:#1E9E5A;--bad:#D23C3C}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{max-width:1100px;margin:auto;padding:22px 16px 8px}
+header .kicker{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:'Fredoka',sans-serif;font-size:clamp(28px,6vw,44px);line-height:1.05;margin:4px 0 6px}
+h1 span{background:linear-gradient(90deg,var(--carb),var(--prot),var(--lip),var(--vit),var(--min),var(--wat));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--muted);max-width:680px}
+nav{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:9px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:700 14px 'Nunito',sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}
+nav button i{width:9px;height:9px;border-radius:50%;background:var(--c,#999);display:inline-block}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:16px 14px 60px}
+.sec{display:none}.sec.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.head .badge{width:52px;height:52px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 24px 'Fredoka';flex:0 0 auto;box-shadow:0 6px 16px -6px var(--c)}
+.head h2{font-family:'Fredoka';font-size:clamp(24px,5vw,32px);margin:0;line-height:1.1}
+.head p{margin:2px 0 0;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
+.card h3{font-family:'Fredoka';font-weight:600;font-size:19px;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.notes{border-top:6px solid var(--c)}
+.notes h3{color:var(--c)}
+.notes ul{margin:6px 0 10px;padding-left:20px}
+.notes li{margin:3px 0}
+.notes .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.el{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:9px;font:700 16px 'Fredoka';background:#F3EEE6;border:1.5px solid #E2D8C6}
+.el.dim{opacity:.55;border-style:dashed}
+.kcal{display:inline-flex;align-items:baseline;gap:4px;background:var(--c);color:#fff;border-radius:12px;padding:4px 12px;font:700 20px 'Fredoka'}
+.kcal small{font-size:13px;opacity:.9}
+.def{background:#FAF6EF;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
+.def b{color:var(--c)}
+canvas{width:100%;display:block;border-radius:14px;background:#FFFCF7;border:1px solid var(--line);touch-action:manipulation}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.btn{border:none;border-radius:12px;padding:9px 14px;font:800 14px 'Nunito';cursor:pointer;background:var(--c,#333);color:#fff;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sel{outline:3px solid var(--ink);outline-offset:2px}
+.btn:disabled{opacity:.35;cursor:default}
+.out{margin-top:10px;background:#FAF6EF;border-radius:14px;padding:10px 14px;min-height:52px}
+.out b.k{display:inline-block;background:var(--c);color:#fff;border-radius:8px;padding:1px 9px;margin-right:6px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{border:none;text-align:left;border-radius:16px;padding:14px;background:var(--c);color:#fff;cursor:pointer;font-family:'Nunito';min-height:92px;position:relative;overflow:hidden}
+.tile b{font:700 19px 'Fredoka';display:block}
+.tile span{font-size:13px;opacity:.92;font-weight:700}
+.tile::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.18)}
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:4px 0 10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:800 14px 'Nunito';cursor:pointer;color:var(--ink)}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:#fff;transform:translateY(-2px)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bin{border:2.5px dashed var(--bc,#ccc);border-radius:16px;padding:10px;min-height:110px;cursor:pointer;background:#FFFDF9;transition:background .2s}
+.bin h4{margin:0;font:600 16px 'Fredoka';color:var(--bc)}
+.bin small{display:block;color:var(--muted);font-weight:700;margin-bottom:6px}
+.bin .in{display:flex;flex-wrap:wrap;gap:5px}
+.bin .in span{background:var(--bc);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;animation:pop .3s}
+.bin.shake{animation:shake .4s;background:#FFF0F0}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.fb{margin-top:10px;font-weight:800;min-height:24px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+/* cards / functions */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fcard{border-radius:14px;padding:10px 12px;background:#FAF6EF;font-weight:700;display:flex;gap:8px;align-items:center;font-size:14px}
+.fcard em{font-style:normal;font-size:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:800 13px 'Nunito';cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--c);border-color:var(--c);color:#fff}
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:6px}
+table.cmp th,table.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font-family:'Fredoka';font-weight:600;font-size:15px}
+/* energy */
+.slider{margin:10px 0 14px}
+.slider label{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--c)}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.bar .track{height:22px;background:#F2ECE2;border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;border-radius:8px;transition:width .3s}
+.total{font:700 28px 'Fredoka';margin-top:12px}
+.calc{font-size:13px;color:var(--muted);margin-top:4px}
+/* matcher */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.mbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font:800 14px 'Nunito';cursor:pointer;text-align:left;color:var(--ink)}
+.mbtn.sel{border-color:var(--ink);background:#F4F0FF}
+.mbtn.done{border-color:var(--ok);background:#EAF7EF;color:#14683D;cursor:default}
+.mbtn.no{animation:shake .4s;border-color:var(--bad)}
+/* minerals */
+.mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.mins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mtile{perspective:600px;height:118px;cursor:pointer;border:none;background:none;padding:0;font-family:'Nunito'}
+.mtile .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.mtile.flip .in{transform:rotateY(180deg)}
+.mtile .f,.mtile .b{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:8px;text-align:center}
+.mtile .f{background:var(--min);color:#fff}
+.mtile .f b{font:700 30px 'Fredoka';line-height:1}
+.mtile .f span{font-weight:800;font-size:13px;margin-top:4px}
+.mtile .b{background:#E6F4F5;color:#0F5960;transform:rotateY(180deg);font-weight:800;font-size:14px;border:2px solid var(--min)}
+.status{margin-top:10px;border-radius:12px;padding:10px 12px;font-weight:800}
+.status.good{background:#EAF7EF;color:#14683D}.status.low{background:#FDECEC;color:#A32828}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-size:14px}
+.qbar{height:8px;background:#F0E9DD;border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--carb),var(--prot),var(--vit));transition:width .4s}
+#quizBox h3{font-size:21px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font:700 15px 'Nunito';text-align:left;cursor:pointer;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#EAF7EF}
+.opt.wrong{border-color:var(--bad);background:#FDECEC}
+.qfb{margin-top:12px}
+.qfb .exp{background:#FAF6EF;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.big{font:700 54px 'Fredoka';line-height:1}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Biology · Nutrition</div>
+  <h1><span>Nutrients</span> – Interactive Study Lab</h1>
+  <p>Explore the six groups of nutrients with simulations, then test yourself.</p>
+</header>
+<nav id="nav">
+  <button data-s="overview" style="--c:#1E2230"><i></i>Overview</button>
+  <button data-s="carbohydrates" style="--c:var(--carb)"><i></i>Carbohydrates</button>
+  <button data-s="proteins" style="--c:var(--prot)"><i></i>Proteins</button>
+  <button data-s="lipids" style="--c:var(--lip)"><i></i>Lipids</button>
+  <button data-s="energy" style="--c:#E0663A"><i></i>Energy kcal/g</button>
+  <button data-s="vitamins" style="--c:var(--vit)"><i></i>Vitamins</button>
+  <button data-s="minerals" style="--c:var(--min)"><i></i>Minerals</button>
+  <button data-s="water" style="--c:var(--wat)"><i></i>Water</button>
+  <button data-s="test" style="--c:var(--ok)"><i></i>Self-test</button>
+</nav>
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="sec" id="overview" style="--c:#1E2230">
+  <div class="head"><div class="badge">6</div><div><h2>Nutrients</h2><p>Six main groups of nutrients</p></div></div>
+  <div class="grid">
+    <div class="card notes" style="--c:#1E2230">
+      <h3>Six main groups of nutrients</h3>
+      <ol><li>Carbohydrates</li><li>Proteins</li><li>Lipids</li><li>Vitamins</li><li>Minerals</li><li>Water</li></ol>
+      <div class="def"><b style="color:var(--carb)">Macronutrients</b> → needed in <b style="color:var(--carb)">large</b> amounts<br>Carbohydrates · Proteins · Lipids</div>
+      <div class="def"><b style="color:var(--vit)">Micronutrients</b> → needed in <b style="color:var(--vit)">small</b> amounts<br>Vitamins · Minerals</div>
+      <div class="def"><b style="color:var(--wat)">Water</b> → the medium of life!</div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Sort the nutrients</h3>
+        <p class="sub">Tap a nutrient, then tap the group where it belongs.</p>
+        <div id="sortMain"></div>
+      </div>
+      <div class="card">
+        <h3>Explore each group</h3>
+        <p class="sub">Tap a group to open its simulation.</p>
+        <div class="tiles">
+          <button class="tile" style="--c:var(--carb)" data-go="carbohydrates"><b>Carbohydrates</b><span>Macronutrient</span></button>
+          <button class="tile" style="--c:var(--prot)" data-go="proteins"><b>Proteins</b><span>Macronutrient</span></button>
+          <button class="tile" style="--c:var(--lip)" data-go="lipids"><b>Lipids</b><span>Macronutrient</span></button>
+          <button class="tile" style="--c:var(--vit)" data-go="vitamins"><b>Vitamins</b><span>Micronutrient</span></button>
+          <button class="tile" style="--c:var(--min)" data-go="minerals"><b>Minerals</b><span>Micronutrient</span></button>
+          <button class="tile" style="--c:var(--wat)" data-go="water"><b>Water</b><span>The medium of life</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARBOHYDRATES ============ -->
+<section class="sec" id="carbohydrates" style="--c:var(--carb)">
+  <div class="head"><div class="badge">1</div><div><h2>Carbohydrates</h2><p>Macronutrient · main source of energy</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Notes</h3>
+      <ul>
+        <li>Main source of energy</li>
+        <li>Contain:</li>
+      </ul>
+      <div class="row"><span class="el">C</span><span class="el">H</span><span class="el">O</span></div>
+      <div class="row"><span class="kcal">4 <small>kcal / g</small></span></div>
+      <ul><li>Composed of <b>monosaccharides</b></li></ul>
+      <h3 style="margin-top:8px">Three types of carbohydrates</h3>
+      <div class="def"><b>Monosaccharides</b> → glucose, fructose</div>
+      <div class="def"><b>Disaccharides</b> → sucrose, lactose, maltose</div>
+      <div class="def"><b>Polysaccharides</b> → starch, glycogen, cellulose</div>
+      <h3 style="margin-top:8px">Remember</h3>
+      <div class="def"><b>Glucose</b> → cellular respiration → <b>ATP</b></div>
+      <div class="def"><b>Glycogen</b> → stores glucose in liver and muscles</div>
+      <div class="def"><b>Starch</b> → energy storage in plants</div>
+      <div class="def"><b>Cellulose</b> → composes the plant cell wall</div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Simulation 1 · Sugar builder</h3>
+        <p class="sub">Join monosaccharides (building blocks) to build bigger carbohydrates.</p>
+        <canvas id="cvSugar"></canvas>
+        <div class="controls">
+          <button class="btn" onclick="sugarAdd('G')">+ Glucose</button>
+          <button class="btn" style="background:#D9603F" onclick="sugarAdd('F')">+ Fructose</button>
+          <button class="btn ghost" onclick="sugarPoly()">Build a long glucose chain</button>
+          <button class="btn ghost" onclick="sugar.units.pop();sugarInfo()">Undo</button>
+          <button class="btn ghost" onclick="sugar.units=[];sugarInfo()">Clear</button>
+        </div>
+        <div class="out" id="sugarOut"></div>
+        <div class="legend"><span><i style="background:#F6B04B"></i>Glucose</span><span><i style="background:#F28C6B"></i>Fructose</span><span>Lactose is another disaccharide from the notes.</span></div>
+      </div>
+      <div class="card">
+        <h3>Simulation 2 · The three polysaccharides</h3>
+        <p class="sub">See how each one is built and where it is found.</p>
+        <div class="tabs" id="polyTabs">
+          <button data-m="starch" class="on">Starch</button>
+          <button data-m="glycogen">Glycogen</button>
+          <button data-m="cellulose">Cellulose</button>
+        </div>
+        <canvas id="cvPoly"></canvas>
+        <div class="out" id="polyOut"></div>
+      </div>
+      <div class="card">
+        <h3>Simulation 3 · Glucose → cellular respiration → ATP</h3>
+        <p class="sub">Feed the cell glucose and watch ATP being made.</p>
+        <canvas id="cvResp"></canvas>
+        <div class="controls">
+          <button class="btn" onclick="respFeed()">Feed glucose</button>
+          <button class="btn ghost" id="respAuto" onclick="resp.auto=!resp.auto;this.textContent=resp.auto?'Stop auto-feed':'Auto-feed'">Auto-feed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROTEINS ============ -->
+<section class="sec" id="proteins" style="--c:var(--prot)">
+  <div class="head"><div class="badge">2</div><div><h2>Proteins</h2><p>Macronutrient · growth and repair</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Notes</h3>
+      <ul><li>Growth and repair</li><li>Contain:</li></ul>
+      <div class="row"><span class="el">C</span><span class="el">H</span><span class="el">O</span><span class="el">N</span><span class="el dim" title="some proteins">S</span></div>
+      <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">C, H, O, N … some also contain S</p>
+      <ul><li>Made of <b>amino acids</b></li><li>There are <b>20</b> types of amino acids</li></ul>
+      <div class="row"><span class="kcal">4 <small>kcal / g</small></span></div>
+      <h3 style="margin-top:8px">Functions</h3>
+      <div class="fgrid">
+        <div class="fcard"><em>🩹</em>Growth and repair</div>
+        <div class="fcard"><em>✂️</em>Form enzymes</div>
+        <div class="fcard"><em>🛡️</em>Form antibodies</div>
+        <div class="fcard"><em>📨</em>Hormones</div>
+        <div class="fcard"><em>💇</em>Collagen and keratin</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Simulation 1 · Amino acid chain builder</h3>
+        <p class="sub">Each bead is one of the 20 types of amino acids. Link them into a chain, then fold it into a protein.</p>
+        <div id="aaPalette" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:10px;max-width:420px"></div>
+        <canvas id="cvAA"></canvas>
+        <div class="controls">
+          <button class="btn" onclick="aaRandom()">+ 10 random</button>
+          <button class="btn ghost" id="aaFoldBtn" onclick="aaFold()">Fold the chain</button>
+          <button class="btn ghost" onclick="aa.chain.pop();aaInfo()">Undo</button>
+          <button class="btn ghost" onclick="aa.chain=[];aa.folded=false;aaInfo()">Clear</button>
+        </div>
+        <div class="out" id="aaOut"></div>
+      </div>
+      <div class="card">
+        <h3>Simulation 2 · What do proteins do?</h3>
+        <div class="tabs" id="pjTabs">
+          <button data-m="repair" class="on">Growth &amp; repair</button>
+          <button data-m="enzyme">Enzymes</button>
+          <button data-m="antibody">Antibodies</button>
+          <button data-m="hormone">Hormones</button>
+          <button data-m="collagen">Collagen &amp; keratin</button>
+        </div>
+        <canvas id="cvPJ"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIPIDS ============ -->
+<section class="sec" id="lipids" style="--c:var(--lip)">
+  <div class="head"><div class="badge">3</div><div><h2>Lipids</h2><p>Macronutrient · long-term energy storage</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Notes</h3>
+      <ul><li>Long-term energy storage</li><li>Contain:</li></ul>
+      <div class="row"><span class="el">C</span><span class="el">H</span><span class="el">O</span></div>
+      <div class="def">Dietary fats → <b>triglycerides</b> = <b>glycerol</b> + <b>three fatty acids</b></div>
+      <div class="row"><span class="kcal">9 <small>kcal / g</small></span></div>
+      <h3 style="margin-top:8px">Functions</h3>
+      <div class="fgrid">
+        <div class="fcard"><em>🔋</em>Long-term energy storage</div>
+        <div class="fcard"><em>🧥</em>Thermal insulation</div>
+        <div class="fcard"><em>🛡️</em>Protection of internal organs</div>
+        <div class="fcard"><em>🧱</em>Formation of cell membranes</div>
+        <div class="fcard"><em>💊</em>Absorption of fat-soluble vitamins A, D, E, K</div>
+      </div>
+      <h3 style="margin-top:12px">Saturated vs unsaturated fats</h3>
+      <table class="cmp">
+        <tr><th style="color:#B0582A">Saturated fats</th><th style="color:#2E8B57">Unsaturated fats</th></tr>
+        <tr><td>Butter, fatty meat</td><td>Olive oil, nuts and fish</td></tr>
+        <tr><td><b>NO</b> C=C double bonds</td><td><b>One or more</b> C=C double bonds</td></tr>
+        <tr><td>Unhealthy when eaten in excess!</td><td>Healthier choice!</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Simulation 1 · Build a triglyceride</h3>
+        <p class="sub">Attach three fatty acids to glycerol. Choose saturated (no C=C) or unsaturated (C=C).</p>
+        <canvas id="cvTG"></canvas>
+        <div class="controls">
+          <button class="btn" id="tgS" style="background:#B0582A" onclick="tgAdd('S')">+ Saturated fatty acid</button>
+          <button class="btn" id="tgU" style="background:#2E8B57" onclick="tgAdd('U')">+ Unsaturated fatty acid</button>
+          <button class="btn ghost" onclick="tg.fats=[];tgInfo()">Reset</button>
+        </div>
+        <div class="out" id="tgOut"></div>
+      </div>
+      <div class="card">
+        <h3>Simulation 2 · Sort the fats</h3>
+        <p class="sub">Tap a food, then tap the type of fat it contains.</p>
+        <div id="sortFats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENERGY ============ -->
+<section class="sec" id="energy" style="--c:#E0663A">
+  <div class="head"><div class="badge">⚡</div><div><h2>Energy from macronutrients</h2><p>Carbohydrates 4 kcal/g · Proteins 4 kcal/g · Lipids 9 kcal/g</p></div></div>
+  <div class="grid">
+    <div class="card notes" style="--c:#E0663A">
+      <h3>Energy per gram</h3>
+      <div class="def"><b style="color:var(--carb)">Carbohydrates</b> → 4 kcal/g</div>
+      <div class="def"><b style="color:var(--prot)">Proteins</b> → 4 kcal/g</div>
+      <div class="def"><b style="color:var(--lip)">Lipids</b> → 9 kcal/g</div>
+      <h3 style="margin-top:10px">1 gram of each</h3>
+      <div class="bars">
+        <div class="bar"><span>Carbohydrate</span><div class="track"><div class="fill" style="width:44.4%;background:var(--carb)"></div></div><span>4 kcal</span></div>
+        <div class="bar"><span>Protein</span><div class="track"><div class="fill" style="width:44.4%;background:var(--prot)"></div></div><span>4 kcal</span></div>
+        <div class="bar"><span>Lipid</span><div class="track"><div class="fill" style="width:100%;background:var(--lip)"></div></div><span>9 kcal</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Energy calculator</h3>
+      <p class="sub">Move the sliders to set the grams of each macronutrient in a meal.</p>
+      <div class="slider" style="--c:var(--carb)"><label><span>Carbohydrates</span><span id="gC">50 g</span></label><input type="range" min="0" max="150" value="50" id="sC"></div>
+      <div class="slider" style="--c:var(--prot)"><label><span>Proteins</span><span id="gP">20 g</span></label><input type="range" min="0" max="150" value="20" id="sP"></div>
+      <div class="slider" style="--c:var(--lip)"><label><span>Lipids</span><span id="gL">10 g</span></label><input type="range" min="0" max="150" value="10" id="sL"></div>
+      <div class="bars" id="eBars"></div>
+      <div class="total" id="eTotal"></div>
+      <div class="calc" id="eCalc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VITAMINS ============ -->
+<section class="sec" id="vitamins" style="--c:var(--vit)">
+  <div class="head"><div class="badge">4</div><div><h2>Vitamins</h2><p>Micronutrient · regulation and normal body functions</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Notes</h3>
+      <div class="def" style="border-left:5px solid #F2B227"><b>Fat-soluble: A, D, E, K</b><br>• Stored in the liver and fatty tissues<br>• Careful with overdose!</div>
+      <div class="def" style="border-left:5px solid #3B8EEA"><b>Water-soluble: B complex, C</b><br>• Excess is released through urination</div>
+      <h3 style="margin-top:10px">Deficiency (↓)</h3>
+      <div class="def">Vit. A ↓ → <b>night blindness</b></div>
+      <div class="def">Vit. D ↓ → <b>rickets in children</b></div>
+      <div class="def">Vit. C ↓ → <b>scurvy</b></div>
+      <div class="def">Vit. K ↓ → <b>bleeding</b></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Simulation 1 · Where do vitamins go?</h3>
+        <p class="sub">Give the body a vitamin and follow it. Fat-soluble vitamins are stored; water-soluble vitamins leave in urine.</p>
+        <canvas id="cvVit"></canvas>
+        <div class="controls" id="vitBtns"></div>
+        <div class="out" id="vitOut"></div>
+      </div>
+      <div class="card">
+        <h3>Simulation 2 · Match the deficiency</h3>
+        <p class="sub">Tap a vitamin, then tap what happens when it is lacking.</p>
+        <div id="vitMatch"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MINERALS ============ -->
+<section class="sec" id="minerals" style="--c:var(--min)">
+  <div class="head"><div class="badge">5</div><div><h2>Minerals</h2><p>Micronutrient</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Notes · tap a card to flip</h3>
+      <div class="mins">
+        <button class="mtile"><div class="in"><div class="f"><b>Ca²⁺</b><span>Calcium</span></div><div class="b">Bones and muscle contraction</div></div></button>
+        <button class="mtile"><div class="in"><div class="f"><b>Fe</b><span>Iron</span></div><div class="b">Haemoglobin</div></div></button>
+        <button class="mtile"><div class="in"><div class="f"><b>K⁺</b><span>Potassium</span></div><div class="b">Muscle and nerve</div></div></button>
+        <button class="mtile"><div class="in"><div class="f"><b>Na⁺</b><span>Sodium</span></div><div class="b">Fluid balance and nerve</div></div></button>
+      </div>
+      <h3 style="margin-top:14px">Iron and the red blood cell</h3>
+      <div class="def">Haemoglobin (contains <b>Fe</b>) → <b>Fe + O₂</b> → transportation of O₂</div>
+      <div class="def">Iron ↓ → <b>anaemia</b></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Simulation · Iron, haemoglobin and oxygen</h3>
+        <p class="sub">Change the iron level and watch how much O₂ the red blood cells carry.</p>
+        <div class="slider"><label><span>Iron level</span><span id="feVal">Normal</span></label><input type="range" min="0" max="100" value="100" id="feS"></div>
+        <canvas id="cvBlood"></canvas>
+        <canvas id="cvRBC" style="margin-top:10px"></canvas>
+        <div class="status good" id="feStatus"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WATER ============ -->
+<section class="sec" id="water" style="--c:var(--wat)">
+  <div class="head"><div class="badge">6</div><div><h2>Water</h2><p>The medium of life!</p></div></div>
+  <div class="grid">
+    <div class="card notes">
+      <h3>Water → the medium of life!</h3>
+      <div class="fgrid" style="grid-template-columns:1fr">
+        <div class="fcard"><em>🧂</em>Solvent</div>
+        <div class="fcard"><em>🚚</em>Transport</div>
+        <div class="fcard"><em>🌡️</em>Temperature (t°) regulation</div>
+        <div class="fcard"><em>⚙️</em>Metabolism</div>
+        <div class="fcard"><em>⚖️</em>Homeostasis</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Simulation · Roles of water</h3>
+      <p class="sub">Choose a role of water to see it animated.</p>
+      <div class="tabs" id="wTabs">
+        <button data-m="solvent" class="on">Solvent</button>
+        <button data-m="transport">Transport</button>
+        <button data-m="temp">t° regulation</button>
+        <button data-m="metab">Metabolism</button>
+        <button data-m="homeo">Homeostasis</button>
+      </div>
+      <canvas id="cvWater"></canvas>
+      <div class="legend"><span><i style="background:#E5484D;border-radius:50%"></i>O</span><span><i style="background:#fff;border:1px solid #aaa;border-radius:50%"></i>H</span><span>Water molecule = H₂O</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section class="sec" id="test" style="--c:var(--ok)">
+  <div class="head"><div class="badge">✓</div><div><h2>Self-test</h2><p>12 random questions from the notes</p></div></div>
+  <div class="card" style="max-width:720px"><div id="quizBox"></div></div>
+</section>
+</main>
+<footer>Nutrients · Interactive Study Lab</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TAU=Math.PI*2, lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- canvas stage system ---------- */
+const stages=[];
+function stage(id,W,H,sec,draw){const cv=document.getElementById(id);const s={cv,W,H,sec,draw,ctx:cv.getContext('2d'),t:0,cw:0};cv.style.aspectRatio=W+'/'+H;stages.push(s);return s;}
+function fit(s){const w=s.cv.clientWidth;const dpr=Math.min(2,window.devicePixelRatio||1);s.cv.width=Math.round(w*dpr);s.cv.height=Math.round(w*s.H/s.W*dpr);s.scale=w/s.W*dpr;s.cw=w;}
+let current='overview',last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const s of stages){if(s.sec!==current)continue;const w=s.cv.clientWidth;if(!w)continue;if(w!==s.cw)fit(s);
+    const c=s.ctx;c.setTransform(s.scale,0,0,s.scale,0,0);c.clearRect(0,0,s.W,s.H);s.t+=dt;try{s.draw(c,s.t,dt);}catch(e){console.error(e)}}
+  requestAnimationFrame(loop);}
+
+/* ---------- drawing helpers ---------- */
+function poly(c,x,y,r,n,rot=0){c.beginPath();for(let i=0;i<n;i++){const a=rot+i*TAU/n;const px=x+r*Math.cos(a),py=y+r*Math.sin(a);i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
+function circ(c,x,y,r){c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);}
+function ell(c,x,y,rx,ry,rot=0){c.beginPath();c.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),rot,0,TAU);}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function txt(c,s,x,y,o={}){c.font=`${o.w||800} ${o.size||14}px Nunito, sans-serif`;c.fillStyle=o.c||'#1E2230';c.textAlign=o.align||'center';c.textBaseline='middle';c.globalAlpha=o.a??1;c.fillText(s,x,y);c.globalAlpha=1;}
+function fillStroke(c,f,s,w=2){if(f){c.fillStyle=f;c.fill();}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke();}}
+function line(c,x1,y1,x2,y2,col,w=2,dash){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);}
+function arrow(c,x1,y1,x2,y2,col,w=2){line(c,x1,y1,x2,y2,col,w);const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45));c.lineTo(x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill();}
+function waterMol(c,x,y,a,s=1,alpha=1){c.globalAlpha=alpha;for(const d of[-.92,.92]){circ(c,x+Math.cos(a+d)*9*s,y+Math.sin(a+d)*9*s,4*s);fillStroke(c,'#fff','#9AA3B5',1);}circ(c,x,y,6.5*s);fillStroke(c,'#E5484D','#B5262B',1);c.globalAlpha=1;}
+function glucoseHex(c,x,y,r,col='#F6B04B',st='#C86E12'){poly(c,x,y,r,6,Math.PI/6);fillStroke(c,col,st,2);}
+
+/* ---------- routing ---------- */
+const SECS=['overview','carbohydrates','proteins','lipids','energy','vitamins','minerals','water','test'];
+function show(id,scroll){if(!SECS.includes(id))id='overview';current=id;
+  $$('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  const nav=$('#nav'),nb=$(`#nav button[data-s="${id}"]`);if(nb)nav.scrollTo({left:nb.offsetLeft-nav.clientWidth/2+nb.offsetWidth/2,behavior:'smooth'});
+  if(scroll){const top=$('#nav').getBoundingClientRect().top+window.scrollY;if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'});}}
+function go(id){try{if(location.hash!=='#'+id){location.hash=id;return;}}catch(e){}show(id,true);}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+
+/* ---------- tabs helper ---------- */
+function tabs(id,cb){const box=document.getElementById(id);box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.m);});}
+
+/* ---------- sorter ---------- */
+function sorter(rootId,items,bins){const root=document.getElementById(rootId);let sel=null;
+  function render(){root.innerHTML=`<div class="pool"></div><div class="bins">${bins.map(b=>`<div class="bin" data-b="${b.id}" style="--bc:${b.color}"><h4>${b.label}</h4><small>${b.sub||''}</small><div class="in"></div></div>`).join('')}</div><div class="fb"></div><button class="btn ghost" style="margin-top:8px">↺ Reset</button>`;
+    const pool=root.querySelector('.pool'),fb=root.querySelector('.fb');sel=null;
+    shuffle(items.slice()).forEach(it=>{const ch=document.createElement('button');ch.className='chip';ch.textContent=it.label;ch.onclick=()=>{root.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));sel={it,ch};ch.classList.add('sel');fb.textContent='';};pool.appendChild(ch);});
+    root.querySelectorAll('.bin').forEach(bin=>bin.onclick=()=>{
+      if(!sel){fb.className='fb';fb.textContent='First tap an item above.';return;}
+      if(sel.it.bin===bin.dataset.b){const s=document.createElement('span');s.textContent=sel.it.label;bin.querySelector('.in').appendChild(s);sel.ch.remove();sel=null;
+        const left=pool.querySelectorAll('.chip').length;fb.className='fb ok';fb.textContent=left?'Correct! ✓':'All correct! Well done 🎉';}
+      else{bin.classList.remove('shake');void bin.offsetWidth;bin.classList.add('shake');fb.className='fb bad';fb.textContent=`Not quite – "${sel.it.label}" does not belong there. Try again.`;}
+    });
+    root.querySelector('.btn').onclick=render;}
+  render();}
+sorter('sortMain',[{label:'Carbohydrates',bin:'ma'},{label:'Proteins',bin:'ma'},{label:'Lipids',bin:'ma'},{label:'Vitamins',bin:'mi'},{label:'Minerals',bin:'mi'},{label:'Water',bin:'w'}],
+  [{id:'ma',label:'Macronutrients',sub:'Needed in large amounts',color:'#E8862A'},{id:'mi',label:'Micronutrients',sub:'Needed in small amounts',color:'#7353D1'},{id:'w',label:'The medium of life',sub:'',color:'#2B7BE4'}]);
+sorter('sortFats',[{label:'🧈 Butter',bin:'s'},{label:'🥩 Fatty meat',bin:'s'},{label:'🫒 Olive oil',bin:'u'},{label:'🥜 Nuts',bin:'u'},{label:'🐟 Fish',bin:'u'}],
+  [{id:'s',label:'Saturated fats',sub:'NO C=C',color:'#B0582A'},{id:'u',label:'Unsaturated fats',sub:'One or more C=C',color:'#2E8B57'}]);
+
+/* =========================================================
+   CARBOHYDRATES
+   ========================================================= */
+const sugar={units:[]};
+function sugarAdd(t){if(sugar.units.length>=16)return;sugar.units.push({type:t,x:300,y:-40});sugarInfo();}
+function sugarPoly(){sugar.units=[];sugarInfo();for(let i=0;i<12;i++)setTimeout(()=>sugarAdd('G'),i*110);}
+function sugarInfo(){const u=sugar.units.map(x=>x.type).join(''),n=u.length;let k,d;
+  if(!n){k='Start';d='Add monosaccharides (single sugar units) to begin.';}
+  else if(n===1){k='Monosaccharide';d=u==='G'?'<b>Glucose</b> – one sugar unit (building block).':'<b>Fructose</b> – one sugar unit (building block).';}
+  else if(n===2){k='Disaccharide';d=u==='GG'?'<b>Maltose</b> = glucose + glucose':u==='FF'?'Two monosaccharides joined together.':'<b>Sucrose</b> = glucose + fructose';}
+  else if(n<10){k='Growing chain';d=`${n} monosaccharides joined. Keep adding – a polysaccharide is made of <b>many</b> monosaccharides.`;}
+  else{k='Polysaccharide';d=/F/.test(u)?`${n} monosaccharides joined into a long chain.`:`${n} glucose units joined into a long chain – like <b>starch, glycogen</b> and <b>cellulose</b>.`;}
+  $('#sugarOut').innerHTML=`<b class="k">${k}</b>${d}`;}
+sugarInfo();
+stage('cvSugar',600,230,'carbohydrates',(c,t,dt)=>{
+  const U=sugar.units,n=U.length;const sp=Math.min(86,540/Math.max(n,1)),r=Math.min(30,sp*.42),x0=300-(n-1)*sp/2;
+  U.forEach((u,i)=>{const tx=x0+i*sp,ty=105+(n>6?Math.sin(i*.9+t*1.6)*7:Math.sin(t*1.5+i)*2);u.x=lerp(u.x,tx,Math.min(1,dt*7));u.y=lerp(u.y,ty,Math.min(1,dt*7));});
+  for(let i=1;i<n;i++){line(c,U[i-1].x,U[i-1].y,U[i].x,U[i].y,'#9A6A3A',Math.max(2,r*.18));}
+  U.forEach(u=>{if(u.type==='G'){glucoseHex(c,u.x,u.y,r);}else{poly(c,u.x,u.y,r*.95,5,-Math.PI/2);fillStroke(c,'#F28C6B','#B9472A',2);}
+    if(r>13)txt(c,u.type==='G'?'G':'F',u.x,u.y+1,{size:Math.round(r*.6),c:'#5A2E08'});});
+  if(!n){glucoseHex(c,250,100,28,'#FBE3C0','#E0B27A');poly(c,350,100,27,5,-Math.PI/2);fillStroke(c,'#FBD3C5','#E2A08A',2);txt(c,'glucose',250,148,{c:'#B07A40',size:13});txt(c,'fructose',350,148,{c:'#B9472A',size:13});}
+  const lab=n===0?'':n===1?'MONOSACCHARIDE':n===2?'DISACCHARIDE':n<10?'…':'POLYSACCHARIDE';
+  txt(c,lab,300,200,{size:18,c:'#C86E12',w:800});
+});
+
+/* polysaccharides */
+const polyData={};
+(function(){ // starch: helix chain + branch
+  const s=[];for(let i=0;i<20;i++)s.push({x:30+i*12.5,y:120+Math.sin(i*.75)*32,p:i-1});
+  const b0=9;for(let j=1;j<=7;j++)s.push({x:s[b0].x+j*12,y:s[b0].y+40+j*8+Math.sin(j*.75)*10,p:j===1?b0:s.length-1});
+  polyData.starch=s;
+  const g=[];function br(x,y,a,d,p){let px=x,py=y,pi=p;for(let k=0;k<3;k++){px+=Math.cos(a)*13;py+=Math.sin(a)*13;g.push({x:px,y:py,p:pi});pi=g.length-1;}if(d>0){br(px,py,a-.62,d-1,pi);br(px,py,a+.62,d-1,pi);}}
+  g.push({x:150,y:150,p:-1});for(let k=0;k<5;k++)br(150,150,k*TAU/5,2,0);polyData.glycogen=g;
+  const ce=[];[95,150,205].forEach(y=>{for(let i=0;i<19;i++)ce.push({x:30+i*13.5,y,p:i?ce.length-1:-1,row:y});});polyData.cellulose=ce;})();
+const polyTxt={starch:'<b class="k">Starch</b>Energy storage in plants.',glycogen:'<b class="k">Glycogen</b>Stores glucose in the liver and muscles.',cellulose:'<b class="k">Cellulose</b>Composes the plant cell wall.'};
+let polyMode='starch',polyT0=0;
+tabs('polyTabs',m=>{polyMode=m;polyT0=polyStage.t;$('#polyOut').innerHTML=polyTxt[m];});
+$('#polyOut').innerHTML=polyTxt.starch;
+const polyStage=stage('cvPoly',600,300,'carbohydrates',(c,t)=>{
+  const P=polyData[polyMode],k=Math.floor(clamp((t-polyT0)/2.2,0,1)*P.length);
+  rr(c,8,8,284,284,14);fillStroke(c,'#FFF6EA',null);txt(c,polyMode.toUpperCase()+' – chain of glucose',150,26,{size:13,c:'#C86E12'});
+  if(polyMode==='cellulose'){for(let i=0;i<k;i++){const u=P[i];if(u.row<205&&i%2===0&&i+19<k)line(c,u.x,u.y+8,u.x,u.y+47,'#7DB7F0',1.5,[3,3]);}}
+  for(let i=0;i<k;i++){const u=P[i];if(u.p>=0)line(c,P[u.p].x,P[u.p].y,u.x,u.y,'#B9813F',2.5);}
+  for(let i=0;i<k;i++){const u=P[i];glucoseHex(c,u.x,u.y,i===k-1?7.5:6);}
+  // right panel
+  const pulse=.5+.5*Math.sin(t*4);
+  if(polyMode==='starch'){rr(c,330,50,240,190,30);fillStroke(c,'#E9F7DF','#4E9A2E',7);
+    [[380,100],[450,90],[520,110],[400,175],[470,160],[530,190]].forEach(([x,y],i)=>{ell(c,x,y,24,16,.3*i);fillStroke(c,`rgba(255,255,255,${.75+.25*pulse})`,'#C9A86A',2);ell(c,x,y,13,8,.3*i);fillStroke(c,null,'#E0CBA0',1.5);});
+    txt(c,'Plant cell – starch grains',450,265,{size:14,c:'#3E7D22'});}
+  else if(polyMode==='glycogen'){c.lineCap='round';
+    circ(c,450,62,22);fillStroke(c,'#FBDCC6','#C9937A',2);rr(c,410,88,80,140,26);fillStroke(c,'#FBDCC6','#C9937A',2);
+    line(c,412,105,382,190,'#E9BFA6',14);line(c,488,105,518,190,'#E9BFA6',14);line(c,432,225,428,292,'#E9BFA6',18);line(c,468,225,472,292,'#E9BFA6',18);
+    c.globalAlpha=.55+.45*pulse;ell(c,437,140,26,15,-.2);fillStroke(c,'#8E3B2E',null);ell(c,397,150,7,22,.35);fillStroke(c,'#D9485B',null);ell(c,503,150,7,22,-.35);fillStroke(c,'#D9485B',null);ell(c,430,262,8,22,0);fillStroke(c,'#D9485B',null);ell(c,470,262,8,22,0);fillStroke(c,'#D9485B',null);c.globalAlpha=1;
+    arrow(c,355,120,415,138,'#8E3B2E',2);txt(c,'Liver',335,112,{c:'#8E3B2E'});arrow(c,560,200,508,165,'#C0283D',2);txt(c,'Muscles',560,214,{c:'#C0283D'});c.lineCap='butt';}
+  else{for(let i=0;i<3;i++)for(let j=0;j<2;j++){rr(c,335+i*80,60+j*90,74,84,10);fillStroke(c,'#EFF9E8',`rgba(46,125,50,${.55+.45*pulse})`,6+3*pulse);ell(c,372+i*80,102+j*90,10,8);fillStroke(c,'#BFD8A8',null);}
+    txt(c,'Plant cells – cell wall made of cellulose',455,265,{size:13,c:'#2E7D32'});}
+});
+
+/* respiration */
+const resp={g:[],atp:[],energy:0,auto:false,acc:0};
+function respFeed(){resp.g.push({x:-20,y:rnd(90,140),p:0});}
+stage('cvResp',600,220,'carbohydrates',(c,t,dt)=>{
+  ell(c,340,110,235,92);fillStroke(c,'#FFF1E2','#E3B98C',4);txt(c,'CELL',150,40,{size:12,c:'#C9A27A'});
+  ell(c,395,115,92,46,-.1);fillStroke(c,'#F7C9A9','#C0623A',3);c.beginPath();for(let x=-70;x<=70;x+=2){const y=Math.sin(x*.12+t*2)*20;x===-70?c.moveTo(395+x,115+y):c.lineTo(395+x,115+y);}c.strokeStyle='#C0623A';c.lineWidth=2;c.stroke();
+  txt(c,'cellular respiration',395,178,{size:13,c:'#A9471F'});
+  if(resp.auto){resp.acc+=dt;if(resp.acc>1.1){resp.acc=0;respFeed();}}
+  resp.g=resp.g.filter(g=>{g.p+=dt*.45;const x=lerp(-20,395,ease(g.p)),y=lerp(g.y,115,ease(g.p));glucoseHex(c,x,y,13);txt(c,'G',x,y+1,{size:11,c:'#5A2E08'});
+    if(g.p>=1){for(let i=0;i<5;i++)resp.atp.push({x:395,y:115,vx:rnd(-90,140),vy:rnd(-90,90),life:1.8});resp.energy=Math.min(1,resp.energy+.16);return false;}return true;});
+  resp.atp=resp.atp.filter(a=>{a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=.985;a.vy*=.985;const al=clamp(a.life/1.8,0,1);
+    c.globalAlpha=al;poly(c,a.x,a.y,13,8,t*3);fillStroke(c,'#FFD93B','#E0A800',2);txt(c,'ATP',a.x,a.y+1,{size:9,a:al});c.globalAlpha=1;return a.life>0;});
+  resp.energy=Math.max(0,resp.energy-dt*.03);
+  rr(c,470,14,116,16,8);fillStroke(c,'#F2ECE2',null);rr(c,470,14,116*resp.energy,16,8);fillStroke(c,'#FFC21A',null);txt(c,'Energy (ATP)',528,42,{size:12,c:'#8A6A00'});
+  txt(c,'Glucose →',48,200,{size:13,c:'#C86E12'});
+  if(!resp.g.length&&!resp.atp.length)txt(c,'Tap “Feed glucose”',200,110,{size:14,c:'#B08A6A'});
+});
+
+/* =========================================================
+   PROTEINS
+   ========================================================= */
+const aaCol=i=>`hsl(${i*18},62%,${i%2?52:60}%)`;
+const aa={chain:[],folded:false};
+(function(){const pal=$('#aaPalette');for(let i=0;i<20;i++){const b=document.createElement('button');b.textContent=i+1;b.title='Amino acid type '+(i+1);b.style.cssText=`aspect-ratio:1;border-radius:50%;border:2px solid rgba(0,0,0,.15);background:${aaCol(i)};color:#fff;font:800 12px Nunito;cursor:pointer;padding:0`;b.onclick=()=>aaAdd(i);pal.appendChild(b);}})();
+function aaAdd(i){if(aa.chain.length>=40)return;const L=aa.chain[aa.chain.length-1];aa.chain.push({c:i,x:L?L.x:300,y:L?L.y-40:-20});aaInfo();}
+function aaRandom(){for(let k=0;k<10;k++)setTimeout(()=>aaAdd(Math.floor(Math.random()*20)),k*90);}
+function aaFold(){aa.folded=!aa.folded;aaInfo();}
+function aaInfo(){const n=aa.chain.length;$('#aaFoldBtn').textContent=aa.folded?'Unfold the chain':'Fold the chain';
+  const types=new Set(aa.chain.map(x=>x.c)).size;
+  $('#aaOut').innerHTML=!n?'<b class="k">Start</b>Tap the numbered beads (20 types of amino acids) to build a chain.':
+    `<b class="k">${aa.folded?'Protein':'Chain'}</b>${n} amino acid${n>1?'s':''} linked together · ${types} of the 20 types used.${aa.folded?' The chain is folded into a protein.':''}`;}
+aaInfo();
+stage('cvAA',600,290,'proteins',(c,t,dt)=>{
+  const C=aa.chain,n=C.length;
+  C.forEach((u,i)=>{let tx,ty;if(aa.folded){const r=17*Math.sqrt(i+.5),a=i*2.39996+t*.15;tx=300+r*Math.cos(a)+Math.sin(t*2+i)*1.5;ty=145+r*Math.sin(a)*.9;}
+    else{const row=Math.floor(i/12);let col=i%12;if(row%2)col=11-col;tx=58+col*44;ty=48+row*62+Math.sin(t*2+i*.6)*3;}
+    u.x=lerp(u.x,tx,Math.min(1,dt*5));u.y=lerp(u.y,ty,Math.min(1,dt*5));});
+  for(let i=1;i<n;i++)line(c,C[i-1].x,C[i-1].y,C[i].x,C[i].y,'#9097A6',4);
+  C.forEach(u=>{circ(c,u.x,u.y,15);fillStroke(c,aaCol(u.c),'rgba(0,0,0,.25)',2);txt(c,u.c+1,u.x,u.y+1,{size:11,c:'#fff'});});
+  if(!n){for(let i=0;i<5;i++){circ(c,200+i*50,130,15);fillStroke(c,'#F3EEE6','#DDD3C2',2);}txt(c,'amino acid + amino acid + … → protein',300,185,{size:14,c:'#B0A48E'});}
+  else txt(c,aa.folded?'Folded protein':'Amino acid chain',300,280,{size:12,c:'#A04060'});
+});
+
+let pj='repair',pjT0=0;
+tabs('pjTabs',m=>{pj=m;pjT0=pjStage.t;});
+function germ(c,x,y,r,rot){for(let i=0;i<10;i++){const a=rot+i*TAU/10;line(c,x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a)*(r+10),y+Math.sin(a)*(r+10),'#5D8A2E',3);circ(c,x+Math.cos(a)*(r+11),y+Math.sin(a)*(r+11),3.5);fillStroke(c,'#5D8A2E',null);}circ(c,x,y,r);fillStroke(c,'#9CCB5A','#5D8A2E',3);}
+function antibody(c,x,y,a){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';line(c,0,0,0,26,'#D63E66',6);line(c,0,0,-14,-16,'#D63E66',6);line(c,0,0,14,-16,'#D63E66',6);c.restore();c.lineCap='butt';}
+const pjStage=stage('cvPJ',600,240,'proteins',(c,t)=>{
+  const T=t-pjT0;
+  if(pj==='repair'){const p=(T%6)/6;
+    for(let col=0;col<10;col++)for(let row=0;row<3;row++){const x=30+col*55,y=40+row*55;const gap=col===4||col===5;let s=1;
+      if(gap){const order=(row*2+(col-4))/6;s=ease(clamp((p-.15-order*.55)/.18,0,1));}
+      if(s<=0){rr(c,x,y,48,48,10);fillStroke(c,null,'#E6B3C2',1.5);continue;}
+      const w=48*s;rr(c,x+(48-w)/2,y+(48-w)/2,w,w,10);fillStroke(c,gap?'#F7B6C8':'#FBD9E2','#D63E66',2);circ(c,x+24,y+24,6*s);fillStroke(c,'#D63E66',null);}
+    txt(c,'Growth and repair',300,222,{size:16,c:'#D63E66'});}
+  else if(pj==='enzyme'){const p=(T%4)/4;
+    c.beginPath();c.arc(330,115,62,.55,TAU-.55);c.lineTo(285,115);c.closePath();fillStroke(c,p>.35&&p<.55?'#FF8FB0':'#F7B6C8','#D63E66',3);txt(c,'Enzyme',350,115,{size:16,c:'#8E2142'});
+    let ax,ay,bx,by;if(p<.35){const k=ease(p/.35);ax=lerp(40,262,k);bx=ax+26;ay=by=115;}else if(p<.55){ax=262;bx=288;ay=by=115;}else{const k=ease((p-.55)/.45);ax=lerp(262,90,k);ay=lerp(115,50,k);bx=lerp(288,140,k);by=lerp(115,190,k);}
+    if(p<.55)line(c,ax,ay,bx,by,'#555',4);circ(c,ax,ay,13);fillStroke(c,'#3B8EEA','#1C5FAE',2);circ(c,bx,by,13);fillStroke(c,'#4CC38A','#23885A',2);
+    txt(c,'Form enzymes',300,222,{size:16,c:'#D63E66'});}
+  else if(pj==='antibody'){const p=(T%5)/5;germ(c,300,112,34,T*.4);
+    [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.3],[0,1.3]].forEach(([dx,dy],i)=>{const a=Math.atan2(dy,dx);const k=ease(clamp((p-i*.06)/.45,0,1));const R=lerp(260,62,k);const x=300+Math.cos(a)*R,y=112+Math.sin(a)*R*.62;antibody(c,x,y,a-Math.PI/2+Math.PI);});
+    txt(c,'Form antibodies',300,222,{size:16,c:'#D63E66'});}
+  else if(pj==='hormone'){c.beginPath();c.moveTo(80,110);c.bezierCurveTo(220,20,380,200,520,110);c.strokeStyle='#F4C2CF';c.lineWidth=18;c.stroke();
+    ell(c,70,110,38,30);fillStroke(c,'#F7B6C8','#D63E66',3);
+    const hit=[];for(let i=0;i<5;i++){const p=((T*.35+i/5)%1);const u=1-p;const x=u*u*u*80+3*u*u*p*220+3*u*p*p*380+p*p*p*520,y=u*u*u*110+3*u*u*p*20+3*u*p*p*200+p*p*p*110;poly(c,x,y,7,4,T*2);fillStroke(c,'#D63E66',null);if(p>.92)hit.push(1);}
+    circ(c,535,110,34+(hit.length?5:0));fillStroke(c,hit.length?'#FF8FB0':'#FBD9E2','#D63E66',3);circ(c,535,110,10);fillStroke(c,'#D63E66',null);
+    txt(c,'Hormones',300,222,{size:16,c:'#D63E66'});}
+  else{const cols=['#D63E66','#F28CA8','#9E1F45'];
+    for(let s=0;s<3;s++){c.beginPath();for(let x=30;x<=280;x+=3){const y=110+Math.sin(x*.06+T*2+s*TAU/3)*22;x===30?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=cols[s];c.lineWidth=7;c.lineCap='round';c.stroke();}
+    txt(c,'Collagen',155,170,{size:15,c:'#9E1F45'});
+    for(let h=0;h<7;h++){c.beginPath();for(let y=30;y<=170;y+=3){const x=360+h*30+Math.sin(y*.05+T*1.5+h)*7;y===30?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=h%2?'#7A4A2A':'#5A3418';c.lineWidth=6;c.stroke();}
+    c.lineCap='butt';txt(c,'Keratin',450,190,{size:15,c:'#5A3418'});txt(c,'Collagen and keratin',300,222,{size:16,c:'#D63E66'});}
+});
+
+/* =========================================================
+   LIPIDS
+   ========================================================= */
+const tg={fats:[]};const TGY=[80,160,240];
+function tgAdd(t){if(tg.fats.length>=3)return;tg.fats.push({type:t,p:0});tgInfo();}
+function tgInfo(){const n=tg.fats.length;$('#tgS').disabled=$('#tgU').disabled=n>=3;
+  const s=tg.fats.filter(f=>f.type==='S').length,u=n-s;
+  $('#tgOut').innerHTML=n<3?`<b class="k">${n} / 3</b>Glycerol + ${n} fatty acid${n===1?'':'s'}. Add ${3-n} more.`:
+    `<b class="k">Triglyceride ✓</b>Glycerol + three fatty acids (${s} saturated – no C=C, ${u} unsaturated – C=C).`;}
+tgInfo();
+function fattyPts(x0,y0,type){const pts=[];let bx=x0,by=y0,a=0;for(let k=0;k<=14;k++){if(k===7&&type==='U')a=-.36;const off=(k%2?-1:1)*7;pts.push({x:bx-Math.sin(a)*off,y:by+Math.cos(a)*off});bx+=Math.cos(a)*22;by+=Math.sin(a)*22;}return pts;}
+stage('cvTG',600,320,'lipids',(c,t,dt)=>{
+  rr(c,82,52,56,216,16);fillStroke(c,'#FFF1C9','#C99410',3);txt(c,'Glycerol',110,34,{size:15,c:'#9A7008'});
+  TGY.forEach((y,i)=>{circ(c,110,y,16);fillStroke(c,'#fff','#C99410',2.5);txt(c,'C',110,y+1,{size:14,c:'#9A7008'});
+    const f=tg.fats[i];if(!f){rr(c,170,y-18,300,36,12);c.setLineDash([6,6]);fillStroke(c,null,'#D8CCB2',2);c.setLineDash([]);txt(c,'fatty acid ?',320,y,{size:13,c:'#BBA987'});return;}
+    f.p=Math.min(1,f.p+dt*1.3);const off=(1-ease(f.p))*360;
+    line(c,126,y,150,y,'#888',3);circ(c,152,y,9);fillStroke(c,'#FFE3E3','#E5484D',2);txt(c,'O',152,y+1,{size:10,c:'#B5262B'});
+    const P=fattyPts(166+off,y,f.type);c.beginPath();P.forEach((p,k)=>k?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.strokeStyle=f.type==='S'?'#B0582A':'#2E8B57';c.lineWidth=3.5;c.lineJoin='round';c.stroke();
+    if(f.type==='U'){const a=P[6],b=P[7],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),nx=-dy/L*5,ny=dx/L*5;line(c,a.x+nx+dx*.15,a.y+ny+dy*.15,b.x+nx-dx*.15,b.y+ny-dy*.15,'#E5484D',3.5);
+      txt(c,'C=C',(a.x+b.x)/2,Math.min(a.y,b.y)-16,{size:12,c:'#E5484D'});}
+    txt(c,f.type==='S'?'saturated fatty acid · no C=C':'unsaturated fatty acid · C=C',170+off,y+24,{size:12,c:f.type==='S'?'#B0582A':'#2E8B57',align:'left'});});
+  if(tg.fats.length===3&&tg.fats.every(f=>f.p>=1)){const k=.6+.4*Math.sin(t*4);txt(c,'TRIGLYCERIDE = glycerol + three fatty acids',300,300,{size:15,c:'#9A7008',a:k});}
+});
+
+/* =========================================================
+   ENERGY
+   ========================================================= */
+function energy(){const g={C:+$('#sC').value,P:+$('#sP').value,L:+$('#sL').value};$('#gC').textContent=g.C+' g';$('#gP').textContent=g.P+' g';$('#gL').textContent=g.L+' g';
+  const k={C:g.C*4,P:g.P*4,L:g.L*9},tot=k.C+k.P+k.L,mx=Math.max(150*9,1);
+  const row=(n,v,col)=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill" style="width:${v/mx*100}%;background:${col}"></div></div><span>${v} kcal</span></div>`;
+  $('#eBars').innerHTML=row('Carbohydrates',k.C,'var(--carb)')+row('Proteins',k.P,'var(--prot)')+row('Lipids',k.L,'var(--lip)');
+  $('#eTotal').textContent=`Total: ${tot} kcal`;
+  $('#eCalc').innerHTML=`${g.C} g × 4 kcal/g + ${g.P} g × 4 kcal/g + ${g.L} g × 9 kcal/g = <b>${tot} kcal</b>`;}
+['sC','sP','sL'].forEach(id=>$('#'+id).oninput=energy);energy();
+
+/* =========================================================
+   VITAMINS
+   ========================================================= */
+const vit={parts:[],stored:[],out:0};
+const VITS=[['A','fat'],['D','fat'],['E','fat'],['K','fat'],['B','water'],['C','water']];
+(function(){const box=$('#vitBtns');VITS.forEach(([v,t])=>{const b=document.createElement('button');b.className='btn';b.style.background=t==='fat'?'#E3A31A':'#3B8EEA';b.textContent='Vitamin '+v+(v==='B'?' complex':'');b.onclick=()=>vitGive(v,t);box.appendChild(b);});
+  const r=document.createElement('button');r.className='btn ghost';r.textContent='Reset';r.onclick=()=>{vit.parts=[];vit.stored=[];vit.out=0;vitInfo();};box.appendChild(r);})();
+let vitSide=0;
+function vitGive(v,t){let path=[[300,70],[300,118],[338,165]];
+  if(t==='fat'){vitSide++;if(vitSide%2)path.push([300,150],[262+rnd(-14,14),150+rnd(-8,8)]);else{const left=vitSide%4===0;path.push([300,210],[left?236:364,rnd(130,280)]);}}
+  else{const k=Math.random()<.5?268:332;path.push([k,212],[300,282],[300,352]);}
+  vit.parts.push({v,t,path,seg:0,s:0,x:path[0][0],y:path[0][1]});}
+function vitInfo(){const n=vit.stored.length;const warn=n>=10;
+  $('#vitOut').innerHTML=`<b class="k" style="background:#E3A31A">Stored: ${n}</b>fat-soluble vitamins in liver and fatty tissues &nbsp; <b class="k" style="background:#3B8EEA">Released: ${vit.out}</b>water-soluble vitamins in urine`+(warn?'<div style="color:#D23C3C;font-weight:800;margin-top:6px">⚠ Careful with overdose! Fat-soluble vitamins are building up.</div>':'');}
+vitInfo();
+stage('cvVit',600,350,'vitamins',(c,t,dt)=>{
+  circ(c,300,46,28);fillStroke(c,'#FDE3D0','#D9A88C',2);rr(c,286,70,28,24,6);fillStroke(c,'#FDE3D0',null);
+  rr(c,225,90,150,215,42);fillStroke(c,'#FDE3D0','#D9A88C',2);
+  rr(c,229,118,14,170,7);fillStroke(c,'rgba(245,195,60,.6)',null);rr(c,357,118,14,170,7);fillStroke(c,'rgba(245,195,60,.6)',null);
+  line(c,300,72,300,120,'#E7B8A4',6);c.beginPath();c.moveTo(300,118);c.quadraticCurveTo(318,125,330,150);c.strokeStyle='#E7B8A4';c.lineWidth=6;c.stroke();
+  ell(c,262,150,32,19,-.15);fillStroke(c,'#9C4A3A','#6E2E22',2);ell(c,338,166,22,15,.3);fillStroke(c,'#EBA6A6','#B96565',2);
+  ell(c,268,212,10,15);fillStroke(c,'#B5544A','#7E3027',2);ell(c,332,212,10,15);fillStroke(c,'#B5544A','#7E3027',2);
+  line(c,268,226,296,276,'#E9C46A',3);line(c,332,226,304,276,'#E9C46A',3);ell(c,300,284,16,12);fillStroke(c,'#F7DC80','#C9A43A',2);line(c,300,296,300,330,'#E9C46A',3);
+  const lab=(s,x,y,tx,ty,col)=>{line(c,x,y,tx,ty,'#B7AFA2',1.2);txt(c,s,x+(x<300?-4:4),y,{size:13,c:col,align:x<300?'right':'left'});};
+  lab('Liver',190,140,240,148,'#6E2E22');lab('Fatty tissue',190,250,229,250,'#B08400');lab('Stomach',415,160,358,165,'#B96565');lab('Kidneys',415,212,342,212,'#7E3027');lab('Urine (out)',415,330,304,330,'#B08A1A');
+  txt(c,'mouth',345,62,{size:11,c:'#9AA'});
+  vit.stored.forEach(s=>{circ(c,s.x,s.y,6);fillStroke(c,'#F2B227','#9A6E00',1.5);txt(c,s.v,s.x,s.y+.5,{size:8,c:'#5A3D00'});});
+  vit.parts=vit.parts.filter(p=>{const a=p.path[p.seg],b=p.path[p.seg+1];if(!b){if(p.t==='fat'){vit.stored.push({x:p.x,y:p.y,v:p.v});}else vit.out++;vitInfo();return false;}
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1]);p.s+=160*dt/L;if(p.s>=1){p.seg++;p.s=0;}p.x=lerp(a[0],b[0],Math.min(1,p.s));p.y=lerp(a[1],b[1],Math.min(1,p.s));
+    circ(c,p.x,p.y,10);fillStroke(c,p.t==='fat'?'#F2B227':'#3B8EEA','#fff',2);txt(c,p.v,p.x,p.y+1,{size:10,c:'#fff'});return true;});
+  if(vit.stored.length>=10){const k=.5+.5*Math.sin(t*6);txt(c,'⚠ OVERDOSE RISK',300,15,{size:14,c:'#D23C3C',a:.5+.5*k});}
+  txt(c,'● fat-soluble (A, D, E, K)',20,335,{size:12,c:'#B08400',align:'left'});txt(c,'● water-soluble (B, C)',20,318,{size:12,c:'#2B6FC0',align:'left'});
+});
+(function(){const pairs=[['Vitamin A ↓','Night blindness'],['Vitamin D ↓','Rickets in children'],['Vitamin C ↓','Scurvy'],['Vitamin K ↓','Bleeding']];
+  const root=$('#vitMatch');function render(){let sel=null,done=0;root.innerHTML='<div class="match"><div class="col" id="mL"></div><div class="col" id="mR"></div></div><div class="fb"></div><button class="btn ghost" style="margin-top:6px">↺ Reset</button>';
+    const L=root.querySelector('#mL'),R=root.querySelector('#mR'),fb=root.querySelector('.fb');
+    pairs.forEach((p,i)=>{const b=document.createElement('button');b.className='mbtn';b.textContent=p[0];b.onclick=()=>{if(b.classList.contains('done'))return;L.querySelectorAll('.mbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel={i,b};fb.textContent='';};L.appendChild(b);});
+    shuffle(pairs.map((p,i)=>[p[1],i])).forEach(([s,i])=>{const b=document.createElement('button');b.className='mbtn';b.textContent=s;b.onclick=()=>{if(b.classList.contains('done'))return;if(!sel){fb.className='fb';fb.textContent='First tap a vitamin on the left.';return;}
+      if(sel.i===i){b.classList.add('done');sel.b.classList.remove('sel');sel.b.classList.add('done');sel=null;done++;fb.className='fb ok';fb.textContent=done===4?'All matched! 🎉':'Correct! ✓';}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');fb.className='fb bad';fb.textContent='Not quite – try again.';}};R.appendChild(b);});
+    root.querySelector('.btn').onclick=render;}render();})();
+
+/* =========================================================
+   MINERALS – blood
+   ========================================================= */
+$$('.mtile').forEach(m=>m.onclick=()=>m.classList.toggle('flip'));
+let iron=1;
+function feInfo(){iron=$('#feS').value/100;const low=iron<.6;$('#feVal').textContent=iron>=.6?'Normal':iron>=.3?'Low':'Very low';
+  const st=$('#feStatus');st.className='status '+(low?'low':'good');
+  st.innerHTML=low?'Iron ↓ → less haemoglobin can bind O₂ → less O₂ transported → <u>anaemia</u>':'Enough iron → haemoglobin (Fe + O₂) → good transportation of O₂';}
+$('#feS').oninput=feInfo;feInfo();
+const blood={cells:[],floats:[],deliv:.8};
+for(let i=0;i<9;i++)blood.cells.push({x:i*70,y:140+rnd(-18,18),o2:0,acc:0,ph:rnd(0,TAU)});
+function rbcCol(){const k=clamp(iron,0,1);return `rgb(${Math.round(lerp(242,205,k))},${Math.round(lerp(170,35,k))},${Math.round(lerp(178,55,k))})`;}
+stage('cvBlood',600,250,'minerals',(c,t,dt)=>{
+  rr(c,0,0,150,250,0);fillStroke(c,'#E7F1FF',null);rr(c,450,0,150,250,0);fillStroke(c,'#FFF0EC',null);
+  txt(c,'LUNGS',75,22,{size:13,c:'#2B6FC0'});txt(c,'O₂ picked up',75,40,{size:11,c:'#5A86C0'});txt(c,'BODY TISSUES',525,22,{size:13,c:'#C0503A'});txt(c,'O₂ released',525,40,{size:11,c:'#C07A6A'});
+  for(let i=0;i<6;i++){const x=20+i*22+Math.sin(t+i)*4,y=70+Math.cos(t*1.3+i)*6;circ(c,x,y,4);fillStroke(c,'#3B8EEA',null);circ(c,x+6,y,4);fillStroke(c,'#3B8EEA',null);}
+  const cap=Math.round(iron*4);
+  [[470,58],[530,58],[470,222],[530,222],[575,140]].forEach(([x,y],i)=>{const g=blood.glow?.[i]||0;rr(c,x-20,y-14,40,28,8);fillStroke(c,`rgba(255,${Math.round(200-g*60)},${Math.round(190-g*80)},1)`,'#D9907E',2);});
+  rr(c,-5,92,610,96,40);fillStroke(c,'#FBE1E1','#E7A3A3',3);
+  blood.glow=blood.glow||[0,0,0,0,0];blood.glow=blood.glow.map(g=>Math.max(0,g-dt*1.5));
+  blood.cells.forEach(cell=>{cell.x+=70*dt;if(cell.x>630){cell.x-=650;cell.o2=0;}cell.acc+=dt;
+    if(cell.x>15&&cell.x<150&&cell.acc>.25&&cell.o2<cap){cell.o2++;cell.acc=0;}
+    if(cell.x>450&&cell.x<590&&cell.acc>.22&&cell.o2>0){cell.o2--;cell.acc=0;const tgt=Math.floor(Math.random()*5);blood.floats.push({x:cell.x,y:cell.y,tgt,p:0});}
+    const y=cell.y+Math.sin(t*2+cell.ph)*3;ell(c,cell.x,y,22,14);fillStroke(c,rbcCol(),'rgba(120,10,25,.4)',1.5);ell(c,cell.x,y,10,5);fillStroke(c,'rgba(255,255,255,.22)',null);
+    for(let k=0;k<cell.o2;k++){const a=-Math.PI/2+k*TAU/4+t;const ox=cell.x+Math.cos(a)*20,oy=y+Math.sin(a)*13;circ(c,ox,oy,4.5);fillStroke(c,'#3B8EEA','#fff',1);}});
+  const T=[[470,58],[530,58],[470,222],[530,222],[575,140]];
+  blood.floats=blood.floats.filter(f=>{f.p+=dt*1.4;const [tx,ty]=T[f.tgt];const x=lerp(f.x,tx,f.p),y=lerp(f.y,ty,f.p);circ(c,x,y,4.5);fillStroke(c,'#3B8EEA',null);if(f.p>=1){blood.glow[f.tgt]=1;return false;}return true;});
+  blood.deliv=lerp(blood.deliv,iron,dt*.8);
+  rr(c,170,214,260,14,7);fillStroke(c,'#F2ECE2',null);rr(c,170,214,260*blood.deliv,14,7);fillStroke(c,blood.deliv<.6?'#E5484D':'#3B8EEA',null);txt(c,'O₂ delivered to the body',300,240,{size:12,c:'#5D6475'});
+  arrow(c,250,140,350,140,'rgba(160,40,50,.35)',3);txt(c,'blood flow',300,124,{size:11,c:'rgba(160,40,50,.6)'});
+});
+stage('cvRBC',600,210,'minerals',(c,t)=>{
+  const k=iron;ell(c,160,105,135,88);fillStroke(c,rbcCol(),'rgba(120,10,25,.5)',3);ell(c,160,105,70,40);fillStroke(c,'rgba(255,255,255,.15)',null);
+  txt(c,'Red blood cell',160,198,{size:13,c:'#A02838'});
+  c.beginPath();for(let a=0;a<=TAU+.01;a+=.05){const r=46+Math.sin(a*5+t)*7+Math.sin(a*3)*5;const x=160+Math.cos(a)*r,y=105+Math.sin(a)*r*.8;a===0?c.moveTo(x,y):c.lineTo(x,y);}c.closePath();fillStroke(c,'rgba(120,30,80,.55)','#5E1240',2.5);
+  const hasFe=k>=.35;if(hasFe){circ(c,160,105,13);fillStroke(c,'#F08A24','#9A4A00',2);txt(c,'Fe',160,106,{size:12,c:'#fff'});}else{circ(c,160,105,13);c.setLineDash([3,3]);fillStroke(c,null,'#fff',2);c.setLineDash([]);txt(c,'?',160,106,{size:12,c:'#fff'});}
+  const p=(t%4)/4;let ox,oy;
+  if(hasFe){if(p<.35){ox=lerp(330,180,ease(p/.35));}else if(p<.75){ox=180;}else{ox=lerp(180,330,ease((p-.75)/.25));}oy=lerp(60,95,ox<330?1-(ox-180)/150:0);}
+  else{if(p<.4){ox=lerp(330,190,ease(p/.4));}else{ox=lerp(190,330,ease((p-.4)/.6));}oy=lerp(60,95,1-(ox-180)/150);}
+  circ(c,ox,oy,7);fillStroke(c,'#3B8EEA','#fff',1.5);circ(c,ox+11,oy,7);fillStroke(c,'#3B8EEA','#fff',1.5);txt(c,'O₂',ox+5,oy-15,{size:11,c:'#2B6FC0'});
+  arrow(c,415,48,205,85,'#5E1240',1.5);txt(c,'Haemoglobin',470,44,{size:14,c:'#5E1240'});
+  txt(c,'Fe + O₂',470,92,{size:16,c:'#C0623A'});txt(c,'} transportation of O₂',470,118,{size:13,c:'#2B6FC0'});
+  if(!hasFe)txt(c,'Iron ↓ → anaemia',470,160,{size:15,c:'#D23C3C'});
+  else if(p>=.35&&p<.75)txt(c,'O₂ bound to Fe ✓',470,160,{size:13,c:'#1E9E5A'});
+});
+
+/* =========================================================
+   WATER
+   ========================================================= */
+let wm='solvent',W={};
+function wInit(){W={t0:wStage?wStage.t:0,mol:[],ions:[],items:[]};
+  for(let i=0;i<26;i++)W.mol.push({x:rnd(10,590),y:rnd(10,250),vx:rnd(-30,30),vy:rnd(-30,30),a:rnd(0,TAU)});
+  if(wm==='solvent'){for(let i=0;i<4;i++)for(let j=0;j<4;j++)W.ions.push({x:255+i*30,y:85+j*30,plus:(i+j)%2===0,free:false,vx:0,vy:0,d:0});shuffle(W.ions);}}
+tabs('wTabs',m=>{wm=m;wInit();});
+const wStage=stage('cvWater',600,260,'water',(c,t,dt)=>{
+  const T=t-W.t0;
+  const drift=(m,box)=>{m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=dt*1.5;if(m.x<box[0]||m.x>box[2])m.vx*=-1;if(m.y<box[1]||m.y>box[3])m.vy*=-1;m.x=clamp(m.x,box[0],box[2]);m.y=clamp(m.y,box[1],box[3]);};
+  if(wm==='solvent'){
+    W.mol.forEach(m=>{drift(m,[10,10,590,250]);waterMol(c,m.x,m.y,m.a,1,.8);});
+    W.ions.forEach((o,i)=>{if(!o.free&&T>1.2+i*.55){o.free=true;const a=rnd(0,TAU);o.vx=Math.cos(a)*40;o.vy=Math.sin(a)*40;}
+      if(o.free){o.d=Math.min(1,o.d+dt);drift(o,[25,25,575,235]);for(let k=0;k<4;k++){const a=k*TAU/4+t*.8;const x=o.x+Math.cos(a)*24*o.d,y=o.y+Math.sin(a)*24*o.d;waterMol(c,x,y,o.plus?a:a+Math.PI,.75,o.d);}}
+      circ(c,o.x,o.y,12);fillStroke(c,o.plus?'#8E6BE0':'#3FB27F','#fff',2);txt(c,o.plus?'+':'−',o.x,o.y,{size:15,c:'#fff'});});
+    if(T>1.2+16*.55+5)wInit();
+    txt(c,'Solvent – water dissolves substances',300,248,{size:14,c:'#1F5FB8'});}
+  else if(wm==='transport'){rr(c,-10,70,620,120,50);fillStroke(c,'#DCEBFF','#9CC3F5',3);
+    W.mol.forEach((m,i)=>{m.x+=90*dt;if(m.x>620)m.x=-20;const y=95+(i*37%70)+Math.sin(t*2+i)*5;waterMol(c,m.x,y,m.a+t,1,.85);
+      if(i%4===0){const x=m.x+14,yy=y+12;if(i%3===0){glucoseHex(c,x,yy,9);}else if(i%3===1){circ(c,x,yy,7);fillStroke(c,'#3B8EEA','#fff',1.5);circ(c,x+10,yy,7);fillStroke(c,'#3B8EEA','#fff',1.5);}else{circ(c,x,yy,8);fillStroke(c,'#8E6BE0','#fff',1.5);}}});
+    arrow(c,250,220,350,220,'#2B7BE4',3);txt(c,'Transport',300,245,{size:15,c:'#1F5FB8'});}
+  else if(wm==='temp'){const p=(T%8)/8;
+    rr(c,0,180,600,80,0);fillStroke(c,'#FBD9C8','#E3A88E',2);txt(c,'skin',560,230,{size:12,c:'#B9735A'});
+    for(let i=0;i<6;i++){const x=110+i*80;const dp=(p*1.6+i*.13)%1;
+      if(dp<.4){const s=ease(dp/.4);c.beginPath();c.moveTo(x,180-16*s);c.quadraticCurveTo(x+10*s,180,x,180);c.quadraticCurveTo(x-10*s,180,x,180-16*s);fillStroke(c,'#7DB7F0','#2B7BE4',1.5);}
+      else{const k=(dp-.4)/.6;waterMol(c,x+Math.sin(k*8)*8,180-k*150,t*2,.9,1-k);}}
+    const temp=p<.5?1-p*1.2:.4+(p-.5)*1.2;rr(c,24,30,22,140,11);fillStroke(c,'#fff','#999',2);rr(c,29,30+130*(1-temp),12,130*temp+10,6);fillStroke(c,`rgb(${Math.round(lerp(80,229,temp))},${Math.round(lerp(150,72,temp))},${Math.round(lerp(230,77,temp))})`,null);circ(c,35,170,14);fillStroke(c,`rgb(${Math.round(lerp(80,229,temp))},${Math.round(lerp(150,72,temp))},${Math.round(lerp(230,77,temp))})`,'#999',2);
+    txt(c,'Temperature regulation',320,20,{size:15,c:'#1F5FB8'});}
+  else if(wm==='metab'){W.mol.forEach(m=>{drift(m,[10,10,590,250]);waterMol(c,m.x,m.y,m.a,1,.55);});
+    const p=(T%3.5)/3.5;
+    if(p<.45){const k=ease(p/.45);circ(c,lerp(80,282,k),130,16);fillStroke(c,'#F08A24','#fff',2);circ(c,lerp(520,318,k),130,16);fillStroke(c,'#4CC38A','#fff',2);}
+    else{const k=ease((p-.45)/.55);if(k<.25){circ(c,300,130,40*(1-k*4)+10);fillStroke(c,'rgba(255,217,59,.6)',null);}const x=300,y=lerp(130,40,k);line(c,x-16,y,x+16,y,'#555',4);circ(c,x-16,y,16);fillStroke(c,'#F08A24','#fff',2);circ(c,x+16,y,16);fillStroke(c,'#4CC38A','#fff',2);}
+    txt(c,'Metabolism',300,240,{size:15,c:'#1F5FB8'});}
+  else{const lvl=150+Math.sin(T*1.4)*10*Math.exp(-((T%6)))+Math.sin(T*3)*2;
+    rr(c,200,40,200,180,14);fillStroke(c,'#fff','#9CC3F5',3);rr(c,203,lvl,194,217-lvl,10);fillStroke(c,'#BFDAFB',null);
+    line(c,190,150,410,150,'#1E9E5A',2,[6,5]);txt(c,'balance',450,150,{size:13,c:'#1E9E5A'});
+    for(let i=0;i<3;i++){const k=((T*.8+i/3)%1);waterMol(c,170+k*60,20+k*90,t,.9,1-k*.6);}
+    for(let i=0;i<3;i++){const k=((T*.8+i/3+.5)%1);waterMol(c,400+k*80,215+k*30,t,.9,1-k);}
+    arrow(c,140,30,190,60,'#2B7BE4',2);txt(c,'in',130,20,{size:13,c:'#2B7BE4'});arrow(c,405,215,470,245,'#2B7BE4',2);txt(c,'out',500,240,{size:13,c:'#2B7BE4'});
+    txt(c,'Homeostasis',300,248,{size:15,c:'#1F5FB8'});}
+});
+wInit();
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+const QB=[
+ {q:'How many main groups of nutrients are there?',o:['Six','Three','Five','Four'],e:'Carbohydrates, proteins, lipids, vitamins, minerals and water.'},
+ {q:'Macronutrients are needed in…',o:['Large amounts','Small amounts','No amounts','Only in children'],e:'Macronutrients → needed in large amounts; micronutrients → in small amounts.'},
+ {q:'Which of these is a micronutrient?',o:['Vitamins','Carbohydrates','Proteins','Lipids'],e:'Micronutrients are vitamins and minerals.'},
+ {q:'What is the main source of energy?',o:['Carbohydrates','Vitamins','Minerals','Water'],e:'Carbohydrates are the main source of energy.'},
+ {q:'How much energy does 1 g of carbohydrate give?',o:['4 kcal','9 kcal','2 kcal','12 kcal'],e:'Carbohydrates: 4 kcal/g.'},
+ {q:'How much energy does 1 g of lipid give?',o:['9 kcal','4 kcal','1 kcal','20 kcal'],e:'Lipids: 9 kcal/g.'},
+ {q:'Which of these is a disaccharide?',o:['Sucrose','Glucose','Starch','Cellulose'],e:'Disaccharides: sucrose, lactose, maltose.'},
+ {q:'Which of these is a monosaccharide?',o:['Fructose','Lactose','Glycogen','Maltose'],e:'Monosaccharides: glucose, fructose.'},
+ {q:'Glycogen stores glucose in the…',o:['Liver and muscles','Plant cell wall','Kidneys and bladder','Bones'],e:'Glycogen → stores glucose in liver and muscles.'},
+ {q:'Which polysaccharide composes the plant cell wall?',o:['Cellulose','Starch','Glycogen','Sucrose'],e:'Cellulose → composes the plant cell wall.'},
+ {q:'Glucose → cellular respiration → ?',o:['ATP','Glycogen','Amino acids','Urea'],e:'Glucose is used in cellular respiration to make ATP.'},
+ {q:'Proteins are made of…',o:['Amino acids','Monosaccharides','Glycerol and fatty acids','Minerals'],e:'Proteins are made of amino acids.'},
+ {q:'How many types of amino acids are there?',o:['20','6','4','100'],e:'There are 20 types of amino acids.'},
+ {q:'Which element do proteins contain that carbohydrates and lipids do not?',o:['Nitrogen (N)','Carbon (C)','Hydrogen (H)','Oxygen (O)'],e:'Proteins contain C, H, O, N (some also S). Carbohydrates and lipids contain C, H and O.'},
+ {q:'Which is NOT a function of proteins?',o:['Long-term energy storage','Growth and repair','Forming enzymes','Forming antibodies'],e:'Long-term energy storage is a function of lipids.'},
+ {q:'A triglyceride is made of…',o:['Glycerol + three fatty acids','Three glucose units','Amino acids','Glycerol + one fatty acid'],e:'Dietary fats → triglycerides = glycerol + three fatty acids.'},
+ {q:'Saturated fats have…',o:['No C=C double bonds','One or more C=C double bonds','Nitrogen atoms','Only water'],e:'Saturated fats: NO C=C. Unsaturated fats: one or more C=C.'},
+ {q:'Which food is rich in unsaturated fats?',o:['Olive oil','Butter','Fatty meat','None of these'],e:'Unsaturated fats: olive oil, nuts and fish.'},
+ {q:'Which vitamins are fat-soluble?',o:['A, D, E, K','B complex and C','Only C','A and C'],e:'Fat-soluble: A, D, E, K. Water-soluble: B complex, C.'},
+ {q:'What happens to excess water-soluble vitamins?',o:['Released through urination','Stored in the liver','Stored in fatty tissues','Turned into fat'],e:'Excess water-soluble vitamins (B complex, C) are released through urination.'},
+ {q:'Why must we be careful with fat-soluble vitamins?',o:['They are stored, so overdose is possible','They cannot be absorbed','They contain iron','They leave the body quickly'],e:'Fat-soluble vitamins are stored in the liver and fatty tissues – careful with overdose.'},
+ {q:'Lack of vitamin D causes…',o:['Rickets in children','Scurvy','Night blindness','Bleeding'],e:'Vit. D ↓ → rickets in children.'},
+ {q:'Lack of vitamin C causes…',o:['Scurvy','Rickets','Night blindness','Anaemia'],e:'Vit. C ↓ → scurvy.'},
+ {q:'Lack of vitamin A causes…',o:['Night blindness','Bleeding','Scurvy','Rickets'],e:'Vit. A ↓ → night blindness.'},
+ {q:'Lack of iron causes…',o:['Anaemia','Scurvy','Rickets','Night blindness'],e:'Iron is part of haemoglobin, which transports O₂. Iron ↓ → anaemia.'},
+ {q:'Calcium (Ca²⁺) is needed for…',o:['Bones and muscle contraction','Haemoglobin','Fluid balance only','Cell walls'],e:'Calcium → bones and muscle contraction.'},
+ {q:'Sodium (Na⁺) is needed for…',o:['Fluid balance and nerves','Haemoglobin','Bones','Night vision'],e:'Sodium → fluid balance and nerve.'},
+ {q:'Which is NOT a role of water?',o:['Forming antibodies','Solvent','Temperature regulation','Homeostasis'],e:'Water: solvent, transport, temperature regulation, metabolism, homeostasis.'}];
+const quiz={qs:[],i:0,score:0,ans:false};
+function quizStart(){quiz.qs=shuffle(QB.slice()).slice(0,12).map(x=>({...x,opts:shuffle(x.o.map((t,k)=>({t,ok:k===0})))}));quiz.i=0;quiz.score=0;quizRender();}
+function quizRender(){const box=$('#quizBox'),N=quiz.qs.length;quiz.ans=false;
+  if(quiz.i>=N){const pc=Math.round(quiz.score/N*100);box.innerHTML=`<div style="text-align:center;padding:10px"><div class="big">${quiz.score} / ${N}</div><p style="font-weight:800;font-size:18px">${pc>=90?'Excellent! 🌟':pc>=70?'Very good! 👍':pc>=50?'Good – review the sections you missed.':'Keep studying – try the simulations again.'}</p><button class="btn" style="--c:var(--ok)" onclick="quizStart()">New test</button></div>`;return;}
+  const Q=quiz.qs[quiz.i];
+  box.innerHTML=`<div class="qhead"><span>Question ${quiz.i+1} of ${N}</span><span>Score: ${quiz.score}</span></div><div class="qbar"><i style="width:${quiz.i/N*100}%"></i></div><h3>${Q.q}</h3><div class="opts">${Q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.t}</button>`).join('')}</div><div class="qfb"></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(quiz.ans)return;quiz.ans=true;const o=Q.opts[+b.dataset.k];if(o.ok)quiz.score++;
+    box.querySelectorAll('.opt').forEach((x,k)=>{if(Q.opts[k].ok)x.classList.add('right');});if(!o.ok)b.classList.add('wrong');
+    box.querySelector('.qfb').innerHTML=`<div class="exp"><b style="color:${o.ok?'var(--ok)':'var(--bad)'}">${o.ok?'Correct!':'Not quite.'}</b> ${Q.e}</div><button class="btn" style="--c:var(--ok)" onclick="quiz.i++;quizRender()">${quiz.i+1<N?'Next question →':'See result'}</button>`;});}
+quizStart();
+
+/* ---------- start ---------- */
+show(location.hash.slice(1)||'overview');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
