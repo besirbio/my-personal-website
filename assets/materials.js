@@ -571,6 +571,24 @@ window.MATERIALS = [
 "page": "grade13.html"
 },
 {
+"code": "6",
+"title": "From DNA to protein: DNA structure, replication and protein synthesis",
+"res": [
+{
+"type": "textbook",
+"label": "Textbook",
+"href": "pdfs/grade13/12. From DNA to Protein.pdf"
+},
+{
+"type": "interactive",
+"label": "Interactive lesson",
+"href": "simulations/grade13/12-from-dna-to-protein.html"
+}
+],
+"gradeLabel": "Grade 13",
+"page": "grade13.html"
+},
+{
 "code": "",
 "title": "One cell becomes two: cell division (mitosis), large print",
 "res": [

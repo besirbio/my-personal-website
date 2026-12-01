@@ -185,6 +185,7 @@ GRADES = [
      L('9', 'The electron transport chain', pdf('grade13', '9. The Electron Transport Chain.pdf', 'Textbook'), ('interactive', 'Interactive lab', 'simulations/grade13/9-electron-transport-chain-lab.html')),
      L('10', 'Anaerobic respiration: releasing energy without oxygen', pdf('grade13', '10. Anaerobic Respiration - Releasing Energy Without Oxygen.pdf', 'Textbook'), ('interactive', 'Simulation', 'simulations/grade13/10-life-without-oxygen.html')),
      L('11', 'Mitosis and meiosis', pdf('grade13', '11. Mitosis and Meiosis.pdf', 'Textbook'), ('interactive', 'Cell division simulation', 'simulations/grade13/11-cell-division-mitosis-meiosis.html'), ('interactive', 'Nondisjunction & Down syndrome', 'simulations/grade13/11-nondisjunction-down-syndrome.html')),
+     L('12', 'From DNA to protein: DNA structure, replication and protein synthesis', pdf('grade13', '12. From DNA to Protein.pdf', 'Textbook'), ('interactive', 'Interactive lesson', 'simulations/grade13/12-from-dna-to-protein.html')),
    ]),
    ('★ Special study pack — for Marko', [
      L('', 'One cell becomes two: cell division (mitosis), large print', pdf('grade13', '11. Marko - Cell Division Study Book.pdf', 'Step 1 · Study book (PDF)'), ('interactive', 'Step 2 · Practise on the phone', 'simulations/grade13/11-marko-cell-adventure.html')),
