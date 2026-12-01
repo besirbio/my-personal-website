@@ -189,6 +189,7 @@ GRADES = [
    ]),
    ('★ Special study pack — for Marko', [
      L('', 'One cell becomes two: cell division (mitosis), large print', pdf('grade13', '11. Marko - Cell Division Study Book.pdf', 'Step 1 · Study book (PDF)'), ('interactive', 'Step 2 · Practise on the phone', 'simulations/grade13/11-marko-cell-adventure.html')),
+     L('', 'DNA is a recipe: DNA, copying and proteins (for Marko), large print', pdf('grade13', '12. Marko - From DNA to Protein Study Book.pdf', 'Step 1 · Study book (PDF)'), ('interactive', 'Step 2 · Practise on the phone', 'simulations/grade13/12-marko-dna-adventure.html')),
    ]),
   ]},
  {'id': 'ScienceClub', 'num': 'Science Club', 'label': 'Science Club', 'mm_page': None,

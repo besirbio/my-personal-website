@@ -608,6 +608,24 @@ window.MATERIALS = [
 },
 {
 "code": "",
+"title": "DNA is a recipe: DNA, copying and proteins (for Marko), large print",
+"res": [
+{
+"type": "textbook",
+"label": "Step 1 · Study book (PDF)",
+"href": "pdfs/grade13/12. Marko - From DNA to Protein Study Book.pdf"
+},
+{
+"type": "interactive",
+"label": "Step 2 · Practise on the phone",
+"href": "simulations/grade13/12-marko-dna-adventure.html"
+}
+],
+"gradeLabel": "Grade 13",
+"page": "grade13.html"
+},
+{
+"code": "",
 "title": "Cell staining and microscopy",
 "res": [
 {
