@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Code of Life Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused laboratory; one task on screen at a time
+   IDEA: a single instrument — the molecule in the middle, one instruction above, one row of controls below
+   PICTURE: the live canvas fills ~70% of a 16:9 screen
+   COLOUR and TYPE: lab navy; DNA purple, RNA lilac; bases by letter + shape (purine = long + peg, pyrimidine = short + notch); Inter + JetBrains Mono
+   LAYOUT: header → instruction → visualisation → controls/feedback; reflows (not shrinks) on phones */
+:root{color-scheme:dark;--bg:#0A1120;--panel:#101A2B;--panel2:#16233A;--line:#22344F;--ink:#EEF2F8;--muted:#98A8C2;
+  --blue:#2F8FD8;--blueL:#5DB2EE;--dna:#9D4EDD;--rna:#C77DFF;--prot:#219EBC;--ok:#52B788;--bad:#FF6B6B;--gold:#FFD60A;--warn:#F4A261}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.hd{display:flex;align-items:center;gap:14px;padding:6px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.ttl{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.ttl small{font-weight:500;color:var(--muted);font-size:13px}
+.steps{display:flex;gap:4px;margin:0 auto;overflow-x:auto}
+.stp{display:flex;align-items:center;gap:7px;min-height:36px;padding:3px 10px 3px 3px;border-radius:10px;border:0;background:none;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
+.stp i{font-style:normal;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);font-size:12.5px}
+.stp.cur{color:var(--ink);background:var(--panel2)}
+.stp.cur i{background:var(--blue);color:#fff}
+.stp.done i{background:#1F4D3A;color:#C8F2DD}
+.icons{display:flex;gap:6px;position:relative}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{color:var(--ink);background:var(--panel2)}
+.instr{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 20px;font-size:clamp(17px,1.45vw,22px);font-weight:600;text-align:center;min-height:54px}
+.instr .sub{display:inline-block;font-size:13px;font-weight:700;color:var(--rna);border:1px solid #4A2F6E;border-radius:999px;padding:2px 10px;margin-right:4px;white-space:nowrap}
+.hintbtn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--blueL);font:700 14px Inter;display:none}
+.hintbtn.on{display:inline-grid;place-items:center}
+.vis{position:relative;display:flex;align-items:center;justify-content:center;padding:2px 16px 8px;min-height:0;overflow:hidden}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:6px;z-index:15;max-width:min(620px,92%);background:#14223A;border:1px solid #2D4670;border-radius:12px;padding:10px 14px;font-size:15px;display:none}
+.hint.show{display:block}
+.view{display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;position:relative}
+.view.show{display:flex}
+.cwrap{position:relative}
+canvas{display:block;border-radius:14px;background:#0C1628;touch-action:none}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 18px 12px;border-top:1px solid var(--line);background:var(--panel);min-height:76px}
+.fbl{font-size:15.5px;line-height:1.4}
+.fbl b{color:var(--blueL)}
+.fbl.ok b{color:#7FDCA9}.fbl.no b{color:#FF9C9C}
+#controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:760px}
+.nav{display:flex;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{background:#1C2C47}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#3A9BE6}
+.btn.pulse{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,143,216,.55)}70%{box-shadow:0 0 0 12px rgba(47,143,216,0)}100%{box-shadow:0 0 0 0 rgba(47,143,216,0)}}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--panel2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sel{border-color:var(--gold);background:#2A2A1A}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{min-height:42px;padding:6px 14px;border:0;background:none;font-weight:600;font-size:14.5px;color:var(--muted)}
+.seg button.on{background:#203554;color:var(--ink)}
+.basebtn{width:48px;height:48px;border-radius:12px;border:2px solid #0006;font:700 20px "JetBrains Mono",monospace;color:#10131A}
+.sl{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.sl input{accent-color:var(--blue);width:180px}
+.sl output{font-family:"JetBrains Mono",monospace;min-width:48px}
+.pop{position:absolute;z-index:20;background:#13203A;border:1px solid #2D4670;border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:15px;max-width:min(400px,92vw);display:none}
+.pop.show{display:block}
+.pop h4{margin:0 0 6px;font-size:16px;padding-right:26px}
+.pop p{margin:0}
+.pop .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--muted);font-size:18px}
+.intro{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,17,32,.7);border-radius:14px;z-index:10}
+.intro.show{display:flex}
+.introcard{max-width:620px;text-align:center;padding:26px}
+.introcard .k{font-size:13px;color:var(--muted);font-weight:600}
+.introcard h2{font-size:clamp(24px,2.7vw,36px);line-height:1.15;margin:6px 0 10px}
+.introcard p{color:#C9D4E6;margin:0 0 18px;font-size:16.5px}
+.panelv{width:100%;max-width:1100px;max-height:100%;overflow:auto;padding:6px 4px}
+.big{width:100%;max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.qnum{font-size:13px;color:var(--rna);font-weight:700;text-align:center}
+.qtext{font-size:clamp(19px,1.8vw,25px);font-weight:600;text-align:center;line-height:1.3}
+.vlist{display:grid;gap:10px}
+.choice{min-height:44px;padding:12px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-size:16px;font-weight:500;text-align:left}
+.choice:hover{background:#1C2C47}
+.choice.right{border-color:var(--ok);background:rgba(82,183,136,.15)}
+.choice.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.choice.sm{padding:8px 14px;font-size:15px}
+.why{font-size:15.5px;border-radius:12px;padding:10px 14px;display:none}
+.why.show{display:block}.why.ok{background:rgba(82,183,136,.13);border:1px solid var(--ok)}.why.no{background:rgba(255,107,107,.1);border:1px solid var(--bad)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;font-weight:700;color:var(--muted)}
+.dots button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dots button.dn{border-color:var(--ok);color:#9FE3C1}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sample{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sample.ok{border-color:var(--ok)}.sample.no{border-color:var(--bad)}
+.sample h4{margin:0;font-size:16px}
+.mbars{display:flex;gap:10px;align-items:flex-end;height:130px;border-bottom:2px solid var(--line);padding:0 4px}
+.mbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font:600 13px "JetBrains Mono",monospace}
+.mbar i{display:block;width:100%;border-radius:6px 6px 0 0}
+.mlab{display:flex;gap:10px;padding:0 4px}.mlab span{flex:1;text-align:center;font:700 15px "JetBrains Mono",monospace}
+.sample select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0C1628;padding:6px 10px;font-size:15px}
+.sample .sw{font-size:14px;color:#C9D4E6;display:none}.sample .sw.show{display:block}
+.chart{position:relative;width:100%;height:min(56vh,520px)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.concl{display:grid;gap:12px}
+.concl .key{font-size:clamp(20px,2vw,28px);font-weight:700;line-height:1.25;text-align:center;margin:4px 0 8px}
+.crow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:16.5px}
+.crow b{color:var(--rna);font-size:14px;text-transform:none}
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.8);z-index:50;display:none;padding:20px;overflow:auto}
+.overlay.show{display:block}
+.sheet{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.sheet h2{margin:0}.sheet h3{margin:18px 0 6px;font-size:17px}
+.sheet ul,.sheet ol{padding-left:20px;margin:4px 0}.sheet li{margin:3px 0;font-size:15px}
+.sheet table{border-collapse:collapse;width:100%;font-size:14.5px}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{color:var(--muted);font-size:13px}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.lbl{font-size:13.5px;color:var(--muted);font-weight:600;margin:4px 0 8px}
+.cods{display:flex;flex-wrap:wrap;gap:8px}
+.cod{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cod .c{font:700 clamp(18px,1.7vw,24px) "JetBrains Mono",monospace;padding:6px 10px;border-radius:10px;background:#0C1628;border:2px solid var(--line);letter-spacing:.05em}
+.cod.cur .c{border-color:var(--gold);box-shadow:0 0 18px rgba(255,214,10,.35)}
+.cod.rd .c{opacity:.55}
+.cod .n{font-size:11.5px;color:var(--muted);min-height:16px}
+.ribo{margin:10px 0 2px}
+.beads{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px}
+.bead{min-width:56px;height:44px;padding:0 10px;border-radius:999px;background:var(--prot);color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center;animation:pop .35s}
+.bead.stop{background:#2A0F18;color:#FFB3B3;border:2px solid var(--bad);border-radius:10px}
+.bead.diff{background:#7A3E1E;border:2px dashed var(--warn)}
+.ph{color:#5D7396;font-size:14px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.ct{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px}
+.ch{display:grid;place-items:center;font:700 15px "JetBrains Mono",monospace;color:var(--muted);padding:2px 4px}
+.ch:first-child{font:600 11px Inter;white-space:nowrap}
+.cc{background:var(--panel2);border-radius:8px;padding:3px;display:flex;flex-direction:column;gap:1px}
+.cb{display:flex;justify-content:space-between;gap:4px;border:0;background:none;border-radius:5px;padding:3px 6px;font:500 13px "JetBrains Mono",monospace;color:var(--ink);min-height:26px;align-items:center}
+.cb b{font:600 12.5px Inter}
+.cb[data-a]:hover{background:#26395A}
+.cb.start{color:#7FDCA9}.cb.stop{color:#FF9C9C}
+.cb.wr{background:rgba(255,107,107,.25)}.cb.hit{background:var(--gold);color:#10131A}
+.ckey{font-size:12.5px;color:var(--muted);margin-top:6px}.ckey .k1{color:#7FDCA9;font-weight:700}.ckey .k2{color:#FF9C9C;font-weight:700}
+.mut{display:flex;flex-direction:column;gap:6px;max-width:1000px;margin:0 auto}
+.mrow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow .lbl{margin:0}
+.seqg{display:flex;flex-wrap:wrap;gap:12px}.grp{display:flex;gap:3px}
+.nb{width:38px;height:44px;border-radius:8px;border:2px solid #0006;display:grid;place-items:center;font:700 19px "JetBrains Mono",monospace;color:#10131A}
+button.nb{cursor:pointer}button.nb:hover{outline:2px solid #fff}
+.nb.sm{width:32px;height:36px;font-size:16px}
+.nb.chg{outline:3px solid var(--gold);outline-offset:2px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.on{border-color:var(--ok);color:#9FE3C1;background:rgba(82,183,136,.12)}
+.ctsheet{max-width:760px}
+.mut .bead{animation:none}
+.menu{right:0;top:48px;width:250px}
+.rot{display:none;color:var(--muted);font-size:13.5px;margin:8px 0 0}
+body.rm *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.btn.pulse{animation:none}}
+@media(max-width:760px),(max-height:520px){
+  body{overflow:auto}.app{height:auto;min-height:100dvh;grid-template-rows:auto auto 1fr auto}
+  .hd{flex-wrap:wrap}.ttl small{display:none}.icons{margin-left:auto}.steps{order:3;width:100%;margin:0}.stp span{display:none}.stp{padding:3px}
+  .vis{padding:2px 8px;align-items:flex-start}.view{justify-content:flex-start}
+  .bar{grid-template-columns:minmax(0,1fr);position:sticky;bottom:0}.nav{justify-content:space-between}
+  .samples{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:minmax(0,1fr);gap:2px}
+  .panelv{max-height:none}.chart{height:340px}.tl{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr);gap:4px}.cb b{display:none}.cb{justify-content:center}.rot{display:block}.sl input{width:130px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <div class="ttl"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 3c0 9 18 10 18 18s-18 9-18 10" stroke="#9D4EDD" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M26 3c0 9-18 10-18 18" stroke="#C77DFF" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="26" cy="29" r="4" fill="#FFD166"/></svg>The Code of Life <small>Grade 10</small></div>
+    <nav class="steps" id="steps" aria-label="Lab stages"></nav>
+    <div class="icons">
+      <button class="ib" id="bCT" aria-label="Codon table" title="Codon table"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+      <button class="ib" id="bHelp" aria-label="Help and learning objectives" title="Help"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg></button>
+      <button class="ib" id="bFull" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="ib" id="bMenu" aria-label="Settings menu" aria-expanded="false" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
+      <div class="pop menu" id="menu">
+        <button class="btn ghost" style="width:100%;justify-content:flex-start" id="mNarr">Narration: off</button>
+        <button class="btn ghost" style="width:100%;justify-content:flex-start" id="mMotion">Reduce motion: off</button>
+        <button class="btn ghost" style="width:100%;justify-content:flex-start" id="mTeacher">Teacher guide</button>
+        <button class="btn ghost" style="width:100%;justify-content:flex-start" id="mReset">Reset whole lab</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="instr" aria-live="polite"><span id="instr"></span><button class="hintbtn" id="hintBtn" aria-label="Show hint" aria-expanded="false">i</button></div>
+
+  <div class="vis" id="vis">
+    <div class="hint" id="hint" role="note"></div>
+    <section class="view" id="vC">
+      <div class="cwrap" id="wrap">
+        <canvas id="cv" aria-label="Interactive molecular model. The feedback line below describes what happens."></canvas>
+        <div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+        <div class="intro" id="intro"><div class="introcard">
+          <div class="k">Central question</div>
+          <h2>How can just four letters store the instructions for a whole living thing?</h2>
+          <p>Every cell in your body carries the same molecular "text". Let's take it apart, build it, test it and read it.</p>
+          <button class="btn primary pulse" id="bStart">Start the lab</button></div></div>
+      </div>
+      <p class="rot">Tip: turn your phone sideways for a bigger view.</p>
+    </section>
+    <section class="view" id="vP"><div class="panelv" id="panel"></div></section>
+  </div>
+
+  <div class="bar">
+    <div class="fbl" id="fb" aria-live="polite"></div>
+    <div id="controls"></div>
+    <div class="nav"><button class="btn ghost" id="bBack">← Back</button><button class="btn" id="bNext">Next →</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovCT" role="dialog" aria-modal="true" aria-labelledby="ctT"><div class="sheet ctsheet">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="ctT">The genetic code (mRNA codons)</h2><button class="btn" data-close>Close</button></div>
+  <p style="margin:6px 0 12px;color:var(--muted);font-size:14.5px">Find the 1st base in the rows, the 2nd base in the columns, then the 3rd base inside the box. 64 codons: 61 code for amino acids, 3 are stop signals.</p>
+  <div id="ctBody"></div></div></div>
+<div class="overlay" id="ovHelp" role="dialog" aria-modal="true" aria-labelledby="hlpT"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="hlpT">About this lab</h2><button class="btn" data-close>Close</button></div>
+  <h3>Central question</h3><p style="margin:0">How can only four nitrogenous bases store the genetic information of an organism?</p>
+  <h3>Learning objectives</h3>
+  <ol>
+    <li>Describe a nucleotide as phosphate + pentose sugar + nitrogenous base, and name the two nucleic acids.</li>
+    <li>Distinguish DNA and RNA nucleotides (deoxyribose/ribose, thymine/uracil).</li>
+    <li>Classify bases as purines (A, G) or pyrimidines (C, T, U) and explain why a purine always pairs with a pyrimidine.</li>
+    <li>Apply complementary base pairing and Chargaff's rule, and explain why the rule holds only for double strands.</li>
+    <li>Explain how hydrogen bonds between base pairs affect the stability of DNA.</li>
+    <li>Explain that genetic information is the sequence of bases, read as three-base codons.</li>
+    <li>Transcribe a DNA template strand into mRNA, and translate mRNA into amino acids using the codon table.</li>
+    <li>Predict whether a single-base substitution is silent, missense or nonsense.</li>
+  </ol>
+  <h3>How to use it</h3>
+  <ul><li>Follow the one instruction at the top. The blue button is always the next thing to do.</li><li>Press <b>i</b> next to the instruction for a hint. Click labelled parts of a model to learn more.</li><li>Keyboard: ← → move between steps; in the pairing step type A, T, G or C.</li><li>Bases are shown by letter <i>and</i> shape: purines (A, G) are long with a point, pyrimidines (C, T, U) are short with a notch.</li></ul>
+  <h3>Model limits</h3>
+  <ul><li>Molecules are simplified and not to scale. Real DNA is a right-handed helix of ~10.5 base pairs per turn.</li><li>Melting temperatures come from a standard model (Marmur–Doty: Tm ≈ 69.3 + 0.41 × %GC, long DNA in standard salt solution). Real values also depend on salt concentration and length.</li><li>All experiment data in this lab are simulated by the model, not measured.</li></ul>
+</div></div>
+
+<div class="overlay" id="ovTeacher" role="dialog" aria-modal="true" aria-labelledby="tgT"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="tgT">Teacher guide</h2><button class="btn" data-close>Close</button></div>
+  <p style="margin:6px 0 0;color:var(--muted)">Fundamentals of Genetics, topics 13–14: Nucleic acids and nucleotides; DNA and RNA · Nitrogenous bases and genetic information. Grade 10.</p>
+  <h3>Recommended duration: 35 minutes</h3>
+  <table><tr><th>Min</th><th>Stage</th><th>What happens</th></tr>
+    <tr><td>0–2</td><td>Discover</td><td>Project the central question. Class votes on the DNA-length prediction, then reveal.</td></tr>
+    <tr><td>2–14</td><td>Explore</td><td>Build a DNA and an RNA nucleotide; sort the bases; zip and twist the helix; transcribe the gene into mRNA; translate it with the codon table.</td></tr>
+    <tr><td>14–23</td><td>Experiment</td><td>Four short experiments (Chargaff, melting, code length, mutation). Pairs commit to a prediction before each run.</td></tr>
+    <tr><td>23–25</td><td>Observe</td><td>Read the melting graph together; students state the pattern in one sentence.</td></tr>
+    <tr><td>25–30</td><td>Challenge</td><td>Three tasks. Weaker pairs start with Challenge 1 (find the errors).</td></tr>
+    <tr><td>30–35</td><td>Reflect</td><td>Key idea, then the 5 review questions as an exit ticket.</td></tr></table>
+  <h3>Questions to ask</h3>
+  <ul><li>What is the only part of a nucleotide that changes along a DNA strand? Why is that the important part?</li><li>Why can't two purines pair across the helix?</li><li>Chargaff's rule works for your DNA sample. Why does it fail for RNA?</li><li>Why would PCR machines heat DNA to about 95 °C?</li><li>If the code used two bases per word, what would go wrong?</li></ul>
+  <h3>Common misconceptions</h3>
+  <ul><li>"RNA contains thymine" or "DNA contains uracil": the builder warns on these combinations.</li><li>"All bases are the same size": the shapes show purines are larger; only purine + pyrimidine fits.</li><li>"Hydrogen bonds hold one strand together": covalent phosphodiester bonds join nucleotides along a strand; hydrogen bonds join the two strands.</li><li>"Chargaff's rule applies to every nucleic acid": Experiment 1 and Challenge 2 show it needs a double strand.</li><li>"The information is in the bases themselves": it is in their order.</li><li>"Genes and DNA are different substances": a gene is a segment of DNA.</li><li>"mRNA matches the template strand": it matches the <i>coding</i> strand, with U for T.</li><li>"Every mutation changes the protein": Experiment 4 shows silent mutations.</li></ul>
+  <h3>Expected outcomes</h3>
+  <ul><li>Students label a nucleotide and identify DNA vs RNA nucleotides.</li><li>Students write the complementary strand and solve Chargaff percentage problems.</li><li>Students link G–C content to stability using hydrogen bonds.</li><li>Students explain why codons are triplets (4³ = 64 ≥ 20).</li><li>Students write the mRNA for a template strand, translate it with the codon table, and classify single-base mutations.</li></ul>
+  <h3>Extension</h3><p style="margin:0">Students look up the G–C content of two organisms (e.g. <i>E. coli</i> ≈ 51%, human ≈ 41%) and use the model equation to estimate their DNA melting temperatures, then explain why the first step of PCR heats DNA to about 95 °C.</p>
+</div></div>
+
+<script>
+{
+'use strict';
+/* ========== 1. SCIENCE ========== */
+const COL={A:'#FF9F1C',T:'#2EC4B6',U:'#06D6A0',G:'#FFD166',C:'#EF476F'};
+const NAME={A:'adenine',G:'guanine',C:'cytosine',T:'thymine',U:'uracil'};
+const PUR=b=>b==='A'||b==='G';
+const PAIR={A:'T',T:'A',G:'C',C:'G'};
+const HB=b=>(b==='G'||b==='C')?3:2;
+const Tm=gc=>69.3+0.41*gc; /* Marmur–Doty model */
+const NUC={A:'AMP',G:'GMP',C:'CMP',T:'TMP',U:'UMP'};
+const NUCN={A:'adenosine',G:'guanosine',C:'cytidine',T:'thymidine',U:'uridine'};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const pick=s=>s[Math.floor(Math.random()*s.length)];
+
+/* ========== 2. HELPERS ========== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const STAGES=['Discover','Explore','Experiment','Observe','Challenge','Reflect'];
+let RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NARR=false;
+const cv=$('cv'),ctx=cv.getContext('2d');let SC=1;const W=1600,H=900;
+function fit(){if(!$('vC').classList.contains('show'))return;const vis=$('vis');const small=innerWidth<=760||innerHeight<=520;
+  const aw=vis.clientWidth-(small?16:32),ah=small?1e9:vis.clientHeight-10;const s=Math.min(aw/W,ah/H);const cw=Math.floor(W*s),ch=Math.floor(H*s);
+  cv.style.width=cw+'px';cv.style.height=ch+'px';const d=devicePixelRatio||1;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);SC=cw/W;ctx.setTransform(d*SC,0,0,d*SC,0,0)}
+addEventListener('resize',fit);new ResizeObserver(()=>fit()).observe($('vis'));
+const loc=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*W/r.width}};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function T(t,x,y,o={}){ctx.save();ctx.font=`${o.w||600} ${o.s||26}px Inter,system-ui,sans-serif`;ctx.fillStyle=o.c||'#EEF2F8';ctx.textAlign=o.a||'center';ctx.textBaseline='middle';ctx.globalAlpha*=o.al??1;ctx.fillText(t,x,y);ctx.restore()}
+function pill(t,x,y,o={}){ctx.save();const fs=o.s||24;ctx.font=`600 ${fs}px Inter,system-ui,sans-serif`;const w=ctx.measureText(t).width+30,h=fs+18;const x0=o.a==='left'?x:o.a==='right'?x-w:x-w/2;
+  ctx.globalAlpha*=o.al??1;rr(x0,y-h/2,w,h,h/2);ctx.fillStyle=o.bg||'#fff';ctx.fill();ctx.fillStyle=o.c||'#10131A';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x0+15,y+1);ctx.restore();return{x0,w,h}}
+function leader(x1,y1,x2,y2,al=1){ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x2,y2,5,0,7);ctx.fill();ctx.restore()}
+function bg(){ctx.clearRect(0,0,W,H);const g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,900);g.addColorStop(0,'#12213A');g.addColorStop(1,'#0C1628');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function poly(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()}
+const rad=d=>d*Math.PI/180;
+function hexPts(cx,cy,R){return [...Array(6)].map((_,k)=>[cx+R*Math.cos(rad(30+60*k)),cy+R*Math.sin(rad(30+60*k))])}
+/* ring structure of a base; (ax,ay) = attachment point on the left */
+function ringGeom(b,ax,ay,R){if(PUR(b)){const a=R/(2*Math.tan(rad(36))),Rp=R/(2*Math.sin(rad(36)));const pcx=ax+Rp,hcx=pcx+a+R*Math.cos(rad(30));const hex=hexPts(hcx,ay,R);
+    const A=hex[3],v=[A[0]-pcx,A[1]-ay];const pent=[...Array(5)].map((_,k)=>{const t=rad(-72*k);return [pcx+v[0]*Math.cos(t)-v[1]*Math.sin(t),ay+v[0]*Math.sin(t)+v[1]*Math.cos(t)]});
+    return {rings:[pent,hex],lx:hcx,ly:ay,w:Rp+a+2*R*Math.cos(rad(30))}}
+  const cx=ax+R*Math.cos(rad(30)),cy=ay-R/2;return {rings:[hexPts(cx,cy,R)],lx:cx,ly:cy,w:2*R*Math.cos(rad(30))}}
+function drawRing(b,ax,ay,R,o={}){const g=ringGeom(b,ax,ay,R);ctx.save();ctx.globalAlpha*=o.al??1;
+  g.rings.forEach(r=>{poly(r);ctx.fillStyle=COL[b];ctx.fill();ctx.lineWidth=Math.max(3,R/14);ctx.strokeStyle='#10131A';ctx.lineJoin='round';ctx.stroke()});
+  T(b,g.lx,g.ly+2,{s:Math.round(R*0.78),w:800,c:'#10131A'});ctx.restore();return g}
+function drawRingC(b,cx,cy,R,o){const w=ringGeom(b,0,0,R).w;return PUR(b)?drawRing(b,cx-w/2,cy,R,o):drawRing(b,cx-w/2,cy+R/2,R,o)}
+/* ladder half-base: purine = long + point, pyrimidine = short + notch */
+function half(b,x,y0,dir,g,w,o={}){const hw=w/2,p=PUR(b);const L=p?0.56*g:0.44*g,t=0.04*g;
+  const pts=p?[[x-hw,y0],[x+hw,y0],[x+hw,y0+dir*L],[x,y0+dir*(L+t)],[x-hw,y0+dir*L]]:[[x-hw,y0],[x+hw,y0],[x+hw,y0+dir*L],[x,y0+dir*(L-t)],[x-hw,y0+dir*L]];
+  ctx.save();ctx.globalAlpha*=o.al??1;poly(pts);ctx.fillStyle=COL[b];ctx.fill();ctx.lineWidth=o.lw||3;ctx.strokeStyle=o.stroke||'#10131A';ctx.lineJoin='round';ctx.stroke();
+  T(b,x,y0+dir*Math.min(L*0.45,g*0.2),{s:Math.round(Math.min(w*0.62,34)),w:800,c:'#10131A'});ctx.restore()}
+function pent(cx,cy,r,fill){poly([0,1,2,3,4].map(k=>[cx+r*Math.cos(rad(-90+72*k)),cy+r*Math.sin(rad(-90+72*k))]));ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#10131A';ctx.stroke()}
+/* generic DNA ladder */
+function ladder(c){const {pairs,x0,dx,yT,yB,w}=c,g=yB-yT,n=pairs.length,off=c.off||[];const rail=(sg)=>{ctx.save();ctx.strokeStyle=sg<0?'#9D4EDD':'#B57BEA';ctx.lineWidth=10;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+    const xs=[x0-dx*0.45,...pairs.map((_,i)=>x0+i*dx),x0+(n-1)*dx+dx*0.45];xs.forEach((x,k)=>{const i=clamp(k-1,0,n-1);const y=sg<0?yT-22-(off[i]||0):yB+22+(off[i]||0);k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+    pairs.forEach((_,i)=>{const x=x0+i*dx,y=sg<0?yT-22-(off[i]||0):yB+22+(off[i]||0);if(i<n-1){const y2=sg<0?yT-22-(off[i+1]||0):yB+22+(off[i+1]||0);ctx.fillStyle='#F4A261';ctx.beginPath();ctx.arc(x+dx/2,(y+y2)/2,c.small?5:7,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#10131A';ctx.stroke()}pent(x,y,c.small?9:13,'#FFB703')});ctx.restore()};
+  rail(-1);if(!c.single)rail(1);
+  pairs.forEach((p,i)=>{const x=x0+i*dx,o=off[i]||0,top=p[0],bot=p[1];const mk=c.mark&&c.mark[i];
+    if(c.glow===i){ctx.save();ctx.shadowColor='#FFD60A';ctx.shadowBlur=30;rr(x-w/2-10,yT-8,w+20,g+16,14);ctx.strokeStyle='#FFD60A';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
+    half(top,x,yT-o,1,g,w,{al:c.al});
+    if(c.single)return;
+    if(bot)half(bot,x,yB+o,-1,g,w,{al:c.al});
+    else if(c.wrong&&c.wrong.i===i)half(c.wrong.b,x,yB,-1,g,w,{stroke:'#FF6B6B',lw:5,al:.9});
+    else{ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle=c.glow===i?'#FFD60A':'#3A5274';ctx.lineWidth=3;rr(x-w/2,yB-0.44*g,w,0.44*g,8);ctx.stroke();ctx.restore();T('?',x,yB-0.22*g,{s:30,c:'#5D7396'})}
+    if(bot&&o<3&&PAIR[top]===bot){const j=yT+(PUR(top)?0.56:0.44)*g,nb=HB(top);ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,4]);for(let k=0;k<nb;k++){const xx=x+(k-(nb-1)/2)*Math.min(12,w/4);ctx.beginPath();ctx.moveTo(xx,j-13);ctx.lineTo(xx,j+13);ctx.stroke()}ctx.restore()}
+    if(mk){ctx.save();rr(x-w/2-12,yT-14,w+24,g+28,16);ctx.strokeStyle=mk==='bad'?'#FFD60A':'#52B788';ctx.lineWidth=4;ctx.stroke();ctx.restore();T(mk==='bad'?'✗':'✓',x,yT-62,{s:32,w:800,c:mk==='bad'?'#FFD60A':'#7FDCA9'})}
+  });
+  if(c.ends){T("5′",x0-dx*0.45-34,yT-22,{s:28,w:800,c:'#C77DFF'});T("3′",x0+(n-1)*dx+dx*0.45+34,yT-22,{s:28,w:800,c:'#C77DFF'});if(!c.single){T("3′",x0-dx*0.45-34,yB+22,{s:28,w:800,c:'#C77DFF'});T("5′",x0+(n-1)*dx+dx*0.45+34,yB+22,{s:28,w:800,c:'#C77DFF'})}}}
+/* rotating helix */
+function helix(pairs,phase,m,bx,by,bw,bh,al=1){const cy=by+bh/2,A=bh*0.34,n=pairs.length,sp=bw/(n+1),k=2*Math.PI/(10*sp);const f=x=>(1-m)+m*Math.cos(k*(x-bx)+phase);
+  ctx.save();ctx.globalAlpha=al;
+  pairs.forEach((p,i)=>{const x=bx+(i+1)*sp,ff=f(x),y1=cy-A*ff,y2=cy+A*ff,ym=(y1+y2)/2,d=m*Math.sin(k*(x-bx)+phase);ctx.globalAlpha=al*(0.5+0.5*(1-Math.max(0,d)));
+    ctx.lineWidth=Math.max(6,sp*0.42);ctx.strokeStyle=COL[p[0]];ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,ym);ctx.stroke();ctx.strokeStyle=COL[p[1]];ctx.beginPath();ctx.moveTo(x,ym);ctx.lineTo(x,y2);ctx.stroke()});
+  ctx.globalAlpha=al;[-1,1].forEach(sg=>{ctx.strokeStyle=sg<0?'#9D4EDD':'#B57BEA';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();for(let x=bx+sp*0.4;x<=bx+bw-sp*0.4;x+=4){const y=cy+sg*A*f(x);x===bx+sp*0.4?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+    pairs.forEach((_,i)=>{const x=bx+(i+1)*sp;ctx.fillStyle='#FFB703';ctx.strokeStyle='#10131A';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,cy+sg*A*f(x),7,0,7);ctx.fill();ctx.stroke()})});
+  ctx.restore();return {sp,A,cy,f}}
+
+/* UI */
+function setInstr(t,hint){$('instr').innerHTML=t;const hb=$('hintBtn');hb.classList.toggle('on',!!hint);hb.dataset.hint=hint||'';$('hint').classList.remove('show');hb.setAttribute('aria-expanded','false');speak(t)}
+$('hintBtn').onclick=()=>{const h=$('hint');const on=!h.classList.contains('show');h.innerHTML=$('hintBtn').dataset.hint;h.classList.toggle('show',on);$('hintBtn').setAttribute('aria-expanded',on)};
+function setFB(html,kind){const f=$('fb');f.className='fbl'+(kind?' '+kind:'');f.innerHTML=html||''}
+function setControls(html){$('controls').innerHTML=html}
+let lastSpoken='';function speak(t,force){if(!NARR||!('speechSynthesis' in window))return;t=String(t).replace(/<[^>]+>/g,'');if(!force&&t===lastSpoken)return;lastSpoken=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function showPop(lx,ly,title,body){const p=$('pop');p.innerHTML=`<button class="x" aria-label="Close">×</button><h4>${title}</h4><p>${body}</p>`;p.classList.add('show');
+  const pw=p.offsetWidth,ph=p.offsetHeight,cw=cv.clientWidth,ch=cv.clientHeight;let x=lx*SC+16,y=ly*SC-ph/2;if(x+pw>cw-6)x=lx*SC-pw-16;x=clamp(x,6,Math.max(6,cw-pw-6));y=clamp(y,6,Math.max(6,ch-ph-6));p.style.left=x+'px';p.style.top=y+'px';p.querySelector('.x').onclick=()=>p.classList.remove('show')}
+const hidePop=()=>$('pop').classList.remove('show');
+
+/* ========== 3. SCENES ========== */
+const SC_=[];const add=s=>(SC_.push(s),s);
+
+/* --- Discover 1: intro --- */
+const introPairs=[...Array(26)].map(()=>{const b=pick('ATGC');return [b,PAIR[b]]});let phase=0;
+add({stage:0,view:'C',enter(){$('intro').classList.add('show');setInstr('Read the central question, then press Start.');setControls('');setFB('')},
+  leave(){$('intro').classList.remove('show')},draw(){bg();if(!RM)phase+=0.01;helix(introPairs,phase,1,40,120,1520,660)}});
+$('bStart').onclick=()=>{SC_[0].done=true;go(1)};
+
+/* --- Discover 2: predict DNA length --- */
+const chrom=[...Array(9)].map((_,i)=>{const pts=[];let x=420+(rnd()-.5)*120,y=470+(rnd()-.5)*120;for(let k=0;k<14;k++){x+=(rnd()-.5)*36;y+=(rnd()-.5)*36;x=clamp(x,330,510);y=clamp(y,380,560);pts.push([x,y])}return pts});
+add({stage:0,view:'C',ans:null,t0:0,
+  enter(){setInstr('Predict: if you unwound the DNA from one human cell, how long would it be?','A human cell holds about 6.4 billion base pairs. Neighbouring base pairs are 0.34 nm apart.');this.ctl();if(!this.ans)setFB('Choose one answer. You can discuss it with a partner first.')},
+  ctl(){setControls(['2 mm','2 cm','2 m','2 km'].map((t,i)=>`<button class="btn${this.ans===i?(i===2?' sel':' sel'):''}" data-a="${i}" ${this.ans!==null?'disabled':''}>${t}</button>`).join(''))},
+  act(a){if(this.ans!==null)return;this.ans=+a;this.t0=performance.now();this.done=true;this.ctl();
+    setFB(this.ans===2?'<b>Correct: about 2 metres.</b> It all fits into a nucleus only ~6 µm wide.':'<b>It is about 2 metres!</b> 6.4 billion pairs × 0.34 nm ≈ 2.2 m, all packed into a nucleus ~6 µm wide.',this.ans===2?'ok':'no');markDone()},
+  draw(now){bg();const g=ctx.createRadialGradient(420,470,40,420,470,300);g.addColorStop(0,'#1A2D4C');g.addColorStop(1,'#132238');ctx.fillStyle=g;ctx.beginPath();ctx.arc(420,470,300,0,7);ctx.fill();ctx.lineWidth=8;ctx.strokeStyle='#F4A261';ctx.stroke();
+    ctx.fillStyle='#2A1846';ctx.beginPath();ctx.arc(420,470,120,0,7);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#9D4EDD';ctx.stroke();
+    ctx.save();ctx.strokeStyle='#C77DFF';ctx.lineWidth=3;ctx.globalAlpha=.8;chrom.forEach(p=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()});ctx.restore();
+    pill('Cell',420,110);leader(420,132,420,172);pill('Nucleus ≈ 6 µm',420,840);leader(420,818,420,592);
+    if(this.ans===null){T('?',1080,470,{s:220,w:800,c:'#22344F'});return}
+    const p=RM?1:clamp((now-this.t0)/2600,0,1),e=ease(p),xe=540+e*(1520-540);
+    ctx.save();ctx.strokeStyle='#C77DFF';ctx.lineWidth=4;ctx.shadowColor='#C77DFF';ctx.shadowBlur=12;ctx.beginPath();for(let x=540;x<=xe;x+=4){const y=470+Math.sin(x/18)*10*(1-(x-540)/1100);x===540?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.restore();
+    if(p>0.9){const al=(p-0.9)*10;pill('≈ 2 m of DNA',1030,360,{s:34,al});T('about 330 000 × longer than the nucleus is wide',1030,580,{s:28,c:'#C9D4E6',al});T('(drawing not to scale)',1030,630,{s:22,c:'#98A8C2',al})}}
+});
+
+/* --- Explore 1: build a nucleotide --- */
+const NV=[-90,-18,54,126,198].map(a=>[640+95*Math.cos(rad(a)),470+95*Math.sin(rad(a))]);
+add({stage:1,view:'C',sug:'d',b:'A',dna:false,rna:false,
+  instr(){return !this.dna?'Build a <b>DNA</b> nucleotide: choose a sugar and a base.':!this.rna?'Now build an <b>RNA</b> nucleotide.':'Click any part of your nucleotide to learn more about it.'},
+  enter(){setInstr(this.instr(),'Look at carbon 2′ of the sugar. Thymine (T) is a DNA base; uracil (U) is used in RNA.');this.ctl();this.fb()},
+  ctl(){setControls(`<div class="seg" role="group" aria-label="Sugar"><button data-a="s:d" class="${this.sug==='d'?'on':''}">Deoxyribose</button><button data-a="s:r" class="${this.sug==='r'?'on':''}">Ribose</button></div>`+
+    'AGCTU'.split('').map(b=>`<button class="basebtn" style="background:${COL[b]};${this.b===b?'outline:3px solid #fff;outline-offset:2px':''}" data-a="b:${b}" aria-label="${NAME[b]}">${b}</button>`).join(''))},
+  valid(){return this.sug==='d'?this.b!=='U':this.b!=='T'},
+  fb(){const ok=this.valid(),d=this.sug==='d';let s;
+    if(!ok)s=d?'<b>Uracil is not used in DNA.</b> DNA uses thymine (T) instead.':'<b>Thymine is a DNA base.</b> In RNA, uracil (U) takes its place.';
+    else s=`<b>${d?'DNA':'RNA'} nucleotide:</b> ${d?'deoxy'+NUCN[this.b]:NUCN[this.b]} monophosphate (${d?'d':''}${NUC[this.b]}).`;
+    s+=`&nbsp; <span style="color:#98A8C2">DNA ${this.dna?'✓':'○'} · RNA ${this.rna?'✓':'○'}</span>`;setFB(s,ok?'ok':'no')},
+  act(a){const [k,v]=a.split(':');if(k==='s')this.sug=v;else this.b=v;hidePop();
+    if(this.valid()){if(this.sug==='d')this.dna=true;else this.rna=true}
+    if(this.dna&&this.rna&&!this.done){this.done=true;markDone()}
+    this.ctl();this.fb();setInstr(this.instr(),$('hintBtn').dataset.hint)},
+  draw(){bg();const d=this.sug==='d';
+    ctx.lineWidth=6;ctx.strokeStyle='#C9D4E6';ctx.beginPath();ctx.moveTo(NV[4][0],NV[4][1]);ctx.lineTo(480,350);ctx.lineTo(425,336);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(NV[1][0],NV[1][1]);ctx.lineTo(830,NV[1][1]);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(NV[2][0],NV[2][1]);ctx.lineTo(712,598);ctx.stroke();ctx.beginPath();ctx.moveTo(NV[3][0],NV[3][1]);ctx.lineTo(570,598);ctx.stroke();
+    ctx.fillStyle='#F4A261';ctx.beginPath();ctx.arc(370,330,62,0,7);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#10131A';ctx.stroke();T('P',370,333,{s:50,w:800,c:'#10131A'});
+    poly(NV);ctx.fillStyle='#FFB703';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#10131A';ctx.stroke();
+    T('O',NV[0][0],NV[0][1]+24,{s:24,w:800,c:'#10131A'});[["1′",-24,8],["2′",-14,-16],["3′",14,-16],["4′",24,8]].forEach((l,i)=>T(l[0],NV[i+1][0]+l[1],NV[i+1][1]+l[2],{s:20,w:800,c:'#5A189A'}));T("5′",490,320,{s:22,w:800,c:'#C77DFF'});
+    rr(d?687:672,604,d?50:80,46,10);ctx.fillStyle=d?'#16233A':'#FFD60A';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#FFD60A';ctx.stroke();T(d?'H':'OH',712,628,{s:26,w:800,c:d?'#EEF2F8':'#10131A'});
+    T('OH',566,628,{s:24,w:700,c:'#C9D4E6'});
+    const g=drawRing(this.b,830,NV[1][1],80,{al:this.valid()?1:.45});this.bx=[830,830+g.w];
+    if(!this.valid()){ctx.save();ctx.strokeStyle='#FF6B6B';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(840,330);ctx.lineTo(830+g.w,560);ctx.moveTo(830+g.w,330);ctx.lineTo(840,560);ctx.stroke();ctx.restore()}
+    pill('Phosphate group',370,190);leader(370,212,370,262);
+    pill(`Pentose sugar: ${d?'deoxyribose':'ribose'}`,640,255);leader(640,277,640,368);
+    pill(`Base: ${NAME[this.b]} (${PUR(this.b)?'purine':'pyrimidine'})`,830+g.w/2+20,190);leader(830+g.w/2+20,212,830+g.w/2,355);
+    pill(d?'2′: –H  (de-oxy)':'2′: –OH',712,720,{bg:'#FFD60A'});leader(712,698,712,654);
+    T(d?'DNA nucleotide':'RNA nucleotide',1250,780,{s:34,w:800,c:d?'#B57BEA':'#C77DFF',al:this.valid()?1:.35});},
+  down(p){const d2=(x,y)=>Math.hypot(p.x-x,p.y-y);const d=this.sug==='d';
+    if(d2(370,330)<75)return showPop(370,330,'Phosphate group','Links to the 3′ carbon of the next sugar by a strong covalent <b>phosphodiester bond</b>. Repeating sugar–phosphate units form the backbone of every nucleic acid.');
+    if(Math.abs(p.x-712)<55&&Math.abs(p.y-627)<35)return showPop(712,627,'Carbon 2′',d?'Deoxyribose has only <b>–H</b> here: one oxygen fewer than ribose ("de-oxy"). This makes DNA more chemically stable.':'Ribose has an <b>–OH</b> group here. It makes RNA more reactive and shorter-lived than DNA.');
+    if(d2(640,470)<105)return showPop(640,470,'Pentose sugar (5 carbons)','Carbons are numbered 1′–5′. The base attaches to <b>1′</b>, the phosphate to <b>5′</b>, and the next nucleotide joins at <b>3′</b>. That gives every strand a 5′ end and a 3′ end.');
+    if(p.x>this.bx[0]&&p.x<this.bx[1]&&Math.abs(p.y-441)<110)return showPop(p.x,p.y,`${NAME[this.b][0].toUpperCase()+NAME[this.b].slice(1)} (${this.b})`,`A <b>${PUR(this.b)?'purine':'pyrimidine'}</b>: ${PUR(this.b)?'a 6-ring fused to a 5-ring':'one 6-membered ring'} containing nitrogen. Found in ${this.b==='T'?'DNA only':this.b==='U'?'RNA only':'both DNA and RNA'}. The base is the only part that differs between nucleotides in a strand.`);
+    hidePop()}
+});
+
+/* --- Explore 2: sort bases --- */
+const SORT={tiles:[],sel:null,drag:null};
+function initSort(){SORT.tiles='UGCAT'.split('').map((b,i)=>({b,hx:200+i*300,hy:200,x:200+i*300,y:200,zone:null,shake:0}));SORT.sel=null}
+initSort();
+const ZONES={pur:[110,430,660,420],pyr:[830,430,660,420]};
+add({stage:1,view:'C',
+  enter(){setInstr('Drag each base into the group with the same ring structure.','Count the rings: one 6-sided ring on its own, or a 6-ring joined to a 5-ring?');setControls('<button class="btn ghost" data-a="reset">↺ Reset</button>');if(!this.done)setFB('Tip: you can also tap a base, then tap a group.')},
+  act(a){if(a==='reset'){initSort();this.done=false;setFB('');setInstr('Drag each base into the group with the same ring structure.',$('hintBtn').dataset.hint)}},
+  slot(z,k){return z==='pur'?[ZONES.pur[0]+180+k*300,690]:[ZONES.pyr[0]+120+k*210,690]},
+  place(t,z){const ok=(z==='pur')===PUR(t.b);if(!ok){t.x=t.hx;t.y=t.hy;t.shake=performance.now();setFB(`<b>Not quite.</b> Look again at the rings in ${NAME[t.b]}.`,'no');return}
+    t.zone=z;const k=SORT.tiles.filter(q=>q.zone===z&&q!==t).length;[t.x,t.y]=this.slot(z,k);
+    setFB(`<b>${NAME[t.b][0].toUpperCase()+NAME[t.b].slice(1)}</b> has ${PUR(t.b)?'two rings':'one ring'}.`,'ok');
+    if(SORT.tiles.every(q=>q.zone)){this.done=true;markDone();setInstr('All sorted! Notice the scientific names of the two groups.',$('hintBtn').dataset.hint);
+      setFB('<b>Purines</b> (A, G) are larger, with 2 rings. <b>Pyrimidines</b> (C, T, U) are smaller, with 1 ring. Memory trick: "<b>Pur</b>e <b>A</b>s <b>G</b>old" · "<b>CUT</b> the <b>Py</b>e".','ok')}},
+  hit(p){return SORT.tiles.find(t=>!t.zone&&Math.abs(p.x-t.x)<95&&Math.abs(p.y-t.y)<85)},
+  zoneAt(p){for(const z in ZONES){const [x,y,w,h]=ZONES[z];if(p.x>x&&p.x<x+w&&p.y>y&&p.y<y+h)return z}return null},
+  down(p){const t=this.hit(p);if(t){SORT.drag={t,dx:p.x-t.x,dy:p.y-t.y,sx:p.x,sy:p.y,moved:false};return}
+    const z=this.zoneAt(p);if(z&&SORT.sel){const s=SORT.sel;SORT.sel=null;this.place(s,z)}},
+  move(p){const d=SORT.drag;if(!d)return;if(Math.hypot(p.x-d.sx,p.y-d.sy)>8)d.moved=true;if(d.moved){d.t.x=p.x-d.dx;d.t.y=p.y-d.dy}},
+  up(p){const d=SORT.drag;if(!d)return;SORT.drag=null;if(!d.moved){SORT.sel=SORT.sel===d.t?null:d.t;return}const z=this.zoneAt(p);if(z)this.place(d.t,z);else{d.t.x=d.t.hx;d.t.y=d.t.hy}},
+  draw(now){bg();const done=this.done;
+    for(const z in ZONES){const [x,y,w,h]=ZONES[z];ctx.save();ctx.setLineDash([12,10]);ctx.lineWidth=3;ctx.strokeStyle=SORT.sel||SORT.drag?'#5DB2EE':'#3A5274';rr(x,y,w,h,22);ctx.stroke();ctx.restore();
+      T(z==='pur'?'Two rings (6 + 5)':'One ring (6)',x+w/2,y+44,{s:28,w:700,c:'#C9D4E6'});if(done)pill(z==='pur'?'PURINES':'PYRIMIDINES',x+w/2,y+98,{s:26,bg:z==='pur'?'#FFD166':'#2EC4B6'})}
+    SORT.tiles.forEach(t=>{let x=t.x;if(t.shake&&now-t.shake<400)x+=Math.sin((now-t.shake)/25)*10;const tw=t.zone==='pyr'?190:250,th=175;
+      ctx.save();rr(x-tw/2,t.y-th/2,tw,th,18);ctx.fillStyle='#16233A';ctx.fill();ctx.lineWidth=SORT.sel===t?5:2;ctx.strokeStyle=SORT.sel===t?'#FFD60A':'#2D4670';ctx.stroke();ctx.restore();
+      drawRingC(t.b,x,t.y-14,PUR(t.b)?34:40);T(NAME[t.b],x,t.y+62,{s:22,w:600,c:'#C9D4E6'})});
+    if(!SORT.tiles.some(t=>!t.zone))return;T('Bases to sort',W/2,70,{s:22,c:'#98A8C2'})}
+});
+
+/* --- Explore 3: zip & twist the double helix --- */
+const ZIP={top:'AGCTTGAC'.split(''),bot:Array(8).fill(null),i:0,wrong:null,m:0,target:0,phase:0,spin:true,hot:[]};
+const helixFill=[...Array(6)].map(()=>{const b=pick('ATGC');return[b,PAIR[b]]});
+add({stage:1,view:'C',
+  instr(){return ZIP.i<8?'Add the partner base for the glowing position (press A, T, G or C).':ZIP.target===0?'Complete! Now twist your ladder into a double helix.':'Click the ⓘ markers to explore the double helix.'},
+  enter(){setInstr(this.instr(),'A purine (long, pointed) always fits a pyrimidine (short, notched). A–T makes 2 hydrogen bonds; G–C makes 3.');this.ctl();if(ZIP.i<8&&!ZIP.i)setFB('Hydrogen bonds: 0')},
+  ctl(){if(ZIP.i<8)setControls('ATGC'.split('').map(b=>`<button class="basebtn" style="background:${COL[b]}" data-a="b:${b}" aria-label="${NAME[b]}">${b}</button>`).join(''));
+    else if(ZIP.target===0)setControls('<button class="btn primary pulse" data-a="twist">Twist into a helix</button><button class="btn ghost" data-a="reset">↺ Reset</button>');
+    else setControls(`<button class="btn" data-a="untwist">Untwist</button><button class="btn" data-a="spin">${ZIP.spin?'Pause':'Rotate'}</button>`)},
+  hbonds(){return ZIP.bot.reduce((s,b,i)=>s+(b?HB(ZIP.top[i]):0),0)},
+  act(a){hidePop();if(a.startsWith('b:')){if(ZIP.i>=8)return;const b=a[2],want=PAIR[ZIP.top[ZIP.i]];
+      if(b===want){ZIP.bot[ZIP.i]=b;ZIP.i++;setFB(`<b>${ZIP.top[ZIP.i-1]}–${b}</b>: ${HB(b)} hydrogen bonds. Total so far: <b>${this.hbonds()}</b>.`,'ok');if(ZIP.i>=8){this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint)}}
+      else{ZIP.wrong={i:ZIP.i,b,t:performance.now()};const t=ZIP.top[ZIP.i];setFB(PUR(b)===PUR(t)?`<b>${t}–${b} does not fit:</b> ${PUR(t)?'two purines are too long for the gap':'two pyrimidines leave a gap'}.`:`<b>${t}–${b} fits in size but not in bonding.</b> ${t} pairs with ${want}.`,'no')}}
+    else if(a==='twist'){ZIP.target=1;this.done=true;markDone();this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB('A double helix: two antiparallel strands twisted around each other.','ok')}
+    else if(a==='untwist'){ZIP.target=0;this.ctl();setInstr('Your ladder again. Twist it back when ready.',$('hintBtn').dataset.hint)}
+    else if(a==='spin'){ZIP.spin=!ZIP.spin;this.ctl()}
+    else if(a==='reset'){ZIP.bot=Array(8).fill(null);ZIP.i=0;this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB('')}},
+  key(k){if('ATGC'.includes(k)&&ZIP.i<8)this.act('b:'+k)},
+  draw(now){bg();ZIP.m+=(ZIP.target-ZIP.m)*(RM?1:0.05);if(Math.abs(ZIP.target-ZIP.m)<0.002)ZIP.m=ZIP.target;
+    if(ZIP.wrong&&now-ZIP.wrong.t>900)ZIP.wrong=null;
+    const pairs=ZIP.top.map((t,i)=>[t,ZIP.bot[i]]);
+    if(ZIP.m<0.999){ctx.save();ctx.globalAlpha=1-ZIP.m;ladder({pairs,x0:290,dx:146,yT:270,yB:640,w:64,glow:ZIP.i<8?ZIP.i:null,wrong:ZIP.wrong,ends:true});
+      pill(`Hydrogen bonds: ${this.hbonds()}`,1440,90,{a:'right'});ctx.restore()}
+    if(ZIP.m>0.001){if(ZIP.spin&&!RM)ZIP.phase+=0.012;const full=[...helixFill.slice(0,3),...pairs,...helixFill.slice(3)];const h=helix(full,ZIP.phase,ZIP.m,60,140,1480,620,ZIP.m);
+      if(ZIP.m>0.95){const sp=h.sp,x1=60+3*sp,x2=60+7*sp;ZIP.hot=[{k:'bb',x:x1,y:h.cy-h.A*h.f(x1)-40},{k:'bp',x:x2+sp*0.5,y:h.cy},{k:'end',x:60+sp*0.7,y:h.cy-h.A*h.f(60+sp*0.7)-50},{k:'dim',x:1400,y:h.cy+h.A+70}];
+        ZIP.hot.forEach(o=>{ctx.save();ctx.fillStyle='#2F8FD8';ctx.beginPath();ctx.arc(o.x,o.y,22,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();T('i',o.x,o.y+1,{s:26,w:800,c:'#fff'})})}else ZIP.hot=[]}},
+  down(p){const o=ZIP.hot.find(o=>Math.hypot(p.x-o.x,p.y-o.y)<34);if(!o)return hidePop();
+    const I={bb:['Sugar–phosphate backbone','The two outer "rails": alternating deoxyribose and phosphate joined by strong covalent phosphodiester bonds. It protects the bases inside.'],
+      bp:['Complementary base pairs','Bases point inwards and pair by <b>hydrogen bonds</b>: A=T (2) and G≡C (3). One base sequence decides the other, which is how DNA is copied.'],
+      end:['Antiparallel strands','One strand runs <b>5′→3′</b>, its partner runs <b>3′→5′</b>, like two lanes of a road.'],
+      dim:['Size and discovery','Width ≈ 2 nm, because every rung is purine + pyrimidine. One turn ≈ 10 base pairs ≈ 3.4 nm. Model by Watson &amp; Crick (1953) using X-ray data from Rosalind Franklin and Maurice Wilkins.']}[o.k];showPop(o.x,o.y,I[0],I[1])}
+});
+
+/* ========== GENE EXPRESSION SCIENCE ========== */
+const BB='UCAG',AA1='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const AA3={F:'Phe',L:'Leu',S:'Ser',Y:'Tyr','*':'STOP',C:'Cys',W:'Trp',P:'Pro',H:'His',Q:'Gln',R:'Arg',I:'Ile',M:'Met',T:'Thr',N:'Asn',K:'Lys',V:'Val',A:'Ala',D:'Asp',E:'Glu',G:'Gly'};
+const FULLAA={Ala:'alanine',Arg:'arginine',Asn:'asparagine',Asp:'aspartic acid',Cys:'cysteine',Gln:'glutamine',Glu:'glutamic acid',Gly:'glycine',His:'histidine',Ile:'isoleucine',Leu:'leucine',Lys:'lysine',Met:'methionine',Phe:'phenylalanine',Pro:'proline',Ser:'serine',Thr:'threonine',Trp:'tryptophan',Tyr:'tyrosine',Val:'valine'};
+const aaOf=c=>AA3[AA1[BB.indexOf(c[0])*16+BB.indexOf(c[1])*4+BB.indexOf(c[2])]];
+const CODING='ATGGCCTTTAAAGGCTGA';
+const TPL=CODING.split('').map(b=>PAIR[b]).join('');          /* template, written 3'→5' */
+const TX_={A:'U',T:'A',G:'C',C:'G'},RC={A:'U',U:'A',G:'C',C:'G'};
+const toMRNA=t=>t.split('').map(b=>TX_[b]).join('');
+const anti=c=>c.split('').map(b=>RC[b]).join('');
+function translate(m){const aa=[];for(let i=0;i+3<=m.length;i+=3){const a=aaOf(m.substr(i,3));aa.push(a);if(a==='STOP')return {aa,stopped:true}}return {aa,stopped:false}}
+function codonTable(o={}){const cell=(f,s)=>[...BB].map(t=>{const c=f+s+t,a=aaOf(c);const cls=(a==='STOP'?' stop':c==='AUG'?' start':'')+(o.hit===c?' hit':'')+(o.wrong===c?' wr':'');
+    return `<button class="cb${cls}" ${o.click?`data-a="c:${c}"`:'tabindex="-1"'} aria-label="${c} codes for ${a}"><span>${c}</span><b>${a}</b></button>`}).join('');
+  return `<div class="ct"><div class="ch">1st ↓ · 2nd →</div>${[...BB].map(s=>`<div class="ch">${s}</div>`).join('')}${[...BB].map(f=>`<div class="ch rh">${f}</div>${[...BB].map(s=>`<div class="cc">${cell(f,s)}</div>`).join('')}`).join('')}</div>
+  <div class="ckey"><span class="k1">AUG</span> start (Met) · <span class="k2">STOP</span> stop codons · the 3rd base is listed inside each box</div>`}
+/* single strand drawer */
+function strand(bases,x0,dx,yR,dir,g,w,o={}){const n=bases.length;ctx.save();ctx.globalAlpha*=o.al??1;const filled=o.upto??n;
+  if(filled>0){ctx.strokeStyle=o.col||'#9D4EDD';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0-dx*0.45,yR);ctx.lineTo(x0+(filled-1)*dx+dx*0.45,yR);ctx.stroke();
+    for(let i=0;i<filled;i++){const x=x0+i*dx;if(i<filled-1){ctx.fillStyle='#F4A261';ctx.beginPath();ctx.arc(x+dx/2,yR,6,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#10131A';ctx.stroke()}pent(x,yR,11,'#FFB703')}}
+  bases.forEach((b,i)=>{const x=x0+i*dx;if(o.glow===i){ctx.save();ctx.shadowColor='#FFD60A';ctx.shadowBlur=26;ctx.strokeStyle='#FFD60A';ctx.lineWidth=3;ctx.setLineDash([8,6]);rr(x-w/2-6,dir>0?yR+16:yR-22-0.5*g,w+12,0.5*g+6,10);ctx.stroke();ctx.restore()}
+    if(b)half(b,x,yR+dir*22,dir,g,w)});
+  if(o.ends){T(o.ends[0],x0-dx*0.45-30,yR,{s:26,w:800,c:'#C77DFF'});T(o.ends[1],x0+(n-1)*dx+dx*0.45+30,yR,{s:26,w:800,c:'#C77DFF'})}
+  ctx.restore()}
+
+/* --- Explore 4: transcription --- */
+const TXS={m:Array(18).fill(null),i:0,t0:0};
+add({stage:1,view:'C',
+  instr(){return TXS.i<18?'<span class="sub">Transcription</span>Build the mRNA: press the RNA base that pairs with the glowing template base.':'<span class="sub">Transcription</span>mRNA complete. Compare it with the coding strand at the top.'},
+  enter(){setInstr(this.instr(),'RNA pairing: template A → U, T → A, G → C, C → G. RNA has no thymine.');this.ctl();if(!TXS.i)setFB('A gene is unzipped. RNA polymerase copies the <b>template strand</b> into mRNA.')},
+  ctl(){setControls(TXS.i<18?'AUGC'.split('').map(b=>`<button class="basebtn" style="background:${COL[b]}" data-a="b:${b}" aria-label="RNA ${NAME[b]}">${b}</button>`).join('')+'<button class="btn ghost" data-a="auto">Auto-fill</button>':'<button class="btn ghost" data-a="reset">↺ Reset</button>')},
+  fin(){this.done=true;markDone();this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);
+    setFB(`<b>mRNA 5′-${toMRNA(TPL)}-3′</b> is the same as the coding strand, with <b>U instead of T</b>. Next: the ribosome reads it.`,'ok')},
+  act(a){if(a==='reset'){TXS.m=Array(18).fill(null);TXS.i=0;this.done=false;this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB('');return}
+    if(a==='auto'){const go=()=>{if(TXS.i>=18||SC_[cur]!==this)return;TXS.m[TXS.i]=TX_[TPL[TXS.i]];TXS.i++;if(TXS.i>=18)this.fin();else setTimeout(go,RM?0:120)};go();return}
+    if(TXS.i>=18)return;const b=a[2],want=TX_[TPL[TXS.i]];
+    if(b===want){TXS.m[TXS.i]=b;TXS.i++;setFB(`Template <b>${TPL[TXS.i-1]}</b> → mRNA <b>${b}</b>${b==='U'?' (uracil replaces thymine in RNA)':''}.`,'ok');if(TXS.i>=18)this.fin()}
+    else setFB(`<b>Not ${b}.</b> Template ${TPL[TXS.i]} pairs with RNA ${want}${TPL[TXS.i]==='A'?': RNA uses U, not T':''}.`,'no')},
+  key(k){if('AUGC'.includes(k)&&TXS.i<18)this.act('b:'+k)},
+  draw(){bg();const x0=210,dx=70,w=44;
+    strand(CODING.split(''),x0,dx,140,1,220,w,{al:.45,ends:["5′","3′"]});
+    strand(TPL.split(''),x0,dx,420,1,260,w,{ends:["3′","5′"]});
+    strand(TXS.m,x0,dx,722,-1,260,w,{col:'#C77DFF',upto:TXS.i,glow:TXS.i<18?TXS.i:null,ends:TXS.i?["5′","3′"]:null});
+    if(TXS.i<18){const x=x0+TXS.i*dx;ctx.save();ctx.globalAlpha=.22;rr(x-95,388,190,370,40);ctx.fillStyle='#2F8FD8';ctx.fill();ctx.restore();ctx.save();ctx.strokeStyle='#5DB2EE';ctx.lineWidth=3;rr(x-95,388,190,370,40);ctx.stroke();ctx.restore();
+      if(x<1250)pill('RNA polymerase',x+108,600,{a:'left',s:22,bg:'#2F8FD8',c:'#fff'});else pill('RNA polymerase',x,862,{s:22,bg:'#2F8FD8',c:'#fff'})}
+    pill('Coding strand',40,90,{a:'left',s:20,al:.7});pill('Template strand (read 3′→5′)',40,375,{a:'left',s:20});
+    if(TXS.i)pill('mRNA (built 5′→3′)',40,850,{a:'left',s:20,bg:'#C77DFF'});
+    if(TXS.i>=18)for(let c=0;c<6;c++){const xa=x0+c*3*dx-26,xb=x0+(c*3+2)*dx+26;ctx.strokeStyle='#FFD60A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xa,752);ctx.lineTo(xa,764);ctx.lineTo(xb,764);ctx.lineTo(xb,752);ctx.stroke();T('codon '+(c+1),(xa+xb)/2,788,{s:18,c:'#FFD60A'})}}
+});
+
+/* --- Explore 5: translation with the codon table --- */
+const TLS={k:0,aa:[],wrong:null};const MR=toMRNA(TPL);
+add({stage:1,view:'P',
+  instr(){return TLS.k<6?'<span class="sub">Translation</span>Find the glowing codon in the codon table and click it.':'<span class="sub">Translation</span>Stop codon reached: your protein is finished.'},
+  enter(){setInstr(this.instr(),'Use the 1st base for the row, the 2nd base for the column, then find the 3rd base inside the box.');this.render();setControls('<button class="btn ghost" data-a="reset">↺ Reset</button>');if(TLS.k>=6)setFB(`Protein: <b>${TLS.aa.slice(0,-1).join('–')}</b>, then STOP.`,'ok');else if(!TLS.k)setFB('The ribosome reads the mRNA <b>5′→3′</b>, one codon (3 bases) at a time, starting at <b>AUG</b>.')},
+  render(){const cods=[0,1,2,3,4,5].map(i=>MR.substr(i*3,3));
+    $('panel').innerHTML=`<div class="tl"><div class="tlL">
+      <div class="lbl">mRNA 5′→3′</div><div class="cods">${cods.map((c,i)=>`<div class="cod${i===TLS.k?' cur':i<TLS.k?' rd':''}"><div class="c">${[...c].map(b=>`<span style="color:${COL[b]}">${b}</span>`).join('')}</div><div class="n">${i<TLS.k?'anticodon '+anti(c):i===TLS.k?'reading…':''}</div></div>`).join('')}</div>
+      <div class="ribo"><svg viewBox="0 0 220 90" width="200" aria-hidden="true"><ellipse cx="110" cy="30" rx="70" ry="24" fill="#5B3F86" stroke="#C77DFF" stroke-width="3"/><ellipse cx="110" cy="62" rx="96" ry="26" fill="#7A52B0" stroke="#C77DFF" stroke-width="3"/><text x="110" y="68" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">ribosome</text></svg></div>
+      <div class="lbl">Polypeptide (protein)</div><div class="beads">${TLS.aa.map(a=>`<span class="bead${a==='STOP'?' stop':''}">${a}</span>`).join('')||'<span class="ph">amino acids appear here</span>'}</div></div>
+      <div class="tlR"><div class="lbl">Codon table (mRNA codons)</div>${codonTable({click:TLS.k<6,hit:TLS.k<6?null:'',wrong:TLS.wrong})}</div></div>`},
+  act(a){if(a==='reset'){TLS.k=0;TLS.aa=[];TLS.wrong=null;this.done=false;this.render();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB('');return}
+    if(TLS.k>=6||!a.startsWith('c:'))return;const c=a.slice(2),want=MR.substr(TLS.k*3,3);
+    if(c!==want){TLS.wrong=c;this.render();setFB(`<b>That is ${c}.</b> Look for row <b>${want[0]}</b>, column <b>${want[1]}</b>, then <b>${want[2]}</b> inside the box.`,'no');return}
+    TLS.wrong=null;const aa=aaOf(c);TLS.aa.push(aa);TLS.k++;
+    if(aa==='STOP'){this.done=true;markDone();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB(`<b>${c} = STOP.</b> No tRNA matches it; the protein <b>${TLS.aa.slice(0,-1).join('–')}</b> is released. The base sequence decided the amino acid sequence.`,'ok')}
+    else setFB(`<b>${c} → ${aa}</b> (${FULLAA[aa]}). A tRNA with anticodon <b>3′-${anti(c)}-5′</b> brings it to the ribosome.`,'ok');this.render()}
+});
+
+/* --- Experiment 1: Chargaff --- */
+const E1={pred:null,mol:'ds',res:null,ran:{ds:false,ss:false},t0:0,strip:null};
+function makeSample(mol){if(mol==='ds'){const s=[...Array(100)].map(()=>pick('ATGC'));const c={A:0,T:0,G:0,C:0};s.forEach(b=>{c[b]++;c[PAIR[b]]++});return {c,n:200,keys:'ATGC',strip:s.slice(0,14).map(b=>[b,PAIR[b]])}}
+  const p={A:.26+Math.random()*.1,U:.16+Math.random()*.08,G:.24+Math.random()*.08,C:.18+Math.random()*.06};const s=[...Array(200)].map(()=>{let r=Math.random()*(p.A+p.U+p.G+p.C);for(const k in p){if((r-=p[k])<0)return k}return 'C'});
+  const c={A:0,U:0,G:0,C:0};s.forEach(b=>c[b]++);return {c,n:200,keys:'AUGC',strip:s.slice(0,14).map(b=>[b,null])}}
+add({stage:2,view:'C',sub:'Experiment 1 of 4',
+  instr(){return E1.pred===null?'<span class="sub">Experiment 1 of 4</span>Predict: in which molecule does %A always equal %T (or %U)?':'<span class="sub">Experiment 1 of 4</span>Choose a molecule, press Run, and compare the bars.'},
+  enter(){setInstr(this.instr(),'Count both strands of the DNA. In RNA there is only one strand to count.');this.ctl();if(E1.pred===null)setFB('Make a prediction first. The result appears after you run the test.')},
+  ctl(){if(E1.pred===null)setControls(['Double-stranded DNA','Single-stranded RNA','Both','Neither'].map((t,i)=>`<button class="btn" data-a="p:${i}">${t}</button>`).join(''));
+    else setControls(`<div class="seg"><button data-a="m:ds" class="${E1.mol==='ds'?'on':''}">Double-stranded DNA</button><button data-a="m:ss" class="${E1.mol==='ss'?'on':''}">Single-stranded RNA</button></div><button class="btn primary${E1.ran[E1.mol]?'':' pulse'}" data-a="run">Run</button>`)},
+  act(a){if(a.startsWith('p:')){E1.pred=+a[2];setFB(`Prediction saved: <b>${['double-stranded DNA','single-stranded RNA','both','neither'][E1.pred]}</b>. Now test it.`);this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint)}
+    else if(a.startsWith('m:')){E1.mol=a.slice(2);E1.res=null;this.ctl()}
+    else if(a==='run'){E1.res=makeSample(E1.mol);E1.t0=performance.now();E1.ran[E1.mol]=true;this.ctl();const c=E1.res.c;
+      setFB(E1.mol==='ds'?`<b>DNA:</b> A = T = ${c.A}, G = C = ${c.G}. Every A on one strand has a T opposite it.`:`<b>RNA:</b> A = ${c.A}, U = ${c.U}, G = ${c.G}, C = ${c.C}. No partner strand, so the numbers are not linked.`,'ok');
+      if(E1.ran.ds&&E1.ran.ss&&!this.done){this.done=true;markDone();setTimeout(()=>setFB(`<b>Conclusion:</b> %A = %T and %G = %C only in <b>double-stranded DNA</b>, because the bases are paired (Chargaff's rule). Your prediction: ${E1.pred===0?'correct ✓':'compare it with the result'}.`,'ok'),RM?0:1800)}}},
+  draw(now){bg();const r=E1.res,mol=r?(r.keys==='ATGC'?'ds':'ss'):E1.mol;const strip=r?r.strip:(mol==='ds'?[...Array(14)].map((_,i)=>['ATGCGATCCGTAAG'[i],PAIR['ATGCGATCCGTAAG'[i]]]):[...Array(14)].map((_,i)=>['AUGCGAUCCGUAAG'[i],null]));
+    ladder({pairs:strip,x0:250,dx:85,yT:150,yB:300,w:46,single:mol==='ss',small:true});
+    pill(mol==='ds'?'Double-stranded DNA':'Single-stranded RNA',250-40,70,{a:'left',s:22,bg:mol==='ds'?'#9D4EDD':'#C77DFF',c:'#fff'});
+    const keys=mol==='ds'?'ATGC':'AUGC',p=r?(RM?1:clamp((now-E1.t0)/1600,0,1)):0;
+    if(r&&p<1){const sx=250-40+p*(13*85+80);ctx.save();ctx.strokeStyle='#FFD60A';ctx.lineWidth=4;ctx.shadowColor='#FFD60A';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(sx,110);ctx.lineTo(sx,340);ctx.stroke();ctx.restore()}
+    ctx.strokeStyle='#22344F';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(380,810);ctx.lineTo(1260,810);ctx.stroke();
+    T('% of nucleotides',300,600,{s:20,c:'#98A8C2'});
+    [...keys].forEach((k,i)=>{const x=470+i*220,v=r?r.c[k]/r.n*100*ease(p):0,h=v/40*360;rr(x-65,810-h,130,h,10);ctx.fillStyle=COL[k];ctx.fill();
+      T(k,x,845,{s:34,w:800,c:COL[k]});if(r&&p>0.95)T(v.toFixed(1)+'%',x,790-h,{s:28,w:700})});
+    if(r&&p>=1){const eq=(a,b)=>r.c[a]===r.c[b];const L=mol==='ds'?[['A','T'],['G','C']]:[['A','U'],['G','C']];
+      L.forEach((q,i)=>{const ok=eq(q[0],q[1]);T(`${q[0]} ${ok?'=':'≠'} ${q[1]}`,1420,520+i*90,{s:44,w:800,c:ok?'#7FDCA9':'#FF9C9C'})})}
+    T('Simulated sample · 200 nucleotides',1540,870,{s:18,c:'#98A8C2',a:'right'})}
+});
+
+/* --- Experiment 2: melting temperature --- */
+const E2={pred:null,gc:50,run:null,pts:[]};
+function e2Pairs(gc){seed=gc*7+3;const n=12,k=Math.round(n*gc/100);const arr=[...Array(n)].map((_,i)=>i<k?pick('GC'):pick('AT'));for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  return arr.map(b=>{const tm=Tm(gc)+(HB(b)===3?1.6:-1.6)+(rnd()-.5)*3;return {b,thr:tm}})}
+add({stage:2,view:'C',
+  instr(){return E2.pred===null?'<span class="sub">Experiment 2 of 4</span>Predict: which DNA needs more heat to separate its two strands?':'<span class="sub">Experiment 2 of 4</span>Set the G–C content, then press Heat. Test at least 3 values.'},
+  enter(){setInstr(this.instr(),'Heating breaks hydrogen bonds. Tm is the temperature at which half of the DNA has separated.');this.ctl();if(E2.pred===null)setFB('Make a prediction first.')},
+  ctl(){if(E2.pred===null)setControls(['G–C-rich DNA','A–T-rich DNA','No difference'].map((t,i)=>`<button class="btn" data-a="p:${i}">${t}</button>`).join(''));
+    else setControls(`<label class="sl">G–C content <input type="range" min="30" max="70" step="10" value="${E2.gc}" data-in="gc" aria-label="G–C content in percent"><output>${E2.gc}%</output></label><button class="btn primary${E2.pts.length<3?' pulse':''}" data-a="run">Heat</button>`)},
+  busy(){return E2.run&&!E2.run.end},
+  input(el){if(this.busy()){el.value=E2.gc;return}E2.gc=+el.value;el.nextElementSibling.textContent=E2.gc+'%';E2.run=null},
+  act(a){if(a.startsWith('p:')){E2.pred=+a[2];setFB(`Prediction saved: <b>${['G–C-rich DNA','A–T-rich DNA','no difference'][E2.pred]}</b>. Now heat some DNA.`);this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint)}
+    else if(a==='run'){if(this.busy())return;E2.run={pairs:e2Pairs(E2.gc),t0:performance.now(),tm:null,gc:E2.gc};setFB('Heating…')}},
+  draw(now){bg();const gc=E2.run?E2.run.gc:E2.gc,pairs=E2.run?E2.run.pairs:e2Pairs(gc);let temp=65;
+    if(E2.run){const p=RM?1:clamp((now-E2.run.t0)/4200,0,1);temp=65+35*p;if(p>=1)E2.run.end=true;
+      if(E2.run.tm===null&&pairs.filter(q=>temp>=q.thr).length>=6||E2.run.tm===null&&p>=1){E2.run.tm=+Tm(gc).toFixed(1);E2.pts=E2.pts.filter(q=>q.gc!==gc);E2.pts.push({gc,tm:E2.run.tm});
+        const n=new Set(E2.pts.map(q=>q.gc)).size;setFB(`<b>Tm = ${E2.run.tm} °C</b> at ${gc}% G–C. Results recorded: ${n}${n<3?' (test at least 3 G–C values)':''}.`,'ok');
+        if(n>=3&&!this.done){this.done=true;markDone();setFB(`<b>Tm = ${E2.run.tm} °C.</b> You have 3+ results. Go to <b>Observe</b> to analyse them, or keep testing.`,'ok')}this.ctl()}}
+    const off=pairs.map(q=>temp>=q.thr?Math.min(70,(temp-q.thr)*30):0);
+    ladder({pairs:pairs.map(q=>[q.b,PAIR[q.b]]),x0:170,dx:80,yT:300,yB:600,w:46,off,small:true,ends:true});
+    pill(`G–C pairs: ${pairs.filter(q=>HB(q.b)===3).length} of 12 (${gc}%)`,130,110,{a:'left'});
+    T(`Base pairs separated: ${off.filter(o=>o>0).length} / 12`,610,810,{s:26,c:'#C9D4E6'});
+    const tx=1330,top=170,bot=700,yT=v=>bot-(v-60)/40*(bot-top);rr(tx-30,top-20,60,bot-top+40,30);ctx.fillStyle='#16233A';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#3A5274';ctx.stroke();
+    rr(tx-16,yT(temp),32,bot-yT(temp)+30,16);ctx.fillStyle='#FF6B6B';ctx.fill();ctx.beginPath();ctx.arc(tx,bot+50,46,0,7);ctx.fill();ctx.stroke();
+    for(let v=60;v<=100;v+=10){ctx.strokeStyle='#98A8C2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx-44,yT(v));ctx.lineTo(tx-32,yT(v));ctx.stroke();T(v+' °C',tx-56,yT(v),{s:20,a:'right',c:'#98A8C2'})}
+    T(temp.toFixed(1)+' °C',tx+70,90,{s:44,w:800,a:'right'});
+    if(E2.run&&E2.run.tm!==null){const y=yT(E2.run.tm);ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='#FFD60A';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx+32,y);ctx.lineTo(tx+110,y);ctx.stroke();ctx.restore();pill('Tm '+E2.run.tm+' °C',tx+112,y,{a:'left',s:22,bg:'#FFD60A'})}
+    T('Simulated (Marmur–Doty model)',1540,870,{s:18,c:'#98A8C2',a:'right'})}
+});
+
+/* --- Experiment 3: code word length --- */
+const E3={pred:null,n:null,t0:0,tried:new Set()};
+add({stage:2,view:'C',
+  instr(){return E3.pred===null?'<span class="sub">Experiment 3 of 4</span>Predict: how many bases must one code word have to name 20 amino acids?':'<span class="sub">Experiment 3 of 4</span>Choose a word length and compare the code words with the 20 amino acids.'},
+  enter(){setInstr(this.instr(),'With 4 letters, words of length n give 4ⁿ different words.');this.ctl();if(E3.pred===null)setFB('Proteins are built from 20 different amino acids. Each needs its own code word.')},
+  ctl(){if(E3.pred===null)setControls([1,2,3,4].map(n=>`<button class="btn" data-a="p:${n}">${n} base${n>1?'s':''}</button>`).join(''));
+    else setControls(`<div class="seg" role="group" aria-label="Bases per code word">${[1,2,3].map(n=>`<button data-a="n:${n}" class="${E3.n===n?'on':''}">${n} base${n>1?'s':''} per word</button>`).join('')}</div>`)},
+  act(a){const v=+a.slice(2);if(a[0]==='p'){E3.pred=v;setFB(`Prediction saved: <b>${v}</b>. Now test word lengths.`);this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);return}
+    E3.n=v;E3.t0=performance.now();E3.tried.add(v);this.ctl();const N=4**v;
+    setFB(N<20?`<b>${N} code words &lt; 20 amino acids.</b> Not enough words.`:'<b>64 code words ≥ 20.</b> Enough, with spares: most amino acids have more than one codon.',N<20?'no':'ok');
+    if(E3.tried.has(3)&&E3.tried.size>=2&&!this.done){this.done=true;markDone();setTimeout(()=>setFB(`<b>Conclusion:</b> the smallest word that works is <b>3 bases</b>, a <b>codon</b>. 64 codons code for 20 amino acids plus start and stop signals. Your prediction: ${E3.pred===3?'correct ✓':E3.pred}.`,'ok'),RM?0:1400)}},
+  draw(now){bg();const n=E3.n;if(!n){T('4 letters:',420,420,{s:36,c:'#98A8C2'});'AGCU'.split('').forEach((b,i)=>drawRingC(b,640+i*190,420,40));T('How many different words can they make?',W/2,640,{s:30,c:'#C9D4E6'});return}
+    const N=4**n,cols=n===3?8:4,rows=N/cols,size=Math.min(760/cols,640/rows)-8,p=RM?1:clamp((now-E3.t0)/1200,0,1),vis=Math.ceil(N*p);const combos=[];const rec=s=>{if(s.length===n){combos.push(s);return}for(const c of 'UCAG')rec(s+c)};rec('');
+    combos.slice(0,vis).forEach((c,i)=>{const x=110+(i%cols)*(size+8),y=150+Math.floor(i/cols)*(size+8);rr(x,y,size,size,8);ctx.fillStyle=COL[c[0]];ctx.globalAlpha=.9;ctx.fill();ctx.globalAlpha=1;
+      T(c,x+size/2,y+size/2+1,{s:n===1?64:n===2?Math.min(size*0.4,48):size*0.33,w:800,c:'#10131A'})});
+    const base=780,hs=v=>v/64*520;[[1060,N,'Code words',`4${'⁰¹²³'[n]} = ${N}`,N>=20?'#52B788':'#FF6B6B'],[1320,20,'Amino acids','20','#219EBC']].forEach(([x,v,l,t,c])=>{const h=hs(v)*(x===1060?ease(p):1);rr(x-70,base-h,140,h,10);ctx.fillStyle=c;ctx.fill();T(t,x,base-h-30,{s:30,w:800});T(l,x,base+34,{s:22,c:'#C9D4E6'})});
+    ctx.strokeStyle='#22344F';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(960,base);ctx.lineTo(1420,base);ctx.stroke();
+    if(p>=1)T(N>=20?'Enough ✓':'Not enough ✗',1190,140,{s:40,w:800,c:N>=20?'#7FDCA9':'#FF9C9C'})}
+});
+
+/* --- Experiment 4: one-base mutations --- */
+const E4={tpl:TPL.split(''),pos:null,pred:null,rev:false,found:new Set()};
+function classify(mt){const o=translate(MR),n=translate(toMRNA(mt));if(n.aa[0]!=='Met')return 'start';if(!n.stopped)return 'stoplost';
+  if(n.aa.join()===o.aa.join())return 'silent';if(n.aa.length<o.aa.length)return 'nonsense';return 'missense'}
+add({stage:2,view:'P',
+  instr(){return E4.pos===null?'<span class="sub">Experiment 4 of 4</span>Does every base change alter the protein? Click one DNA base to change it.':!E4.rev?(E4.pred===null?'<span class="sub">Experiment 4 of 4</span>Predict the effect of your change.':'<span class="sub">Experiment 4 of 4</span>Press Translate to test your prediction.'):'<span class="sub">Experiment 4 of 4</span>Try another change. Find at least two different effects.'},
+  enter(){setInstr(this.instr(),'Click a base again to cycle A → C → G → T. Use the codon table (grid button at the top) to check codons.');this.render();this.ctl();if(E4.pos===null)setFB('A <b>mutation</b> is a change in the base sequence. Here you make a single-base substitution.')},
+  ctl(){if(E4.pos===null)setControls('');
+    else if(!E4.rev)setControls(['Silent','Missense','Nonsense'].map((t,i)=>`<button class="btn${E4.pred===i?' sel':''}" data-a="p:${i}">${t}</button>`).join('')+`<button class="btn primary" data-a="tl" ${E4.pred===null?'disabled':''}>Translate</button>`);
+    else setControls('<button class="btn primary" data-a="new">New change</button>')},
+  render(){const mt=E4.tpl.join(''),mm=toMRNA(mt),o=translate(MR),n=translate(mm);const grp=(s,f)=>[0,1,2,3,4,5].map(i=>`<div class="grp">${[...s.substr(i*3,3)].map((b,j)=>f(b,i*3+j)).join('')}</div>`).join('');
+    $('panel').innerHTML=`<div class="mut">
+      <div class="mrow"><div class="lbl">DNA template 3′→5′</div><div class="seqg">${grp(mt,(b,k)=>`<button class="nb${k===E4.pos?' chg':''}" style="background:${COL[b]}" data-a="m:${k}" aria-label="Template base ${k+1}: ${NAME[b]}">${b}</button>`)}</div></div>
+      <div class="mrow"><div class="lbl">mRNA 5′→3′</div><div class="seqg">${grp(mm,(b,k)=>`<span class="nb sm${k===E4.pos?' chg':''}" style="background:${COL[b]}">${b}</span>`)}</div></div>
+      <div class="mrow"><div class="lbl">Normal protein</div><div class="beads">${o.aa.map(a=>`<span class="bead${a==='STOP'?' stop':''}">${a}</span>`).join('')}</div></div>
+      <div class="mrow"><div class="lbl">Mutant protein</div><div class="beads">${E4.rev?n.aa.map((a,i)=>`<span class="bead${a==='STOP'?' stop':a!==o.aa[i]?' diff':''}">${a}</span>`).join('')+(n.stopped?'':'<span class="ph">…no stop: translation runs past the gene</span>'):'<span class="ph">press Translate to see</span>'}</div></div>
+      <div class="lbl" style="margin-top:6px">Effects found: ${['silent','missense','nonsense'].map(t=>`<span class="tag${E4.found.has(t)?' on':''}">${t}</span>`).join(' ')}</div></div>`},
+  act(a){if(a.startsWith('m:')){if(E4.rev)return;const k=+a.slice(2),orig=TPL[k];const cyc='ACGT';
+      E4.tpl=TPL.split('');if(E4.pos!==k){E4.pos=k;E4.tpl[k]=cyc[(cyc.indexOf(orig)+1)%4]}else{const prev=E4.cur||orig;let nx=cyc[(cyc.indexOf(prev)+1)%4];if(nx===orig){E4.pos=null}else E4.tpl[k]=nx}
+      E4.cur=E4.pos===null?null:E4.tpl[k];E4.pred=null;this.render();this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);
+      if(E4.pos!==null){const ci=Math.floor(k/3),oc=MR.substr(ci*3,3),nc=toMRNA(E4.tpl.join('')).substr(ci*3,3);setFB(`Codon ${ci+1} changed: <b>${oc}</b> → <b>${nc}</b>. What will happen to the protein?`)}else setFB('Back to the normal sequence.');return}
+    if(a.startsWith('p:')){E4.pred=+a[2];this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);return}
+    if(a==='new'){E4.tpl=TPL.split('');E4.pos=null;E4.cur=null;E4.pred=null;E4.rev=false;this.render();this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint);setFB('Choose a different base this time.');return}
+    if(a==='tl'){E4.rev=true;const t=classify(E4.tpl.join('')),ci=Math.floor(E4.pos/3),oc=MR.substr(ci*3,3),nc=toMRNA(E4.tpl.join('')).substr(ci*3,3);
+      const W={silent:`<b>Silent:</b> ${oc} and ${nc} both code for ${aaOf(oc)}. Several codons can code for the same amino acid.`,missense:`<b>Missense:</b> ${oc} (${aaOf(oc)}) became ${nc} (${aaOf(nc)}). One amino acid changed, which may change how the protein works.`,
+        nonsense:`<b>Nonsense:</b> ${nc} is a STOP codon, so the protein is cut short.`,start:`<b>Start codon lost:</b> ${nc} is not AUG, so translation cannot begin normally. (A special case.)`,stoplost:`<b>Stop codon lost:</b> ${nc} codes for ${aaOf(nc)}, so the ribosome reads past the end of the gene. (A special case.)`}[t];
+      const P=['silent','missense','nonsense'][E4.pred];if(['silent','missense','nonsense'].includes(t))E4.found.add(t);
+      setFB(`${W} Your prediction: ${P===t?'<b>correct ✓</b>':P}.`,P===t?'ok':'no');
+      if(E4.found.size>=2&&!this.done){this.done=true;markDone()}this.render();this.ctl();setInstr(this.instr(),$('hintBtn').dataset.hint)}}
+});
+
+/* --- Observe: melting graph --- */
+const OB={ans:null,model:false};
+add({stage:3,view:'P',
+  enter(){setInstr('Look at your melting results. Which pattern do they show?','Read the graph from left to right: what happens to Tm as G–C content rises?');this.render();this.ctl();if(OB.ans===null)setFB(E2.pts.length<2?'You need at least 2 results. Go back to Experiment 2, or use sample data.':'Choose the statement that matches your graph.')},
+  ctl(){const c=['Higher G–C → higher Tm','Higher G–C → lower Tm','No clear pattern'].map((t,i)=>`<button class="btn${OB.ans===i?(i===0?' sel':' sel'):''}" data-a="a:${i}">${t}</button>`).join('');
+    setControls(c+(E2.pts.length<2?'<button class="btn ghost" data-a="sample">Use sample data</button>':`<button class="btn ghost" data-a="model">${OB.model?'Hide':'Show'} model line</button>`))},
+  render(){$('panel').innerHTML='<div class="chart" id="chart"><svg id="csvg" role="img" aria-label="Scatter graph of DNA melting temperature against G–C content"></svg></div>';const box=$('chart');
+    if(this.ro)this.ro.disconnect();this.ro=new ResizeObserver(()=>this.plot());this.ro.observe(box);this.plot()},
+  plot(){const s=$('csvg');if(!s)return;const Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)return;const m={l:82,r:28,t:52,b:62},iw=Wd-m.l-m.r,ih=Hd-m.t-m.b;
+    const X=v=>m.l+(v-25)/50*iw,Y=v=>m.t+ih-(v-75)/30*ih;let o=`<text x="${Wd/2}" y="26" fill="#EEF2F8" font-size="19" font-weight="700" text-anchor="middle">DNA melting temperature vs G–C content</text>`;
+    for(let v=30;v<=70;v+=10)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t+ih}" stroke="#1A2A44"/><text x="${X(v)}" y="${m.t+ih+24}" fill="#98A8C2" font-size="15" text-anchor="middle">${v}</text>`;
+    for(let v=75;v<=105;v+=5)o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1A2A44"/><text x="${m.l-10}" y="${Y(v)+5}" fill="#98A8C2" font-size="15" text-anchor="end">${v}</text>`;
+    o+=`<text x="${m.l+iw/2}" y="${Hd-12}" fill="#C9D4E6" font-size="16" text-anchor="middle">G–C content (%)</text><text transform="translate(22 ${m.t+ih/2}) rotate(-90)" fill="#C9D4E6" font-size="16" text-anchor="middle">Melting temperature, Tm (°C)</text>`;
+    if(OB.model)o+=`<line x1="${X(25)}" y1="${Y(Tm(25))}" x2="${X(75)}" y2="${Y(Tm(75))}" stroke="#FFD60A" stroke-width="2.5" stroke-dasharray="8 6"/><text x="${X(72)}" y="${Y(Tm(72))-14}" fill="#FFD60A" font-size="14" text-anchor="end">model: Tm = 69.3 + 0.41 × %GC</text>`;
+    E2.pts.forEach(q=>{o+=`<circle cx="${X(q.gc)}" cy="${Y(q.tm)}" r="10" fill="#C77DFF" stroke="#fff" stroke-width="2.5"/><text x="${X(q.gc)+14}" y="${Y(q.tm)+22}" fill="#EEF2F8" font-size="14">${q.tm} °C</text>`});
+    if(!E2.pts.length)o+=`<text x="${m.l+iw/2}" y="${m.t+ih/2}" fill="#5D7396" font-size="18" text-anchor="middle">No results yet</text>`;
+    o+=`<text x="${m.l+iw}" y="${m.t+14}" fill="#98A8C2" font-size="13" text-anchor="end">Simulated data</text>`;s.innerHTML=o},
+  act(a){if(a==='sample'){[30,50,70].forEach(gc=>{if(!E2.pts.find(q=>q.gc===gc))E2.pts.push({gc,tm:+Tm(gc).toFixed(1)})});this.plot();this.ctl();setFB('Sample data added (model values). Choose the statement that matches the graph.');return}
+    if(a==='model'){OB.model=!OB.model;this.plot();this.ctl();return}
+    if(E2.pts.length<2){setFB('Add data first: run Experiment 2 or use sample data.','no');return}
+    OB.ans=+a[2];this.ctl();
+    if(OB.ans===0){this.done=true;markDone();setFB('<b>Correct.</b> More G–C pairs means more hydrogen bonds (3 per G–C vs 2 per A–T), so more heat energy is needed to separate the strands.','ok')}
+    else setFB(OB.ans===1?'<b>Check the points again.</b> As you move right (more G–C), do the points go up or down?':'<b>There is a pattern.</b> The points rise steadily from left to right.','no')}
+});
+
+/* --- Challenge 1: find the errors --- */
+const C1={pairs:[['A','T'],['G','T'],['C','G'],['T','C'],['T','A'],['A','G'],['G','C'],['C','G']],bad:new Set([1,3,5]),found:new Set(),mark:{}};
+const C1why={1:'<b>G–T is wrong.</b> The sizes fit (purine + pyrimidine) but the bonding does not: G pairs with C (3 hydrogen bonds).',3:'<b>T–C is wrong.</b> Two pyrimidines are too short to meet: there is a gap in the ladder.',5:'<b>A–G is wrong.</b> Two purines are too long: they clash in the middle of the helix.'};
+add({stage:4,view:'C',
+  enter(){setInstr('<span class="sub">Challenge 1 of 3</span>Three base pairs in this DNA are wrong. Click each incorrect pair.','Check two things for each rung: shape (purine + pyrimidine) and partner (A–T, G–C).');setControls('<button class="btn ghost" data-a="reset">↺ Reset</button>');if(!C1.found.size)setFB(`Errors found: 0 / 3`)},
+  act(a){C1.found.clear();C1.mark={};this.done=false;setFB('Errors found: 0 / 3')},
+  down(p){const i=Math.round((p.x-290)/146);if(i<0||i>7||Math.abs(p.x-(290+i*146))>70||p.y<200||p.y>720)return;
+    if(C1.bad.has(i)){C1.found.add(i);C1.mark[i]='bad';setFB(`${C1why[i]} Errors found: ${C1.found.size} / 3`,'ok');if(C1.found.size===3&&!this.done){this.done=true;markDone()}}
+    else{C1.mark[i]='good';const t=C1.pairs[i][0];setFB(`<b>${t}–${PAIR[t]} is correct:</b> purine + pyrimidine, ${HB(t)} hydrogen bonds. Keep looking.`,'no');setTimeout(()=>{if(C1.mark[i]==='good')delete C1.mark[i]},1500)}},
+  draw(){bg();ladder({pairs:C1.pairs,x0:290,dx:146,yT:270,yB:640,w:64,ends:true,mark:C1.mark});T('Look at shape and partner',W/2,820,{s:22,c:'#98A8C2'})}
+});
+
+/* --- Challenge 2: sample detective --- */
+const C2={samples:[{n:'Sample X',v:{A:24,T:24,G:26,C:26},ans:'ds',why:'A = T and G = C, so the bases are paired: <b>double-stranded DNA</b>.'},{n:'Sample Y',v:{A:31,U:18,G:27,C:24},ans:'rna',why:'It contains uracil (U), so it must be <b>RNA</b>. A ≠ U because there is no partner strand.'},{n:'Sample Z',v:{A:20,T:35,G:30,C:15},ans:'ss',why:'It has thymine (DNA), but A ≠ T and G ≠ C, so the strand is unpaired: <b>single-stranded DNA</b> (found in some viruses).'}],sel:{},checked:false};
+add({stage:4,view:'P',
+  enter(){setInstr('<span class="sub">Challenge 2 of 3</span>Identify each sample from its base percentages.','Two clues: which bases are present (T or U)? And are the paired bases equal?');this.render();setControls('<button class="btn primary" data-a="check">Check</button>');if(!C2.checked)setFB('Choose a type for each sample, then press Check.')},
+  render(){$('panel').innerHTML='<div class="samples">'+C2.samples.map((s,i)=>{const ks=Object.keys(s.v);const st=C2.checked?(C2.sel[i]===s.ans?' ok':' no'):'';
+    return `<div class="sample${st}"><h4>${s.n}</h4><div class="mbars">${ks.map(k=>`<div class="mbar">${s.v[k]}%<i style="height:${s.v[k]*3}px;background:${COL[k]}"></i></div>`).join('')}</div><div class="mlab">${ks.map(k=>`<span style="color:${COL[k]}">${k}</span>`).join('')}</div>
+    <select data-in="s${i}" aria-label="Type of ${s.n}"><option value="">Choose type…</option><option value="ds"${C2.sel[i]==='ds'?' selected':''}>Double-stranded DNA</option><option value="ss"${C2.sel[i]==='ss'?' selected':''}>Single-stranded DNA</option><option value="rna"${C2.sel[i]==='rna'?' selected':''}>RNA</option></select>
+    <div class="sw${C2.checked?' show':''}">${s.why}</div></div>`}).join('')+'</div>'},
+  input(el){C2.sel[+el.dataset.in.slice(1)]=el.value},
+  act(){if(Object.keys(C2.sel).filter(k=>C2.sel[k]).length<3){setFB('Choose a type for all three samples first.','no');return}C2.checked=true;this.render();const n=C2.samples.filter((s,i)=>C2.sel[i]===s.ans).length;
+    setFB(n===3?'<b>3 / 3 correct.</b> Chargaff\'s rule only works when strands are paired.':`<b>${n} / 3 correct.</b> Read the explanations, change your answers and check again.`,n===3?'ok':'no');if(n===3&&!this.done){this.done=true;markDone()}}
+});
+
+/* --- Challenge 3: information capacity --- */
+const C3={ans:null,opts:[['50',' Each amino acid needs 3 bases, not 1/3 of a base.'],['150','That would be 1 base per amino acid, but the code uses triplets.'],['450','Close! 150 × 3 = 450 bases code for the amino acids, but the protein also needs a signal to end.'],['453','150 codons × 3 = 450 bases, plus one 3-base stop codon = 453.']]};
+add({stage:4,view:'P',
+  enter(){setInstr('<span class="sub">Challenge 3 of 3</span>Use the triplet code to answer the question.','How many bases in one codon? What signal ends a protein?');this.render();setControls('');if(C3.ans===null)setFB('')},
+  render(){$('panel').innerHTML=`<div class="big"><div class="qtext">A protein has <b style="color:#5DB2EE">150 amino acids</b>.<br>What is the minimum number of bases in the mRNA that codes for it, including the signal to stop?</div>
+    <div class="vlist">${C3.opts.map((o,i)=>`<button class="choice${C3.ans===null?'':i===3?' right':i===C3.ans?' wrong':''}" data-a="${i}">${o[0]} bases</button>`).join('')}</div>
+    <div class="why${C3.ans===null?'':' show '+(C3.ans===3?'ok':'no')}">${C3.ans===null?'':C3.opts[C3.ans][1]+(C3.ans===3?'':' <br>The answer is <b>453</b>: '+C3.opts[3][1])}</div></div>`},
+  act(a){C3.ans=+a;this.render();if(!this.done){this.done=true;markDone()}setFB(C3.ans===3?'<b>Correct.</b>':'<b>See the explanation.</b>',C3.ans===3?'ok':'no')}
+});
+
+/* --- Reflect 1: conclusion --- */
+add({stage:5,view:'P',
+  enter(){setInstr('Read the key idea. Then press Next to test yourself.');setControls('');setFB('');this.done=true;
+    $('panel').innerHTML=`<div class="big concl"><div class="key">Genetic information is the <span style="color:#FFD166">order</span> of four bases, held in a paired, stable double helix.</div>
+    <div class="crow"><b>What you found</b><span>Nucleotides = phosphate + pentose sugar + base. DNA uses deoxyribose and T; RNA uses ribose and U.</span></div>
+    <div class="crow"><b>Mechanism</b><span>A purine always pairs with a pyrimidine (A=T, G≡C), so each strand determines the other, and %A = %T, %G = %C in double-stranded DNA.</span></div>
+    <div class="crow"><b>Cause → effect</b><span>More G–C pairs → more hydrogen bonds → higher melting temperature. 3 bases per codon → 64 codons, enough for 20 amino acids.</span></div>
+    <div class="crow"><b>Reading the code</b><span>Transcription copies the DNA template into mRNA (U instead of T). Translation reads the mRNA codon by codon, using the codon table, into a chain of amino acids. One base change can be silent, missense or nonsense.</span></div>
+    <div class="crow"><b>Real world</b><span>PCR heats DNA to about 95 °C to separate the strands before copying them. This is used in medical tests and forensic DNA profiling.</span></div></div>`}
+});
+
+/* --- Reflect 2: retention quiz --- */
+const QZ=[
+ {k:'Conceptual',q:'What makes a DNA nucleotide different from an RNA nucleotide?',o:[['Deoxyribose instead of ribose, and T instead of U',1,'Yes: the sugar (H vs OH at carbon 2′) and thymine vs uracil are the two differences.'],['RNA nucleotides have no phosphate group',0,'Both have a phosphate group: it builds the backbone of every nucleic acid.'],['DNA nucleotides contain two bases',0,'Every nucleotide has exactly one base. Pairs form between two strands.'],['RNA nucleotides contain amino acids',0,'Amino acids are the building blocks of proteins, not nucleic acids.']]},
+ {k:'Conceptual',q:'Why does the DNA double helix have the same width all along its length?',o:[['All four bases are the same size',0,'Purines (2 rings) are bigger than pyrimidines (1 ring).'],['A purine always pairs with a pyrimidine',1,'Correct: big + small gives the same rung length every time (≈ 2 nm).'],['Hydrogen bonds stretch to fit',0,'Hydrogen bonds have fixed lengths; a purine–purine pair would clash.'],['The backbone is rigid',0,'The backbone is flexible; the base pairing fixes the width.']]},
+ {k:'Conceptual',q:'Where is the genetic information stored in a DNA molecule?',o:[['In the sugar–phosphate backbone',0,'The backbone is the same repeating pattern in every DNA molecule: it carries no message.'],['In the number of hydrogen bonds',0,'Hydrogen bonds hold the strands together but do not encode the message.'],['In the sequence (order) of the bases',1,'Correct: the order of A, T, G and C, read in codons, is the information.'],['In the shape of the helix',0,'All DNA has the same helix shape, whatever its information.']]},
+ {k:'Prediction',q:'DNA X has 40% G–C. DNA Y has 60% G–C. Both are heated slowly. Predict what happens.',o:[['X separates at a lower temperature',1,'Correct: X has fewer G–C pairs, so fewer hydrogen bonds to break.'],['Y separates at a lower temperature',0,'Y has more G≡C pairs with 3 hydrogen bonds each: it needs more heat.'],['Both separate at the same temperature',0,'Different G–C content changes the number of hydrogen bonds, so Tm differs.'],['Neither separates below 100 °C',0,'Using the model, X ≈ 85.7 °C and Y ≈ 93.9 °C.']]},
+ {k:'Application',q:'A forensic DNA sample (double-stranded) contains 21% thymine. What percentage is cytosine?',o:[['21%',0,'21% is adenine (A = T), not cytosine.'],['29%',1,'Correct: A = T = 21% → 42%. G + C = 58%, so C = 29%.'],['42%',0,'42% is A + T together.'],['58%',0,'58% is G + C together; C alone is half of that.']]}];
+const QS={i:0,ans:{}};
+add({stage:5,view:'P',
+  enter(){setInstr('Answer each question. Read why after you answer.');setControls('');this.render()},
+  render(){const q=QZ[QS.i],a=QS.ans[QS.i];
+    $('panel').innerHTML=`<div class="big"><div class="dots">${QZ.map((_,i)=>`<button class="${i===QS.i?'cur':QS.ans[i]!==undefined?'dn':''}" data-a="q:${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+    <div class="qnum">${q.k} question · ${QS.i+1} of ${QZ.length}</div><div class="qtext">${q.q}</div>
+    <div class="vlist">${q.o.map((o,j)=>`<button class="choice${a===undefined?'':o[1]?' right':j===a?' wrong':''}" data-a="o:${j}">${o[0]}</button>`).join('')}</div>
+    <div class="why${a===undefined?'':' show '+(q.o[a][1]?'ok':'no')}">${a===undefined?'':q.o[a][2]+(q.o[a][1]?'':' <br><b>Answer:</b> '+q.o.find(o=>o[1])[2])}</div>
+    ${a!==undefined&&QS.i<QZ.length-1?'<div style="text-align:center"><button class="btn primary" data-a="next">Next question →</button></div>':''}</div>`;
+    const n=Object.keys(QS.ans).length,sc=Object.entries(QS.ans).filter(([i,j])=>QZ[i].o[j][1]).length;setFB(n===QZ.length?`<b>Score: ${sc} / ${QZ.length}.</b> ${sc>=4?'Excellent work.':'Review the questions you missed, then try the lab steps again.'}`:`Answered: ${n} / ${QZ.length}`,n===QZ.length?'ok':'')},
+  act(a){if(a==='next')QS.i++;else if(a[0]==='q')QS.i=+a.slice(2);else if(QS.ans[QS.i]===undefined)QS.ans[QS.i]=+a.slice(2);
+    if(Object.keys(QS.ans).length===QZ.length&&!this.done){this.done=true;markDone()}this.render()}
+});
+
+/* ========== 4. FLOW ========== */
+let cur=0;
+function stageDone(s){return SC_.filter(x=>x.stage===s).every(x=>x.done)}
+function renderSteps(){const st=SC_[cur].stage;$('steps').innerHTML=STAGES.map((n,i)=>`<button class="stp${i===st?' cur':''}${stageDone(i)?' done':''}" data-st="${i}" aria-current="${i===st?'step':'false'}"><i>${stageDone(i)?'✓':i+1}</i><span>${n}</span></button>`).join('')}
+function markDone(){renderSteps();updateNav()}
+function updateNav(){const b=$('bNext');b.style.visibility=cur===SC_.length-1?'hidden':'visible';b.className='btn'+(SC_[cur].done?' primary pulse':'');$('bBack').style.visibility=cur?'visible':'hidden'}
+function go(i){i=clamp(i,0,SC_.length-1);const prev=SC_[cur];if(prev&&prev.leave)prev.leave();hidePop();cur=i;const s=SC_[cur];
+  $('vC').classList.toggle('show',s.view==='C');$('vP').classList.toggle('show',s.view==='P');if(s.view==='C')fit();else $('panel').innerHTML='';
+  setFB('');s.enter();renderSteps();updateNav();$('vis').scrollTop=0}
+$('steps').onclick=e=>{const b=e.target.closest('[data-st]');if(b)go(SC_.findIndex(x=>x.stage===+b.dataset.st))};
+$('bNext').onclick=()=>go(cur+1);$('bBack').onclick=()=>go(cur-1);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&($('controls').contains(el)||$('panel').contains(el))){const s=SC_[cur];if(s.act)s.act(el.dataset.a,el)}});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-in]');if(el&&SC_[cur].input)SC_[cur].input(el)});
+document.addEventListener('change',e=>{const el=e.target.closest('select[data-in]');if(el&&SC_[cur].input)SC_[cur].input(el)});
+cv.addEventListener('pointerdown',e=>{const s=SC_[cur];if(s.down){cv.setPointerCapture(e.pointerId);s.down(loc(e))}});
+cv.addEventListener('pointermove',e=>{const s=SC_[cur];if(s.move)s.move(loc(e))});
+cv.addEventListener('pointerup',e=>{const s=SC_[cur];if(s.up)s.up(loc(e))});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||document.querySelector('.overlay.show'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(SC_[cur].key)SC_[cur].key(e.key.toUpperCase())});
+function loop(now){const s=SC_[cur];if(s.view==='C'&&s.draw){ctx.save();s.draw(now);ctx.restore()}requestAnimationFrame(loop)}
+
+/* menu & overlays */
+const closeMenu=()=>{$('menu').classList.remove('show');$('bMenu').setAttribute('aria-expanded','false')};
+$('bMenu').onclick=e=>{e.stopPropagation();const on=!$('menu').classList.contains('show');$('menu').classList.toggle('show',on);$('bMenu').setAttribute('aria-expanded',on)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#bMenu'))closeMenu()});
+$('mNarr').onclick=()=>{NARR=!NARR;$('mNarr').textContent='Narration: '+(NARR?'on':'off');if(NARR)speak($('instr').textContent,true);else try{speechSynthesis.cancel()}catch(e){}};
+function setMotion(v){RM=v;document.body.classList.toggle('rm',v);$('mMotion').textContent='Reduce motion: '+(v?'on':'off')}
+$('mMotion').onclick=()=>setMotion(!RM);setMotion(RM);
+$('mTeacher').onclick=()=>{closeMenu();$('ovTeacher').classList.add('show')};
+$('bHelp').onclick=()=>$('ovHelp').classList.add('show');
+$('bCT').onclick=()=>{$('ctBody').innerHTML=codonTable();$('ovCT').classList.add('show')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.overlay').classList.remove('show'));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));closeMenu();hidePop()}});
+if(document.fullscreenEnabled)$('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};else $('bFull').style.display='none';
+let armed=0;$('mReset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();$('mReset').textContent='Click again to confirm';setTimeout(()=>$('mReset').textContent='Reset whole lab',3000);return}location.reload()};
+
+go(0);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
