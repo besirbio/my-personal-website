@@ -15,7 +15,7 @@ window.MATERIALS = [
 },
 {
 "code": "EW 2",
-"title": "Second exam week material: cells, tissues, organs and organ systems",
+"title": "Second exam week material: cells, tissues, organs, organ systems, skeleton and joints",
 "res": [
 {
 "type": "textbook",
