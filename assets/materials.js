@@ -1,6 +1,32 @@
 /* Generated list of every lesson, used by the search on the study page. */
 window.MATERIALS = [
 {
+"code": "EW 1",
+"title": "First exam week material",
+"res": [
+{
+"type": "textbook",
+"label": "Reading (PDF)",
+"href": "pdfs/grade7/First Exam Week Material.pdf"
+}
+],
+"gradeLabel": "Grade 7",
+"page": "grade7.html"
+},
+{
+"code": "EW 2",
+"title": "Second exam week material: cells, tissues, organs and organ systems",
+"res": [
+{
+"type": "textbook",
+"label": "Reading (PDF)",
+"href": "pdfs/grade7/Second Exam Week Material.pdf"
+}
+],
+"gradeLabel": "Grade 7",
+"page": "grade7.html"
+},
+{
 "code": "1",
 "title": "The human skeleton",
 "res": [
