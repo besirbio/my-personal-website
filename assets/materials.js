@@ -429,6 +429,11 @@ window.MATERIALS = [
 "type": "interactive",
 "label": "Virtual lab: Immunology (6 modules + case study)",
 "href": "simulations/grade11/11-immune-system-vaccination-virtual-lab.html"
+},
+{
+"type": "textbook",
+"label": "Workbook (PDF) · exam week project",
+"href": "pdfs/grade11/11. The Immune System and Vaccination - Workbook.pdf"
 }
 ],
 "gradeLabel": "Grade 11",
