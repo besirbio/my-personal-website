@@ -287,6 +287,11 @@ window.MATERIALS = [
 "type": "interactive",
 "label": "Interactive lesson",
 "href": "simulations/grade10/11-nucleic-acids-genetic-information.html"
+},
+{
+"type": "interactive",
+"label": "Code of Life Lab",
+"href": "simulations/grade10/12-code-of-life-lab.html"
 }
 ],
 "gradeLabel": "Grade 10",
