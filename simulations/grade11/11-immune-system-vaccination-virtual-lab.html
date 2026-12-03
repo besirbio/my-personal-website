@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' http://localhost:3000; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" data-hardened>
+<meta name="referrer" content="strict-origin-when-cross-origin" data-hardened>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Immunology Lab – The Immune System &amp; Vaccination</title>
+<style>
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#13294B; --ink2:#4A5B78; --line:#DCE3EE;
+  --blue:#1F6FD1; --teal:#0E9F9A; --danger:#D9481F; --ok:#22913D; --amber:#F2A93B; --soft:#EAF2FC;
+  --radius:14px; --shadow:0 2px 12px rgba(19,41,75,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button{font:inherit;color:inherit}
+/* ---------- header ---------- */
+.app-header{display:flex;align-items:center;gap:14px;padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:34px;height:34px;flex:none}
+.brand h1{font-size:16px;margin:0;line-height:1.2}
+.brand .sub{font-size:12.5px;color:var(--ink2)}
+.modnav{display:flex;gap:6px;align-items:center;margin-left:auto}
+.modnav button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink2)}
+.modnav button:hover{border-color:var(--blue)}
+.modnav button.current{border-color:var(--blue);background:var(--blue);color:#fff}
+.modnav button.done{border-color:var(--ok);color:var(--ok)}
+.modnav button.done.current{background:var(--ok);color:#fff}
+.progress-wrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.progress{width:110px;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--ok));width:0;transition:width .4s}
+.hdr-btns{display:flex;gap:6px}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}
+.ghost:hover{background:var(--soft)}
+/* ---------- main ---------- */
+main{flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(290px,3fr);gap:14px;padding:14px;min-height:0}
+.stage{display:flex;flex-direction:column;background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);min-height:0;overflow:hidden}
+.stage-top{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
+.mod-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.central-q{font-size:13px;color:var(--ink2);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen-dots{display:flex;gap:5px;margin-left:auto;flex:none}
+.screen-dots i{width:22px;height:5px;border-radius:4px;background:var(--line)}
+.screen-dots i.seen{background:#9CC0EE}
+.screen-dots i.on{background:var(--blue)}
+.canvas-wrap{flex:1;position:relative;min-height:240px;display:flex;align-items:center;justify-content:center;padding:6px}
+canvas{display:block;touch-action:none;border-radius:10px}
+.case-panel{display:none;padding:8px 14px;overflow:auto;width:100%;height:100%}
+.stage.case canvas{display:none}
+.stage.case .case-panel{display:block}
+.stage.case .canvas-wrap{align-items:stretch}
+.stage.case .controls{display:none}
+.controls{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.controls:empty{display:none}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills:empty{display:none}
+.pill{font-size:12px;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--ink2);border:1px solid transparent}
+.pill.done{background:#E3F5E8;color:#1D7A35}
+.pill.now{background:var(--blue);color:#fff}
+.pill.next{background:#fff;border:1px dashed #B9C4D6;color:#8B98AE}
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s}
+.cbtn:hover:not(:disabled){background:var(--soft)}
+.cbtn.primary{background:var(--blue);color:#fff}
+.cbtn.primary:hover:not(:disabled){background:#185DB2}
+.cbtn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.cbtn.seen:not(.sel)::after{content:" ✓";color:var(--ok)}
+.cbtn:disabled{opacity:.38;cursor:not-allowed}
+/* ---------- side panel ---------- */
+.side{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.objective{font-size:12.5px;color:var(--ink2);background:var(--soft);border-radius:10px;padding:8px 10px;line-height:1.4}
+.objective b{color:var(--ink)}
+.side h2{font-size:19px;margin:0}
+.instr{font-size:14.5px;font-weight:600;color:var(--blue)}
+.explain{font-size:14.5px;line-height:1.5;border-left:4px solid var(--teal);padding:2px 0 2px 12px;min-height:44px}
+.explain table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:4px}
+.explain td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.explain td:first-child{font-weight:700;color:var(--ink2);width:34%}
+.gq{font-size:13.5px;color:var(--ink2)}
+.gq::before{content:"? ";font-weight:800;color:var(--teal)}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.card h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px;color:var(--ink2)}
+.card.recall{background:#F7F3FD;border-color:#E2D6F5}
+.card.recall h3{color:#6B43B5}
+.card.predict{border-color:#F5C77E;background:#FFF9EE}
+.card.predict h3{color:#A35F00}
+.card.check h3{color:var(--blue)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer;font-size:13.5px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:#EAF7EE}
+.opt.wrong{border-color:var(--danger);background:#FDEDE8}
+.fb{font-size:13.5px;margin-top:8px;line-height:1.45}
+.fb.ok{color:#1D7A35}.fb.no{color:#A8370F}
+.linkbtn{background:none;border:none;color:var(--blue);cursor:pointer;padding:0;font-size:13.5px;text-decoration:underline}
+.hint{font-size:13.5px;background:#F1F7EA;border-radius:9px;padding:8px 10px;display:none;line-height:1.45}
+.hint.show{display:block}
+/* ---------- footer ---------- */
+footer.nav{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--panel);border-top:1px solid var(--line)}
+footer .spacer{flex:1}
+.navbtn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.navbtn:hover:not(:disabled){border-color:var(--blue)}
+.navbtn.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+.navbtn:disabled{opacity:.4;cursor:not-allowed}
+.kbd{font-size:12px;color:var(--ink2)}
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;background:rgba(19,41,75,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:16px;max-width:820px;width:100%;max-height:88vh;overflow:auto;padding:22px 26px;position:relative;line-height:1.5;font-size:14.5px}
+.modal h2{margin:0 0 8px}
+.modal h3{margin:18px 0 6px;font-size:15.5px;color:var(--teal)}
+.modal .close{position:absolute;right:14px;top:12px}
+.modal table{border-collapse:collapse;width:100%;font-size:13.5px}
+.modal td,.modal th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.modal th{background:var(--soft)}
+.modal li{margin:3px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid #F2A93B;outline-offset:2px}
+/* ---------- case study (module 8) ---------- */
+.task{max-width:780px;margin:0 auto;font-size:15px;line-height:1.5}
+.task .tnum{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.task h3{font-size:19px;margin:4px 0 10px}
+.task .scenario{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.task .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.order{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.order li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:grab}
+.order li.dragging{opacity:.5}
+.order li .n{width:24px;height:24px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.order li .t{flex:1}
+.order li .mv{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px;height:28px;cursor:pointer}
+.order li.right{border-color:var(--ok);background:#EAF7EE}
+.order li.wrong{border-color:var(--danger);background:#FDEDE8}
+.fill{line-height:2.4}
+.fill select{font:inherit;padding:3px 6px;border-radius:8px;border:1.5px solid var(--line)}
+.fill select.right{border-color:var(--ok);background:#EAF7EE}
+.fill select.wrong{border-color:var(--danger);background:#FDEDE8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--soft)}
+.chip.right{border-color:var(--ok);background:#EAF7EE}
+.chip.wrong{border-color:var(--danger);background:#FDEDE8}
+.tf{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tf .s{flex:1;min-width:220px}
+.tf button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.tf button[aria-pressed="true"]{border-color:var(--blue);background:var(--soft)}
+.tf .why{flex-basis:100%;font-size:13.5px}
+textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line)}
+.keylist{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px}
+.keylist li.hit::before{content:"✓ ";color:var(--ok);font-weight:800}
+.keylist li.miss::before{content:"○ ";color:#9AA7BD;font-weight:800}
+.model{background:#F1F7EA;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.report{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+.report td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+.badge.ok{background:#E3F5E8;color:#1D7A35}.badge.no{background:#FDEDE8;color:#A8370F}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  body{height:auto;overflow:auto}
+  main{grid-template-columns:1fr;padding:10px}
+  .canvas-wrap{flex:none;aspect-ratio:5/3;min-height:0}
+  .stage.case .canvas-wrap{aspect-ratio:auto}
+  .modnav{order:3;width:100%;justify-content:space-between;margin-left:0}
+  .side{overflow:visible}
+  .kbd,.central-q{display:none}
+  footer.nav{position:sticky;bottom:0;z-index:5}
+  .keylist{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .navbtn{padding:8px 11px;font-size:14px;white-space:nowrap}
+  footer.nav{gap:6px;padding:8px 10px}
+  .navbtn .t{display:none}
+  .brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#EAF2FC" stroke="#13294B" stroke-width="2"/><path d="M20 31V20M20 20l-7-8M20 20l7-8" stroke="#1F6FD1" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="12" cy="10" r="2.6" fill="#FFB703" stroke="#13294B" stroke-width="1.2"/><circle cx="28" cy="10" r="2.6" fill="#FFB703" stroke="#13294B" stroke-width="1.2"/></svg>
+    <div><h1>Virtual Immunology Lab</h1><div class="sub">The Immune System &amp; Vaccination</div></div>
+  </div>
+  <nav class="modnav" id="modnav" aria-label="Modules"></nav>
+  <div class="progress-wrap"><div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="8" id="progbar"><span id="progfill"></span></div><span id="progtxt">0/8</span></div>
+  <div class="hdr-btns"><button class="ghost" id="btnGuide">Teacher guide</button><button class="ghost" id="btnRefs">References</button></div>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-label="Simulation">
+    <div class="stage-top"><span class="mod-label" id="modLabel">Module 1</span><span class="central-q" id="centralQ"></span><div class="screen-dots" id="scrDots" aria-hidden="true"></div></div>
+    <div class="canvas-wrap" id="cwrap">
+      <canvas id="sim" role="img" aria-label="Biological simulation"></canvas>
+      <div class="case-panel" id="case"></div>
+    </div>
+    <div class="controls" id="controls"><div class="pills" id="pills" aria-label="Stages"></div><div class="ctrl-row" id="ctrls"></div></div>
+  </section>
+  <aside class="side" id="side" aria-label="Explanation">
+    <div class="objective" id="objective"></div>
+    <h2 id="scrTitle"></h2>
+    <div class="instr" id="instr"></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+    <div class="gq" id="gq"></div>
+    <div><button class="linkbtn" id="hintBtn" aria-expanded="false">Show hint</button></div>
+    <div class="hint" id="hint"></div>
+    <div id="extra"></div>
+  </aside>
+</main>
+
+<footer class="nav">
+  <button class="navbtn" id="btnPrev" aria-label="Previous">◀<span class="t"> Previous</span></button>
+  <button class="navbtn" id="btnReset" title="Reset this screen (R)" aria-label="Reset">↺<span class="t"> Reset</span></button>
+  <button class="navbtn" id="btnReplay" title="Replay the current step" aria-label="Replay">⟲<span class="t"> Replay</span></button>
+  <button class="navbtn" id="btnPause" title="Pause / play (Space)" aria-pressed="false" aria-label="Pause or play">❚❚<span class="t"> Pause</span></button>
+  <span class="spacer"></span>
+  <span class="kbd">Keys: ← → navigate · Space pause · R reset</span>
+  <button class="navbtn next" id="btnNext">Next ▶</button>
+</footer>
+
+<div class="sr" id="srlive" aria-live="polite"></div>
+
+<div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="box">
+<button class="ghost close" data-close>Close ✕</button>
+<h2 id="guideTitle">Teacher guide · 40–60 minute lesson</h2>
+<p><b>Audience:</b> biology students who know basic cell biology but have never studied immunology. <b>Progression:</b> RECOGNIZE → RESPOND → COORDINATE → REMEMBER → PREVENT.</p>
+<h3>Learning outcomes</h3>
+<ul>
+<li>Distinguish barriers, innate immunity and adaptive immunity.</li>
+<li>Describe phagocytosis step by step.</li>
+<li>Explain antigen–antibody specificity and the difference between an antigen and an antibody.</li>
+<li>Describe how dendritic cells, helper T cells, B cells, plasma cells and cytotoxic T cells cooperate.</li>
+<li>Compare primary and secondary responses and explain the role of memory cells.</li>
+<li>Explain how vaccination uses immunological memory, and compare five vaccine technologies.</li>
+</ul>
+<h3>Suggested timing</h3>
+<table>
+<tr><th>Time</th><th>Module</th><th>Teacher move</th></tr>
+<tr><td>0–5 min</td><td>Hook + Module 1</td><td>Ask: “Why do most people get chickenpox only once?” Collect ideas and return to them at the end. Demonstrate the barriers together.</td></tr>
+<tr><td>5–13 min</td><td>Module 2</td><td>Pairs work through inflammation and phagocytosis. Pause before lysosome fusion and take a show of hands on the prediction.</td></tr>
+<tr><td>13–21 min</td><td>Module 3</td><td>Antibody-matching challenge. Stress that this is a <i>model</i>: binding relies on complementary shape and many weak bonds.</td></tr>
+<tr><td>21–29 min</td><td>Module 4</td><td>Students choose the matching helper T cell. Ask: “Which defence reaches a virus hiding inside a cell?”</td></tr>
+<tr><td>29–35 min</td><td>Module 5</td><td>Everyone predicts the second curve before clicking. Discuss lag time and peak height.</td></tr>
+<tr><td>35–43 min</td><td>Modules 6–7</td><td>Run the vaccinated vs unvaccinated challenge on the projector. Then each pair explains one vaccine card to another pair.</td></tr>
+<tr><td>43–55 min</td><td>Module 8</td><td>Students complete the case study on their own. Use the final explanation task as an exit ticket.</td></tr>
+<tr><td>55–60 min</td><td>Plenary</td><td>Return to the hook question. Students give the full chain: antigen → presentation → T/B activation → antibodies → memory.</td></tr>
+</table>
+<p><b>40-minute version:</b> demonstrate Modules 1–2 at the front of the class, skip the NK-cell screen and set Module 8 as homework.</p>
+<h3>Ways to use it</h3>
+<ul><li><b>Projector demo:</b> the teacher drives the lab and students vote on every prediction before it is revealed.</li><li><b>Pairs on devices:</b> one student operates and the other explains. Swap at each module.</li><li><b>Flipped / homework:</b> Modules 5–8 can be done on their own. Progress is kept while the browser tab stays open.</li></ul>
+<h3>Common misconceptions to target</h3>
+<table>
+<tr><th>Misconception</th><th>Accurate idea</th></tr>
+<tr><td>“Antigens and antibodies are the same thing.”</td><td>An antigen is the molecule that gets recognised. An antibody is the protein made by plasma cells that binds it.</td></tr>
+<tr><td>“Antibodies kill pathogens.”</td><td>Antibodies neutralise pathogens or mark them for destruction. Phagocytes, complement and cytotoxic T cells do the killing.</td></tr>
+<tr><td>“Vaccines contain the live disease.”</td><td>Only live attenuated vaccines contain a weakened pathogen. Others contain inactivated pathogens, purified antigens, or genetic instructions for making an antigen.</td></tr>
+<tr><td>“mRNA vaccines change your DNA.”</td><td>mRNA stays in the cytoplasm and is broken down within days. It never enters the nucleus and is not written into DNA.</td></tr>
+<tr><td>“Vaccines give 100% protection.”</td><td>Vaccines greatly reduce the risk of disease and complications, but protection varies with the vaccine, the pathogen, the person and the time since vaccination.</td></tr>
+<tr><td>“The immune system starts with white blood cells.”</td><td>The first line of defence is barriers (skin, mucus, acid). Innate cells act next, and the adaptive response follows days later.</td></tr>
+</table>
+<h3>Discussion questions</h3>
+<ul><li>Why does the first infection make us ill for several days, but a second exposure often does not?</li><li>Why are antibodies useless against a virus that is already inside a cell? What deals with it instead?</li><li>Why do some vaccines need booster doses?</li><li>Why can live attenuated vaccines be unsuitable for people with weakened immune systems?</li></ul>
+<h3>Extension</h3>
+<ul><li>Research herd (community) immunity and how vaccination thresholds differ between diseases.</li><li>Investigate why influenza vaccines are updated each year (antigenic drift).</li><li>Compare active immunity (vaccination, infection) with passive immunity (maternal antibodies, antibody therapy).</li></ul>
+<h3>Scientific simplifications to mention</h3>
+<p>The lab uses teaching models. Antigen fragments are drawn as simple shapes, MHC class I and II are both shown as cup-shaped molecules, and the graphs show illustrative simulated data in arbitrary units. Real responses also involve complement, cytokine networks, antibody class switching (IgM → IgG) and affinity maturation.</p>
+</div></div>
+
+<div class="modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refTitle"><div class="box">
+<button class="ghost close" data-close>Close ✕</button>
+<h2 id="refTitle">References</h2>
+<ul>
+<li>World Health Organization (WHO). <i>How do vaccines work?</i> and <i>Vaccines and immunization: What is vaccination?</i> who.int</li>
+<li>Centers for Disease Control and Prevention (CDC). <i>Understanding How Vaccines Work</i>; <i>Explaining How Vaccines Work</i>; <i>Understanding How COVID-19 Vaccines Work</i>. cdc.gov</li>
+<li>CDC. <i>Epidemiology and Prevention of Vaccine-Preventable Diseases</i> (“Pink Book”), chapter “Principles of Vaccination”.</li>
+<li>National Institute of Allergy and Infectious Diseases (NIAID, NIH). <i>Overview of the Immune System</i>; <i>Vaccine Types</i>. niaid.nih.gov</li>
+<li>Murphy K., Weaver C., Berg L. <i>Janeway’s Immunobiology</i>, 10th ed. Norton, 2022.</li>
+<li>Abbas A.K., Lichtman A.H., Pillai S. <i>Cellular and Molecular Immunology</i>, 10th ed. Elsevier, 2022.</li>
+<li>Abbas A.K., Lichtman A.H., Pillai S. <i>Basic Immunology: Functions and Disorders of the Immune System</i>, 6th ed. Elsevier, 2020.</li>
+<li>Urry L.A. et al. <i>Campbell Biology</i>, 12th ed., chapter “The Immune System”. Pearson, 2020.</li>
+</ul>
+<p style="font-size:13px;color:#4A5B78">All curves and pathogen-load data in this lab are simulated for teaching. They show general patterns, not measured values for any specific disease or vaccine.</p>
+</div></div>
+<script>
+'use strict';
+/* =====================================================================
+   1. VISUAL VOCABULARY — every structure keeps its colour and shape
+   ===================================================================== */
+const COL = {
+  ink:'#13294B', line:'#2B2D42', bg:'#FBFCFE',
+  bact:'#E4572E', virus:'#D7263D', antigen:'#FFB703', pamp:'#FFE066',
+  antibody:'#1F6FD1', macro:'#0E9F9A', neut:'#5CC8C2', nk:'#1B8A6B', dc:'#A77BD8',
+  th:'#35A7D6', tc:'#2B4C9B', b:'#4361EE', plasma:'#5B4FCF', mem:'#2BA84A',
+  host:'#F6E3CC', nuc:'#8A5BC9', mhc:'#7FA99B', lyso:'#C46BD6', mucus:'#CDE6A0',
+  skin:'#F3D9C4', blood:'#F6C1BC', rbc:'#D62828', fungus:'#D08A35', para:'#B5532B',
+  mrna:'#C77DFF', dna:'#7B2CBF', lipid:'#F4A261', vector:'#7D8FA6', acid:'#FF006E',
+  danger:'#E4572E', ok:'#2BA84A', signal:'#F4C430', tissue:'#FFF6EE', node:'#F1ECFA'
+};
+const TAU = Math.PI * 2;
+const W = 1000, H = 600;                         // logical canvas size
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => { t = clamp(t, 0, 1); return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);     // sub-progress of p between a and b
+const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+function srand(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function mix(hex, t, to = '#ffffff'){
+  const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+  const ch = (x, y) => Math.round(x * (1 - t) + y * t);
+  return `rgb(${ch(a >> 16 & 255, b >> 16 & 255)},${ch(a >> 8 & 255, b >> 8 & 255)},${ch(a & 255, b & 255)})`;
+}
+
+/* =====================================================================
+   2. DRAWING LIBRARY — reusable biological glyphs (Canvas 2D)
+   ===================================================================== */
+const D = {
+  fs: 1,
+  font(px, w = 600){ return `${w} ${Math.round(px * this.fs)}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`; },
+  rrect(ctx, x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); },
+  grad(ctx, x, y, r, col){ const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r * 1.05); g.addColorStop(0, mix(col, .5)); g.addColorStop(1, col); return g; },
+  circle(ctx, x, y, r, fill, stroke = COL.line, lw = 2.5){ ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill){ ctx.fillStyle = fill; ctx.fill(); } if (stroke){ ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); } },
+  blobPath(ctx, x, y, r, t, seed = 0, amp = .05, n = 56){
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++){ const a = i / n * TAU; const rr = r * (1 + amp * Math.sin(a * 3 + seed + t * 1.3) + amp * .6 * Math.sin(a * 5 - seed * 2 + t * .9)); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.closePath();
+  },
+  text(ctx, s, x, y, o = {}){ ctx.save(); ctx.font = this.font(o.size || 15, o.weight || 600); ctx.fillStyle = o.color || COL.ink; ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle'; if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha; ctx.fillText(s, x, y); ctx.restore(); },
+  label(ctx, s, x, y, o = {}){
+    const size = o.size || 14; ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    ctx.font = this.font(size, 600); const w = ctx.measureText(s).width + 18 * this.fs, h = (size + 11) * this.fs;
+    x = clamp(x, w / 2 + 4, W - w / 2 - 4); y = clamp(y, h / 2 + 2, H - h / 2 - 2);
+    if (o.ax !== undefined){ ctx.strokeStyle = '#8794AA'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(o.ax, o.ay); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#6F7D96'; ctx.beginPath(); ctx.arc(o.ax, o.ay, 3.5, 0, TAU); ctx.fill(); }
+    this.rrect(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fillStyle = o.bg || '#fff'; ctx.fill(); ctx.strokeStyle = o.border || '#C5D0E0'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = o.color || COL.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y + 1); ctx.restore();
+  },
+  tag(ctx, s, x, y, kind, alpha = 1){ // coloured status tag
+    const m = { ok:['#E3F5E8', '#1D7A35', '#9ED3AE'], no:['#FDEDE8', '#A8370F', '#F3B39E'], info:['#EAF2FC', '#1F4F96', '#B5CDEE'], warn:['#FFF4DF', '#8A5300', '#F2CE8B'] }[kind || 'info'];
+    this.label(ctx, s, x, y, { bg:m[0], color:m[1], border:m[2], alpha, size:15 });
+  },
+  arrow(ctx, x1, y1, x2, y2, o = {}){
+    const col = o.color || COL.ink, w = o.w || 3, head = o.head === undefined ? 12 : o.head;
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    const a = Math.atan2(y2 - y1, x2 - x1), ex = x2 - Math.cos(a) * head * .7, ey = y2 - Math.sin(a) * head * .7;
+    if (o.dash){ ctx.setLineDash(o.dash); ctx.lineDashOffset = -(o.off || 0); }
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    if (o.curve){ const mx = (x1 + x2) / 2 - Math.sin(a) * o.curve, my = (y1 + y2) / 2 + Math.cos(a) * o.curve; ctx.quadraticCurveTo(mx, my, ex, ey); } else ctx.lineTo(ex, ey);
+    ctx.stroke(); ctx.setLineDash([]);
+    if (head){ ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a - .45) * head, y2 - Math.sin(a - .45) * head); ctx.lineTo(x2 - Math.cos(a + .45) * head, y2 - Math.sin(a + .45) * head); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  },
+  /* ---------- molecular shapes ---------- */
+  shapePath(ctx, shape, s){ // protrudes toward local -y, base on y=0
+    ctx.beginPath();
+    if (shape === 'tri'){ ctx.moveTo(-s * .6, 0); ctx.lineTo(0, -s); ctx.lineTo(s * .6, 0); }
+    else if (shape === 'round'){ ctx.moveTo(-s * .6, 0); ctx.arc(0, 0, s * .6, Math.PI, 0); }
+    else { ctx.rect(-s * .5, -s * .85, s, s * .85); }
+    ctx.closePath();
+  },
+  epitope(ctx, x, y, shape, s, ang, glow = false, col = COL.antigen){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2);
+    if (glow){ ctx.shadowColor = '#FFB703'; ctx.shadowBlur = 16; }
+    this.shapePath(ctx, shape, s); ctx.fillStyle = col; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 1.8; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.restore();
+  },
+  cupPath(ctx, shape, s){ // binding site with a notch complementary to "shape"; arm end at y=0, surface at y=-h
+    const w = s * .95, h = s * 1.2; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -h);
+    if (shape === 'tri'){ ctx.lineTo(-s * .6, -h); ctx.lineTo(0, -h + s); ctx.lineTo(s * .6, -h); }
+    else if (shape === 'round'){ ctx.lineTo(-s * .6, -h); ctx.arc(0, -h, s * .6, Math.PI, 0, true); }
+    else { ctx.lineTo(-s * .5, -h); ctx.lineTo(-s * .5, -h + s * .85); ctx.lineTo(s * .5, -h + s * .85); ctx.lineTo(s * .5, -h); }
+    ctx.lineTo(w, -h); ctx.lineTo(w, 0); ctx.closePath();
+  },
+  /* ---------- pathogens ---------- */
+  bacterium(ctx, x, y, o = {}){
+    const len = o.len || 80, w = o.w || 34, t = o.t || 0;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.ang || 0); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha); if (o.scale) ctx.scale(o.scale, o.scale);
+    if (o.flag !== false){ ctx.strokeStyle = COL.line; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 22; i++){ const px = -len / 2 - i * 2.6, py = Math.sin(i * .6 + t * 10) * 6 * (i / 22); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+    const c = o.grey ? mix(COL.bact, o.grey, '#9AA3AF') : COL.bact;
+    this.rrect(ctx, -len / 2, -w / 2, len, w, w / 2); ctx.fillStyle = this.grad(ctx, 0, 0, len / 2, c); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke();
+    ctx.strokeStyle = 'rgba(43,45,66,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i <= 12; i++){ const px = -len * .3 + i * len * .05, py = Math.sin(i * 1.3) * w * .15; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+    if (o.pamp){ ctx.fillStyle = COL.pamp; ctx.strokeStyle = COL.line; ctx.lineWidth = 1.3; for (let i = 0; i < 5; i++){ const px = -len / 2 + w / 2 + i * (len - w) / 4; for (const py of [-w / 2, w / 2]){ ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.fill(); ctx.stroke(); } } }
+    ctx.restore();
+  },
+  virus(ctx, x, y, r, o = {}){
+    const n = o.n || 10, rot = o.rot || 0, shape = o.shape || 'tri', es = o.es || r * .22;
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    for (let i = 0; i < n; i++){
+      const a = rot + i / n * TAU, c = Math.cos(a), s = Math.sin(a);
+      ctx.strokeStyle = COL.line; ctx.lineWidth = Math.max(2, r * .07); ctx.beginPath(); ctx.moveTo(x + c * r * .9, y + s * r * .9); ctx.lineTo(x + c * r * 1.32, y + s * r * 1.32); ctx.stroke();
+      if (!o.noEpi) this.epitope(ctx, x + c * r * 1.32, y + s * r * 1.32, shape, es, a, o.glow);
+    }
+    const col = o.pale ? mix(COL.virus, o.pale) : COL.virus;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = this.grad(ctx, x, y, r, col); ctx.fill();
+    if (o.dashed) ctx.setLineDash([6, 4]); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = o.inactive ? 'rgba(43,45,66,.35)' : 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1.5, r * .06); ctx.beginPath();
+    for (let i = 0; i <= 16; i++){ const a = i / 16 * TAU * 1.5, rr = r * (.25 + .3 * (i / 16)); const px = x + Math.cos(a + rot) * rr, py = y + Math.sin(a + rot) * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+    if (o.inactive){ ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - r * .35, y - r * .35); ctx.lineTo(x + r * .35, y + r * .35); ctx.moveTo(x + r * .35, y - r * .35); ctx.lineTo(x - r * .35, y + r * .35); ctx.stroke(); }
+    ctx.restore();
+  },
+  virusEpi(x, y, r, rot, n, i){ const a = rot + i / n * TAU; return { x:x + Math.cos(a) * r * 1.32, y:y + Math.sin(a) * r * 1.32, ux:Math.cos(a), uy:Math.sin(a) }; },
+  fungus(ctx, x, y, s, t){
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = COL.line; ctx.lineWidth = s * .2 + 4; ctx.lineCap = 'round'; const hy = () => { ctx.beginPath(); ctx.moveTo(-s * .2, s * .3); ctx.quadraticCurveTo(-s * 1.1, s * .5, -s * 1.5, s * .1); ctx.moveTo(-s * .9, s * .38); ctx.quadraticCurveTo(-s * 1.1, s * .9, -s * 1.4, s * 1.0); ctx.stroke(); };
+    hy(); ctx.strokeStyle = mix(COL.fungus, .25); ctx.lineWidth = s * .2; hy();
+    const cells = [[0, 0, s * .55, s * .42], [s * .62, -s * .42, s * .34, s * .27], [s * .5, s * .5, s * .3, s * .24]];
+    cells.forEach(([cx, cy, rx, ry], i) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, .5 + Math.sin(t + i) * .05, 0, TAU); ctx.fillStyle = this.grad(ctx, cx, cy, rx, COL.fungus); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, rx * .25, 0, TAU); ctx.fillStyle = COL.nuc; ctx.fill(); });
+    ctx.restore();
+  },
+  parasite(ctx, x, y, s, t){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * .8) * .1);
+    ctx.strokeStyle = COL.line; ctx.lineWidth = 2;
+    for (let k = -1; k <= 1; k += 2){ ctx.beginPath(); for (let i = 0; i <= 18; i++){ const px = s * .8 + i * s * .06, py = k * s * .2 + Math.sin(i * .7 + t * 8 + k) * s * .08 * (i / 18) + k * i * s * .02; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-s, 0); ctx.bezierCurveTo(-s, -s * .75, s * .9, -s * .55, s * .9, 0); ctx.bezierCurveTo(s * .9, s * .55, -s, s * .75, -s, 0);
+    ctx.fillStyle = this.grad(ctx, 0, 0, s, COL.para); ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+    this.circle(ctx, -s * .35, -s * .1, s * .2, COL.nuc, COL.line, 1.8); this.circle(ctx, s * .1, s * .15, s * .08, mix(COL.para, .5), null);
+    ctx.restore();
+  },
+  /* ---------- antibody ---------- */
+  abGeo(size, es){ es = es || size * .17; const a = 35 * Math.PI / 180; return { es, A:size * .62, L:size * .6, h:es * 1.2, dirL:[-Math.sin(a), -Math.cos(a)], dirR:[Math.sin(a), -Math.cos(a)] }; },
+  antibody(ctx, x, y, size, ang = 0, o = {}){
+    const g = this.abGeo(size, o.es), col = o.col || COL.antibody, tip = o.tip || 'tri';
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    const lw = size * .15; ctx.lineCap = 'round';
+    if (o.glow){ ctx.shadowColor = o.glowCol || col; ctx.shadowBlur = 18; }
+    const segs = () => { ctx.beginPath(); ctx.moveTo(0, g.L); ctx.lineTo(0, 0); ctx.lineTo(g.dirL[0] * g.A, g.dirL[1] * g.A); ctx.moveTo(0, 0); ctx.lineTo(g.dirR[0] * g.A, g.dirR[1] * g.A); ctx.stroke(); };
+    ctx.strokeStyle = COL.line; ctx.lineWidth = lw + 4; segs(); ctx.shadowBlur = 0; ctx.strokeStyle = col; ctx.lineWidth = lw; segs();
+    for (const d of [g.dirL, g.dirR]){ ctx.save(); ctx.translate(d[0] * g.A, d[1] * g.A); ctx.rotate(Math.atan2(d[0], -d[1])); this.cupPath(ctx, tip, g.es); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+  },
+  abTip(x, y, size, ang, es, which = 'L'){
+    const g = this.abGeo(size, es), d = which === 'L' ? g.dirL : g.dirR, tx = d[0] * (g.A + g.h), ty = d[1] * (g.A + g.h), c = Math.cos(ang), s = Math.sin(ang);
+    return { x:x + tx * c - ty * s, y:y + tx * s + ty * c, dx:d[0] * c - d[1] * s, dy:d[0] * s + d[1] * c };
+  },
+  abPlace(E, size, es, which = 'L'){ // place antibody so its binding site sits on epitope base E (outward ux,uy)
+    const g = this.abGeo(size, es), d = which === 'L' ? g.dirL : g.dirR;
+    const ang = Math.atan2(-E.uy, -E.ux) - Math.atan2(d[1], d[0]);
+    const tx = d[0] * (g.A + g.h), ty = d[1] * (g.A + g.h), c = Math.cos(ang), s = Math.sin(ang);
+    return { x:E.x - (tx * c - ty * s), y:E.y - (tx * s + ty * c), ang };
+  },
+  /* ---------- receptors ---------- */
+  tcr(ctx, x, y, ang, s, shape, col){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.lineCap = 'round';
+    ctx.strokeStyle = COL.line; ctx.lineWidth = s * .26 + 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * .55); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = s * .26; ctx.stroke();
+    ctx.translate(0, -s * .55); this.cupPath(ctx, shape, s * .45); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.restore();
+  },
+  mhc(ctx, x, y, ang, s, o = {}){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * .5); ctx.moveTo(-s * .45, -s * 1.15); ctx.lineTo(-s * .45, -s * .5); ctx.lineTo(s * .45, -s * .5); ctx.lineTo(s * .45, -s * 1.15); };
+    ctx.strokeStyle = COL.line; ctx.lineWidth = s * .2 + 4; path(); ctx.stroke(); ctx.strokeStyle = COL.mhc; ctx.lineWidth = s * .2; path(); ctx.stroke();
+    if (o.frag) this.epitope(ctx, 0, -s * .72, o.frag, s * .5, -Math.PI / 2, o.glow, o.fragCol || COL.antigen);
+    ctx.restore();
+  },
+  /* ---------- cells ---------- */
+  macrophage(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    this.blobPath(ctx, x, y, r, t, o.seed || 1, .045); ctx.fillStyle = this.grad(ctx, x, y, r, COL.macro); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = COL.line; ctx.stroke();
+    if (o.nucleus !== false){ const nx = x + (o.nx || -r * .4), ny = y + (o.ny || r * .15); ctx.beginPath(); ctx.ellipse(nx, ny, r * .26, r * .19, .4, 0, TAU); ctx.fillStyle = COL.nuc; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); this.text(ctx, 'Mφ', nx, ny, { color:'#fff', size:Math.max(12, r * .13), weight:800 }); }
+    ctx.restore();
+  },
+  neutrophil(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha); ctx.translate(x, y); ctx.scale(o.sx || 1, o.sy || 1);
+    this.blobPath(ctx, 0, 0, r, t * 2, o.seed || 2, .07); ctx.fillStyle = this.grad(ctx, 0, 0, r, COL.neut); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke();
+    ctx.fillStyle = COL.nuc; ctx.strokeStyle = COL.line; ctx.lineWidth = 1.5; for (const [dx, dy] of [[-r * .32, -r * .1], [0, r * .18], [r * .32, -r * .08]]){ ctx.beginPath(); ctx.arc(dx, dy, r * .22, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  },
+  nk(ctx, x, y, r, t){
+    this.blobPath(ctx, x, y, r, t, 3, .04); ctx.fillStyle = this.grad(ctx, x, y, r, COL.nk); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = COL.line; ctx.stroke();
+    this.circle(ctx, x, y, r * .5, mix(COL.nk, .3, '#13294B'), COL.line, 2);
+    const rr = srand(7); ctx.fillStyle = '#0B3D31'; for (let i = 0; i < 9; i++){ const a = rr() * TAU, d = r * (.62 + rr() * .25); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 3.5, 0, TAU); ctx.fill(); }
+    this.text(ctx, 'NK', x, y, { color:'#fff', size:Math.max(13, r * .32), weight:800 });
+  },
+  dendritic(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    const n = 7; ctx.beginPath();
+    for (let i = 0; i < n; i++){ const a = i / n * TAU + .3 + Math.sin(t + i) * .06, a1 = a - .28, a2 = a + .28, L = r * (1.65 + .15 * Math.sin(t * 1.4 + i * 2));
+      ctx.moveTo(x + Math.cos(a1) * r * .8, y + Math.sin(a1) * r * .8); ctx.quadraticCurveTo(x + Math.cos(a - .1) * L * .8, y + Math.sin(a - .1) * L * .8, x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.quadraticCurveTo(x + Math.cos(a + .1) * L * .8, y + Math.sin(a + .1) * L * .8, x + Math.cos(a2) * r * .8, y + Math.sin(a2) * r * .8); }
+    ctx.fillStyle = COL.dc; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = this.grad(ctx, x, y, r, COL.dc); ctx.fill(); ctx.stroke();
+    this.circle(ctx, x - r * .1, y + r * .1, r * .42, '#5E3A8C', COL.line, 2); this.text(ctx, 'DC', x - r * .1, y + r * .1, { color:'#fff', size:Math.max(13, r * .26), weight:800 });
+    ctx.restore();
+  },
+  lympho(ctx, x, y, r, o = {}){
+    const col = o.col || COL.b, n = o.recN || 6, rot = o.recRot || 0;
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    if (o.rec){ for (let i = 0; i < n; i++){ const a = rot + i / n * TAU, c = Math.cos(a), s = Math.sin(a);
+      if (o.rec === 'bcr'){ const sz = r * .42, g = this.abGeo(sz, o.es); this.antibody(ctx, x + c * (r + g.L - 4), y + s * (r + g.L - 4), sz, a + Math.PI / 2, { tip:o.shape || 'tri', es:o.es, col:mix(col, .1, '#13294B') }); }
+      else this.tcr(ctx, x + c * (r - 3), y + s * (r - 3), a, o.recS || r * .45, o.shape || 'tri', mix(col, .15, '#13294B')); } }
+    if (o.glow){ ctx.shadowColor = o.glowCol || '#FFD166'; ctx.shadowBlur = 30 * o.glow; }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = this.grad(ctx, x, y, r, col); ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 2.8; ctx.strokeStyle = COL.line; ctx.stroke();
+    this.circle(ctx, x, y + r * .05, r * .6, mix(col, .38, '#13294B'), COL.line, 2);
+    if (o.letter) this.text(ctx, o.letter, x, y + r * .05, { color:'#fff', size:Math.max(12, r * .38), weight:800 });
+    ctx.restore();
+  },
+  plasma(ctx, x, y, r, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    ctx.beginPath(); ctx.ellipse(x, y, r * 1.15, r, 0, 0, TAU); ctx.fillStyle = this.grad(ctx, x, y, r * 1.1, COL.plasma); ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = COL.line; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++){ ctx.beginPath(); ctx.arc(x - r * .3, y, r * (.55 + i * .15), -.9, .9); ctx.stroke(); }
+    this.circle(ctx, x - r * .5, y, r * .36, mix(COL.plasma, .4, '#13294B'), COL.line, 2); this.text(ctx, 'P', x - r * .5, y, { color:'#fff', size:Math.max(12, r * .34), weight:800 });
+    ctx.restore();
+  },
+  host(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    const sc = o.shrink || 1;
+    if (o.blebs){ const rr = srand(o.seed || 5); for (let i = 0; i < 6; i++){ const a = rr() * TAU, d = r * sc * (.6 + rr() * .5) * (1 + o.blebs * .6); this.circle(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .22 * sc, mix(COL.host, .1, '#C9B7A3'), COL.line, 2); } }
+    this.blobPath(ctx, x, y, r * sc, t * .5, o.seed || 4, .03); ctx.fillStyle = this.grad(ctx, x, y, r, o.blebs ? mix(COL.host, .25, '#B9A794') : COL.host); ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = COL.line; ctx.stroke();
+    this.circle(ctx, x + r * .12 * sc, y + r * .1 * sc, r * .32 * sc, mix(COL.nuc, .45), COL.line, 2);
+    if (o.virions){ const rr = srand(11); for (let i = 0; i < o.virions; i++){ const a = rr() * TAU, d = r * sc * (.45 + rr() * .3); this.virus(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .08 * sc, { n:6, noEpi:true, alpha:o.virAlpha === undefined ? 1 : o.virAlpha }); } }
+    if (o.mhc) for (const m of o.mhc){ const a = m.a; this.mhc(ctx, x + Math.cos(a) * (r * sc - 2), y + Math.sin(a) * (r * sc - 2), a, m.s || 26, { frag:m.frag, fragCol:m.fragCol, glow:m.glow, alpha:m.alpha }); }
+    ctx.restore();
+  },
+  syringe(ctx, x, y, ang, s, fill = 1){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * .45); ctx.stroke();                         // needle (tip at 0,0)
+    this.rrect(ctx, -s * .14, -s * 1.45, s * .28, s, 6); ctx.fillStyle = '#EEF4FA'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mix(COL.mem, .35); this.rrect(ctx, -s * .12, -s * .47 - s * .9 * fill, s * .24, s * .9 * fill, 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.45); ctx.lineTo(0, -s * 1.8); ctx.moveTo(-s * .2, -s * 1.8); ctx.lineTo(s * .2, -s * 1.8); ctx.moveTo(-s * .25, -s * 1.45); ctx.lineTo(s * .25, -s * 1.45); ctx.stroke();
+    ctx.restore();
+  },
+  lnp(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(244,162,97,.18)'; ctx.fill();
+    for (let i = 0; i < 22; i++){ const a = i / 22 * TAU; this.circle(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r, r * .13, COL.lipid, COL.line, 1.3); }
+    if (o.mrna !== false) this.mrna(ctx, x - r * .5, y, r, t, 1);
+    ctx.restore();
+  },
+  mrna(ctx, x, y, len, t, alpha = 1){
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.lineCap = 'round';
+    const path = () => { ctx.beginPath(); for (let i = 0; i <= 24; i++){ const px = x + i / 24 * len, py = y + Math.sin(i * .9 + t * 2) * 6; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } };
+    ctx.strokeStyle = COL.line; ctx.lineWidth = 7; path(); ctx.stroke(); ctx.strokeStyle = COL.mrna; ctx.lineWidth = 4; path(); ctx.stroke(); ctx.restore();
+  },
+  ribosome(ctx, x, y, s){ ctx.save(); ctx.beginPath(); ctx.ellipse(x, y - s * .35, s * .7, s * .45, 0, 0, TAU); ctx.fillStyle = '#219EBC'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.line; ctx.stroke(); ctx.beginPath(); ctx.ellipse(x, y + s * .45, s * .9, s * .5, 0, 0, TAU); ctx.fillStyle = '#5FB8D3'; ctx.fill(); ctx.stroke(); ctx.restore(); },
+  adeno(ctx, x, y, r, t, o = {}){
+    ctx.save(); ctx.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha); ctx.strokeStyle = COL.line; ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++){ const a = i / 6 * TAU + Math.PI / 6; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * r * 1.55, y + Math.sin(a) * r * 1.55); ctx.stroke(); this.circle(ctx, x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r * 1.6, r * .12, COL.vector, COL.line, 1.5); }
+    ctx.beginPath(); for (let i = 0; i < 6; i++){ const a = i / 6 * TAU + Math.PI / 6; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = this.grad(ctx, x, y, r, COL.vector); ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+    if (o.dna !== false){ ctx.strokeStyle = COL.dna; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i <= 14; i++){ const px = x - r * .5 + i / 14 * r, py = y + Math.sin(i * 1.1) * r * .2; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+    ctx.restore();
+  },
+  dnaHelix(ctx, x, y, len, t, col = COL.dna){
+    ctx.save(); ctx.lineWidth = 2.5; for (const ph of [0, Math.PI]){ ctx.strokeStyle = ph ? mix(col, .4) : col; ctx.beginPath(); for (let i = 0; i <= 30; i++){ const px = x + i / 30 * len, py = y + Math.sin(i * .5 + ph + t) * 9; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } ctx.restore();
+  },
+  granule(ctx, x, y, r = 4){ this.circle(ctx, x, y, r, '#3D2C5E', null); }
+};
+
+/* =====================================================================
+   3. LEARNING CONTENT (biological data) — edit text here
+   ===================================================================== */
+const MODULES = [
+{ title:'Meet the Immune System', short:'Barriers',
+  q:'How does the human body protect itself from harmful microorganisms?',
+  objective:'Name four kinds of pathogens and explain how barriers keep most of them out.',
+  recall:null,
+  screens:[
+    { sim:'m1s1', title:'Who are the invaders?', instr:'Click each pathogen to inspect it.',
+      explain:'<b>Pathogens</b> are microorganisms that can cause disease. Your <b>immune system</b> is the set of barriers, cells and molecules that defends you against them.',
+      gq:'Which of the four pathogens is not even a cell?',
+      hint:'A virus has no cytoplasm, ribosomes or membrane of its own. It is genetic material in a protein coat, and it can only multiply inside a host cell.' },
+    { sim:'m1s2', title:'The first line: barriers', instr:'Choose an entry point on the body.',
+      explain:'Before any immune cell acts, <b>physical</b> and <b>chemical barriers</b> stop most microbes. Pick an entry point.',
+      gq:'Is each barrier physical, chemical, or both?',
+      hint:'Skin, mucus and cilia are physical barriers. Stomach acid, acidic sweat and the enzyme lysozyme (in tears and saliva) are chemical barriers.' }
+  ],
+  check:{ q:'Which of these is part of the body’s FIRST line of defence?',
+    opts:['Antibodies','Stomach acid','Memory cells','Plasma cells'], a:1,
+    why:['Antibodies come much later. They are made by the adaptive immune system after a pathogen has already got in.',
+         'Correct. Stomach acid is a chemical barrier. Like skin and mucus, it stops microbes before any immune cell is needed.',
+         'Memory cells form only after an adaptive response (Module 5). They are not a barrier.',
+         'Plasma cells make antibodies during the adaptive response, which is the third line of defence.'] } },
+
+{ title:'Innate Immunity: The First Response', short:'Innate',
+  q:'What happens when a pathogen crosses the body’s barriers?',
+  objective:'Describe inflammation and the six stages of phagocytosis, and recognise NK cells.',
+  recall:{ q:'Module 1: name two barriers and say how each one works.', a:'Skin is a tough layer of dead keratin cells. Mucus traps microbes and cilia sweep it away. Stomach acid destroys many microbes.' },
+  screens:[
+    { sim:'m2s1', title:'Breach! Inflammation', instr:'Run the three steps in order.',
+      explain:'A cut lets bacteria past the skin. <b>Innate immunity</b> responds within minutes to hours, using the same tools against any invader.',
+      gq:'Why does an infected cut become red, warm and swollen?',
+      hint:'The alarm signals widen local blood vessels (redness, heat) and make them leaky. Fluid leaks out (swelling), and white blood cells can leave the blood.' },
+    { sim:'m2s2', title:'Phagocytosis, step by step', instr:'Advance one stage at a time.',
+      explain:'A <b>macrophage</b> (“big eater”) is a <b>phagocyte</b>: a cell that engulfs and digests microbes.',
+      gq:'Where are the digestive enzymes kept before they reach the bacterium?',
+      hint:'Inside lysosomes: small membrane sacs full of digestive enzymes. Keeping enzymes in sacs protects the macrophage’s own contents.' },
+    { sim:'m2s3', title:'Natural killer cells', instr:'Click the cell you think will be attacked, then start the patrol.',
+      explain:'<b>Natural killer (NK) cells</b> are innate lymphocytes. They patrol the tissues and destroy infected or cancerous host cells.',
+      gq:'How can an NK cell tell an infected cell from a healthy one?',
+      hint:'Healthy cells show many MHC class I molecules, a kind of “self ID card”. Many viruses reduce MHC I, and stressed cells show stress signals. NK cells respond to both.' }
+  ],
+  check:{ q:'Why is innate immunity described as non-specific?',
+    opts:['It recognises general features shared by many microbes','It only works against viruses','It makes a different antibody for each pathogen','It needs a vaccine before it can work'], a:0,
+    why:['Correct. Innate receptors detect common microbial patterns (PAMPs), so the same response works against many different invaders.',
+         'Innate immunity acts against bacteria, fungi, parasites and viruses.',
+         'That describes adaptive immunity (B cells and antibodies), which is specific.',
+         'Innate immunity is present from birth and acts immediately, with no vaccine needed.'] } },
+
+{ title:'Adaptive Immunity: Specific Defence', short:'Adaptive',
+  q:'How does the immune system recognise a specific pathogen?',
+  objective:'Distinguish antigen from antibody and explain why antibody binding is specific.',
+  recall:{ q:'Module 2: what happens to a bacterium inside a phagolysosome?', a:'Lysosome enzymes digest it into small fragments. Some fragments can be displayed on the cell surface.' },
+  screens:[
+    { sim:'m3s1', title:'Antigen vs antibody', instr:'Explore each molecule, then make them bind.',
+      explain:'<b>Adaptive immunity</b> is specific: it targets one particular pathogen. It is built on two key molecules.',
+      gq:'Which one belongs to the pathogen, and which one does your body make?',
+      hint:'ANTIGEN = a molecular structure recognised by the immune system (here, on the virus). ANTIBODY = a Y-shaped protein made by plasma cells that binds that antigen.' },
+    { sim:'m3s2', title:'Find the perfect fit', instr:'Drag an antibody onto the pathogen.',
+      explain:'Each antibody fits only an antigen whose shape and chemistry are <b>complementary</b>.',
+      gq:'Why can’t one antibody bind all three pathogens?',
+      hint:'The binding site must match the epitope’s shape AND chemical charges. This lab uses shapes as a model; real binding relies on many weak bonds, not a rigid mechanical lock and key.' },
+    { sim:'m3s3', title:'B cells vs T cells', instr:'Compare how each lymphocyte sees antigen.',
+      explain:'<b>B lymphocytes</b> and <b>T lymphocytes</b> both recognise antigens, but in different ways.',
+      gq:'Can a T cell recognise a free-floating virus?',
+      hint:'No. T cells only recognise antigen fragments presented on MHC molecules by another cell, for example an antigen-presenting cell (APC).' }
+  ],
+  check:{ q:'An antibody binds to…',
+    opts:['any pathogen it meets','a specific antigen (epitope) with a complementary shape','the B cell that made it','the DNA inside the pathogen'], a:1,
+    why:['Antibodies are specific. Each one binds only its matching antigen.',
+         'Correct. The antigen-binding sites are complementary to one particular epitope.',
+         'Membrane-bound antibodies act as receptors on B cells, but secreted antibodies bind antigens on pathogens.',
+         'Antibodies bind molecules on the outside of pathogens, such as surface proteins, not hidden DNA.'] } },
+
+{ title:'The Immune Cell Cooperation System', short:'Cooperation',
+  q:'How do immune cells communicate and cooperate?',
+  objective:'Explain antigen presentation, the role of helper T cells, and the two arms of adaptive immunity.',
+  recall:{ q:'Module 3: what is the difference between an antigen and an antibody?', a:'An antigen is a structure that gets recognised, for example a viral surface protein. An antibody is a protein made by plasma cells that binds that antigen.' },
+  screens:[
+    { sim:'m4s1', title:'Antigen presentation', instr:'Follow the dendritic cell, stage by stage.',
+      explain:'<b>Dendritic cells</b> are the main <b>antigen-presenting cells</b>. They link innate and adaptive immunity.',
+      gq:'Why does the dendritic cell travel to a lymph node?',
+      hint:'Lymph nodes contain huge numbers of T and B cells with different receptors. Taking the antigen there makes it likely that a matching lymphocyte will find it.' },
+    { sim:'m4s2', title:'Helper T cells coordinate', instr:'Choose the helper T cell whose receptor fits.',
+      explain:'<b>Helper T cells (CD4+)</b> act as coordinators. They are activated only by the matching antigen fragment shown on <b>MHC</b>.',
+      gq:'Why must the helper T cell’s receptor match the presented fragment?',
+      hint:'Each T cell carries one receptor shape. Only the few cells that match are selected and multiply. This is called clonal selection.' },
+    { sim:'m4s3', title:'Two weapons', instr:'Predict first, then test both defences.',
+      explain:'Adaptive immunity has two arms: <b>antibody-mediated</b> (B cells) and <b>cell-mediated</b> (T cells).',
+      gq:'Why are antibodies useless against a virus hiding inside a cell?',
+      hint:'Antibodies are large proteins that work outside cells. Cytotoxic T cells recognise the infected cell itself, through viral fragments on its MHC class I.' }
+  ],
+  check:{ q:'What do cytotoxic T cells (CD8+) do?',
+    opts:['Produce antibodies','Kill infected host cells','Present antigen to B cells','Turn into plasma cells'], a:1,
+    why:['Plasma cells, which come from B cells, produce antibodies.',
+         'Correct. They recognise viral fragments on MHC class I and make the infected cell self-destruct (apoptosis).',
+         'Dendritic cells (and other APCs) present antigen.',
+         'B cells, not T cells, become plasma cells.'] } },
+
+{ title:'Immunological Memory', short:'Memory',
+  q:'Why can the immune system respond more efficiently after meeting the same pathogen again?',
+  objective:'Compare primary and secondary responses and explain the role of memory B and T cells.',
+  recall:{ q:'Module 4: which cells release antibodies, and which cells kill infected cells?', a:'Plasma cells, which develop from activated B cells, release antibodies. Cytotoxic T cells (CD8+) kill infected cells.' },
+  screens:[
+    { sim:'m5s1', title:'First vs second exposure', instr:'Start the first exposure and watch the graph.',
+      explain:'This graph tracks <b>antibody concentration</b> in the blood over time after meeting a pathogen.',
+      gq:'Which two things change in the second response: speed, size, or both?',
+      hint:'Look at the lag (the time before antibodies rise) and the peak height. The second response is usually faster and larger. In real life the antibody type also changes, mainly from IgM to IgG.' }
+  ],
+  check:{ q:'Why is the secondary response faster?',
+    opts:['The pathogen is weaker the second time','Memory B and T cells already exist in larger numbers and activate quickly','Antibodies from the first infection stay at their peak forever','Neutrophils remember the pathogen'], a:1,
+    why:['The pathogen is the same. The difference is in the immune system.',
+         'Correct. Expanded populations of memory cells skip the slow selection step, so plasma cells and antibodies appear within days.',
+         'Antibody levels fall after the peak. Memory cells are what make the fast response possible.',
+         'Innate cells such as neutrophils do not form specific, long-lasting memory.'] } },
+
+{ title:'Vaccination: Training the Immune System', short:'Vaccination',
+  q:'Can we prepare the immune system before it meets a dangerous pathogen?',
+  objective:'Explain how a vaccine leads to antibodies and memory cells, and why this protects later.',
+  recall:{ q:'Module 5: why is the second exposure response faster?', a:'Memory B and T cells made during the first response are already present in larger numbers and are quickly activated.' },
+  screens:[
+    { sim:'m6s1', title:'Build your immune memory', instr:'Activate each stage of the vaccine response.',
+      explain:'A <b>vaccine</b> is controlled exposure to an <b>antigen</b>, or to instructions that let your cells make the antigen, without having to survive the disease.',
+      gq:'Which stage of the vaccine response gives long-term protection?',
+      hint:'The memory stage. Antibody levels fall over months, but memory B and T cells can persist for years and respond quickly.' },
+    { sim:'m6s2', title:'The real pathogen arrives', instr:'Predict, then release the pathogen.',
+      explain:'Months later, both people meet the <b>same pathogen</b>. Only one of them has vaccine-induced memory.',
+      gq:'Does vaccination stop infection, or mainly stop serious disease?',
+      hint:'It varies. Many vaccines mainly prevent serious illness; some also reduce infection. Protection is strong but not absolute, and depends on the vaccine, the pathogen and the person.' }
+  ],
+  check:{ q:'A vaccine protects mainly because it…',
+    opts:['gives you the disease in a mild form every time','safely exposes the immune system to an antigen so that memory cells form','delivers ready-made antibodies that last for life','kills every pathogen already in the body'], a:1,
+    why:['Most vaccines cannot cause the disease. Only live attenuated vaccines contain a weakened pathogen.',
+         'Correct. The adaptive response to the vaccine antigen creates memory B and T cells that act fast on real exposure.',
+         'Vaccines trigger your own antibody production. (Ready-made antibodies give passive, short-term protection.)',
+         'Vaccines prepare the immune system for the future. They are not a treatment that kills pathogens.'] } },
+
+{ title:'Types of Vaccines', short:'Vaccine types',
+  q:'Do all vaccines contain the same biological material?',
+  objective:'Compare what five vaccine types contain and how each leads to antigen recognition.',
+  recall:{ q:'Module 6: what must every vaccine provide to the immune system?', a:'An antigen, or instructions that let the body’s own cells produce the antigen.' },
+  screens:[
+    { sim:'m7s1', title:'Five vaccine technologies', instr:'Open each vaccine card to compare.',
+      explain:'All vaccines lead to the same goal, <b>antigen recognition</b> and <b>memory</b>, but they deliver the antigen in different ways.',
+      gq:'Which two types make the body’s own cells produce the antigen?',
+      hint:'mRNA vaccines and viral vector vaccines both deliver genetic instructions. Your cells then make the antigen protein for a short time.' }
+  ],
+  check:{ q:'mRNA vaccines…',
+    opts:['change the DNA in your cells','give temporary instructions for making an antigen','contain a live, weakened virus','contain ready-made antibodies'], a:1,
+    why:['The mRNA never enters the nucleus and cannot be written into DNA. It is broken down within days.',
+         'Correct. Ribosomes read the mRNA, make the antigen protein, and the immune system responds to it.',
+         'That describes live attenuated vaccines such as MMR.',
+         'Vaccines make your own body produce antibodies.'] } },
+
+{ title:'Apply Your Knowledge', short:'Case study',
+  q:'Can you explain the immune response on your own?',
+  objective:'Use everything from Modules 1–7 to explain a vaccination case from start to finish.',
+  recall:{ q:'Module 7: name the five vaccine types.', a:'Live attenuated, inactivated, subunit/protein, mRNA and viral vector.' },
+  screens:[
+    { sim:'m8s1', title:'Case study: Alex', instr:'Complete each task in order.',
+      explain:'Each task gives feedback that explains the biology behind the answer, not just a score.',
+      gq:'Can you link vaccine → antigen → T and B cells → antibodies → memory?',
+      hint:'Follow the RECOGNIZE → RESPOND → COORDINATE → REMEMBER → PREVENT path from the earlier modules.' }
+  ],
+  check:null }
+];
+
+/* =====================================================================
+   4. SIMULATION FRAMEWORK
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const SIMS = {};
+const api = {
+  explain(html){ $('#explain').innerHTML = html; srSay($('#explain').textContent); },
+  refresh(){ renderControls(); },
+  predict(cfg){ showPredict(cfg); },
+  clearPredict(){ const b = $('#predictBox'); if (b) b.remove(); },
+  say(t){ srSay(t); }
+};
+function srSay(t){ const el = $('#srlive'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
+
+/* Generic stage-by-stage simulation (phagocytosis, presentation, vaccination…) */
+function stepSim(cfg){
+  const S = { };
+  const sim = {
+    init(){ S.stage = -1; S.p = 1; S.t0 = 0; S.wait = false; S.data = {}; cfg.init && cfg.init(S.data); api.explain(cfg.intro); api.refresh(); },
+    get S(){ return S; },
+    canNext(){ return S.stage < cfg.stages.length - 1 && S.p >= 1 && !S.wait; },
+    next(){
+      if (!sim.canNext()) return;
+      const nx = cfg.stages[S.stage + 1];
+      if (nx.predict && !S.data['pred' + (S.stage + 1)]){
+        S.wait = true; api.refresh();
+        api.predict(Object.assign({}, nx.predict, { onDone:() => { S.data['pred' + (S.stage + 1)] = true; S.wait = false; sim.advance(); } }));
+        return;
+      }
+      sim.advance();
+    },
+    advance(){ S.stage++; S.p = 0; const st = cfg.stages[S.stage]; api.explain(`<b>Stage ${S.stage + 1} · ${st.name}.</b> ${st.explain}`); api.say(st.name); cfg.onStage && cfg.onStage(S.stage, S.data); api.refresh(); },
+    replay(){ if (S.stage >= 0){ S.p = 0; cfg.onStage && cfg.onStage(S.stage, S.data, true); } },
+    controls(){
+      const last = S.stage >= cfg.stages.length - 1;
+      const list = [{ label:last ? (S.p >= 1 ? '✓ All stages complete' : 'Running…') : (S.stage < 0 ? '▶ Start: ' + cfg.stages[0].name : '▶ Next stage'), primary:true, disabled:!sim.canNext(), onClick:sim.next }];
+      if (S.stage >= 0) list.push({ label:'⟲ Replay stage', onClick:sim.replay });
+      return list.concat(cfg.extraControls ? cfg.extraControls(S) : []);
+    },
+    pills(){ return cfg.stages.map((s, i) => i < S.stage ? { t:(i + 1) + ' ' + s.name, c:'done' } : i === S.stage ? { t:(i + 1) + ' ' + s.name, c:'now' } : i === S.stage + 1 ? { t:(i + 1) + ' ?', c:'next' } : null).filter(Boolean); },
+    draw(ctx, t, dt){
+      if (S.stage >= 0 && S.p < 1){ const gate = cfg.stages[S.stage].gate; if (!(gate && gate(S.data))) { S.p = Math.min(1, S.p + dt / (cfg.stages[S.stage].dur || 2.5)); if (S.p >= 1){ cfg.stages[S.stage].after && api.explain(`<b>Stage ${S.stage + 1} · ${cfg.stages[S.stage].name}.</b> ${cfg.stages[S.stage].explain} ${cfg.stages[S.stage].after}`); if (S.stage === cfg.stages.length - 1 && cfg.outro) api.explain(cfg.outro); api.refresh(); } } }
+      cfg.draw(ctx, S.stage, S.stage < 0 ? 0 : S.p, t, S.data, dt);
+    },
+    click(x, y){ cfg.click && cfg.click(x, y, S, sim); }
+  };
+  return sim;
+}
+function bgFill(ctx, col){ ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); }
+function dotsBg(ctx, col = 'rgba(19,41,75,.05)'){ ctx.fillStyle = col; for (let x = 20; x < W; x += 40) for (let y = 20; y < H; y += 40){ ctx.beginPath(); ctx.arc(x, y, 1.5, 0, TAU); ctx.fill(); } }
+
+/* =====================================================================
+   5. SIMULATIONS — MODULE 1
+   ===================================================================== */
+SIMS.m1s1 = (() => {
+  const P = [
+    { id:'virus', name:'Virus',     x:260, y:180, size:'≈ 20–300 nm' },
+    { id:'bact',  name:'Bacterium', x:740, y:180, size:'≈ 1–5 µm' },
+    { id:'fungus',name:'Fungus',    x:260, y:420, size:'yeast cell ≈ 3–10 µm' },
+    { id:'para',  name:'Parasite',  x:740, y:420, size:'protozoa ≈ 10 µm · worms up to metres' } ];
+  const INFO = {
+    virus:'<b>Virus</b>: not a cell. It is genetic material (DNA or RNA) in a protein coat, often with surface spike proteins. It can multiply only <i>inside</i> a host cell. <i>Examples: influenza, measles.</i>',
+    bact:'<b>Bacterium</b>: a single prokaryotic cell with no nucleus. Most bacteria are harmless or useful, but some cause disease. <i>Example: Streptococcus (strep throat).</i>',
+    fungus:'<b>Fungus</b>: eukaryotic cells (with a nucleus). Fungi grow as single yeast cells or as thread-like hyphae. <i>Examples: Candida (thrush), athlete’s foot.</i>',
+    para:'<b>Parasite</b>: an organism that lives in or on a host at the host’s expense. Parasites include single-celled protozoa and worms. <i>Example: Plasmodium, the protozoan that causes malaria.</i>' };
+  let sel = null, seen = new Set();
+  function choose(i){ sel = i; seen.add(i); let h = INFO[P[i].id];
+    if (seen.size === 4) h += '<br><br>✅ <b>All four pathogen types explored.</b> Press <b>Next</b> to see how the body keeps them out.';
+    api.explain(h); api.refresh(); }
+  return {
+    init(){ sel = null; seen = new Set(); api.explain(MODULES[0].screens[0].explain); api.refresh(); },
+    controls(){ return P.map((p, i) => ({ label:p.name, sel:sel === i, seen:seen.has(i), onClick:() => choose(i) })); },
+    draw(ctx, t){
+      bgFill(ctx, COL.bg); dotsBg(ctx);
+      ctx.strokeStyle = '#E3E9F2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(500, 40); ctx.lineTo(500, 560); ctx.moveTo(60, 300); ctx.lineTo(940, 300); ctx.stroke();
+      P.forEach((p, i) => {
+        const on = sel === i, k = on ? 1.22 : 1, x = p.x, y = p.y - 12 + Math.sin(t * 1.5 + i) * 5;
+        if (on){ ctx.save(); ctx.globalAlpha = .3 + .1 * Math.sin(t * 4); D.circle(ctx, x, y, 92, '#FFE9D6', null); ctx.restore(); D.circle(ctx, x, y, 92, null, COL.danger, 2.5); }
+        ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
+        if (p.id === 'virus') D.virus(ctx, x, y, 30, { rot:t * .3, n:10 });
+        else if (p.id === 'bact') D.bacterium(ctx, x + 12, y, { len:110, w:46, ang:-.25, t });
+        else if (p.id === 'fungus') D.fungus(ctx, x + 22, y - 8, 42, t);
+        else D.parasite(ctx, x - 12, y, 50, t);
+        ctx.restore();
+        D.label(ctx, p.name + (seen.has(i) ? ' ✓' : ''), x, p.y + 92, { size:15, bg:on ? '#FFF1E6' : '#fff', border:on ? COL.danger : '#C5D0E0' });
+        if (on) D.text(ctx, p.size, x, p.y + 118, { size:13, color:'#4A5B78' });
+      });
+      if (sel === null) D.text(ctx, 'Click a pathogen', 500, 300, { size:15, color:'#8794AA' });
+      D.text(ctx, 'Not drawn to scale', 985, 588, { size:12, align:'right', color:'#8794AA', weight:500 });
+    },
+    click(x, y){ P.forEach((p, i) => { if (Math.abs(x - p.x) < 200 && Math.abs(y - p.y) < 110) choose(i); }); }
+  };
+})();
+
+SIMS.m1s2 = (() => {
+  const SP = [ { id:'skin', name:'Skin', x:72, y:302, lx:72, ly:352 }, { id:'air', name:'Airways', x:180, y:170, lx:290, ly:150 }, { id:'gut', name:'Stomach', x:204, y:284, lx:300, ly:300 } ];
+  const ZX = 360, ZY = 34, ZW = 618, ZH = 532;
+  const TXT = {
+    skin:'<b>Skin: a physical and chemical barrier.</b> Its outer layer is tightly packed dead cells filled with tough <b>keratin</b>. Sweat and oil keep the surface slightly acidic (pH ≈ 5.5) and contain antimicrobial substances. Microbes cannot cross intact skin.',
+    air:'<b>Airways: mucus and cilia.</b> Sticky <b>mucus</b> made by goblet cells traps dust and microbes. Hair-like <b>cilia</b> beat in waves and sweep the mucus up to the throat, where it is swallowed or coughed out.',
+    gut:'<b>Stomach: a chemical barrier.</b> Microbes in food and swallowed mucus meet <b>hydrochloric acid</b> (pH ≈ 1.5–3.5), which destroys many of them. A thick mucus layer protects the stomach wall itself.' };
+  let sel = null, seen = new Set(), parts = [], ions = [];
+  function spawn(p, r){ p.x = ZX + 70 + r() * (ZW - 140); p.y = ZY + 40 - r() * 160; p.vy = 55 + r() * 45; p.kind = r() < .65 ? 'b' : 'd'; p.a = r() * TAU; p.stuck = false; p.life = 1; p.age = 0; p.seed = r(); p.vx = 0; }
+  function choose(i){
+    sel = i; seen.add(i); parts = []; const r = srand(7 + i * 31);
+    for (let k = 0; k < 12; k++){ const p = {}; spawn(p, r); p.y -= k * 25; parts.push(p); }
+    if (SP[i].id === 'gut') parts.forEach(p => { p.x = ZX + 110 + r() * 30; p.kind = 'b'; });
+    ions = []; for (let k = 0; k < 26; k++) ions.push({ x:ZX + 70 + r() * (ZW - 150), y:ZY + 110 + r() * (ZH - 220), s:r() * TAU });
+    let h = TXT[SP[i].id];
+    if (seen.size === 3) h += '<br><br>✅ <b>Barriers form the first line of defence.</b> They are part of innate immunity. Next: what if a microbe gets through?';
+    api.explain(h); api.refresh();
+  }
+  function body(ctx){
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [a, b, c, d, w] of [[180, 115, 180, 150, 30], [128, 165, 74, 300, 28], [232, 165, 290, 300, 28], [155, 330, 148, 545, 36], [205, 330, 212, 545, 36]]){
+      ctx.strokeStyle = COL.line; ctx.lineWidth = w + 5; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.strokeStyle = COL.skin; ctx.lineWidth = w; ctx.stroke(); }
+    D.rrect(ctx, 118, 140, 124, 200, 40); ctx.fillStyle = COL.skin; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.line; ctx.stroke();
+    D.circle(ctx, 180, 90, 40, COL.skin);
+    ctx.fillStyle = 'rgba(127,183,230,.35)'; ctx.beginPath(); ctx.ellipse(152, 222, 24, 42, 0, 0, TAU); ctx.ellipse(208, 222, 24, 42, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#7FB7E6'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(176, 110); ctx.lineTo(176, 196); ctx.stroke();
+    ctx.strokeStyle = '#E89A8E'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(186, 112); ctx.quadraticCurveTo(192, 200, 200, 266); ctx.stroke();
+    ctx.fillStyle = '#F2A79B'; ctx.beginPath(); ctx.ellipse(206, 284, 27, 18, -.4, 0, TAU); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.line; ctx.stroke();
+    ctx.restore();
+  }
+  function skin(ctx, t, dt){
+    const surf = ZY + 250;
+    ctx.fillStyle = '#F4F9FF'; ctx.fillRect(ZX, ZY, ZW, surf - ZY);
+    ctx.fillStyle = '#F7CFC4'; ctx.fillRect(ZX, surf, ZW, ZH);
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 10; c++){ D.rrect(ctx, ZX + c * 70 + (r % 2) * 35, surf + r * 15, 68, 14, 6); ctx.fillStyle = '#E3BC93'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#8C6A4B'; ctx.stroke(); }
+    for (let r = 0; r < 3; r++) for (let c = -1; c < 15; c++){ const x = ZX + c * 46 + (r % 2) * 23, y = surf + 62 + r * 42; D.rrect(ctx, x, y, 44, 40, 10); ctx.fillStyle = '#F6DCC4'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#B48C6C'; ctx.stroke(); D.circle(ctx, x + 22, y + 20, 7, mix(COL.nuc, .4), null); }
+    const drops = [ZX + 110, ZX + 260, ZX + 430, ZX + 545];
+    drops.forEach((x, i) => { D.circle(ctx, x, surf - 8 + Math.sin(t * 2 + i) * 1.5, 9, '#9ED0EA', '#4C8CB0', 1.5); D.text(ctx, 'H⁺', x, surf - 26, { size:12, color:COL.acid, weight:800 }); });
+    parts.forEach(p => {
+      p.age += dt;
+      if (!p.stuck){ p.y += p.vy * dt; if (p.y >= surf - 14){ p.y = surf - 14; p.stuck = true; } }
+      else { p.life -= dt * .22; if (p.life <= 0) spawn(p, Math.random); }
+      const a = clamp(p.life * 1.5, 0, 1);
+      if (p.kind === 'b') D.bacterium(ctx, p.x, p.y, { len:38, w:17, ang:p.stuck ? 0 : p.a, t, alpha:a, flag:!p.stuck, grey:p.stuck ? (1 - p.life) * .9 : 0 });
+      else D.circle(ctx, p.x, p.y, 6, `rgba(120,126,140,${a})`, null);
+      if (p.stuck && p.life > .5) D.text(ctx, '✗', p.x, p.y - 22, { size:16, color:COL.danger, alpha:a, weight:800 });
+    });
+    D.label(ctx, 'Tightly packed dead cells (keratin)', ZX + 440, surf + 140, { ax:ZX + 400, ay:surf + 20 });
+    D.label(ctx, 'Acidic sweat & oil (pH ≈ 5.5)', ZX + 180, ZY + 70, { ax:drops[1], ay:surf - 10 });
+    D.tag(ctx, '✗ Microbes cannot cross intact skin', ZX + ZW / 2, ZY + ZH - 26, 'ok');
+  }
+  function air(ctx, t, dt){
+    const epi = ZY + 370, mTop = ZY + 268, mBot = ZY + 330;
+    ctx.fillStyle = '#F4F9FF'; ctx.fillRect(ZX, ZY, ZW, ZH);
+    const cw = 56;
+    for (let c = 0; c < 12; c++){
+      const x = ZX + c * cw, gob = c === 4 || c === 9;
+      D.rrect(ctx, x + 2, epi, cw - 4, ZH - (epi - ZY) + 10, 10); ctx.fillStyle = gob ? '#FBE7A8' : '#F7C6C0'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = COL.line; ctx.stroke();
+      D.circle(ctx, x + cw / 2, epi + 120, 11, mix(COL.nuc, .35), COL.line, 1.5);
+      if (gob){ for (let k = 0; k < 4; k++) D.circle(ctx, x + 18 + (k % 2) * 18, epi + 26 + Math.floor(k / 2) * 22, 7, COL.mucus, '#7E9A4E', 1.2); }
+      else { ctx.strokeStyle = '#A35D5D'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        for (let k = 0; k < 6; k++){ const bx = x + 7 + k * 8.5, sw = .55 * Math.sin(t * 7 - bx * .04); ctx.beginPath(); ctx.moveTo(bx, epi); ctx.quadraticCurveTo(bx + Math.sin(sw) * 18, epi - 22, bx + Math.sin(sw) * 34, epi - Math.cos(sw) * 40); ctx.stroke(); } }
+    }
+    ctx.beginPath(); ctx.moveTo(ZX, mBot);
+    for (let x = 0; x <= ZW; x += 10) ctx.lineTo(ZX + x, mTop + Math.sin(x * .03 - t * 2) * 6);
+    ctx.lineTo(ZX + ZW, mBot); ctx.closePath(); ctx.fillStyle = 'rgba(205,230,160,.82)'; ctx.fill(); ctx.strokeStyle = '#7E9A4E'; ctx.lineWidth = 1.5; ctx.stroke();
+    parts.forEach(p => {
+      if (!p.stuck){ p.y += p.vy * dt; if (p.y >= mTop + 8 + p.seed * 30){ p.stuck = true; } }
+      else { p.x += 55 * dt; if (p.x > ZX + ZW + 20) spawn(p, Math.random); }
+      if (p.kind === 'b') D.bacterium(ctx, p.x, p.y, { len:34, w:15, ang:p.stuck ? 0 : p.a, t, flag:!p.stuck });
+      else D.circle(ctx, p.x, p.y, 6, '#7E8494', null);
+    });
+    D.arrow(ctx, ZX + 380, mTop - 26, ZX + 590, mTop - 26, { color:'#5C7A2E', w:4, dash:[10, 8], off:t * 40 });
+    D.label(ctx, 'Toward the throat → swallowed or coughed out', ZX + 400, mTop - 62, { size:13 });
+    D.label(ctx, 'Sticky mucus traps particles', ZX + 150, ZY + 60, { ax:ZX + 150, ay:mTop + 20 });
+    D.label(ctx, 'Cilia beat and sweep the mucus', ZX + 150, ZY + ZH - 40, { ax:ZX + 120, ay:epi - 20 });
+    D.label(ctx, 'Goblet cell makes mucus', ZX + 470, ZY + ZH - 40, { ax:ZX + 4 * cw + 28, ay:epi + 60 });
+  }
+  function gut(ctx, t, dt){
+    ctx.fillStyle = '#EE9E92'; ctx.fillRect(ZX, ZY, ZW, ZH);
+    const lx = ZX + 40, ly = ZY + 80, lw = ZW - 110, lh = ZH - 160;
+    D.rrect(ctx, lx - 8, ly - 8, lw + 16, lh + 16, 46); ctx.fillStyle = COL.mucus; ctx.fill();
+    D.rrect(ctx, lx, ly, lw, lh, 40); ctx.fillStyle = '#FFF2BF'; ctx.fill();
+    for (let k = 0; k < 9; k++){ const x = lx + 40 + k * 55; ctx.fillStyle = '#EE9E92'; ctx.beginPath(); ctx.moveTo(x - 9, ly + lh + 8); ctx.lineTo(x, ly + lh + 40); ctx.lineTo(x + 9, ly + lh + 8); ctx.fill(); }
+    ctx.fillStyle = '#FFF2BF'; ctx.fillRect(ZX + 95, ZY, 60, 90); ctx.strokeStyle = COL.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ZX + 95, ZY); ctx.lineTo(ZX + 95, ly); ctx.moveTo(ZX + 155, ZY); ctx.lineTo(ZX + 155, ly); ctx.stroke();
+    D.text(ctx, 'from oesophagus ↓', ZX + 230, ZY + 22, { size:12, color:COL.ink });
+    ions.forEach(o => { o.s += dt; D.text(ctx, 'H⁺', o.x + Math.sin(o.s) * 8, o.y + Math.cos(o.s * .8) * 8, { size:13, color:COL.acid, weight:800, alpha:.8 }); });
+    parts.forEach(p => {
+      p.age += dt;
+      if (p.y < ly + 30){ p.y += p.vy * dt; }
+      else { p.stuck = true; p.y += 18 * dt; p.x += Math.sin(p.age * 2 + p.seed * 9) * 30 * dt + (p.seed - .5) * 40 * dt; p.life -= dt * .3; }
+      if (p.life <= 0){ spawn(p, Math.random); p.x = ZX + 110 + Math.random() * 30; p.kind = 'b'; }
+      const g = p.stuck ? clamp(1 - p.life, 0, 1) : 0;
+      if (p.life > .35) D.bacterium(ctx, p.x, p.y, { len:36, w:16, ang:p.a + p.age * .3, t, grey:g, scale:.6 + p.life * .4, flag:!p.stuck });
+      else { for (let k = 0; k < 4; k++) D.circle(ctx, p.x + Math.cos(k * 1.6) * (1 - p.life) * 30, p.y + Math.sin(k * 1.6) * (1 - p.life) * 30, 4, `rgba(150,155,165,${p.life * 2.5})`, null); }
+    });
+    const gx = ZX + ZW - 32, gy1 = ZY + 90, gy2 = ZY + 410, gr = ctx.createLinearGradient(0, gy1, 0, gy2);
+    gr.addColorStop(0, '#E63946'); gr.addColorStop(.5, '#2BA84A'); gr.addColorStop(1, '#3A0CA3');
+    D.rrect(ctx, gx - 9, gy1, 18, gy2 - gy1, 8); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = COL.line; ctx.lineWidth = 2; ctx.stroke();
+    const my = lerp(gy1, gy2, 2 / 14); D.arrow(ctx, gx - 38, my, gx - 12, my, { w:3, head:10 });
+    D.text(ctx, 'pH 2', gx - 58, my, { size:13, weight:800 }); D.text(ctx, 'pH', gx, gy1 - 14, { size:12 }); D.text(ctx, '0', gx + 18, gy1 + 6, { size:11 }); D.text(ctx, '14', gx + 20, gy2 - 6, { size:11 });
+    D.label(ctx, 'Hydrochloric acid, pH ≈ 1.5–3.5', ZX + 380, ly + 40);
+    D.label(ctx, 'Mucus layer protects the stomach wall', ZX + 300, ZY + ZH - 26, { ax:ZX + 300, ay:ly + lh + 4 });
+    D.tag(ctx, 'Many microbes are destroyed', ZX + 360, ly + lh - 40, 'ok');
+  }
+  return {
+    init(){ sel = null; seen = new Set(); parts = []; api.explain(MODULES[0].screens[1].explain); api.refresh(); },
+    controls(){ return SP.map((s, i) => ({ label:s.name, sel:sel === i, seen:seen.has(i), onClick:() => choose(i) })); },
+    replay(){ if (sel !== null) choose(sel); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg); body(ctx);
+      SP.forEach((s, i) => { const on = sel === i, pr = 15 + Math.sin(t * 4 + i) * 3;
+        D.circle(ctx, s.x, s.y, pr + 6, on ? 'rgba(14,159,154,.25)' : 'rgba(31,111,209,.15)', null);
+        D.circle(ctx, s.x, s.y, 15, on ? COL.macro : '#fff', on ? COL.line : COL.antibody, 2.5);
+        D.text(ctx, String(i + 1), s.x, s.y + 1, { size:14, weight:800, color:on ? '#fff' : COL.antibody });
+        D.label(ctx, s.name, s.lx, s.ly, { size:13, bg:on ? '#E2F5F3' : '#fff' }); });
+      D.rrect(ctx, ZX, ZY, ZW, ZH, 16); ctx.fillStyle = '#fff'; ctx.fill(); ctx.save(); ctx.clip();
+      if (sel === null){ dotsBg(ctx); D.text(ctx, '← Choose an entry point on the body', ZX + ZW / 2, ZY + ZH / 2, { size:18, color:'#6F7D96' }); }
+      else [skin, air, gut][sel](ctx, t, dt);
+      ctx.restore();
+      D.rrect(ctx, ZX, ZY, ZW, ZH, 16); ctx.lineWidth = 2; ctx.strokeStyle = '#C5D0E0'; ctx.stroke();
+      if (sel !== null){ const s = SP[sel]; ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#9AA7BD'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(s.x + 15, s.y); ctx.lineTo(ZX, ZY + 20); ctx.moveTo(s.x + 15, s.y); ctx.lineTo(ZX, ZY + ZH - 20); ctx.stroke(); ctx.restore();
+        D.label(ctx, 'ZOOM · ' + ['skin surface', 'airway lining', 'stomach'][sel], ZX + 110, ZY + 20, { size:12, bg:'#13294B', color:'#fff', border:'#13294B' }); }
+    },
+    click(x, y){ SP.forEach((s, i) => { if (dist(x, y, s.x, s.y) < 34) choose(i); }); }
+  };
+})();
+
+/* =====================================================================
+   MODULE 2 — innate immunity
+   ===================================================================== */
+SIMS.m2s1 = (() => {
+  const VY = 505; let S;
+  function reset(){
+    const r = srand(21);
+    S = { step:0, tt:0, bact:[], neut:[], sig:[], rbc:[], blood:[], spawnT:0, multT:0, done:false, pred:false };
+    for (let i = 0; i < 16; i++) S.rbc.push({ x:r() * W, o:r() * 2 - 1 });
+    for (let i = 0; i < 6; i++) S.blood.push({ x:r() * W, o:r() * 2 - 1, out:false });
+  }
+  function addBact(x, y){ S.bact.push({ x, y, a:Math.random() * TAU, eaten:false, f:0 }); }
+  const steps = [
+    () => { S.step = 1; S.tt = 0; for (let i = 0; i < 5; i++) addBact(385 + Math.random() * 40 - 20, 250 + Math.random() * 40 - 20);
+      api.explain('<b>1 · Breach.</b> A splinter breaks the skin barrier. Bacteria enter the tissue and start to multiply.'); api.refresh(); },
+    () => { S.step = 2; S.tt = 0; api.explain('<b>2 · Alarm signals.</b> Damaged cells and the resident macrophage release chemical signals (such as <b>histamine</b> and <b>cytokines</b>). Nearby blood vessels <b>widen</b> and become <b>leaky</b>. This is <b>inflammation</b>.'); api.refresh(); },
+    () => { const go = () => { S.step = 3; S.tt = 0; const xs = [230, 320, 410, 500, 590, 680]; S.neut = xs.map((x, i) => ({ x, y:VY - 40, ph:'exit', d:i * .35, full:0 }));
+        api.explain('<b>3 · Recruitment.</b> <b>Neutrophils</b>, the most common white blood cells, squeeze out between the cells of the vessel wall. They follow the signals to the bacteria and engulf them.'); api.refresh(); };
+      if (S.pred) return go();
+      api.predict({ q:'The signals spread toward the blood vessel. What will they attract?', opts:['More bacteria','White blood cells (neutrophils)','Red blood cells'], a:1,
+        why:['Bacteria are not attracted. The signals are meant for the body’s defenders.','Yes! The signals (chemokines) guide white blood cells out of the blood to the infection site.','Red blood cells carry oxygen and stay inside the vessels.'],
+        onDone:() => { S.pred = true; go(); } }); }
+  ];
+  return {
+    init(){ reset(); api.explain(MODULES[1].screens[0].explain); api.refresh(); },
+    controls(){ return [
+      { label:'1 Breach the skin', primary:S.step === 0, disabled:S.step !== 0, onClick:steps[0] },
+      { label:'2 Release alarm signals', primary:S.step === 1, disabled:!(S.step === 1 && S.tt > 1.6), onClick:steps[1] },
+      { label:'3 Recruit white blood cells', primary:S.step === 2, disabled:!(S.step === 2 && S.tt > 2.2), onClick:steps[2] } ]; },
+    draw(ctx, t, dt){
+      const prevTT = S.tt; S.tt += dt;
+      if ((S.step === 1 && prevTT < 1.6 && S.tt >= 1.6) || (S.step === 2 && prevTT < 2.2 && S.tt >= 2.2)) api.refresh();
+      const dil = S.step >= 2 ? ease(S.step === 2 ? S.tt / 2 : 1) : 0, hh = 38 + 22 * dil;
+      bgFill(ctx, COL.tissue);
+      if (dil){ const g = ctx.createLinearGradient(0, 100, 0, VY); g.addColorStop(0, 'rgba(230,80,60,0)'); g.addColorStop(1, `rgba(230,80,60,${.16 * dil})`); ctx.fillStyle = g; ctx.fillRect(0, 95, W, VY); }
+      const rr = srand(3); for (let i = 0; i < 26; i++){ const x = rr() * W, y = 120 + rr() * 280; ctx.beginPath(); ctx.ellipse(x, y, 26, 14, rr() * 3, 0, TAU); ctx.fillStyle = 'rgba(214,170,140,.25)'; ctx.fill(); }
+      // skin with optional gap
+      ctx.fillStyle = '#E3BC93'; if (S.step >= 1){ ctx.fillRect(0, 40, 365, 55); ctx.fillRect(405, 40, W, 55); } else ctx.fillRect(0, 40, W, 55);
+      ctx.strokeStyle = '#8C6A4B'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(S.step ? 365 : W, 40); if (S.step){ ctx.moveTo(405, 40); ctx.lineTo(W, 40); } ctx.stroke();
+      D.text(ctx, 'SKIN', 40, 68, { size:13, weight:800, color:'#8C6A4B', align:'left' });
+      if (S.step >= 1){ const tip = lerp(30, 230, ease(S.tt / 1.2)) * (S.step === 1 ? 1 : 0) + (S.step > 1 ? 230 : 0); ctx.beginPath(); ctx.moveTo(368, -5); ctx.lineTo(402, -5); ctx.lineTo(388, tip); ctx.closePath(); ctx.fillStyle = '#9C6B3F'; ctx.fill(); ctx.strokeStyle = COL.line; ctx.lineWidth = 2; ctx.stroke(); }
+      // macrophage resident
+      D.macrophage(ctx, 640, 230, 48, t, { seed:4 });
+      // vessel
+      ctx.fillStyle = COL.blood; ctx.fillRect(0, VY - hh, W, hh * 2);
+      ctx.strokeStyle = '#B5453A'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, VY - hh); ctx.lineTo(W, VY - hh); ctx.moveTo(0, VY + hh); ctx.lineTo(W, VY + hh); ctx.stroke();
+      D.text(ctx, 'BLOOD VESSEL (capillary) → blood flow', 20, VY + hh + 22, { size:13, weight:700, color:'#B5453A', align:'left' });
+      S.rbc.forEach(c => { c.x = (c.x + 90 * dt) % (W + 40); ctx.beginPath(); ctx.ellipse(c.x - 20, VY + c.o * hh * .55, 16, 9, 0, 0, TAU); ctx.fillStyle = COL.rbc; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#7A1414'; ctx.stroke(); });
+      S.blood.forEach(c => { c.x = (c.x + 45 * dt) % (W + 40); D.neutrophil(ctx, c.x - 20, VY + c.o * hh * .4, 17, t); });
+      // signals
+      if (S.step >= 2){ S.spawnT += dt; while (S.spawnT > .07 && S.sig.length < 140){ S.spawnT -= .07; const fromM = Math.random() < .4; S.sig.push({ x:fromM ? 640 : 385 + Math.random() * 60 - 30, y:fromM ? 260 : 240, vx:(Math.random() - .5) * 60, vy:50 + Math.random() * 60, l:1 }); } }
+      S.sig = S.sig.filter(s => s.l > 0); S.sig.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > VY - hh - 6){ s.l -= dt * 2; } D.circle(ctx, s.x, s.y, 4, COL.signal, '#8A6D00', 1); });
+      if (S.step >= 2){ for (let k = 0; k < 5; k++){ const x = 160 + k * 170, a = (t * .9 + k * .3) % 1; D.arrow(ctx, x, VY - hh - 4, x, VY - hh - 4 - 40 * a, { color:'#4C8CB0', w:2.5, head:7, alpha:1 - a }); } }
+      // bacteria
+      if (S.step >= 1 && S.step < 3){ S.multT += dt; if (S.multT > 2 && S.bact.length < 16){ S.multT = 0; const b = S.bact[Math.floor(Math.random() * S.bact.length)]; addBact(b.x + 20, b.y + 10); } }
+      S.bact.forEach(b => { if (b.eaten){ b.f += dt; return; } b.a += dt * .5; b.x = clamp(b.x + Math.cos(b.a * 1.3) * 12 * dt, 250, 560); b.y = clamp(b.y + Math.sin(b.a) * 12 * dt + (b.y < 200 ? 20 * dt : 0), 160, 400); D.bacterium(ctx, b.x, b.y, { len:34, w:15, ang:b.a, t }); });
+      // neutrophils leaving vessel
+      S.neut.forEach(n => {
+        if (n.d > 0){ n.d -= dt; return; }
+        if (n.ph === 'exit'){ n.y -= 30 * dt; if (n.y < VY - hh - 30) n.ph = 'hunt'; const inWall = Math.abs(n.y - (VY - hh)) < 16; D.neutrophil(ctx, n.x, n.y, 20, t, { sx:inWall ? .55 : 1, sy:inWall ? 1.35 : 1 }); return; }
+        let best = null, bd = 1e9; S.bact.forEach(b => { if (!b.eaten){ const d0 = dist(n.x, n.y, b.x, b.y); if (d0 < bd){ bd = d0; best = b; } } });
+        if (best){ const sp = 85; n.x += (best.x - n.x) / bd * sp * dt; n.y += (best.y - n.y) / bd * sp * dt; if (bd < 22){ best.eaten = true; n.full++; } }
+        D.neutrophil(ctx, n.x, n.y, 21, t);
+      });
+      S.bact.forEach(b => { if (b.eaten && b.f < .5) D.circle(ctx, b.x, b.y, 10 + b.f * 40, null, `rgba(43,168,74,${1 - b.f * 2})`, 3); });
+      const left = S.bact.filter(b => !b.eaten).length;
+      // labels
+      if (S.step >= 1) D.label(ctx, `Bacteria in tissue: ${left}`, 860, 130, { bg:left ? '#FFF1E6' : '#E3F5E8', border:left ? '#F3B39E' : '#9ED3AE' });
+      if (S.step === 1) D.label(ctx, 'Bacteria enter through the cut', 230, 150, { ax:385, ay:230 });
+      if (S.step >= 2){ D.label(ctx, 'Alarm signals (histamine, cytokines)', 690, 360, { ax:600, ay:380 }); D.label(ctx, 'Vessel widens & leaks fluid', 860, VY - hh - 26, { size:13 }); D.label(ctx, 'Redness · Heat · Swelling · Pain', 230, 120, { size:13, bg:'#FFF4DF', border:'#F2CE8B', color:'#8A5300' }); }
+      if (S.step === 3 && left > 0) D.label(ctx, 'Neutrophils squeeze through the vessel wall', 470, VY - hh - 30, { size:13 });
+      if (S.step === 3 && left === 0 && !S.done){ S.done = true; api.explain('<b>Infection controlled.</b> Neutrophils engulfed all the bacteria by <b>phagocytosis</b>. They live only a short time, and dead neutrophils are a major part of pus. Next: what does phagocytosis look like up close?'); }
+      if (S.done) D.tag(ctx, '✓ Bacteria cleared by phagocytes', 500, 300, 'ok');
+      D.label(ctx, 'Mφ resident macrophage', 760, 210, { size:12, ax:688, ay:230 });
+    },
+    replay(){ this.init(); }
+  };
+})();
+
+SIMS.m2s2 = stepSim({
+  intro:'A <b>macrophage</b> meets a <b>bacterium</b> in the tissue. Press <b>Start</b> to watch phagocytosis one stage at a time.',
+  outro:'<b>Phagocytosis complete.</b> The bacterium has been digested. Some fragments are now displayed on the macrophage’s surface, ready to show to lymphocytes (Module 4). These steps are <b>innate</b>: they work the same way for many different microbes.',
+  stages:[
+    { name:'Recognition', dur:2.6, explain:'Receptors on the macrophage detect molecular patterns found on many microbes (yellow dots, called <b>PAMPs</b>).' },
+    { name:'Attachment', dur:2, explain:'The bacterium binds firmly to the receptors on the macrophage membrane.' },
+    { name:'Engulfment', dur:3, explain:'The membrane pushes out arm-like <b>pseudopodia</b> that wrap around the bacterium.' },
+    { name:'Phagosome', dur:2.6, explain:'The pseudopodia fuse. The bacterium is now trapped inside a membrane sac called a <b>phagosome</b>.' },
+    { name:'Lysosome fusion', dur:2.8, explain:'<b>Lysosomes</b>, sacs of digestive enzymes, fuse with the phagosome to form a <b>phagolysosome</b>.',
+      predict:{ q:'The bacterium is trapped in a phagosome. What happens next?', opts:['It is pushed back out of the cell','Lysosomes fuse with it and their enzymes digest it','It moves into the nucleus'], a:1,
+        why:['No. The macrophage keeps the bacterium and destroys it.','Yes! Lysosome enzymes, helped by toxic oxygen compounds, break the bacterium down.','The nucleus holds the cell’s DNA. Microbes are digested in sacs in the cytoplasm.'] } },
+    { name:'Digestion', dur:3.4, explain:'Enzymes break the bacterium into small fragments. Waste is released, and some fragments are displayed on the cell surface.' } ],
+  init(d){ const r = srand(9); d.frags = Array.from({ length:8 }, () => ({ dx:(r() - .5) * 40, dy:(r() - .5) * 28, a:r() * TAU })); },
+  draw(ctx, st, p, t, d){
+    bgFill(ctx, COL.tissue); dotsBg(ctx, 'rgba(180,120,80,.08)');
+    const M = { x:380, y:330, R:150 }, B0 = { x:830, y:250 }, B1 = { x:720, y:300 }, B2 = { x:566, y:330 }, B4 = { x:415, y:330 };
+    let b = B0, bs = 1, ba = Math.sin(t) * .2;
+    if (st === 0){ b = { x:lerp(B0.x, B1.x, ease(p)), y:lerp(B0.y, B1.y, ease(p)) }; ba = lerp(Math.sin(t) * .2, 0, p); }
+    else if (st === 1){ b = { x:lerp(B1.x, B2.x, ease(p)), y:lerp(B1.y, B2.y, ease(p)) }; ba = 0; }
+    else if (st === 2){ b = B2; ba = 0; }
+    else if (st === 3){ b = { x:lerp(B2.x, B4.x, ease(p)), y:lerp(B2.y, B4.y, ease(p)) }; bs = lerp(1, .82, ease(p)); ba = 0; }
+    else if (st >= 4){ b = B4; bs = .82; ba = 0; }
+    if (st < 0) b = { x:B0.x + Math.sin(t * .7) * 10, y:B0.y + Math.cos(t * .9) * 8 };
+    const armP = st === 2 ? ease(p) : st === 3 ? 1 : 0, armA = st === 3 ? 1 - seg(p, 0, .35) : 1;
+    const arms = (w, col) => { ctx.save(); ctx.globalAlpha *= armA; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(b.x, b.y, 50 * bs, Math.PI, Math.PI + Math.PI * armP * .98); ctx.stroke(); ctx.beginPath(); ctx.arc(b.x, b.y, 50 * bs, Math.PI - Math.PI * armP * .98, Math.PI); ctx.stroke(); ctx.restore(); };
+    if (armP > 0 && armA > 0) arms(32, COL.line);
+    D.macrophage(ctx, M.x, M.y, M.R, t * .6, { seed:2 });
+    if (armP > 0 && armA > 0) arms(26, mix(COL.macro, .15));
+    // innate receptors on the right side of the membrane
+    const recA = [-.5, -.3, -.1, .1, .3, .5];
+    recA.forEach((a, i) => { const x = M.x + Math.cos(a) * (M.R - 4), y = M.y + Math.sin(a) * (M.R - 4); if (st <= 1) D.tcr(ctx, x, y, a, 22, 'round', st === 1 ? '#0B6E6A' : '#127F7A');
+      if (st === 0 || st === 1){ ctx.save(); ctx.setLineDash(st === 1 ? [] : [5, 5]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = st === 1 ? 'rgba(43,168,74,.9)' : 'rgba(31,111,209,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); ctx.lineTo(b.x - 30, b.y + (i - 2.5) * 6); ctx.stroke(); ctx.restore(); } });
+    // lysosomes
+    const L0 = [[300, 225], [290, 420], [470, 440]];
+    if (st < 5) L0.forEach(([lx, ly], i) => { let x = lx + Math.sin(t + i) * 4, y = ly + Math.cos(t * 1.2 + i) * 4, r = 17, a = 1;
+      if (st === 4){ const q = ease(seg(p, 0, .7)); x = lerp(x, b.x, q); y = lerp(y, b.y, q); r = lerp(17, 8, q); a = 1 - seg(p, .6, .8); }
+      if (a > 0){ ctx.save(); ctx.globalAlpha = a; D.circle(ctx, x, y, r, COL.lyso, COL.line, 2); for (let k = 0; k < 4; k++) D.circle(ctx, x + Math.cos(k * 1.6) * r * .45, y + Math.sin(k * 1.6) * r * .45, 2.5, '#fff', null); ctx.restore(); } });
+    // phagosome membrane
+    if (st >= 3){ const pa = st === 3 ? seg(p, .1, .5) : st === 5 ? 1 - seg(p, .4, 1) * .7 : 1; ctx.save(); ctx.globalAlpha = pa; D.circle(ctx, b.x, b.y, 50 * bs, st >= 4 ? `rgba(196,107,214,${(st === 4 ? seg(p, .5, 1) : 1) * .65})` : 'rgba(255,255,255,.35)', COL.line, 2.5); ctx.restore(); }
+    // bacterium / fragments
+    if (st < 5) D.bacterium(ctx, b.x, b.y, { len:80, w:34, ang:ba, t, pamp:st <= 1, scale:bs, flag:st < 3, grey:st === 4 ? seg(p, .6, 1) * .4 : 0 });
+    else {
+      ctx.save(); ctx.globalAlpha = 1 - seg(p, 0, .35); D.bacterium(ctx, b.x, b.y, { len:80, w:34, scale:bs, flag:false, grey:.4 + p }); ctx.restore();
+      const MA = [-2.5, -1.75, 2.3];
+      d.frags.forEach((f, i) => {
+        const q = ease(seg(p, .15, .55));
+        let x = b.x + f.dx * (1 + q * .9), y = b.y + f.dy * (1 + q * .9), a = 1;
+        if (i < 3){ const m = ease(seg(p, .55, .95)); const tx = M.x + Math.cos(MA[i]) * (M.R - 6), ty = M.y + Math.sin(MA[i]) * (M.R - 6); x = lerp(x, tx, m); y = lerp(y, ty, m);
+          if (m >= 1) D.mhc(ctx, tx, ty, MA[i], 26, { frag:'tri' }); else D.epitope(ctx, x, y, 'tri', 11, f.a + t, false); }
+        else { a = 1 - seg(p, .5, .9); ctx.save(); ctx.globalAlpha = a; D.circle(ctx, x, y, 5, '#A0A6B2', null); ctx.restore(); }
+      });
+    }
+    // labels
+    if (st < 0){ D.label(ctx, 'Macrophage (phagocyte)', 380, 120, { ax:380, ay:190 }); D.label(ctx, 'Bacterium', 830, 180, { ax:830, ay:235 }); }
+    if (st === 0){ D.label(ctx, 'Receptors', 600, 150, { ax:M.x + Math.cos(-.4) * M.R + 10, ay:M.y + Math.sin(-.4) * M.R - 6 }); D.label(ctx, 'Microbial patterns (PAMPs)', 820, 420, { ax:b.x + 10, ay:b.y + 17 }); }
+    if (st === 1) D.tag(ctx, '✓ Attached', 640, 240, 'ok');
+    if (st === 2) D.label(ctx, 'Pseudopodia', 640, 210, { ax:b.x, ay:b.y - 52 });
+    if (st === 3 && p > .5) D.label(ctx, 'Phagosome', 560, 470, { ax:b.x + 30, ay:b.y + 38 });
+    if (st === 4 && p < .7) D.label(ctx, 'Lysosomes (enzymes)', 250, 140, { ax:300, ay:215 });
+    if (st === 4 && p >= .7) D.label(ctx, 'Phagolysosome', 560, 470, { ax:b.x + 30, ay:b.y + 38 });
+    if (st === 5 && p > .9){ D.label(ctx, 'Fragment displayed on surface', 230, 110, { ax:M.x + Math.cos(-2.5) * M.R - 20, ay:M.y + Math.sin(-2.5) * M.R - 10 }); D.tag(ctx, '✓ Bacterium destroyed', 760, 330, 'ok'); }
+  }
+});
+
+SIMS.m2s3 = (() => {
+  const XS = [170, 390, 610, 830], CY = 420, R = 80, INF = 2;
+  const MHCA = [-2.5, -1.95, -1.2, -.65];
+  let S;
+  function reset(){ S = { choice:null, run:false, seq:[], si:0, st:0, nk:{ x:80, y:150 }, status:[null, null, null, null], ap:0, gran:[], done:false }; }
+  function buildSeq(){ const s = []; XS.forEach((x, i) => { s.push({ k:'move', to:[x, 245], d:1.1 }); s.push({ k:'scan', i, d:1.3 }); if (i === INF){ s.push({ k:'move', to:[x - 20, 290], d:.6 }); s.push({ k:'kill', d:1.6 }); s.push({ k:'apop', d:2.2 }); s.push({ k:'move', to:[x, 245], d:.6 }); } }); s.push({ k:'move', to:[1040, 160], d:1.4 }); return s; }
+  function choose(i){ if (S.run) return; S.choice = i; api.explain(`You predict that <b>cell ${i + 1}</b> will be attacked. Look at its surface and its contents. Now press <b>Start patrol</b>.`); api.refresh(); }
+  function start(){ if (S.choice === null) return; S.run = true; S.seq = buildSeq(); S.si = 0; S.st = 0; S.from = { ...S.nk }; api.explain('The NK cell checks each cell’s <b>MHC class I</b> “self ID” molecules…'); api.refresh(); }
+  return {
+    init(){ reset(); api.explain(MODULES[1].screens[2].explain); api.refresh(); },
+    controls(){ return XS.map((x, i) => ({ label:'Cell ' + (i + 1), sel:S.choice === i, disabled:S.run, onClick:() => choose(i) })).concat([{ label:'▶ Start patrol', primary:true, disabled:S.choice === null || S.run, onClick:start }]); },
+    replay(){ this.init(); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.tissue); dotsBg(ctx, 'rgba(180,120,80,.08)');
+      if (S.run && S.si < S.seq.length){
+        const s = S.seq[S.si]; S.st += dt; const q = clamp(S.st / s.d, 0, 1);
+        if (s.k === 'move'){ S.nk.x = lerp(S.from.x, s.to[0], ease(q)); S.nk.y = lerp(S.from.y, s.to[1], ease(q)); }
+        if (s.k === 'scan' && q >= 1 && !S.status[s.i]){ S.status[s.i] = s.i === INF ? 'kill' : 'self'; }
+        if (s.k === 'kill'){ if (Math.random() < dt * 14) S.gran.push({ x:S.nk.x + 10, y:S.nk.y + 30, l:0 }); }
+        if (s.k === 'apop') S.ap = q;
+        if (q >= 1){ S.si++; S.st = 0; S.from = { ...S.nk };
+          if (S.si >= S.seq.length && !S.done){ S.done = true; const ok = S.choice === INF;
+            api.explain((ok ? '✅ <b>Correct prediction!</b> ' : `❌ <b>You chose cell ${S.choice + 1}</b>, but the NK cell attacked cell 3. `) + 'Cell 3 is infected: the virus has reduced its <b>MHC class I</b> molecules. The NK cell detects this “missing self” and releases <b>perforin</b> and <b>granzymes</b>, which trigger <b>apoptosis</b> (controlled cell death). Healthy cells with normal MHC I are left alone. NK cells are <b>innate</b>: they need no previous exposure.'); api.refresh(); } }
+      }
+      XS.forEach((x, i) => {
+        const inf = i === INF, sel = S.choice === i;
+        if (sel && !S.run) D.circle(ctx, x, CY, R + 22, 'rgba(31,111,209,.12)', COL.antibody, 2);
+        const mh = inf ? [{ a:-1.2, frag:'round', fragCol:'#B8C0CC' }] : MHCA.map(a => ({ a, frag:'round', fragCol:'#B8C0CC' }));
+        if (inf && S.ap > 0){ ctx.save(); ctx.globalAlpha = 1 - seg(S.ap, .55, 1); D.host(ctx, x, CY, R, t, { shrink:lerp(1, .55, S.ap), blebs:S.ap, virions:7, virAlpha:1 - S.ap, seed:4 }); ctx.restore(); }
+        else D.host(ctx, x, CY, R, t, { mhc:mh, virions:inf ? 7 : 0, seed:4 + i });
+        D.text(ctx, 'Cell ' + (i + 1), x, CY + R + 26, { size:14, weight:700, color:'#4A5B78' });
+        if (S.status[i] === 'self') D.tag(ctx, '✓ MHC I present: “self”', x, CY - R - 78, 'ok');
+        if (S.status[i] === 'kill' && S.ap < .9) D.tag(ctx, '! MHC I missing', x + 40, CY - R - 78, 'no');
+      });
+      S.gran = S.gran.filter(g => g.l < 1); S.gran.forEach(g => { g.l += dt * 1.2; D.granule(ctx, lerp(g.x, XS[INF] - 5, g.l), lerp(g.y, CY - 20, g.l), 4.5); });
+      D.nk(ctx, S.nk.x, S.nk.y, 42, t);
+      if (S.run && S.seq[S.si] && S.seq[S.si].k === 'scan'){ const i = S.seq[S.si].i; ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(t * 10); ctx.fillStyle = '#7FD1C1'; ctx.beginPath(); ctx.moveTo(S.nk.x - 14, S.nk.y + 36); ctx.lineTo(XS[i] - 70, CY - R + 6); ctx.lineTo(XS[i] + 70, CY - R + 6); ctx.lineTo(S.nk.x + 14, S.nk.y + 36); ctx.fill(); ctx.restore(); }
+      if (!S.run){ D.label(ctx, 'NK cell', 80, 85, { ax:80, ay:108 }); D.label(ctx, 'MHC class I = “self ID”', 300, 230, { ax:XS[0] + Math.cos(-.65) * R + 18, ay:CY + Math.sin(-.65) * R - 18 }); D.label(ctx, 'Viruses inside', 720, 560, { ax:XS[INF] - 30, ay:CY + 20 }); }
+      if (S.ap > .2 && S.ap < 1) D.label(ctx, 'Apoptosis: the infected cell self-destructs', 610, 560, { size:13 });
+      if (S.done) D.tag(ctx, '✓ Infected cell removed · healthy cells spared', 500, 70, 'ok');
+    },
+    click(x, y){ XS.forEach((cx, i) => { if (dist(x, y, cx, CY) < R + 20) choose(i); }); }
+  };
+})();
+
+/* =====================================================================
+   MODULE 3 — adaptive immunity
+   ===================================================================== */
+SIMS.m3s1 = (() => {
+  const V = { x:360, y:300, r:105, n:10, es:17 }, AB = { x:790, y:330, size:120, ang:0 };
+  let S;
+  const target = () => D.abPlace(D.virusEpi(V.x, V.y, V.r, 0, V.n, 0), AB.size, V.es, 'L');
+  function mode(m){
+    if (m === 'bind' && !(S.seen.antigen && S.seen.antibody)) return;
+    S.mode = m; S.seen[m] = true; S.bt = 0;
+    const T = { antigen:'<b>ANTIGEN</b>: a molecular structure recognised by the immune system. Here the antigens are proteins on the virus surface. The exact small region that is recognised is called an <b>epitope</b>.',
+      antibody:'<b>ANTIBODY</b>: a Y-shaped protein made by <b>plasma cells</b>, which develop from B lymphocytes. Its two arm tips are identical <b>antigen-binding sites</b>, shaped to fit one particular epitope.',
+      bind:'The antibody’s binding site is <b>complementary</b> to the epitope, so the two bind. <i>Teaching model:</i> real binding is not a rigid lock and key. It relies on matching shape <b>and</b> many weak chemical attractions (hydrogen bonds, ionic and hydrophobic interactions).' };
+    api.explain(T[m]); api.refresh();
+  }
+  return {
+    init(){ S = { mode:null, seen:{}, bt:0 }; api.explain(MODULES[2].screens[0].explain); api.refresh(); },
+    controls(){ return [{ label:'Show antigen', sel:S.mode === 'antigen', seen:!!S.seen.antigen, onClick:() => mode('antigen') },
+      { label:'Show antibody', sel:S.mode === 'antibody', seen:!!S.seen.antibody, onClick:() => mode('antibody') },
+      { label:'Bind them', primary:true, disabled:!(S.seen.antigen && S.seen.antibody), sel:S.mode === 'bind', onClick:() => mode('bind') }]; },
+    replay(){ if (S.mode) mode(S.mode); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg); dotsBg(ctx);
+      const tg = target(); let a = { x:AB.x, y:AB.y + Math.sin(t * 1.3) * 6, ang:Math.sin(t * .8) * .08 };
+      if (S.mode === 'bind'){ S.bt += dt; const q = ease(S.bt / 1.8); a = { x:lerp(a.x, tg.x, q), y:lerp(a.y, tg.y, q), ang:lerp(a.ang, tg.ang, q) }; }
+      D.virus(ctx, V.x, V.y, V.r, { n:V.n, rot:0, es:V.es, glow:S.mode === 'antigen' });
+      D.antibody(ctx, a.x, a.y, AB.size, a.ang, { es:V.es, glow:S.mode === 'antibody', tip:'tri' });
+      D.text(ctx, 'Virus (pathogen)', V.x, V.y + V.r + 62, { size:14, color:'#4A5B78' });
+      if (!S.mode){ D.label(ctx, 'Pathogen surface', 360, 90, { ax:360, ay:160 }); D.label(ctx, 'Free protein', 790, 160, { ax:790, ay:250 }); }
+      if (S.mode === 'antigen'){ const e7 = D.virusEpi(V.x, V.y, V.r, 0, V.n, 7), e3 = D.virusEpi(V.x, V.y, V.r, 0, V.n, 3);
+        D.label(ctx, 'Antigen (on the virus surface)', 330, 70, { ax:e7.x, ay:e7.y - 10 }); D.label(ctx, 'Epitope = the exact part that is recognised', 260, 560, { ax:e3.x - 6, ay:e3.y + 10 }); }
+      if (S.mode === 'antibody'){ const tl = D.abTip(a.x, a.y, AB.size, a.ang, V.es, 'L'), tr = D.abTip(a.x, a.y, AB.size, a.ang, V.es, 'R');
+        D.label(ctx, 'Antibody: a Y-shaped protein', 780, 110, { ax:a.x, ay:a.y - 10 }); D.label(ctx, '2 identical binding sites', 640, 190, { ax:tl.x, ay:tl.y }); D.label(ctx, 'Binding site', 900, 210, { ax:tr.x, ay:tr.y });
+        D.label(ctx, 'Made by plasma cells', 790, 520, { ax:a.x, ay:a.y + AB.size * .6 }); }
+      if (S.mode === 'bind' && S.bt > 1.8){ D.tag(ctx, '✓ Complementary fit → binding', 700, 120, 'ok'); D.label(ctx, 'Simplified model: not a rigid lock & key', 700, 520, { size:13, bg:'#FFF4DF', border:'#F2CE8B', color:'#8A5300' }); }
+    },
+    click(x, y){ if (dist(x, y, V.x, V.y) < 150) mode('antigen'); else if (dist(x, y, AB.x, AB.y) < 100 && S.mode !== 'bind') mode('antibody'); }
+  };
+})();
+
+SIMS.m3s2 = (() => {
+  const V = { x:500, y:205, r:80, n:8, es:15, rot:-Math.PI / 2 }, SH = ['tri', 'round', 'square'], NAMES = ['A', 'B', 'C'];
+  const TIPS = ['round', 'square', 'tri'], HOME = [[230, 480], [500, 480], [770, 480]], SIZE = 82;
+  let S;
+  function resetTray(){ S.abs = TIPS.map((tip, k) => ({ tip, k, x:HOME[k][0], y:HOME[k][1], ang:0, state:'home', anim:null })); }
+  function nearestEpi(px, py){ let best = 0, bd = 1e9; for (let i = 0; i < V.n; i++){ const e = D.virusEpi(V.x, V.y, V.r, V.rot, V.n, i); const d0 = dist(px, py, e.x, e.y); if (d0 < bd){ bd = d0; best = i; } } return D.virusEpi(V.x, V.y, V.r, V.rot, V.n, best); }
+  function attempt(ab, E){
+    const tg = D.abPlace(E, SIZE, V.es, 'L'), ok = ab.tip === SH[S.cur];
+    if (!ok){ tg.x += E.ux * 34; tg.y += E.uy * 34; }
+    ab.anim = { fx:ab.x, fy:ab.y, fa:ab.ang, tx:tg.x, ty:tg.y, ta:tg.ang, t:0, ok };
+    ab.state = 'moving';
+  }
+  function finish(ab){
+    if (ab.anim.ok){ ab.state = 'bound'; S.matched[S.cur] = true; S.flash = { ok:true, t:0 };
+      const n = S.matched.filter(Boolean).length;
+      api.explain(`✅ <b>Antibody ${ab.k + 1} binds pathogen ${NAMES[S.cur]}.</b> Its binding sites are complementary to the ${{ tri:'triangular', round:'rounded', square:'square' }[SH[S.cur]]} epitope. This is <b>specificity</b>.` + (n === 3 ? '<br><br>🎉 <b>All three matched!</b> Each antibody fits only one antigen. In the body, millions of different B cells each make a different antibody, so there is a match for almost any antigen.' : ` <br>Matched ${n}/3. Press <b>Next antigen</b>.`));
+    } else { ab.state = 'reject'; ab.rt = 0; S.flash = { ok:false, t:0 };
+      api.explain(`❌ <b>No fit.</b> Antibody ${ab.k + 1} has a binding site that is not complementary to the epitope of pathogen ${NAMES[S.cur]}, so no stable bond forms. Try another antibody.`); }
+    api.refresh();
+  }
+  return {
+    init(){ S = { cur:0, matched:[false, false, false], drag:null, flash:null }; resetTray(); api.explain(MODULES[2].screens[1].explain + ' Drag an antibody from the tray, or use the buttons.'); api.refresh(); },
+    controls(){ const busy = S.abs.some(a => a.state === 'moving' || a.state === 'reject'), bound = S.abs.some(a => a.state === 'bound');
+      return S.abs.map(a => ({ label:'Try antibody ' + (a.k + 1), disabled:busy || bound, onClick:() => attempt(a, D.virusEpi(V.x, V.y, V.r, V.rot, V.n, 4)) }))
+        .concat([{ label:'Next antigen ▸', primary:bound, onClick:() => { S.cur = (S.cur + 1) % 3; resetTray(); S.flash = null; api.explain(`Pathogen <b>${NAMES[S.cur]}</b>. Which antibody is complementary to its epitopes?`); api.refresh(); } }]); },
+    replay(){ resetTray(); S.flash = null; S.matched[S.cur] = false; api.refresh(); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg); dotsBg(ctx);
+      ctx.fillStyle = '#EEF3F9'; D.rrect(ctx, 70, 395, 860, 175, 18); ctx.fill(); D.text(ctx, 'ANTIBODY TRAY', 100, 415, { size:12, weight:800, color:'#6F7D96', align:'left' });
+      D.virus(ctx, V.x, V.y, V.r, { n:V.n, rot:V.rot, es:V.es, shape:SH[S.cur], glow:S.flash && S.flash.ok });
+      D.text(ctx, 'Pathogen ' + NAMES[S.cur], V.x, V.y, { size:20, weight:800, color:'#fff' });
+      D.label(ctx, `Matched: ${S.matched.filter(Boolean).length}/3`, 880, 40, { bg:'#E3F5E8', border:'#9ED3AE', color:'#1D7A35' });
+      ['A', 'B', 'C'].forEach((n, i) => { D.circle(ctx, 70 + i * 34, 40, 13, S.matched[i] ? COL.ok : (i === S.cur ? '#fff' : '#EEF3F9'), i === S.cur ? COL.antibody : '#B9C4D6', 2); D.text(ctx, n, 70 + i * 34, 41, { size:12, weight:800, color:S.matched[i] ? '#fff' : COL.ink }); });
+      S.abs.forEach(a => {
+        if (a.state === 'moving'){ a.anim.t += dt / .7; const q = ease(a.anim.t); a.x = lerp(a.anim.fx, a.anim.tx, q); a.y = lerp(a.anim.fy, a.anim.ty, q); a.ang = lerp(a.anim.fa, a.anim.ta, q); if (a.anim.t >= 1){ if (a.anim.home){ a.state = 'home'; a.anim = null; api.refresh(); } else finish(a); } }
+        else if (a.state === 'reject'){ a.rt += dt; const sh = a.rt < .5 ? Math.sin(a.rt * 50) * 6 : 0; if (a.rt >= .5){ const q = ease((a.rt - .5) / .6); a.x = lerp(a.anim.tx, HOME[a.k][0], q); a.y = lerp(a.anim.ty, HOME[a.k][1], q); a.ang = lerp(a.anim.ta, 0, q); if (q >= 1){ a.state = 'home'; api.refresh(); } } else a.x = a.anim.tx + sh; }
+        const glow = a.state === 'bound' ? true : a.state === 'reject' && a.rt < .5;
+        D.antibody(ctx, a.x, a.y, SIZE, a.ang, { tip:a.tip, es:V.es, glow, glowCol:a.state === 'reject' ? COL.danger : COL.ok });
+        if (a.state === 'home') D.text(ctx, 'Antibody ' + (a.k + 1), HOME[a.k][0], HOME[a.k][1] + 72, { size:13, color:'#4A5B78' });
+      });
+      if (S.flash){ S.flash.t += dt; if (S.flash.t < 2) D.tag(ctx, S.flash.ok ? '✓ Binding: complementary fit' : '✗ No fit: not complementary', 500, 360, S.flash.ok ? 'ok' : 'no', 1 - seg(S.flash.t, 1.5, 2)); }
+    },
+    down(x, y){ const a = S.abs.find(a => a.state === 'home' && dist(x, y, a.x, a.y - 5) < 60); if (a && !S.abs.some(b => b.state === 'bound')){ S.drag = { a, ox:a.x - x, oy:a.y - y }; a.state = 'drag'; } },
+    move(x, y){ if (S.drag){ S.drag.a.x = x + S.drag.ox; S.drag.a.y = y + S.drag.oy; } },
+    up(x, y){ if (!S.drag) return; const a = S.drag.a; S.drag = null;
+      if (dist(a.x, a.y, V.x, V.y) < 260){ const tip = D.abTip(a.x, a.y, SIZE, a.ang, V.es, 'L'); attempt(a, nearestEpi(tip.x, tip.y)); }
+      else { a.state = 'moving'; a.anim = { fx:a.x, fy:a.y, fa:a.ang, tx:HOME[a.k][0], ty:HOME[a.k][1], ta:0, t:0, ok:null }; a.anim.home = true; }
+      api.refresh(); }
+  };
+})();
+
+SIMS.m3s3 = (() => {
+  const B = { x:230, y:340, r:62 }, BES = 8, BREC = -2.1, RV = 30;
+  const APC = { x:830, y:430, r:58 }, MA = -2.4, MS = 30, TR = 50, TS = 33, T0 = { x:640, y:180 };
+  let S;
+  const dir = a => ({ x:Math.cos(a), y:Math.sin(a) });
+  function bcrTip(){ const sz = B.r * .42, g = D.abGeo(sz, BES), c = Math.cos(BREC), s = Math.sin(BREC); return D.abTip(B.x + c * (B.r + g.L - 4), B.y + s * (B.r + g.L - 4), sz, BREC + Math.PI / 2, BES, 'L'); }
+  function tDock(){ const d0 = dir(MA), M = { x:APC.x + d0.x * (APC.r - 2), y:APC.y + d0.y * (APC.r - 2) }, reach = (TR - 3) + TS * .55 + TS * .45 * 1.2; return { x:M.x + d0.x * (MS * .72 + reach), y:M.y + d0.y * (MS * .72 + reach) }; }
+  const TXT = {
+    b:'<b>B cells</b> recognise <b>intact antigen</b> directly, using membrane-bound antibodies called <b>B-cell receptors</b>. Each B cell carries thousands of copies of a single receptor shape.',
+    t:'<b>T cells</b> recognise only small <b>antigen fragments</b> displayed on <b>MHC molecules</b> on the surface of another cell. Here that cell is an <b>antigen-presenting cell (APC)</b>.',
+    free:'❌ <b>Nothing happens.</b> A T-cell receptor cannot bind a free virus. The antigen must first be broken into fragments and presented on MHC. That is why antigen-presenting cells are essential (Module 4).' };
+  function mode(m){ S.mode = m; S.t = 0; S.seen[m] = true; api.explain(TXT[m]); api.refresh(); }
+  return {
+    init(){ S = { mode:null, t:0, seen:{} }; api.explain(MODULES[2].screens[2].explain); api.refresh(); },
+    controls(){ return [{ label:'B cell + virus', sel:S.mode === 'b', seen:!!S.seen.b, onClick:() => mode('b') }, { label:'T cell + APC', sel:S.mode === 't', seen:!!S.seen.t, onClick:() => mode('t') }, { label:'T cell + free virus?', sel:S.mode === 'free', seen:!!S.seen.free, onClick:() => mode('free') }]; },
+    replay(){ if (S.mode) mode(S.mode); },
+    draw(ctx, t, dt){
+      S.t += dt; bgFill(ctx, COL.bg); dotsBg(ctx);
+      ctx.fillStyle = '#F1ECFA'; ctx.fillRect(500, 0, 500, H);
+      ctx.strokeStyle = '#C5D0E0'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(500, 20); ctx.lineTo(500, 580); ctx.stroke(); ctx.setLineDash([]);
+      D.text(ctx, 'B LYMPHOCYTE', 250, 36, { size:15, weight:800, color:COL.b }); D.text(ctx, 'T LYMPHOCYTE', 750, 36, { size:15, weight:800, color:COL.th });
+      // left
+      D.lympho(ctx, B.x, B.y, B.r, { col:COL.b, letter:'B', rec:'bcr', recN:6, recRot:BREC, es:BES, shape:'tri', glow:S.mode === 'b' && S.t > 2 ? .8 : 0 });
+      const tip = bcrTip(), u = { x:-tip.dx, y:-tip.dy }, vrot = Math.atan2(u.y, u.x), vc = { x:tip.x - u.x * RV * 1.32, y:tip.y - u.y * RV * 1.32 };
+      if (S.mode === 'b'){ const q = ease(S.t / 2); D.virus(ctx, lerp(70, vc.x, q), lerp(110, vc.y, q), RV, { rot:lerp(0, vrot, q), es:BES, n:9 }); if (S.t > 2){ D.tag(ctx, '✓ Binds intact antigen', 250, 530, 'ok'); } }
+      else D.virus(ctx, 80 + Math.sin(t) * 10, 110 + Math.cos(t * .8) * 8, RV, { rot:t * .2, es:BES, n:9 });
+      D.label(ctx, 'B-cell receptor (membrane antibody)', 280, 470, { ax:B.x + 40, ay:B.y + 75, size:13 });
+      // right
+      D.dendritic(ctx, APC.x, APC.y, APC.r, t);
+      const d0 = dir(MA); D.mhc(ctx, APC.x + d0.x * (APC.r - 2), APC.y + d0.y * (APC.r - 2), MA, MS, { frag:'tri', glow:S.mode === 't' });
+      let tp = { x:T0.x, y:T0.y + Math.sin(t) * 5 };
+      if (S.mode === 't'){ const dk = tDock(), q = ease(S.t / 2); tp = { x:lerp(T0.x, dk.x, q), y:lerp(T0.y, dk.y, q) }; }
+      D.lympho(ctx, tp.x, tp.y, TR, { col:COL.th, letter:'T', rec:'tcr', recN:5, recRot:MA + Math.PI, recS:TS, shape:'tri', glow:S.mode === 't' && S.t > 2 ? .9 : 0 });
+      D.label(ctx, 'MHC + antigen fragment', 900, 290, { ax:APC.x + d0.x * 85, ay:APC.y + d0.y * 85, size:13 });
+      D.label(ctx, 'APC', 900, 520, { size:13, ax:APC.x + 30, ay:APC.y + 40 });
+      if (S.mode !== 't') D.label(ctx, 'T-cell receptor', 560, 90, { ax:tp.x + Math.cos(MA + Math.PI) * 70, ay:tp.y + Math.sin(MA + Math.PI) * 70, size:13 });
+      if (S.mode === 't' && S.t > 2) D.tag(ctx, '✓ Recognises fragment on MHC', 750, 560, 'ok');
+      if (S.mode === 'free'){ const q = S.t / 3.2; const x = q < .5 ? lerp(560, 600, ease(q * 2)) : lerp(600, 540, ease((q - .5) * 2)), y = q < .5 ? lerp(560, 330, ease(q * 2)) : lerp(330, 560, ease((q - .5) * 2));
+        D.virus(ctx, x, y, RV, { rot:t * .3, es:BES, n:9 }); if (S.t > 1.2) D.tag(ctx, '✗ No recognition', 640, 400, 'no'); }
+    },
+    click(x, y){ if (x < 500) mode('b'); else mode('t'); }
+  };
+})();
+
+/* =====================================================================
+   MODULE 4 — cooperation
+   ===================================================================== */
+function nodeBg(ctx, a = 1){ ctx.save(); ctx.globalAlpha = a; bgFill(ctx, COL.node); const r = srand(31); for (let i = 0; i < 40; i++){ ctx.fillStyle = r() < .5 ? 'rgba(53,167,214,.12)' : 'rgba(67,97,238,.10)'; ctx.beginPath(); ctx.arc(r() * W, r() * H, 10 + r() * 8, 0, TAU); ctx.fill(); } ctx.restore(); }
+
+SIMS.m4s1 = stepSim({
+  intro:'A <b>dendritic cell</b> (DC) patrols the tissue. Its long arms sample everything around it. Press <b>Start</b>.',
+  outro:'<b>Presentation complete.</b> The dendritic cell now carries <b>MHC + antigen fragments</b> into the lymph node, where millions of T cells are waiting. Next: which T cell will recognise it?',
+  stages:[
+    { name:'Capture', dur:2.4, explain:'The dendritic cell engulfs a virus. This is the same kind of uptake you saw in phagocytosis.' },
+    { name:'Process', dur:2.4, explain:'Inside the cell, enzymes cut the virus proteins into small <b>antigen fragments</b> (peptides).' },
+    { name:'Present on MHC', dur:2.6, explain:'Fragments are loaded onto <b>MHC molecules</b> and shown on the cell surface. This is <b>antigen presentation</b>.' },
+    { name:'Travel to lymph node', dur:3, explain:'The dendritic cell migrates through a lymph vessel to the nearest <b>lymph node</b>.' } ],
+  init(d){ const r = srand(4); d.fr = Array.from({ length:6 }, () => ({ dx:(r() - .5) * 60, dy:(r() - .5) * 50, a:r() * TAU })); },
+  draw(ctx, st, p, t, d){
+    const nodeA = st === 3 ? seg(p, .3, 1) : 0;
+    bgFill(ctx, COL.tissue); dotsBg(ctx, 'rgba(180,120,80,.08)'); if (nodeA) nodeBg(ctx, nodeA);
+    const dc = st === 3 ? { x:lerp(330, 720, ease(p)), y:320 } : { x:330, y:320 }, R = 70;
+    [[140, 150], [180, 500]].forEach(([x, y], i) => D.virus(ctx, x + Math.sin(t + i) * 8, y + Math.cos(t + i) * 6, 22, { rot:t * .3 + i, n:8, alpha:1 - nodeA }));
+    D.dendritic(ctx, dc.x, dc.y, R, t);
+    let v = { x:580 + Math.sin(t) * 10, y:200 + Math.cos(t) * 8 }, vs = 1, va = 1;
+    if (st === 0){ v = { x:lerp(580, dc.x + 25, ease(p)), y:lerp(200, dc.y - 25, ease(p)) }; vs = lerp(1, .7, p); }
+    if (st >= 1){ v = { x:dc.x + 25, y:dc.y - 25 }; vs = .7; va = st === 1 ? 1 - seg(p, 0, .5) : 0; }
+    if (va > 0){ if (st >= 0) D.circle(ctx, v.x, v.y, 36 * vs, 'rgba(255,255,255,.25)', COL.line, 2); D.virus(ctx, v.x, v.y, 26 * vs, { rot:t * .4, n:8, alpha:va }); }
+    const MA = [-.75, 0, .75];
+    if (st >= 1) d.fr.forEach((f, i) => {
+      let x = dc.x + 25 + f.dx * (st === 1 ? ease(seg(p, .2, .8)) : 1), y = dc.y - 25 + f.dy * (st === 1 ? ease(seg(p, .2, .8)) : 1), a = st === 1 ? seg(p, .2, .5) : 1;
+      if (st >= 2 && i < 3){ const m = st === 2 ? ease(seg(p, .2, .8)) : 1; const tx = dc.x + Math.cos(MA[i]) * (R - 2), ty = dc.y + Math.sin(MA[i]) * (R - 2); if (m >= 1) return; x = lerp(x, tx, m); y = lerp(y, ty, m); }
+      if (st >= 2 && i >= 3) a = st === 2 ? 1 - seg(p, .3, .8) : 0;
+      if (a > 0){ ctx.save(); ctx.globalAlpha = a; D.epitope(ctx, x, y, 'tri', 12, f.a + t * .5); ctx.restore(); }
+    });
+    if (st >= 2) MA.forEach((a, i) => { const m = st === 2 ? seg(p, .2, .85) : 1; D.mhc(ctx, dc.x + Math.cos(a) * (R - 2), dc.y + Math.sin(a) * (R - 2), a, 30, { frag:m >= 1 ? 'tri' : null, alpha:st === 2 ? seg(p, 0, .3) : 1 }); });
+    if (nodeA){ for (let i = 0; i < 6; i++){ const x = 600 + (i % 3) * 120 + Math.sin(t + i) * 5, y = 120 + Math.floor(i / 3) * 360; D.lympho(ctx, x + (i > 2 ? 60 : 0), y, 26, { col:i % 2 ? COL.b : COL.th, letter:i % 2 ? 'B' : 'T', alpha:nodeA }); }
+      D.label(ctx, 'Lymph node: T and B cells wait here', 500, 560, { alpha:nodeA }); }
+    if (st === 3) D.arrow(ctx, 330, 470, 640, 470, { color:'#7B5EA7', w:4, dash:[12, 8], off:t * 40, alpha:1 - nodeA * .6 });
+    if (st < 0){ D.label(ctx, 'Dendritic cell', 330, 140, { ax:330, ay:250 }); D.label(ctx, 'Virus', 700, 150, { ax:600, ay:190 }); }
+    if (st === 1 && p > .4) D.label(ctx, 'Antigen fragments', 520, 120, { ax:dc.x + 40, ay:dc.y - 40 });
+    if (st === 2 && p > .8) D.label(ctx, 'MHC displays a fragment', 600, 200, { ax:dc.x + Math.cos(-.75) * 105, ay:dc.y + Math.sin(-.75) * 105 });
+  }
+});
+
+SIMS.m4s2 = (() => {
+  const DC = { x:170, y:300, r:62 }, MS = 30, TS = 33, TR = 42;
+  const TH = [{ x:520, y:120, shape:'square' }, { x:560, y:300, shape:'round' }, { x:520, y:480, shape:'tri' }], OK = 2;
+  const DOCK = { x:DC.x + (DC.r - 2) + MS * .72 + (TR - 3) + TS * .55 + TS * .45 * 1.2, y:300 };
+  const BC = { x:640, y:300, r:44 };
+  const PL = [[820, 140], [850, 300], [820, 460]], MB = [660, 480];
+  const sim = stepSim({
+    intro:'In the lymph node, a dendritic cell presents a fragment on MHC. Three different <b>helper T cells</b> are nearby. Press <b>Start</b>.',
+    outro:'<b>Coordinated response!</b> DC → helper T → B cell → plasma cells → antibodies. Helper T cells also help activate <b>cytotoxic T cells</b> (next screen). A memory B cell (green) was formed as well; you will meet it in Module 5.',
+    stages:[
+      { name:'Find the match', dur:2, explain:'Click the helper T cell whose receptor is complementary to the presented fragment.', gate:d => !d.chosen },
+      { name:'Activation', dur:2.6, explain:'The matching helper T cell is <b>activated</b>. It divides into many identical copies (a <b>clone</b>) and releases signalling proteins called <b>cytokines</b>.' },
+      { name:'Help a B cell', dur:2.8, explain:'A <b>B cell</b> whose receptor binds the same antigen receives signals from the helper T cell (contact and cytokines). Now it can be fully activated.' },
+      { name:'Plasma cells', dur:2.8, explain:'The activated B cell divides. Most daughter cells become <b>plasma cells</b>, which are antibody factories. A few become <b>memory B cells</b>.' },
+      { name:'Antibodies', dur:3, explain:'Plasma cells release thousands of <b>antibodies</b> per second into the blood and lymph.' } ],
+    init(d){ d.chosen = false; d.tries = null; d.abs = []; d.spawn = 0; d.count = 0; },
+    draw(ctx, st, p, t, d, dt){
+      nodeBg(ctx);
+      D.dendritic(ctx, DC.x, DC.y, DC.r, t);
+      [-.7, 0, .7].forEach(a => D.mhc(ctx, DC.x + Math.cos(a) * (DC.r - 2), DC.y + Math.sin(a) * (DC.r - 2), a, MS, { frag:'tri', glow:st <= 0 }));
+      // helper T candidates
+      TH.forEach((h, i) => {
+        let x = h.x, y = h.y + Math.sin(t + i) * 5, al = 1;
+        if (d.tries && d.tries.k === i){ const q = d.tries.t; if (i !== OK){ const go = q < .8 ? ease(q / .8) : q < 1.3 ? 1 : 1 - ease((q - 1.3) / .7); x = lerp(h.x, DOCK.x + 30, go); y = lerp(h.y, 300 + (i - 1) * 70, go); if (q >= .8 && q < 1.3) x += Math.sin(q * 60) * 4; } }
+        if (i === OK && d.chosen){ const q = st === 0 ? ease(p) : 1; x = lerp(h.x, DOCK.x, q); y = lerp(h.y, DOCK.y, q); }
+        if (i !== OK && d.chosen) al = st === 0 ? 1 - p : 0;
+        if (al <= 0) return;
+        const glow = i === OK && st >= 1 ? .8 + .2 * Math.sin(t * 5) : 0;
+        D.lympho(ctx, x, y, TR, { col:COL.th, letter:'Tʜ', rec:'tcr', recN:5, recRot:i === OK && d.chosen ? Math.PI : Math.atan2(DC.y - y, DC.x - x), recS:TS, shape:h.shape, alpha:al, glow });
+        if (!d.chosen) D.text(ctx, 'Tʜ ' + (i + 1), x + 62, y - 46, { size:14, weight:800, color:COL.th });
+      });
+      if (d.tries){ d.tries.t += dt; if (d.tries.t > 2) d.tries = null; }
+      const A = DOCK;
+      if (st >= 1){ const q = st === 1 ? ease(p) : 1; [[420, 140], [430, 470], [330, 500]].forEach(([cx, cy], k) => { if (k === 0 && st >= 2) return; D.lympho(ctx, lerp(A.x, cx, q), lerp(A.y, cy, q), 26, { col:COL.th, letter:'Tʜ', alpha:q }); });
+        for (let k = 0; k < 8; k++){ const a = k / 8 * TAU + t, rr = 60 + ((t * 40 + k * 15) % 60); D.circle(ctx, A.x + Math.cos(a) * rr, A.y + Math.sin(a) * rr, 3.5, COL.signal, '#8A6D00', 1); } }
+      if (st >= 2){ const q = st === 2 ? ease(seg(p, 0, .5)) : 1, hx = lerp(420, BC.x - 82, q), hy = lerp(140, 230, q);
+        D.lympho(ctx, hx, hy, 26, { col:COL.th, letter:'Tʜ' });
+        if (st < 3 || (st === 3 && p < .2)){ D.lympho(ctx, BC.x, BC.y, BC.r, { col:COL.b, letter:'B', rec:'bcr', recN:6, recRot:-.3, es:8, glow:st === 2 ? seg(p, .4, 1) : 1 }); D.mhc(ctx, BC.x - BC.r + 2, BC.y, Math.PI, 26, { frag:'tri' }); }
+        if (st === 2 && p > .3) D.arrow(ctx, hx + 26, hy + 18, BC.x - 30, BC.y - 30, { color:'#B58B00', w:3, dash:[8, 6], off:t * 40 }); }
+      if (st >= 3){ const q = st === 3 ? ease(seg(p, .2, 1)) : 1;
+        PL.forEach(([x, y]) => { if (q < 1) D.arrow(ctx, BC.x + 30, BC.y, lerp(BC.x, x, q) - 30, lerp(BC.y, y, q), { color:COL.plasma, w:2.5, alpha:.6 }); D.plasma(ctx, lerp(BC.x, x, q), lerp(BC.y, y, q), lerp(28, 40, q)); });
+        D.lympho(ctx, lerp(BC.x, MB[0], q), lerp(BC.y, MB[1], q), 28, { col:COL.mem, letter:'MB' });
+        if (q >= 1){ D.label(ctx, 'Plasma cells', 880, 60, { ax:820, ay:105 }); D.label(ctx, 'Memory B cell', 660, 555, { ax:MB[0], ay:MB[1] + 30 }); } }
+      if (st >= 4){ d.spawn += dt; while (d.spawn > .12){ d.spawn -= .12; const k = Math.floor(Math.random() * 3); d.abs.push({ x:PL[k][0] + 40, y:PL[k][1] + (Math.random() - .5) * 30, vx:90 + Math.random() * 60, vy:(Math.random() - .5) * 50, a:Math.random() * TAU, va:(Math.random() - .5) * 3 }); d.count += 50; }
+        d.abs = d.abs.filter(a => a.x < W + 40); d.abs.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; a.a += a.va * dt; D.antibody(ctx, a.x, a.y, 22, a.a); });
+        D.label(ctx, `Antibodies released: ${d.count.toLocaleString()}+`, 880, 575, { size:13, bg:'#EAF2FC', border:'#B5CDEE' }); }
+      // labels
+      if (st <= 0 && !d.chosen){ D.label(ctx, 'Fragment on MHC', 170, 175, { ax:DC.x + 70, ay:DC.y - 50 }); D.label(ctx, 'Compare the receptor notches →', 300, 560, { size:13 }); }
+      if (st === 1) D.label(ctx, 'Cytokines', A.x, 180, { ax:A.x + 40, ay:A.y - 60 });
+      if (st === 2) D.label(ctx, 'Helper signals', 560, 150, { ax:BC.x - 50, ay:BC.y - 60 });
+      // animated arrows of the cooperation chain (summary)
+      if (st >= 4 && p >= 1){ D.arrow(ctx, 235, 250, 300, 250, { color:'#7B5EA7', w:3, dash:[6, 5], off:t * 30, curve:-20 }); }
+    },
+    click(x, y, S){ if (S.stage === 0 && !S.data.chosen) TH.forEach((h, i) => { if (dist(x, y, h.x, h.y) < 70) pick(i); }); }
+  });
+  function pick(i){ const S = sim.S; if (S.stage !== 0 || S.data.chosen || S.data.tries) return;
+    if (i === OK){ S.data.chosen = true; api.explain('✅ <b>Match!</b> Helper T cell 3 has a receptor complementary to the presented fragment, so it binds MHC + fragment. Only matching T cells are selected; this is called <b>clonal selection</b>.'); }
+    else { S.data.tries = { k:i, t:0 }; api.explain(`❌ <b>Helper T cell ${i + 1} does not fit.</b> Its receptor notch is not complementary to the triangular fragment, so it cannot bind. Look at the shapes again.`); }
+    api.refresh(); }
+  const base = sim.controls;
+  sim.controls = () => { const S = sim.S; const l = base.call(sim); if (S.stage === 0 && !S.data.chosen) return TH.map((h, i) => ({ label:'Tʜ ' + (i + 1), onClick:() => pick(i) })).concat([l[0]]); return l; };
+  return sim;
+})();
+
+SIMS.m4s3 = (() => {
+  const HC = { x:250, y:470, r:92 }, IC = { x:760, y:440, r:98 }, RA = [-2.3, -1.57, -.85];
+  const V0 = [[130, 110], [250, 80], [370, 120]], MS = 30, TS = 33, TR = 44;
+  let S;
+  function tcDock(){ const reach = (TR - 3) + TS * .55 + TS * .45 * 1.2; return { x:IC.x, y:IC.y - (IC.r - 2) - MS * .72 - reach }; }
+  function start(m){ S[m] = 0; S.seen[m] = true;
+    api.explain(m === 'ab' ? '<b>Antibody-mediated (humoral) immunity.</b> Antibodies coat the virus spikes. This <b>neutralises</b> the virus: it can no longer attach to host cells. Antibody-coated viruses are also <b>marked</b> for phagocytes to engulf (opsonisation). Antibodies do not destroy pathogens by themselves.'
+      : '<b>Cell-mediated immunity.</b> A <b>cytotoxic T cell (CD8+)</b> recognises a viral fragment on the infected cell’s <b>MHC class I</b>. It releases <b>perforin</b> and <b>granzymes</b>, and the infected cell dies by <b>apoptosis</b>, taking the viruses inside it with it.');
+    api.refresh(); }
+  return {
+    init(){ S = { ab:-1, tc:-1, seen:{}, gran:[] }; api.explain(MODULES[3].screens[2].explain);
+      api.predict({ q:'A virus is hiding INSIDE a host cell. Which defence can deal with it?', opts:['Antibodies','Cytotoxic T cells','Neither'], a:1,
+        why:['Antibodies work outside cells and cannot reach a virus inside one. They can only catch viruses on their way into or out of cells.','Yes. Cytotoxic T cells recognise the infected cell itself through viral fragments on MHC I, and destroy it.','Cell-mediated immunity solves exactly this problem. Test it below.'], onDone:() => {} });
+      api.refresh(); },
+    controls(){ return [{ label:'Release antibodies', sel:S.ab >= 0, seen:!!S.seen.ab, onClick:() => start('ab') }, { label:'Send cytotoxic T cell', sel:S.tc >= 0, seen:!!S.seen.tc, onClick:() => start('tc') }]; },
+    replay(){ if (S.ab >= 0) S.ab = 0; if (S.tc >= 0){ S.tc = 0; S.gran = []; } },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg); ctx.fillStyle = '#F4F0FB'; ctx.fillRect(500, 0, 500, H);
+      ctx.strokeStyle = '#C5D0E0'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(500, 20); ctx.lineTo(500, 580); ctx.stroke(); ctx.setLineDash([]);
+      D.text(ctx, 'ANTIBODY-MEDIATED', 250, 28, { size:14, weight:800, color:COL.antibody }); D.text(ctx, 'CELL-MEDIATED', 750, 28, { size:14, weight:800, color:COL.tc });
+      // ---- left: neutralisation ----
+      D.host(ctx, HC.x, HC.y, HC.r, t, { seed:3 });
+      RA.forEach(a => D.tcr(ctx, HC.x + Math.cos(a) * (HC.r - 3), HC.y + Math.sin(a) * (HC.r - 3), a, 26, 'tri', '#8D99AE'));
+      const ab = S.ab; if (ab >= 0) S.ab += dt;
+      V0.forEach(([vx, vy], i) => {
+        let x = vx, y = vy, coat = 0, eaten = 0;
+        const rx = HC.x + Math.cos(RA[i]) * (HC.r + 70), ry = HC.y + Math.sin(RA[i]) * (HC.r + 70);
+        if (ab < 0){ const q = (Math.sin(t * .9 + i * 2) + 1) / 2; x = lerp(vx, rx, q * .8); y = lerp(vy, ry, q * .8); }
+        else { coat = seg(ab, .2, 1.6); const q = ease(seg(ab, 1.8, 3.4)); x = lerp(vx, rx, q); y = lerp(vy, ry, q); if (i === 0){ const e = seg(ab, 4.5, 6); if (e > 0){ x = lerp(x, 60, ease(e)); y = lerp(y, 260, ease(e)); eaten = e; } } }
+        if (eaten >= 1) return;
+        ctx.save(); ctx.globalAlpha = 1 - seg(eaten, .7, 1);
+        D.virus(ctx, x, y, 22, { rot:i, n:7, es:7 });
+        if (coat > 0) [0, 2, 4].forEach((k, j) => { if (coat > j / 3){ const E = D.virusEpi(x, y, 22, i, 7, k), pl = D.abPlace(E, 34, 7, 'L'); D.antibody(ctx, pl.x, pl.y, 34, pl.ang, { es:7 }); } });
+        ctx.restore();
+        if (ab > 3.4 && i > 0) D.text(ctx, '✗', x + 30, y + 30, { size:20, color:COL.danger, weight:800 });
+      });
+      if (ab < 0){ for (let k = 0; k < 2; k++) D.antibody(ctx, 440, 220 + k * 70, 34, Math.sin(t + k) * .3, { es:7, alpha:.35 }); D.label(ctx, 'Viruses try to attach to host-cell receptors', 250, 330, { size:13 }); }
+      if (ab >= 0){ const mx = lerp(-80, 50, ease(seg(ab, 3.6, 4.6))); D.macrophage(ctx, mx, 270, 70, t, { seed:5 });
+        if (ab > 3.4) D.tag(ctx, 'Neutralised: cannot attach', 300, 330, 'ok'); if (ab > 5) D.label(ctx, 'Marked virus engulfed by a phagocyte', 200, 165, { size:13, ax:70, ay:240 }); }
+      // ---- right: cytotoxic T ----
+      const tc = S.tc; if (tc >= 0) S.tc += dt;
+      const ap = tc < 0 ? 0 : seg(tc, 3.4, 5.6);
+      ctx.save(); ctx.globalAlpha = 1 - seg(ap, .6, 1);
+      if (ap > 0) D.host(ctx, IC.x, IC.y, IC.r, t, { shrink:lerp(1, .55, ap), blebs:ap, virions:8, virAlpha:1 - ap, seed:6 });
+      else D.host(ctx, IC.x, IC.y, IC.r, t, { virions:8, seed:6, mhc:RA.map(a => ({ a, frag:'tri', s:MS, glow:tc >= 0 && tc < 2 })) });
+      ctx.restore();
+      const dk = tcDock(), q = tc < 0 ? 0 : ease(seg(tc, 0, 1.6)), tx = lerp(900, dk.x, q), ty = lerp(110, dk.y, q) + (tc < 0 ? Math.sin(t) * 5 : 0);
+      D.lympho(ctx, tx, ty, TR, { col:COL.tc, letter:'Tc', rec:'tcr', recN:5, recRot:Math.PI / 2, recS:TS, shape:'tri', glow:tc > 1.6 && ap < .5 ? .8 : 0 });
+      if (tc > 1.6 && tc < 3.4 && Math.random() < dt * 14) S.gran.push({ x:tx + (Math.random() - .5) * 40, y:ty + 60, l:0 });
+      S.gran = S.gran.filter(g => g.l < 1); S.gran.forEach(g => { g.l += dt * 1.3; D.granule(ctx, g.x, lerp(g.y, IC.y - 20, g.l), 4.5); });
+      if (tc < 0){ D.label(ctx, 'Infected cell: viruses inside', 760, 575, { ax:IC.x - 30, ay:IC.y + 30, size:13 }); D.label(ctx, 'Viral fragment on MHC I', 600, 270, { ax:IC.x + Math.cos(-2.3) * 128, ay:IC.y + Math.sin(-2.3) * 128, size:13 }); D.label(ctx, 'Cytotoxic T cell (CD8+)', 900, 200, { size:13 }); }
+      if (tc > 1.6 && tc < 3.4) D.label(ctx, 'Perforin + granzymes', 900, 300, { size:13, ax:IC.x + 20, ay:IC.y - 70 });
+      if (ap >= 1) D.tag(ctx, '✓ Infected cell removed (apoptosis)', 750, 440, 'ok');
+    }
+  };
+})();
+
+/* =====================================================================
+   MODULE 5 — memory graph
+   ===================================================================== */
+SIMS.m5s1 = (() => {
+  const X0 = 100, X1 = 960, Y0 = 70, Y1 = 420, SD = 50, YMAX = 100;
+  const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const prim = d => d < 5 ? 0 : d < 14 ? 20 * sm((d - 5) / 9) : 4 + 16 * Math.exp(-(d - 14) / 9);
+  const sec = d => d < SD + 1 ? 0 : d < SD + 6 ? 85 * sm((d - SD - 1) / 5) : 30 + 55 * Math.exp(-(d - SD - 6) / 18);
+  let S;
+  const memN = d => { let n = d < 9 ? 0 : Math.min(6, Math.floor((d - 9) / 2) + 1); if (d >= SD + 2) n += Math.min(4, Math.floor((d - SD - 2) / 2) + 1); return n; };
+  function axes(ctx, dmax, tickStep){
+    ctx.strokeStyle = COL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X0, Y0 - 10); ctx.lineTo(X0, Y1); ctx.lineTo(X1, Y1); ctx.stroke();
+    for (let d = 0; d <= dmax; d += tickStep){ const x = X0 + d / dmax * (X1 - X0); ctx.strokeStyle = '#E3E9F2'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, Y0); ctx.lineTo(x, Y1); ctx.stroke(); D.text(ctx, String(d), x, Y1 + 16, { size:12, weight:500, color:'#4A5B78' }); }
+    for (let v = 0; v <= YMAX; v += 25){ const y = Y1 - v / YMAX * (Y1 - Y0); D.text(ctx, String(v), X0 - 12, y, { size:12, weight:500, align:'right', color:'#4A5B78' }); }
+    D.text(ctx, 'Time (days)', (X0 + X1) / 2, Y1 + 38, { size:13 });
+    ctx.save(); ctx.translate(40, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2); D.text(ctx, 'Antibody concentration (a.u.)', 0, 0, { size:13 }); ctx.restore();
+  }
+  function curve(ctx, f, d0, d1, dmax, col, dash){
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath();
+    for (let d = d0; d <= d1 + 1e-6; d += .25){ const x = X0 + d / dmax * (X1 - X0), y = Y1 - clamp(f(d), 0, YMAX) / YMAX * (Y1 - Y0); d === d0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  function first(){ S.phase = 'p1'; S.D = 0; S.cmp = false; api.explain('<b>First exposure (day 0).</b> Watch how long it takes before antibodies appear.'); api.refresh(); }
+  function second(){ const go = () => { S.phase = 'p2'; S.D = 45; api.explain('<b>Second exposure (day 50)</b> to the same pathogen…'); api.refresh(); };
+    if (S.pred) return go();
+    api.predict({ q:'Predict the antibody response to the SECOND exposure:', opts:['Slower and smaller','About the same','Faster and larger'], a:2,
+      why:['Memory cells make the second response quicker, not slower.','The immune system has changed since the first exposure: memory cells now exist.','Yes. Memory cells skip the slow start, so antibodies rise within days to a much higher level.'], onDone:() => { S.pred = true; go(); } }); }
+  return {
+    init(){ S = { phase:'idle', D:0, cmp:false, pred:false }; api.explain(MODULES[4].screens[0].explain + ' Press <b>1st exposure</b>.'); api.refresh(); },
+    controls(){ return [{ label:'1st exposure', primary:S.phase === 'idle', disabled:S.phase !== 'idle', onClick:first },
+      { label:'2nd exposure', primary:S.phase === 'wait', disabled:S.phase !== 'wait', onClick:second },
+      { label:S.cmp ? 'Show timeline' : 'Compare curves', disabled:S.phase !== 'end', sel:S.cmp, onClick:() => { S.cmp = !S.cmp; api.explain(S.cmp ? '<b>Side-by-side comparison</b> (both curves start at the day of exposure). The <b>secondary</b> response has a shorter lag (≈1–3 days instead of ≈5–7), a peak several times higher, and lasts longer. The difference comes from memory cells.' : 'Full timeline: first exposure on day 0, second exposure on day 50.'); api.refresh(); } }]; },
+    replay(){ this.init(); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg);
+      if (S.phase === 'p1'){ S.D += dt * 7; if (S.D >= 45){ S.D = 45; S.phase = 'wait'; api.explain('<b>Primary response.</b> For about a week there are almost no antibodies (the <b>lag phase</b>). The few matching B and T cells first have to be found, activated and multiplied. The peak is modest. Meanwhile, <b>memory B and T cells</b> form, and they stay after the antibodies fall. Now press <b>2nd exposure</b>.'); api.refresh(); } }
+      if (S.phase === 'p2'){ S.D += dt * 7; if (S.D >= 90){ S.D = 90; S.phase = 'end'; api.explain('<b>Secondary response.</b> Memory cells are already present in larger numbers and are quickly activated. Antibodies rise within <b>1–3 days</b> to a much <b>higher and longer-lasting</b> peak, often removing the pathogen before it causes illness. Press <b>Compare curves</b>.'); api.refresh(); } }
+      const tot = d => prim(d) + sec(d);
+      if (S.cmp){
+        axes(ctx, 40, 5);
+        curve(ctx, prim, 0, 40, 40, COL.antibody); curve(ctx, d => sec(d + SD), 0, 40, 40, COL.ok);
+        D.label(ctx, '1st exposure (primary)', 330, 300, { bg:'#EAF2FC', border:COL.antibody, color:COL.antibody });
+        D.label(ctx, '2nd exposure (secondary)', 420, 85, { bg:'#E3F5E8', border:COL.ok, color:'#1D7A35' });
+        D.label(ctx, 'Primary: lag ≈ 5–7 days · low peak', 790, 110, { size:13, bg:'#EAF2FC', border:COL.antibody, color:COL.antibody });
+        D.label(ctx, 'Secondary: lag ≈ 1–3 days · high, long peak', 790, 145, { size:13, bg:'#E3F5E8', border:COL.ok, color:'#1D7A35' });
+      } else {
+        axes(ctx, 90, 10);
+        const xo = d => X0 + d / 90 * (X1 - X0);
+        [[0, '1st exposure'], [SD, '2nd exposure']].forEach(([d, l], i) => { if (i === 1 && S.phase !== 'p2' && S.phase !== 'end') return; if (i === 0 && S.phase === 'idle') return;
+          ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = COL.danger; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xo(d), Y0); ctx.lineTo(xo(d), Y1); ctx.stroke(); ctx.restore();
+          D.virus(ctx, xo(d), Y0 - 18, 11, { n:7, rot:t * .5, noEpi:false, es:4 }); D.text(ctx, l, xo(d) + 20, Y0 - 18, { size:12, align:'left', color:COL.danger }); });
+        if (S.phase !== 'idle'){ curve(ctx, tot, 0, Math.min(S.D, SD), 90, COL.antibody); if (S.D > SD) curve(ctx, tot, SD, S.D, 90, COL.ok);
+          const cy = Y1 - clamp(tot(S.D), 0, YMAX) / YMAX * (Y1 - Y0); D.circle(ctx, xo(S.D), cy, 6, S.D > SD ? COL.ok : COL.antibody, '#fff', 2); }
+        if (S.D > 16) D.label(ctx, 'Primary: slow, small', xo(14), Y1 - 20 / YMAX * (Y1 - Y0) - 34, { size:13, bg:'#EAF2FC', border:'#B5CDEE' });
+        if (S.D > SD + 8) D.label(ctx, 'Secondary: fast, large', xo(SD + 20), Y0 + 20, { size:13, bg:'#E3F5E8', border:'#9ED3AE' });
+        if (S.phase === 'idle') D.text(ctx, 'Press “1st exposure” to start the clock', (X0 + X1) / 2, (Y0 + Y1) / 2, { size:16, color:'#8794AA' });
+      }
+      // memory cells row
+      const n = memN(S.cmp ? 90 : S.D);
+      D.text(ctx, 'Memory cells:', X0, 500, { size:14, align:'left', weight:700 });
+      for (let i = 0; i < n; i++){ const glow = !S.cmp && S.D > SD && S.D < SD + 6 && i < 6 ? .9 : 0; D.lympho(ctx, X0 + 140 + i * 44, 500, 16, { col:COL.mem, letter:i % 2 ? 'T' : 'B', glow, glowCol:'#7CFC9A' }); }
+      if (!n) D.text(ctx, 'none yet', X0 + 130, 500, { size:13, align:'left', color:'#8794AA', weight:500 });
+      D.text(ctx, 'Illustrative simulated data · arbitrary units (a.u.)', 985, 588, { size:12, align:'right', color:'#8794AA', weight:500 });
+    }
+  };
+})();
+
+/* =====================================================================
+   MODULE 6 — vaccination
+   ===================================================================== */
+SIMS.m6s1 = (() => {
+  const NODE = { x:790, y:320, rx:185, ry:230 }, TIP = { x:290, y:230 }, DC0 = { x:120, y:440 }, DC1 = { x:660, y:330 };
+  return stepSim({
+    intro:'An arm muscle (left) and the nearest lymph node (right). Press <b>Start</b> to give the vaccine.',
+    outro:'<b>Immune memory built.</b> Antibody levels will slowly fall over the following months, but <b>memory B and T cells</b> can last for years. The person never had to suffer the disease to gain this memory.',
+    stages:[
+      { name:'Vaccine given', dur:2.6, explain:'The vaccine is injected into the muscle. Here it contains <b>antigen</b> (amber), for example a viral surface protein.' },
+      { name:'Antigen available', dur:2.2, explain:'Antigen spreads in the tissue. <i>In mRNA and viral-vector vaccines, your own cells make this antigen from the instructions delivered (Module 7).</i>' },
+      { name:'APC activation', dur:3.4, explain:'A <b>dendritic cell</b> captures antigen, presents fragments on MHC and carries them to the lymph node.' },
+      { name:'B & T cells respond', dur:2.8, explain:'Matching <b>helper T cells</b> are activated. They help matching <b>B cells</b> and <b>cytotoxic T cells</b>, and these cells multiply.' },
+      { name:'Antibodies', dur:2.8, explain:'Activated B cells become <b>plasma cells</b> and release antibodies against the vaccine antigen.' },
+      { name:'Memory cells', dur:2.6, explain:'Long-lived <b>memory B cells</b> and <b>memory T cells</b> form and stay ready.' } ],
+    init(d){ const r = srand(12); d.ag = Array.from({ length:8 }, (_, i) => ({ tx:TIP.x + Math.cos(i / 8 * TAU) * (50 + r() * 110), ty:clamp(TIP.y + 60 + Math.sin(i / 8 * TAU) * (40 + r() * 90), 150, 540), a:r() * TAU })); d.abs = []; d.sp = 0; },
+    draw(ctx, st, p, t, d, dt){
+      bgFill(ctx, '#FBEDEA');
+      for (let y = 40; y < H; y += 48){ ctx.fillStyle = 'rgba(214,120,110,.13)'; D.rrect(ctx, -20, y, 600, 30, 15); ctx.fill(); }
+      D.text(ctx, 'MUSCLE TISSUE (injection site)', 30, 22, { size:12, weight:800, color:'#A2483E', align:'left' });
+      ctx.beginPath(); ctx.ellipse(NODE.x, NODE.y, NODE.rx, NODE.ry, 0, 0, TAU); ctx.fillStyle = COL.node; ctx.fill(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#7B5EA7'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+      D.text(ctx, 'LYMPH NODE', NODE.x, NODE.y - NODE.ry + 24, { size:12, weight:800, color:'#7B5EA7' });
+      // syringe
+      if (st <= 1){ const down = st === 0 ? ease(seg(p, 0, .4)) : 1, fill = st === 0 ? 1 - seg(p, .45, .85) : 0, out = st === 1 ? ease(seg(p, 0, .6)) : 0;
+        ctx.save(); ctx.globalAlpha = 1 - out; D.syringe(ctx, TIP.x, lerp(20, TIP.y, down) - out * 120, 0, 110, fill); ctx.restore(); }
+      if (st < 0) D.syringe(ctx, TIP.x, 20, 0, 110, 1);
+      // antigen particles
+      const nAg = d.ag.length;
+      d.ag.forEach((g, i) => {
+        if (st < 0 || (st === 0 && p < .5)) return;
+        let x = TIP.x, y = TIP.y, a = 1;
+        if (st === 0){ const q = seg(p, .5, 1); x += Math.cos(i) * 20 * q; y += Math.sin(i) * 20 * q; }
+        else { x = st === 1 ? lerp(TIP.x + Math.cos(i) * 20, g.tx, ease(p)) : g.tx; y = st === 1 ? lerp(TIP.y + Math.sin(i) * 20, g.ty, ease(p)) : g.ty; }
+        if (st >= 2){ if (i < 6){ const q = ease(seg(st === 2 ? p : 1, 0, .45)); x = lerp(g.tx, DC0.x, q); y = lerp(g.ty, DC0.y, q); a = 1 - seg(st === 2 ? p : 1, .35, .45); } else a = st === 2 ? 1 - p : 0; }
+        if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; D.epitope(ctx, x + Math.sin(t + i) * 3, y + Math.cos(t + i) * 3, 'tri', 15, g.a + t * .3); ctx.restore();
+      });
+      // dendritic cell
+      let dc = { ...DC0 }; if (st === 2) { const q = ease(seg(p, .5, 1)); dc = { x:lerp(DC0.x, DC1.x, q), y:lerp(DC0.y, DC1.y, q) }; } if (st > 2) dc = { ...DC1 };
+      D.dendritic(ctx, dc.x, dc.y, 40, t);
+      if (st >= 2 && (st > 2 || p > .4)) [-.6, 0, .6].forEach(a => D.mhc(ctx, dc.x + Math.cos(a) * 38, dc.y + Math.sin(a) * 38, a, 22, { frag:'tri' }));
+      if (st === 2 && p > .5) D.arrow(ctx, 200, 470, 590, 380, { color:'#7B5EA7', w:3, dash:[10, 7], off:t * 40 });
+      // lymphocytes in node
+      const act = st >= 3 ? (st === 3 ? seg(p, 0, .6) : 1) : 0;
+      const TH = { x:800, y:200 }, BC = { x:800, y:430 }, TC = { x:900, y:320 };
+      D.lympho(ctx, TH.x, TH.y, 30, { col:COL.th, letter:'Tʜ', glow:act * .8 });
+      D.lympho(ctx, BC.x, BC.y, 30, { col:COL.b, letter:'B', glow:act * .8 });
+      D.lympho(ctx, TC.x, TC.y, 28, { col:COL.tc, letter:'Tc', glow:act * .8 });
+      if (st >= 3){ D.arrow(ctx, dc.x + 45, dc.y - 30, TH.x - 36, TH.y + 10, { color:'#7B5EA7', w:3, dash:[8, 6], off:t * 30 }); D.arrow(ctx, TH.x, TH.y + 36, BC.x, BC.y - 36, { color:'#B58B00', w:3, dash:[8, 6], off:t * 30 }); D.arrow(ctx, TH.x + 30, TH.y + 20, TC.x - 20, TC.y - 26, { color:'#B58B00', w:3, dash:[8, 6], off:t * 30 });
+        const q = st === 3 ? seg(p, .5, 1) : 1; [[730, 250], [870, 240], [730, 400]].forEach(([x, y], k) => D.lympho(ctx, lerp(k === 2 ? BC.x : TH.x, x, q), lerp(k === 2 ? BC.y : TH.y, y, q), 20, { col:k === 2 ? COL.b : COL.th, alpha:q })); }
+      if (st >= 4){ const q = st === 4 ? ease(seg(p, 0, .4)) : 1; D.plasma(ctx, lerp(BC.x, 900, q), lerp(BC.y, 470, q), 28);
+        if (q >= 1){ d.sp += dt; while (d.sp > .18){ d.sp -= .18; d.abs.push({ x:880, y:470, vx:-60 - Math.random() * 60, vy:-40 + Math.random() * 30, a:Math.random() * TAU }); } }
+        d.abs = d.abs.filter(a => a.x > -30); d.abs.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; a.a += dt; D.antibody(ctx, a.x, clamp(a.y, 40, 580), 20, a.a); });
+        const lvl = st === 4 ? p : 1; D.text(ctx, 'Antibody level', 30, 560, { size:12, align:'left', weight:700 }); D.rrect(ctx, 130, 552, 160, 16, 8); ctx.fillStyle = '#E3E9F2'; ctx.fill(); D.rrect(ctx, 130, 552, Math.max(16, 160 * lvl), 16, 8); ctx.fillStyle = COL.antibody; ctx.fill(); }
+      if (st >= 5){ const q = st === 5 ? ease(p) : 1; [[700, 130, 'MB'], [880, 150, 'MT'], [690, 510, 'MB'], [940, 420, 'MT']].forEach(([x, y, l]) => D.lympho(ctx, x, y, 22 * q + .1, { col:COL.mem, letter:l, glow:.6, glowCol:'#7CFC9A', alpha:q }));
+        if (q >= 1){ D.label(ctx, 'Memory B & T cells', 790, 575, { bg:'#E3F5E8', border:'#9ED3AE', color:'#1D7A35' }); } }
+      // labels
+      if (st < 0) D.label(ctx, 'Vaccine', 380, 90, { ax:TIP.x + 15, ay:120 });
+      if (st === 1 && p > .5) D.label(ctx, 'Vaccine antigen', 420, 400, { ax:d.ag[2].tx, ay:d.ag[2].ty });
+      if (st === 2 && p < .5) D.label(ctx, 'Dendritic cell captures antigen', 230, 560, { ax:DC0.x, ay:DC0.y + 40 });
+      if (st === 3) D.label(ctx, 'Helper T activates B & Tc', 790, 70, { size:13 });
+    }
+  });
+})();
+
+SIMS.m6s2 = (() => {
+  const DMAX = 20, r = .9, c = 2.4, THR = 50;
+  const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const model = vac => { const out = []; let P = 1; for (let i = 0; i <= DMAX / .02; i++){ const d = i * .02; const A = vac ? .15 + .85 * sm((d - .8) / 3) : sm((d - 6) / 6); out.push({ d, P, A }); P += (r - c * A) * P * .02; if (P < .01) P = 0; } return out; };
+  const M = [model(false), model(true)];
+  const at = (k, d) => M[k][clamp(Math.round(d / .02), 0, M[k].length - 1)];
+  const PANELS = [{ x:20, title:'NOT VACCINATED', col:COL.danger }, { x:510, title:'VACCINATED', col:COL.ok }];
+  const rr = srand(17), PTS = Array.from({ length:130 }, () => ({ x:rr(), y:rr(), a:rr() * TAU })), ABS = Array.from({ length:30 }, () => ({ x:rr(), y:rr(), a:rr() * TAU }));
+  let S;
+  function release(){ const go = () => { S.run = true; S.D = 0; api.explain('The pathogen enters both people (day 0)…'); api.refresh(); };
+    if (S.pred) return go();
+    api.predict({ q:'Who will clear the pathogen faster?', opts:['The unvaccinated person','The vaccinated person','Both the same'], a:1,
+      why:['Without memory cells this person needs a full primary response, which takes about a week.','Yes. Memory cells and existing antibodies respond within days, so the pathogen is controlled early.','Their immune systems differ: only one has vaccine-induced memory.'], onDone:() => { S.pred = true; go(); } }); }
+  const yLog = (P, y0, y1) => { const v = clamp((Math.log10(Math.max(P, .01)) + 2) / 6, 0, 1); return y1 - v * (y1 - y0); };
+  return {
+    init(){ S = { run:false, D:0, pred:false, done:false }; api.explain(MODULES[5].screens[1].explain); api.refresh(); },
+    controls(){ return [{ label:'▶ Release pathogen', primary:true, disabled:S.run, onClick:release }]; },
+    replay(){ S.run = false; S.D = 0; S.done = false; release(); },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg);
+      if (S.run && S.D < DMAX){ S.D = Math.min(DMAX, S.D + dt * 1.5); if (S.D >= DMAX && !S.done){ S.done = true;
+        api.explain('<b>Result (simulated).</b> The <b>vaccinated</b> person’s memory cells produced antibodies within about 2 days, so the pathogen stayed far below the illness threshold and was cleared in about a week. The <b>unvaccinated</b> person needed a slow primary response: the pathogen multiplied for days, causing illness, before being cleared. <i>Real protection is strong but not absolute. It varies with the vaccine, the pathogen, the person’s health and the time since vaccination, and some vaccinated people still get (usually milder) illness.</i>'); api.refresh(); } }
+      PANELS.forEach((pn, k) => {
+        const s = at(k, S.D), x0 = pn.x, w = 470;
+        D.rrect(ctx, x0, 14, w, 572, 14); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#DCE3EE'; ctx.lineWidth = 2; ctx.stroke();
+        D.text(ctx, pn.title, x0 + w / 2, 36, { size:15, weight:800, color:pn.col });
+        D.rrect(ctx, x0 + 14, 56, w - 28, 240, 10); ctx.fillStyle = COL.tissue; ctx.fill();
+        const n = S.run ? Math.round(120 * clamp(Math.log10(1 + s.P) / Math.log10(1 + 3000), 0, 1)) : 0;
+        for (let i = 0; i < n; i++){ const p = PTS[i]; D.virus(ctx, x0 + 30 + p.x * (w - 60), 70 + p.y * 210 + Math.sin(t + p.a) * 3, 7, { n:6, noEpi:true, rot:p.a }); }
+        const na = Math.round(s.A * 26 * (S.run ? 1 : (k ? .15 : 0)));
+        for (let i = 0; i < na; i++){ const p = ABS[i]; D.antibody(ctx, x0 + 30 + p.x * (w - 60), 75 + p.y * 200, 18, p.a + t * .5); }
+        if (k === 1) [[x0 + 40, 270], [x0 + 72, 270], [x0 + 104, 270], [x0 + 136, 270]].forEach(([x, y], i) => D.lympho(ctx, x, y, 13, { col:COL.mem, letter:i % 2 ? 'T' : 'B', glow:S.run && S.D < 3 ? .9 : .2, glowCol:'#7CFC9A' }));
+        if (k === 1) D.text(ctx, 'memory cells', x0 + 160, 270, { size:12, align:'left', color:'#1D7A35' });
+        // mini graph
+        const gx0 = x0 + 60, gx1 = x0 + w - 20, gy0 = 330, gy1 = 520;
+        D.text(ctx, 'Pathogen load (log scale)', x0 + w / 2, 312, { size:12, color:'#4A5B78' });
+        ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
+        const ty = yLog(THR, gy0, gy1); ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#E08E0B'; ctx.beginPath(); ctx.moveTo(gx0, ty); ctx.lineTo(gx1, ty); ctx.stroke(); ctx.restore();
+        D.text(ctx, 'illness likely', gx1 - 4, ty - 10, { size:11, align:'right', color:'#B26B00' });
+        for (let dd = 0; dd <= DMAX; dd += 5) D.text(ctx, String(dd), gx0 + dd / DMAX * (gx1 - gx0), gy1 + 14, { size:11, weight:500, color:'#4A5B78' });
+        D.text(ctx, 'days', gx1, gy1 + 30, { size:11, align:'right', color:'#4A5B78' });
+        if (S.run){ ctx.strokeStyle = pn.col; ctx.lineWidth = 3; ctx.beginPath(); for (let dd = 0; dd <= S.D; dd += .1){ const q = at(k, dd), px = gx0 + dd / DMAX * (gx1 - gx0), py = yLog(q.P, gy0, gy1); dd ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+        const ill = s.P > THR; if (S.run) D.tag(ctx, S.done ? (k ? '✓ Cleared fast · little/no illness' : 'Ill for several days, then cleared') : (ill ? 'Symptoms' : 'No symptoms'), x0 + w / 2, 560, S.done ? (k ? 'ok' : 'no') : ill ? 'no' : 'info');
+      });
+      D.label(ctx, S.run ? `Day ${S.D.toFixed(1)}` : 'Day 0', 500, 300, { size:15, bg:'#13294B', color:'#fff', border:'#13294B' });
+      if (!S.run) D.text(ctx, 'Predict, then release the pathogen', 500, 330, { size:13, color:'#8794AA' });
+      D.text(ctx, 'Simulated model, not real patient data', 500, 595, { size:11, color:'#8794AA', weight:500 });
+    }
+  };
+})();
+
+/* =====================================================================
+   MODULE 7 — vaccine types
+   ===================================================================== */
+SIMS.m7s1 = (() => {
+  const C = { x:660, y:325, r:205 }, NUC = { x:660 + 205 * .12, y:325 + 205 * .1, r:205 * .32 }, SURF = [-2.65, -2.35, -2.05];
+  const CARDS = [
+    { name:'Live attenuated', contains:'A live but <b>weakened</b> form of the pathogen.', how:'It copies itself only a little, imitating a natural infection. This usually gives strong, long-lasting immunity after 1–2 doses. It is not given to some people with weakened immune systems.', sees:'The whole pathogen with all its antigens.', ex:'MMR vaccine (measles, mumps, rubella)' },
+    { name:'Inactivated', contains:'The whole pathogen, <b>killed</b> by heat or chemicals.', how:'It cannot replicate or cause infection, but its antigens are still intact. It usually needs several doses (boosters).', sees:'Antigens on the killed pathogen.', ex:'Inactivated polio vaccine (IPV)' },
+    { name:'Subunit / protein', contains:'Only selected <b>antigen proteins</b>, not the whole pathogen.', how:'A purified, often recombinant protein is given with an <b>adjuvant</b> (a substance that strengthens the response). Nothing in it can replicate.', sees:'The chosen antigen protein only.', ex:'Hepatitis B vaccine (recombinant surface protein, HBsAg, made in yeast)' },
+    { name:'mRNA', contains:'<b>mRNA</b> that codes for the antigen, inside a lipid nanoparticle.', how:'Cells take it up. Ribosomes in the cytoplasm read the mRNA and make the antigen for a short time, then the mRNA is broken down. It <b>never enters the nucleus</b> and does not change DNA.', sees:'The antigen protein, made by your own cells.', ex:'Some COVID-19 vaccines (e.g. Pfizer-BioNTech, Moderna)' },
+    { name:'Viral vector', contains:'A <b>harmless, modified virus</b> (the vector) carrying the gene for the antigen.', how:'The vector delivers DNA instructions, and the cell makes the antigen. In these vaccines the vector is modified so it cannot replicate, and its DNA is not inserted into our chromosomes.', sees:'The antigen protein, made by your own cells.', ex:'Some COVID-19 vaccines (e.g. Oxford-AstraZeneca)' } ];
+  let sel = null, seen = new Set(), lt = 0;
+  function choose(i){ sel = i; seen.add(i); lt = 0; const c = CARDS[i];
+    let h = `<b>${c.name} vaccine</b><table><tr><td>Contains</td><td>${c.contains}</td></tr><tr><td>How it works</td><td>${c.how}</td></tr><tr><td>Immune system recognises</td><td>${c.sees}</td></tr><tr><td>Example</td><td>${c.ex}</td></tr></table>`;
+    if (seen.size === 5) h += '<p style="margin:8px 0 0">✅ <b>All five compared.</b> Different technologies, same goal: <b>antigen → adaptive response → memory</b>.</p>';
+    api.explain(h); api.refresh(); }
+  const surfPt = (k, out = 0) => ({ x:C.x + Math.cos(SURF[k]) * (C.r + out), y:C.y + Math.sin(SURF[k]) * (C.r + out), a:SURF[k] });
+  function protein(ctx, x, y, a, s = 14){ ctx.save(); ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); ctx.stroke(); ctx.restore(); D.epitope(ctx, x + Math.cos(a) * s, y + Math.sin(a) * s, 'tri', s, a); }
+  function displayed(ctx, k, q){ const p0 = surfPt(k, -2); if (q < 1) return; protein(ctx, p0.x, p0.y, p0.a, 16); }
+  return {
+    init(){ sel = null; seen = new Set(); api.explain(MODULES[6].screens[0].explain + ' Open a card below.'); api.refresh(); },
+    controls(){ return CARDS.map((c, i) => ({ label:c.name, sel:sel === i, seen:seen.has(i), onClick:() => choose(i) })); },
+    replay(){ lt = 0; },
+    draw(ctx, t, dt){
+      bgFill(ctx, COL.bg); dotsBg(ctx);
+      if (sel === null){
+        const xs = [120, 300, 500, 700, 880];
+        xs.forEach((x, i) => { const y = 270 + Math.sin(t + i) * 6;
+          if (i === 0) D.virus(ctx, x, y, 30, { pale:.3, dashed:true, rot:t * .3 }); if (i === 1) D.virus(ctx, x, y, 30, { inactive:true, rot:t * .3 });
+          if (i === 2) [-.5, 0, .5].forEach((o, k) => protein(ctx, x - 30 + k * 30, y + 25, -Math.PI / 2 + o, 16)); if (i === 3) D.lnp(ctx, x, y, 34, t); if (i === 4) D.adeno(ctx, x, y, 28, t);
+          D.label(ctx, CARDS[i].name, x, 370, { size:14 }); });
+        D.text(ctx, 'What is inside each vaccine? Open a card below.', 500, 120, { size:18, color:'#4A5B78' });
+        return;
+      }
+      lt += dt; const L = lt % 10;
+      D.host(ctx, C.x, C.y, C.r, t * .2, { seed:9 });
+      D.dnaHelix(ctx, NUC.x - 40, NUC.y, 80, t);
+      D.text(ctx, 'YOUR CELL', C.x + 80, C.y + C.r - 30, { size:13, weight:800, color:'#8C6A4B' });
+      D.label(ctx, 'Nucleus (DNA)', 930, 520, { ax:NUC.x + 40, ay:NUC.y + 40, size:13 });
+      const inX = (a, b, q) => lerp(a, b, ease(q));
+      if (sel === 0){ const q = seg(L, 0, 2.5), x = inX(130, 560, q), y = inX(330, 300, q);
+        D.virus(ctx, x, y, 24, { pale:.25, dashed:true, rot:t * .3 });
+        const c1 = seg(L, 3.5, 5), c2 = seg(L, 5.5, 7); if (c1 > 0) D.virus(ctx, 600, 230, 18 * c1 + .1, { pale:.25, dashed:true, rot:t * .3 }); if (c2 > 0) D.virus(ctx, 560, 410, 18 * c2 + .1, { pale:.25, dashed:true, rot:-t * .3 });
+        D.label(ctx, 'Weakened live virus', 200, 200, { ax:x, ay:y - 30, size:13 }); if (L > 3.5) D.tag(ctx, 'Copies itself only a little', 260, 470, 'warn'); }
+      if (sel === 1){ const q = seg(L, 0, 2.5), x = inX(130, 380, q);
+        D.virus(ctx, x, 330, 26, { inactive:true, rot:t * .2, glow:L > 3 });
+        D.label(ctx, 'Killed (inactivated) virus', 200, 200, { ax:x, ay:300, size:13 });
+        if (L > 3){ D.tag(ctx, '✗ Cannot replicate', 230, 470, 'no'); D.label(ctx, 'Antigens still intact', 270, 540, { size:13, ax:x, ay:365 }); } }
+      if (sel === 2){ for (let k = 0; k < 6; k++){ const q = seg(L, k * .25, 2.5 + k * .25), x = inX(80 + k * 25, 330 + (k % 3) * 35, q), y = inX(180 + k * 50, 170 + k * 60, q); protein(ctx, x, y + Math.sin(t + k) * 4, -Math.PI / 2 + Math.sin(t * .7 + k) * .3, 16); }
+        for (let k = 0; k < 10; k++) D.circle(ctx, 100 + (k * 37) % 300, 120 + (k * 53) % 380, 4, '#A0A6B2', null);
+        D.label(ctx, 'Antigen proteins only', 220, 80, { size:13 }); D.label(ctx, 'Adjuvant particles', 210, 560, { ax:211, ay:504, size:13 }); }
+      if (sel === 3){
+        const q = seg(L, 0, 2), lx = inX(130, 545, q), ly = inX(330, 300, q), la = 1 - seg(L, 2, 2.8);
+        if (la > 0) D.lnp(ctx, lx, ly, 34, t, { alpha:la, mrna:L < 2 });
+        const ma = L < 2 ? 0 : 1 - seg(L, 7, 8.5);
+        if (ma > 0) D.mrna(ctx, 495, 300, 115, t, ma);
+        if (L > 3 && L < 7.2){ const rx = lerp(500, 600, seg(L, 3, 6.5)); D.ribosome(ctx, rx, 300, 16); }
+        for (let k = 0; k < 3; k++){ const b = 3.8 + k * .9, q2 = seg(L, b, b + .9); if (L < b) continue; const sp = surfPt(k, -2); const fx = lerp(500 + k * 30, 600, seg(b, 3, 6.5)); if (q2 < 1){ D.epitope(ctx, lerp(fx, sp.x, ease(q2)), lerp(285, sp.y, ease(q2)), 'tri', 14, -Math.PI / 2); } else displayed(ctx, k, 1); }
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = COL.danger; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(NUC.x, NUC.y, NUC.r + 12, 0, TAU); ctx.stroke(); ctx.restore();
+        D.text(ctx, '✗', NUC.x - NUC.r - 12, NUC.y - 20, { size:22, color:COL.danger, weight:800 });
+        D.label(ctx, 'mRNA never enters the nucleus · DNA unchanged', 640, 575, { size:13, bg:'#FDEDE8', border:'#F3B39E', color:'#A8370F' });
+        if (L < 2.2) D.label(ctx, 'Lipid nanoparticle carrying mRNA', 220, 220, { ax:lx, ay:ly - 36, size:13 });
+        if (L > 3 && L < 7) D.label(ctx, 'Ribosome reads mRNA → antigen', 360, 470, { ax:lerp(500, 600, seg(L, 3, 6.5)), ay:315, size:13 });
+        if (L > 7) D.label(ctx, 'mRNA is broken down within days', 330, 470, { size:13 });
+        if (L > 6.6) D.label(ctx, 'Antigen displayed on the cell surface', 330, 60, { ax:surfPt(1, 30).x, ay:surfPt(1, 30).y, size:13 }); }
+      if (sel === 4){
+        const q = seg(L, 0, 2), vx = inX(130, 545, q), vy = inX(330, 290, q), va = 1 - seg(L, 2.2, 3);
+        if (va > 0) D.adeno(ctx, vx, vy, 24, t, { alpha:va, dna:L < 2 });
+        if (L >= 2 && L < 3.8){ const dq = ease(seg(L, 2, 3.5)); D.dnaHelix(ctx, lerp(530, NUC.x - 20, dq), lerp(290, NUC.y - 20, dq), 40, t, '#5E1C9E'); }
+        if (L >= 3.5) D.dnaHelix(ctx, NUC.x - 20, NUC.y - 25, 40, t, '#5E1C9E');
+        if (L >= 3.8 && L < 9){ const mq = ease(seg(L, 3.8, 4.8)); D.mrna(ctx, lerp(NUC.x - 40, 520, mq), lerp(NUC.y - 60, 430, mq), 50, t, 1 - seg(L, 8, 9)); }
+        if (L > 4.8 && L < 7) D.ribosome(ctx, lerp(525, 565, seg(L, 4.8, 6.6)), 430, 14);
+        for (let k = 0; k < 3; k++){ const b = 5.2 + k * .6, q2 = seg(L, b, b + .9); if (L < b) continue; const sp = surfPt(k, -2); if (q2 < 1) D.epitope(ctx, lerp(560, sp.x, ease(q2)), lerp(415, sp.y, ease(q2)), 'tri', 14, -Math.PI / 2); else displayed(ctx, k, 1); }
+        if (L < 2.2) D.label(ctx, 'Harmless vector virus carrying an antigen gene', 260, 200, { ax:vx, ay:vy - 40, size:13 });
+        if (L > 2.5 && L < 6) D.label(ctx, 'Gene read in the nucleus, not inserted into chromosomes', 600, 575, { size:13 });
+        if (L > 6) D.tag(ctx, 'Vector cannot replicate', 260, 520, 'warn');
+        if (L > 6.6) D.label(ctx, 'Antigen displayed on the cell surface', 330, 60, { ax:surfPt(1, 30).x, ay:surfPt(1, 30).y, size:13 }); }
+    }
+  };
+})();
+
+/* =====================================================================
+   MODULE 8 — case study (HTML tasks)
+   ===================================================================== */
+const TASKS = [
+  { type:'mcq', title:'What did the vaccine introduce?', q:'The vaccine started Alex’s whole response. What did it introduce into Alex’s body?',
+    opts:['Ready-made antibodies from another person','An antigen (or instructions to make one), without the full disease-causing pathogen','The fully active, disease-causing virus','Memory cells'], a:1,
+    why:['That would be passive immunity: short-term protection with no memory cells formed. A vaccine makes Alex’s own immune system respond.',
+         'Correct. Every vaccine provides an antigen, either directly or as genetic instructions (mRNA or viral vector), so the adaptive immune system can learn it safely.',
+         'No. Even live attenuated vaccines use weakened forms, and most vaccines contain no live pathogen at all.',
+         'Memory cells are not injected. Alex’s own immune system makes them in response to the antigen.'] },
+  { type:'order', title:'Put the response in order', q:'Drag the steps into the correct order (or use ↑ ↓).',
+    items:['A dendritic cell captures the vaccine antigen and presents fragments on MHC','A matching helper T cell recognises the fragment and is activated','The helper T cell sends signals that help activate a B cell with a matching receptor','The B cell multiplies; daughter cells become plasma cells and memory B cells','Plasma cells release antibodies specific to the antigen'],
+    why:'The chain is <b>presentation → helper T activation → B-cell help → B-cell division and differentiation → antibody secretion</b>. Each step needs the one before it: B cells need T-cell help, and T cells need presented antigen.' },
+  { type:'fill', title:'Complete the biological sequence', q:'Choose the correct term for each gap.',
+    parts:['Dendritic cells display antigen fragments on ', { o:['MHC molecules','antibodies','lysosomes'], a:0 }, '. ', { o:['Helper T','Red blood','Natural killer'], a:0 }, ' cells recognise them and release cytokines. Activated B cells become ', { o:['plasma cells','neutrophils','macrophages'], a:0 }, ', which secrete ', { o:['antibodies','antigens','histamine'], a:0 }, ' into the blood.'],
+    why:'MHC molecules <i>present</i> fragments. Helper T cells <i>coordinate</i>. Plasma cells are antibody factories. Remember: antibodies are made by the body, while antigens are what gets recognised.' },
+  { type:'multi', title:'Which cells formed immunological memory?', q:'Select ALL the cells that store long-term, specific memory of the vaccine antigen.',
+    opts:['Memory B cells','Memory T cells','Neutrophils','Red blood cells','Macrophages'], a:[0, 1],
+    why:['On re-exposure they rapidly multiply and become plasma cells.','Memory helper and cytotoxic T cells respond within days.','Neutrophils are innate and short-lived. They keep no specific memory.','Red blood cells carry oxygen. They have no role in immune memory.','Macrophages are innate phagocytes. They help present antigen but do not store specific memory.'] },
+  { type:'tf', title:'Misconception check', q:'True or false?',
+    items:[ { s:'mRNA vaccines change the DNA in your cells.', a:false, why:'mRNA stays in the cytoplasm, never enters the nucleus and is broken down within days.' },
+            { s:'Antibodies directly destroy every pathogen they bind.', a:false, why:'Antibodies neutralise pathogens or mark them. Phagocytes, complement proteins and cytotoxic T cells do the destroying.' },
+            { s:'Memory cells allow a faster response to a second exposure.', a:true, why:'They are already present in larger numbers and respond within days.' },
+            { s:'A vaccine guarantees 100% protection for everyone.', a:false, why:'Vaccines greatly reduce risk, but protection varies with the vaccine, the pathogen, the person and the time since vaccination.' },
+            { s:'Barriers such as skin are part of the first line of defence.', a:true, why:'Barriers belong to innate immunity and stop most microbes before any immune cell is needed.' } ] },
+  { type:'mcq', title:'Why was the response so fast?', q:'Eight months later Alex meets the real virus X and controls it within days. Why was this response so fast?',
+    opts:['Virus X was weaker the second time','Memory B and T cells were already present in larger numbers and were quickly activated','Antibodies from the vaccine had stayed at their peak level for eight months','Neutrophils remembered virus X'], a:1,
+    why:['The virus was the same. Alex’s immune system was what had changed.',
+         'Correct. This is the secondary response from Module 5: no slow search for rare matching cells, so plasma cells and antibodies appear within 1–3 days.',
+         'Antibody levels fall after the peak. Some antibodies remain, but the fast rise comes from reactivated memory cells.',
+         'Neutrophils are innate cells and have no specific memory.'] },
+  { type:'explain', title:'Explain it in your own words', q:'In 3–5 sentences, explain why Alex did not become seriously ill when exposed to virus X.',
+    keys:[ { l:'Vaccine antigen', re:/antigen/i }, { l:'Presentation (dendritic cell / MHC)', re:/dendritic|present|APC|MHC/i }, { l:'Helper T cells', re:/helper|T[- ]?cell|CD4/i }, { l:'B cells or plasma cells', re:/\bB[- ]?cell|plasma/i }, { l:'Antibodies', re:/antibod/i }, { l:'Memory cells', re:/memory/i }, { l:'Faster / stronger second response', re:/fast|quick|rapid|strong|second|secondary|days/i } ],
+    model:'The vaccine introduced an antigen from virus X (or instructions to make it). Dendritic cells presented fragments of it on MHC to helper T cells, which helped matching B cells to become plasma cells that made antibodies. Memory B and T cells formed and stayed in Alex’s body. When the real virus arrived, these memory cells were activated quickly, so antibodies and cytotoxic T cells controlled the virus within days, before it could cause serious illness.' } ];
+
+const CASE = {
+  st(){ if (!App.st.case || !Array.isArray(App.st.case.res)) App.st.case = { i:0, res:[] }; return App.st.case; },
+  render(){
+    const c = CASE.st(), el = $('#case');
+    if (c.i >= TASKS.length) return CASE.report();
+    const T = TASKS[c.i], done = !!c.res[c.i];
+    let body = '';
+    if (T.type === 'mcq') body = `<div class="opts" id="tOpts">${T.opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="false">${String.fromCharCode(65 + i)}. ${o}</button>`).join('')}</div>`;
+    if (T.type === 'order'){ if (!c.ord) c.ord = shuffle(T.items.map((_, i) => i)); body = `<ul class="order" id="tOrd">${c.ord.map((k, p) => `<li draggable="true" data-k="${k}"><span class="n">${p + 1}</span><span class="t">${T.items[k]}</span><button class="mv" data-d="-1" aria-label="Move up">↑</button><button class="mv" data-d="1" aria-label="Move down">↓</button></li>`).join('')}</ul>`; }
+    if (T.type === 'fill'){ let gi = 0; body = '<p class="fill">' + T.parts.map(p => typeof p === 'string' ? p : `<select data-g="${gi++}" aria-label="Gap ${gi}"><option value="">choose…</option>${p.o.map((o, i) => `<option value="${i}">${o}</option>`).join('')}</select>`).join('') + '</p>'; }
+    if (T.type === 'multi') body = `<div class="chips" id="tChips">${T.opts.map((o, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+    if (T.type === 'tf') body = T.items.map((it, i) => `<div class="tf" data-i="${i}"><span class="s">${i + 1}. ${it.s}</span><button data-v="1" aria-pressed="false">True</button><button data-v="0" aria-pressed="false">False</button><div class="why"></div></div>`).join('');
+    if (T.type === 'explain') body = `<textarea id="tText" aria-label="Your explanation" placeholder="Use the words antigen, antibodies, memory cells…">${c.text || ''}</textarea>`;
+    el.innerHTML = `<div class="task"><div class="tnum">Task ${c.i + 1} of ${TASKS.length}</div><h3>${T.title}</h3>
+      <div class="scenario">🧑 <b>Scenario:</b> Alex receives a vaccine against virus X. Eight months later Alex is exposed to virus X, but has only a mild sore throat for a day.</div>
+      <p>${T.q}</p>${body}
+      <div class="row"><button class="cbtn primary" id="tCheck" ${done ? 'disabled' : ''}>Check answer</button><button class="cbtn" id="tNext" ${done ? '' : 'disabled'}>${c.i === TASKS.length - 1 ? 'See my lab report ▶' : 'Next task ▶'}</button></div>
+      <div class="fb" id="tFb"></div></div>`;
+    CASE.wire(T, c);
+    if (done) CASE.showResult(T, c, c.res[c.i].ans, true);
+    api.explain(`<b>Task ${c.i + 1}: ${T.title}.</b> ${done ? 'Answered. Read the reasoning, then continue.' : 'Answer, then press <b>Check answer</b>. You will see the reasoning, not just a mark.'}`);
+  },
+  wire(T, c){
+    const el = $('#case');
+    let ans = null;
+    if (T.type === 'mcq') el.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (c.res[c.i]) return; el.querySelectorAll('.opt').forEach(x => { x.setAttribute('aria-pressed', 'false'); x.style.borderColor = ''; }); b.setAttribute('aria-pressed', 'true'); b.style.borderColor = 'var(--blue)'; ans = +b.dataset.i; });
+    if (T.type === 'multi'){ ans = new Set(); el.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (c.res[c.i]) return; const i = +b.dataset.i; ans.has(i) ? ans.delete(i) : ans.add(i); b.setAttribute('aria-pressed', ans.has(i)); }); }
+    if (T.type === 'tf'){ ans = []; el.querySelectorAll('.tf').forEach(row => row.querySelectorAll('button').forEach(b => b.onclick = () => { if (c.res[c.i]) return; const i = +row.dataset.i; ans[i] = b.dataset.v === '1'; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); })); }
+    if (T.type === 'order'){
+      const ul = $('#tOrd'); const renum = () => { ul.querySelectorAll('li').forEach((li, p) => li.querySelector('.n').textContent = p + 1); c.ord = [...ul.querySelectorAll('li')].map(li => +li.dataset.k); };
+      ul.querySelectorAll('.mv').forEach(b => b.onclick = () => { if (c.res[c.i]) return; const li = b.closest('li'); if (+b.dataset.d < 0 && li.previousElementSibling) ul.insertBefore(li, li.previousElementSibling); else if (+b.dataset.d > 0 && li.nextElementSibling) ul.insertBefore(li.nextElementSibling, li); renum(); b.focus(); });
+      let drag = null;
+      ul.querySelectorAll('li').forEach(li => { li.addEventListener('dragstart', () => { if (c.res[c.i]) return; drag = li; li.classList.add('dragging'); }); li.addEventListener('dragend', () => { li.classList.remove('dragging'); drag = null; renum(); });
+        li.addEventListener('dragover', e => { e.preventDefault(); if (!drag || drag === li) return; const r = li.getBoundingClientRect(); ul.insertBefore(drag, e.clientY < r.top + r.height / 2 ? li : li.nextSibling); }); });
+    }
+    $('#tCheck').onclick = () => {
+      let a = ans;
+      if (T.type === 'order') a = c.ord.slice();
+      if (T.type === 'fill') a = [...$('#case').querySelectorAll('select')].map(s => s.value === '' ? -1 : +s.value);
+      if (T.type === 'explain'){ a = $('#tText').value; c.text = a; if (a.trim().split(/\s+/).length < 12){ $('#tFb').className = 'fb no'; $('#tFb').textContent = 'Write a little more (at least 2–3 sentences) before checking.'; return; } }
+      if (T.type === 'mcq' && a === null){ $('#tFb').className = 'fb no'; $('#tFb').textContent = 'Choose an answer first.'; return; }
+      if (T.type === 'tf' && T.items.some((_, i) => a[i] === undefined)){ $('#tFb').className = 'fb no'; $('#tFb').textContent = 'Answer every statement first.'; return; }
+      if (T.type === 'multi') a = [...a];
+      CASE.showResult(T, c, a, false);
+    };
+    $('#tNext').onclick = () => { c.i++; save(); CASE.render(); $('#case').scrollTop = 0; };
+  },
+  showResult(T, c, a, restore){
+    const el = $('#case'), fb = $('#tFb'); let ok = false, note = '';
+    if (T.type === 'mcq'){ ok = a === T.a; el.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === T.a) b.classList.add('right'); else if (i === a) b.classList.add('wrong'); });
+      note = (ok ? '' : `<b>Your choice:</b> ${T.why[a]}<br>`) + `<b>Why ${String.fromCharCode(65 + T.a)} is right:</b> ${T.why[T.a]}`; }
+    if (T.type === 'order'){ if (restore){ const ul = $('#tOrd'); a.forEach(k => ul.appendChild(ul.querySelector(`li[data-k="${k}"]`))); ul.querySelectorAll('li').forEach((li, p) => li.querySelector('.n').textContent = p + 1); }
+      let n = 0; el.querySelectorAll('#tOrd li').forEach((li, p) => { const r = +li.dataset.k === p; if (r) n++; li.classList.add(r ? 'right' : 'wrong'); li.draggable = false; li.querySelectorAll('.mv').forEach(b => b.disabled = true); });
+      ok = n === T.items.length; note = `${n}/${T.items.length} in the right place. ${T.why}` + (ok ? '' : '<br><b>Correct order:</b><ol style="margin:4px 0 0">' + T.items.map(s => `<li>${s}</li>`).join('') + '</ol>'); }
+    if (T.type === 'fill'){ const gaps = T.parts.filter(p => typeof p !== 'string'); let n = 0;
+      el.querySelectorAll('select').forEach((s, g) => { if (restore) s.value = a[g] >= 0 ? a[g] : ''; const r = a[g] === gaps[g].a; if (r) n++; s.classList.add(r ? 'right' : 'wrong'); s.disabled = true; });
+      ok = n === gaps.length; note = `${n}/${gaps.length} gaps correct. ` + (ok ? '' : `<b>Correct:</b> ${gaps.map(g => g.o[g.a]).join(' · ')}. `) + T.why; }
+    if (T.type === 'multi'){ const set = new Set(a); el.querySelectorAll('.chip').forEach((b, i) => { b.disabled = true; b.setAttribute('aria-pressed', set.has(i)); const should = T.a.includes(i); if (should) b.classList.add('right'); else if (set.has(i)) b.classList.add('wrong'); });
+      ok = set.size === T.a.length && T.a.every(i => set.has(i)); note = T.opts.map((o, i) => `${T.a.includes(i) ? '✓' : '✗'} <b>${o}</b>: ${T.why[i]}`).join('<br>'); }
+    if (T.type === 'tf'){ let n = 0; el.querySelectorAll('.tf').forEach((row, i) => { const r = a[i] === T.items[i].a; if (r) n++; row.querySelectorAll('button').forEach(b => { b.disabled = true; if (restore) b.setAttribute('aria-pressed', (b.dataset.v === '1') === a[i]); }); row.querySelector('.why').innerHTML = `<span class="${r ? 'fb ok' : 'fb no'}">${r ? '✓' : '✗'} ${T.items[i].a ? 'TRUE' : 'FALSE'}: ${T.items[i].why}</span>`; });
+      ok = n === T.items.length; note = `${n}/${T.items.length} statements correct. Read each explanation above.`; }
+    if (T.type === 'explain'){ const hits = T.keys.map(k => k.re.test(a)); const n = hits.filter(Boolean).length; ok = n >= 5; if (restore) $('#tText').value = a; $('#tText').readOnly = true;
+      note = `Your explanation includes <b>${n} of ${T.keys.length}</b> key ideas:<ul class="keylist">${T.keys.map((k, i) => `<li class="${hits[i] ? 'hit' : 'miss'}">${k.l}</li>`).join('')}</ul><div class="model"><b>Model answer:</b> ${T.model}</div><div style="font-size:12.5px;color:#4A5B78;margin-top:6px">The checker only looks for key words. Compare your reasoning with the model answer yourself, or ask your teacher.</div>`; }
+    fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = (ok ? '✅ <b>Well reasoned.</b> ' : '🔎 <b>Let’s look at the biology.</b> ') + note;
+    $('#tCheck').disabled = true; $('#tNext').disabled = false;
+    if (!restore){ c.res[c.i] = { ok, ans:a, note }; save(); }
+    api.explain(`<b>Task ${c.i + 1}: ${T.title}.</b> ${ok ? 'Correct reasoning. ' : 'Review the feedback in the task area. '}Press <b>${c.i === TASKS.length - 1 ? 'See my lab report' : 'Next task'}</b> when ready.`);
+  },
+  report(){
+    const c = CASE.st(), n = c.res.filter(r => r && r.ok).length;
+    App.st.checks[7] = true; renderNav(); save();
+    $('#case').innerHTML = `<div class="task"><div class="tnum">Lab report</div><h3>Case study complete 🎓</h3>
+      <p>You worked through the full chain: <b>vaccine antigen → presentation → helper T cells → B cells → plasma cells and antibodies → memory cells → fast secondary response</b>. ${n} of ${TASKS.length} tasks were fully correct. The reasoning matters more than the count:</p>
+      <table class="report">${TASKS.map((T, i) => { const r = c.res[i] || { ok:false, note:'Not answered' }; return `<tr><td style="width:34%"><b>${i + 1}. ${T.title}</b><br><span class="badge ${r.ok ? 'ok' : 'no'}">${r.ok ? 'Secure' : 'Review'}</span></td><td>${CASE.summary(T)}</td></tr>`; }).join('')}</table>
+      <div class="row"><button class="cbtn" id="tRestart">↺ Restart case study</button></div></div>`;
+    $('#tRestart').onclick = () => { App.st.case = { i:0, res:[] }; save(); CASE.render(); };
+    api.explain('<b>All eight modules complete.</b> You have seen how the body RECOGNIZES, RESPONDS, COORDINATES, REMEMBERS, and how vaccination PREVENTS disease. Rows marked <b>Review</b> link back to the relevant module.');
+  },
+  summary(T){ return { 'What did the vaccine introduce?':'Vaccines provide an antigen or instructions to make one (Modules 6–7).', 'Put the response in order':'Presentation → helper T → B-cell help → plasma cells → antibodies (Module 4).', 'Complete the biological sequence':'MHC presents, helper T cells coordinate, plasma cells secrete antibodies (Modules 3–4).', 'Which cells formed immunological memory?':'Memory B and memory T cells carry specific memory. Innate cells do not (Module 5).', 'Misconception check':'mRNA does not change DNA; antibodies neutralise or mark; protection is not absolute (Modules 4, 6, 7).', 'Why was the response so fast?':'Expanded memory cells respond within days: the secondary response (Module 5).', 'Explain it in your own words':'A complete explanation links antigen → T/B activation → antibodies → memory → fast response.' }[T.title]; }
+};
+function shuffle(a){ const r = a.slice(); do { for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } } while (r.every((v, i) => v === i)); return r; }
+SIMS.m8s1 = { isCase:true, init(){ CASE.render(); }, controls(){ return []; }, draw(){} };
+
+/* =====================================================================
+   6. APPLICATION SHELL — navigation, side panel, controls, render loop
+   ===================================================================== */
+const App = { st:{ mod:0, scr:0, paused:false, visited:{}, checks:{}, case:null }, sim:null };
+function load(){ try { const s = sessionStorage.getItem('immunoLab'); if (s) Object.assign(App.st, JSON.parse(s)); } catch (e) {} App.st.paused = false; if (!MODULES[App.st.mod] || !MODULES[App.st.mod].screens[App.st.scr]){ App.st.mod = 0; App.st.scr = 0; } }
+function save(){ try { sessionStorage.setItem('immunoLab', JSON.stringify({ mod:App.st.mod, scr:App.st.scr, visited:App.st.visited, checks:App.st.checks, case:App.st.case })); } catch (e) {} }
+
+function renderNav(){
+  const nav = $('#modnav'); nav.innerHTML = '';
+  MODULES.forEach((m, i) => { const b = document.createElement('button'); b.textContent = App.st.checks[i] ? '✓' : String(i + 1);
+    b.className = (i === App.st.mod ? 'current ' : '') + (App.st.checks[i] ? 'done' : '');
+    b.title = `Module ${i + 1}: ${m.title}`; b.setAttribute('aria-label', `Module ${i + 1}: ${m.title}${App.st.checks[i] ? ' (complete)' : ''}`); if (i === App.st.mod) b.setAttribute('aria-current', 'step');
+    b.onclick = () => go(i, 0); nav.appendChild(b); });
+  const n = MODULES.filter((_, i) => App.st.checks[i]).length;
+  $('#progfill').style.width = (n / 8 * 100) + '%'; $('#progtxt').textContent = `${n}/8 modules`; $('#progbar').setAttribute('aria-valuenow', n);
+  const M = MODULES[App.st.mod], lastScr = App.st.scr === M.screens.length - 1;
+  $('#btnPrev').disabled = App.st.mod === 0 && App.st.scr === 0;
+  $('#btnNext').disabled = App.st.mod === MODULES.length - 1 && lastScr;
+  $('#btnNext').textContent = lastScr ? 'Next module ▶' : 'Next ▶';
+  $('#scrDots').innerHTML = M.screens.map((_, i) => `<i class="${i === App.st.scr ? 'on' : App.st.visited[App.st.mod + '-' + i] ? 'seen' : ''}"></i>`).join('');
+}
+function renderControls(){
+  const s = App.sim; const ctr = $('#ctrls'), pl = $('#pills'); ctr.innerHTML = ''; pl.innerHTML = '';
+  if (!s) return;
+  (s.controls ? s.controls() : []).forEach(c => { const b = document.createElement('button'); b.className = 'cbtn' + (c.primary ? ' primary' : '') + (c.sel ? ' sel' : '') + (c.seen ? ' seen' : ''); b.textContent = c.label; b.disabled = !!c.disabled; if (c.sel) b.setAttribute('aria-pressed', 'true'); b.onclick = () => { c.onClick(); }; ctr.appendChild(b); });
+  if (s.pills) s.pills().forEach(p => { const sp = document.createElement('span'); sp.className = 'pill ' + p.c; sp.textContent = p.t; pl.appendChild(sp); });
+}
+function showPredict(cfg){
+  api.clearPredict();
+  const box = document.createElement('div'); box.className = 'card predict'; box.id = 'predictBox';
+  box.innerHTML = `<h3>🔮 Predict first</h3><div>${cfg.q}</div><div class="opts"></div><div class="fb"></div>`;
+  const opts = box.querySelector('.opts'), fb = box.querySelector('.fb');
+  cfg.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.onclick = () => { const ok = i === cfg.a; opts.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === cfg.a) x.classList.add('right'); }); if (!ok) b.classList.add('wrong');
+      fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = (ok ? '✅ ' : '❌ ') + cfg.why[i] + (ok ? '' : ` <br><b>Correct:</b> ${cfg.why[cfg.a]}`);
+      if (cfg.onDone){ const go2 = document.createElement('button'); go2.className = 'cbtn primary'; go2.style.marginTop = '8px'; go2.textContent = 'See what happens ▶'; go2.onclick = () => { go2.remove(); cfg.onDone(ok); }; fb.after(go2); go2.focus(); } };
+    opts.appendChild(b); });
+  $('#extra').prepend(box); box.scrollIntoView({ block:'nearest' }); srSay('Prediction question: ' + cfg.q);
+}
+function renderCheck(m){
+  const c = MODULES[m].check; const box = document.createElement('div'); box.className = 'card check';
+  box.innerHTML = `<h3>✔ Knowledge check</h3><div>${c.q}</div><div class="opts"></div><div class="fb"></div>`;
+  const opts = box.querySelector('.opts'), fb = box.querySelector('.fb');
+  const finish = () => { opts.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === c.a) x.classList.add('right'); }); fb.className = 'fb ok'; fb.innerHTML = '✅ ' + c.why[c.a] + (m < 7 ? '<br><b>Module complete.</b> Press <b>Next module ▶</b>.' : ''); };
+  c.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.onclick = () => { if (i === c.a){ App.st.checks[m] = true; finish(); renderNav(); save(); srSay('Correct. Module complete.'); } else { b.classList.add('wrong'); b.disabled = true; fb.className = 'fb no'; fb.innerHTML = '❌ ' + c.why[i] + ' Try again.'; } };
+    opts.appendChild(b); });
+  if (App.st.checks[m]) finish();
+  return box;
+}
+function go(m, s){
+  m = clamp(m, 0, MODULES.length - 1); s = clamp(s, 0, MODULES[m].screens.length - 1);
+  App.st.mod = m; App.st.scr = s; App.st.visited[m + '-' + s] = true;
+  const M = MODULES[m], sc = M.screens[s];
+  $('#modLabel').textContent = `Module ${m + 1} · ${M.short}`; $('#centralQ').textContent = M.q;
+  $('#objective').innerHTML = `<b>Module ${m + 1}: ${M.title}</b><br>${M.objective}`;
+  $('#scrTitle').textContent = sc.title; $('#instr').textContent = '👉 ' + sc.instr; $('#gq').textContent = sc.gq;
+  $('#hint').textContent = sc.hint; $('#hint').classList.remove('show'); $('#hintBtn').textContent = 'Show hint'; $('#hintBtn').setAttribute('aria-expanded', 'false');
+  const ex = $('#extra'); ex.innerHTML = '';
+  if (s === 0 && M.recall){ const r = document.createElement('div'); r.className = 'card recall'; r.innerHTML = `<h3>↩ Remember?</h3><div>${M.recall.q}</div><div style="margin-top:6px"><button class="linkbtn">Show answer</button></div>`; r.querySelector('button').onclick = e => { e.target.parentElement.innerHTML = '<i>' + M.recall.a + '</i>'; }; ex.appendChild(r); }
+  if (s === M.screens.length - 1 && M.check) ex.appendChild(renderCheck(m));
+  App.sim = SIMS[sc.sim];
+  $('#stage').classList.toggle('case', !!App.sim.isCase);
+  $('#sim').style.cursor = (App.sim.click || App.sim.down) ? 'pointer' : 'default';
+  $('#sim').setAttribute('aria-label', `Simulation: ${sc.title}. ${sc.instr}`);
+  App.sim.init(); renderControls(); renderNav(); save(); resize();
+  $('#side').scrollTop = 0;
+}
+function next(){ const M = MODULES[App.st.mod]; if (App.st.scr < M.screens.length - 1) go(App.st.mod, App.st.scr + 1); else if (App.st.mod < MODULES.length - 1) go(App.st.mod + 1, 0); }
+function prev(){ if (App.st.scr > 0) go(App.st.mod, App.st.scr - 1); else if (App.st.mod > 0) go(App.st.mod - 1, MODULES[App.st.mod - 1].screens.length - 1); }
+function resetScreen(){ api.clearPredict(); if (App.sim.isCase){ const c = CASE.st(); c.res[c.i] = undefined; c.ord = null; c.text = ''; save(); } App.sim.init(); renderControls(); }
+function replay(){ if (App.sim.replay) App.sim.replay(); else resetScreen(); renderControls(); }
+function setPause(p){ App.st.paused = p; const b = $('#btnPause'); b.innerHTML = p ? '▶<span class="t"> Play</span>' : '❚❚<span class="t"> Pause</span>'; b.setAttribute('aria-pressed', p); srSay(p ? 'Paused' : 'Playing'); }
+
+/* canvas sizing + render loop */
+const cv = $('#sim'), ctx = cv.getContext('2d'); let scale = 1;
+function resize(){
+  const wrap = $('#cwrap'); const w = wrap.clientWidth - 12, h = wrap.clientHeight - 12; if (w <= 0 || h <= 0) return;
+  scale = Math.max(.1, Math.min(w / W, h / H)); cv.style.width = Math.floor(W * scale) + 'px'; cv.style.height = Math.floor(H * scale) + 'px';
+  const dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr); ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  D.fs = clamp(.62 / scale, 1, 1.55);
+}
+let last = performance.now(), simT = 0, errShown = false;
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const d = App.st.paused ? 0 : dt; simT += d;
+  if (App.sim && !App.sim.isCase){ ctx.save(); try { App.sim.draw(ctx, simT, d); } catch (e){ if (!errShown){ console.error(e); errShown = true; } } ctx.restore(); }
+  requestAnimationFrame(frame);
+}
+function lp(e){ const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+cv.addEventListener('pointerdown', e => { const s = App.sim; if (!s) return; const [x, y] = lp(e); if (s.down){ s.down(x, y); try { cv.setPointerCapture(e.pointerId); } catch (_) {} } if (s.click) s.click(x, y); });
+cv.addEventListener('pointermove', e => { const s = App.sim; if (s && s.move){ const [x, y] = lp(e); s.move(x, y); } });
+cv.addEventListener('pointerup', e => { const s = App.sim; if (s && s.up){ const [x, y] = lp(e); s.up(x, y); } });
+
+/* wiring */
+$('#btnNext').onclick = next; $('#btnPrev').onclick = prev; $('#btnReset').onclick = resetScreen; $('#btnReplay').onclick = replay;
+$('#btnPause').onclick = () => setPause(!App.st.paused);
+$('#hintBtn').onclick = () => { const h = $('#hint'), on = !h.classList.contains('show'); h.classList.toggle('show', on); $('#hintBtn').textContent = on ? 'Hide hint' : 'Show hint'; $('#hintBtn').setAttribute('aria-expanded', on); };
+const openModal = id => { $(id).classList.add('show'); $(id).querySelector('.close').focus(); };
+const closeModals = () => document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+$('#btnGuide').onclick = () => openModal('#guideModal'); $('#btnRefs').onclick = () => openModal('#refModal');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+document.addEventListener('keydown', e => {
+  if ($('.modal.show')){ if (e.key === 'Escape') closeModals(); return; }
+  if (e.target.matches('input,textarea,select')) return;
+  if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
+  else if (e.key === ' ' && (e.target === document.body || e.target === cv)){ e.preventDefault(); setPause(!App.st.paused); }
+  else if (e.key === 'r' || e.key === 'R') resetScreen();
+});
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('#cwrap')); window.addEventListener('resize', resize);
+load(); go(App.st.mod, App.st.scr); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

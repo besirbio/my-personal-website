@@ -409,6 +409,32 @@ window.MATERIALS = [
 "page": "grade11.html"
 },
 {
+"code": "6",
+"title": "The heart: structure, function, pulmonary and systemic circulation",
+"res": [
+{
+"type": "slides",
+"label": "Slides (open in browser)",
+"href": "pdfs/grade11/10. The Heart and Circulation.pdf"
+}
+],
+"gradeLabel": "Grade 11",
+"page": "grade11.html"
+},
+{
+"code": "7",
+"title": "The immune system and vaccination",
+"res": [
+{
+"type": "interactive",
+"label": "Virtual lab: Immunology (8 modules + case study)",
+"href": "simulations/grade11/11-immune-system-vaccination-virtual-lab.html"
+}
+],
+"gradeLabel": "Grade 11",
+"page": "grade11.html"
+},
+{
 "code": "1",
 "title": "The integumentary system: inside the skin",
 "res": [
