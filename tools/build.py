@@ -166,7 +166,7 @@ GRADES = [
      L('9', 'Digestive system 2: digestion, enzymes and absorption', pdf('grade11', '9. Digestion, Enzymes and Absorption.pdf', 'Textbook chapter'), ('interactive', 'Interactive lesson: Breaking It Down', 'simulations/grade11/9-breaking-it-down-enzymes-absorption.html')),
      L('10', 'Blood, blood cells and blood vessels', ('interactive', 'Interactive lesson (slides)', 'simulations/grade11/10-blood-interactive-lesson.html'), ('interactive', 'Virtual lab', 'simulations/grade11/10-blood-virtual-lab.html')),
      L('10b', 'The heart: structure, function, pulmonary and systemic circulation', ('slides', 'Slides (open in browser)', 'pdfs/grade11/10. The Heart and Circulation.pdf'), ('slides', 'PowerPoint download', 'pdfs/grade11/10. The Heart and Circulation.pptx')),
-     L('11', 'The immune system and vaccination', ('interactive', 'Virtual lab: Immunology (8 modules + case study)', 'simulations/grade11/11-immune-system-vaccination-virtual-lab.html')),
+     L('11', 'The immune system and vaccination', ('interactive', 'Virtual lab: Immunology (6 modules + case study)', 'simulations/grade11/11-immune-system-vaccination-virtual-lab.html')),
   ])]},
  {'id': 'grade12', 'num': '12', 'label': 'Grade 12', 'mm_page': 'mindmappings12thgrade.html',
   'intro': 'Human anatomy and physiology: the skin, nutrients, digestion and its disorders, the heart, blood vessels, blood and the lymphatic system.',

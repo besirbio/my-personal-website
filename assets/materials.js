@@ -427,7 +427,7 @@ window.MATERIALS = [
 "res": [
 {
 "type": "interactive",
-"label": "Virtual lab: Immunology (8 modules + case study)",
+"label": "Virtual lab: Immunology (6 modules + case study)",
 "href": "simulations/grade11/11-immune-system-vaccination-virtual-lab.html"
 }
 ],

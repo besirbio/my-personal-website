@@ -69,6 +69,7 @@ canvas{display:block;touch-action:none;border-radius:10px}
 .cbtn:disabled{opacity:.38;cursor:not-allowed}
 /* ---------- side panel ---------- */
 .side{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.side > *{flex-shrink:0}
 .objective{font-size:12.5px;color:var(--ink2);background:var(--soft);border-radius:10px;padding:8px 10px;line-height:1.4}
 .objective b{color:var(--ink)}
 .side h2{font-size:19px;margin:0}
@@ -182,7 +183,7 @@ textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10p
     <div><h1>Virtual Immunology Lab</h1><div class="sub">The Immune System &amp; Vaccination</div></div>
   </div>
   <nav class="modnav" id="modnav" aria-label="Modules"></nav>
-  <div class="progress-wrap"><div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="8" id="progbar"><span id="progfill"></span></div><span id="progtxt">0/8</span></div>
+  <div class="progress-wrap"><div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="7" id="progbar"><span id="progfill"></span></div><span id="progtxt">0/7</span></div>
   <div class="hdr-btns"><button class="ghost" id="btnGuide">Teacher guide</button><button class="ghost" id="btnRefs">References</button></div>
 </header>
 
@@ -230,7 +231,7 @@ textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10p
 <li>Explain antigen–antibody specificity and the difference between an antigen and an antibody.</li>
 <li>Describe how dendritic cells, helper T cells, B cells, plasma cells and cytotoxic T cells cooperate.</li>
 <li>Compare primary and secondary responses and explain the role of memory cells.</li>
-<li>Explain how vaccination uses immunological memory, and compare five vaccine technologies.</li>
+<li>Explain simply how a vaccine protects us, using one example.</li>
 </ul>
 <h3>Suggested timing</h3>
 <table>
@@ -240,29 +241,28 @@ textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10p
 <tr><td>13–21 min</td><td>Module 3</td><td>Antibody-matching challenge. Stress that this is a <i>model</i>: binding relies on complementary shape and many weak bonds.</td></tr>
 <tr><td>21–29 min</td><td>Module 4</td><td>Students choose the matching helper T cell. Ask: “Which defence reaches a virus hiding inside a cell?”</td></tr>
 <tr><td>29–35 min</td><td>Module 5</td><td>Everyone predicts the second curve before clicking. Discuss lag time and peak height.</td></tr>
-<tr><td>35–43 min</td><td>Modules 6–7</td><td>Run the vaccinated vs unvaccinated challenge on the projector. Then each pair explains one vaccine card to another pair.</td></tr>
-<tr><td>43–55 min</td><td>Module 8</td><td>Students complete the case study on their own. Use the final explanation task as an exit ticket.</td></tr>
+<tr><td>35–41 min</td><td>Module 6</td><td>Run the three vaccine steps on the projector. Students explain the MMR example in one sentence.</td></tr>
+<tr><td>41–55 min</td><td>Module 7</td><td>Students complete the case study on their own. Use the final explanation task as an exit ticket.</td></tr>
 <tr><td>55–60 min</td><td>Plenary</td><td>Return to the hook question. Students give the full chain: antigen → presentation → T/B activation → antibodies → memory.</td></tr>
 </table>
-<p><b>40-minute version:</b> demonstrate Modules 1–2 at the front of the class, skip the NK-cell screen and set Module 8 as homework.</p>
+<p><b>40-minute version:</b> demonstrate Modules 1–2 at the front of the class, and set Module 7 as homework.</p>
 <h3>Ways to use it</h3>
-<ul><li><b>Projector demo:</b> the teacher drives the lab and students vote on every prediction before it is revealed.</li><li><b>Pairs on devices:</b> one student operates and the other explains. Swap at each module.</li><li><b>Flipped / homework:</b> Modules 5–8 can be done on their own. Progress is kept while the browser tab stays open.</li></ul>
+<ul><li><b>Projector demo:</b> the teacher drives the lab and students vote on every prediction before it is revealed.</li><li><b>Pairs on devices:</b> one student operates and the other explains. Swap at each module.</li><li><b>Flipped / homework:</b> Modules 5–7 can be done on their own. Progress is kept while the browser tab stays open.</li></ul>
 <h3>Common misconceptions to target</h3>
 <table>
 <tr><th>Misconception</th><th>Accurate idea</th></tr>
 <tr><td>“Antigens and antibodies are the same thing.”</td><td>An antigen is the molecule that gets recognised. An antibody is the protein made by plasma cells that binds it.</td></tr>
 <tr><td>“Antibodies kill pathogens.”</td><td>Antibodies neutralise pathogens or mark them for destruction. Phagocytes, complement and cytotoxic T cells do the killing.</td></tr>
-<tr><td>“Vaccines contain the live disease.”</td><td>Only live attenuated vaccines contain a weakened pathogen. Others contain inactivated pathogens, purified antigens, or genetic instructions for making an antigen.</td></tr>
-<tr><td>“mRNA vaccines change your DNA.”</td><td>mRNA stays in the cytoplasm and is broken down within days. It never enters the nucleus and is not written into DNA.</td></tr>
+<tr><td>“Vaccines give you the disease.”</td><td>Vaccines contain a weakened or harmless form, or a part, of the pathogen. The body learns to recognise it without having the disease.</td></tr>
 <tr><td>“Vaccines give 100% protection.”</td><td>Vaccines greatly reduce the risk of disease and complications, but protection varies with the vaccine, the pathogen, the person and the time since vaccination.</td></tr>
 <tr><td>“The immune system starts with white blood cells.”</td><td>The first line of defence is barriers (skin, mucus, acid). Innate cells act next, and the adaptive response follows days later.</td></tr>
 </table>
 <h3>Discussion questions</h3>
 <ul><li>Why does the first infection make us ill for several days, but a second exposure often does not?</li><li>Why are antibodies useless against a virus that is already inside a cell? What deals with it instead?</li><li>Why do some vaccines need booster doses?</li><li>Why can live attenuated vaccines be unsuitable for people with weakened immune systems?</li></ul>
 <h3>Extension</h3>
-<ul><li>Research herd (community) immunity and how vaccination thresholds differ between diseases.</li><li>Investigate why influenza vaccines are updated each year (antigenic drift).</li><li>Compare active immunity (vaccination, infection) with passive immunity (maternal antibodies, antibody therapy).</li></ul>
+<ul><li>Research herd (community) immunity and how vaccination thresholds differ between diseases.</li><li>Compare active immunity (vaccination, infection) with passive immunity (maternal antibodies, antibody therapy).</li></ul>
 <h3>Scientific simplifications to mention</h3>
-<p>The lab uses teaching models. Antigen fragments are drawn as simple shapes, MHC class I and II are both shown as cup-shaped molecules, and the graphs show illustrative simulated data in arbitrary units. Real responses also involve complement, cytokine networks, antibody class switching (IgM → IgG) and affinity maturation.</p>
+<p>The lab uses teaching models. Antigen fragments are drawn as simple shapes, MHC molecules are shown as simple cups, and the graphs show illustrative simulated data in arbitrary units. Real responses also involve complement, cytokine networks, antibody class switching (IgM → IgG) and affinity maturation.</p>
 </div></div>
 
 <div class="modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refTitle"><div class="box">
@@ -567,7 +567,7 @@ const MODULES = [
 
 { title:'Innate Immunity: The First Response', short:'Innate',
   q:'What happens when a pathogen crosses the body’s barriers?',
-  objective:'Describe inflammation and the six stages of phagocytosis, and recognise NK cells.',
+  objective:'Describe inflammation and the six stages of phagocytosis.',
   recall:{ q:'Module 1: name two barriers and say how each one works.', a:'Skin is a tough layer of dead keratin cells. Mucus traps microbes and cilia sweep it away. Stomach acid destroys many microbes.' },
   screens:[
     { sim:'m2s1', title:'Breach! Inflammation', instr:'Run the three steps in order.',
@@ -577,15 +577,11 @@ const MODULES = [
     { sim:'m2s2', title:'Phagocytosis, step by step', instr:'Advance one stage at a time.',
       explain:'A <b>macrophage</b> (“big eater”) is a <b>phagocyte</b>: a cell that engulfs and digests microbes.',
       gq:'Where are the digestive enzymes kept before they reach the bacterium?',
-      hint:'Inside lysosomes: small membrane sacs full of digestive enzymes. Keeping enzymes in sacs protects the macrophage’s own contents.' },
-    { sim:'m2s3', title:'Natural killer cells', instr:'Click the cell you think will be attacked, then start the patrol.',
-      explain:'<b>Natural killer (NK) cells</b> are innate lymphocytes. They patrol the tissues and destroy infected or cancerous host cells.',
-      gq:'How can an NK cell tell an infected cell from a healthy one?',
-      hint:'Healthy cells show many MHC class I molecules, a kind of “self ID card”. Many viruses reduce MHC I, and stressed cells show stress signals. NK cells respond to both.' }
+      hint:'Inside lysosomes: small membrane sacs full of digestive enzymes. Keeping enzymes in sacs protects the macrophage’s own contents.' }
   ],
   check:{ q:'Why is innate immunity described as non-specific?',
     opts:['It recognises general features shared by many microbes','It only works against viruses','It makes a different antibody for each pathogen','It needs a vaccine before it can work'], a:0,
-    why:['Correct. Innate receptors detect common microbial patterns (PAMPs), so the same response works against many different invaders.',
+    why:['Correct. Innate receptors detect molecules that many different microbes share, so the same response works against many invaders.',
          'Innate immunity acts against bacteria, fungi, parasites and viruses.',
          'That describes adaptive immunity (B cells and antibodies), which is specific.',
          'Innate immunity is present from birth and acts immediately, with no vaccine needed.'] } },
@@ -627,16 +623,16 @@ const MODULES = [
     { sim:'m4s2', title:'Helper T cells coordinate', instr:'Choose the helper T cell whose receptor fits.',
       explain:'<b>Helper T cells (CD4+)</b> act as coordinators. They are activated only by the matching antigen fragment shown on <b>MHC</b>.',
       gq:'Why must the helper T cell’s receptor match the presented fragment?',
-      hint:'Each T cell carries one receptor shape. Only the few cells that match are selected and multiply. This is called clonal selection.' },
+      hint:'Each T cell carries one receptor shape. Only the few cells whose receptor matches are activated and multiply.' },
     { sim:'m4s3', title:'Two weapons', instr:'Predict first, then test both defences.',
       explain:'Adaptive immunity has two arms: <b>antibody-mediated</b> (B cells) and <b>cell-mediated</b> (T cells).',
       gq:'Why are antibodies useless against a virus hiding inside a cell?',
-      hint:'Antibodies are large proteins that work outside cells. Cytotoxic T cells recognise the infected cell itself, through viral fragments on its MHC class I.' }
+      hint:'Antibodies are large proteins that work outside cells. Cytotoxic T cells recognise the infected cell itself, because it shows viral fragments on its surface.' }
   ],
   check:{ q:'What do cytotoxic T cells (CD8+) do?',
     opts:['Produce antibodies','Kill infected host cells','Present antigen to B cells','Turn into plasma cells'], a:1,
     why:['Plasma cells, which come from B cells, produce antibodies.',
-         'Correct. They recognise viral fragments on MHC class I and make the infected cell self-destruct (apoptosis).',
+         'Correct. They recognise viral fragments on the surface of an infected cell and destroy that cell.',
          'Dendritic cells (and other APCs) present antigen.',
          'B cells, not T cells, become plasma cells.'] } },
 
@@ -659,46 +655,25 @@ const MODULES = [
 
 { title:'Vaccination: Training the Immune System', short:'Vaccination',
   q:'Can we prepare the immune system before it meets a dangerous pathogen?',
-  objective:'Explain how a vaccine leads to antibodies and memory cells, and why this protects later.',
+  objective:'Explain simply how a vaccine protects us, using one example.',
   recall:{ q:'Module 5: why is the second exposure response faster?', a:'Memory B and T cells made during the first response are already present in larger numbers and are quickly activated.' },
   screens:[
-    { sim:'m6s1', title:'Build your immune memory', instr:'Activate each stage of the vaccine response.',
-      explain:'A <b>vaccine</b> is controlled exposure to an <b>antigen</b>, or to instructions that let your cells make the antigen, without having to survive the disease.',
-      gq:'Which stage of the vaccine response gives long-term protection?',
-      hint:'The memory stage. Antibody levels fall over months, but memory B and T cells can persist for years and respond quickly.' },
-    { sim:'m6s2', title:'The real pathogen arrives', instr:'Predict, then release the pathogen.',
-      explain:'Months later, both people meet the <b>same pathogen</b>. Only one of them has vaccine-induced memory.',
-      gq:'Does vaccination stop infection, or mainly stop serious disease?',
-      hint:'It varies. Many vaccines mainly prevent serious illness; some also reduce infection. Protection is strong but not absolute, and depends on the vaccine, the pathogen and the person.' }
+    { sim:'m6s1', title:'How a vaccine works', instr:'Run the three steps in order.',
+      explain:'A <b>vaccine</b> trains the immune system safely, <i>before</i> the real pathogen arrives.',
+      gq:'Why does a vaccinated person usually not get ill?',
+      hint:'The vaccine causes a first (primary) response without the disease. When the real pathogen comes, the response is a fast secondary response, thanks to memory cells.' }
   ],
-  check:{ q:'A vaccine protects mainly because it…',
-    opts:['gives you the disease in a mild form every time','safely exposes the immune system to an antigen so that memory cells form','delivers ready-made antibodies that last for life','kills every pathogen already in the body'], a:1,
-    why:['Most vaccines cannot cause the disease. Only live attenuated vaccines contain a weakened pathogen.',
-         'Correct. The adaptive response to the vaccine antigen creates memory B and T cells that act fast on real exposure.',
-         'Vaccines trigger your own antibody production. (Ready-made antibodies give passive, short-term protection.)',
-         'Vaccines prepare the immune system for the future. They are not a treatment that kills pathogens.'] } },
-
-{ title:'Types of Vaccines', short:'Vaccine types',
-  q:'Do all vaccines contain the same biological material?',
-  objective:'Compare what five vaccine types contain and how each leads to antigen recognition.',
-  recall:{ q:'Module 6: what must every vaccine provide to the immune system?', a:'An antigen, or instructions that let the body’s own cells produce the antigen.' },
-  screens:[
-    { sim:'m7s1', title:'Five vaccine technologies', instr:'Open each vaccine card to compare.',
-      explain:'All vaccines lead to the same goal, <b>antigen recognition</b> and <b>memory</b>, but they deliver the antigen in different ways.',
-      gq:'Which two types make the body’s own cells produce the antigen?',
-      hint:'mRNA vaccines and viral vector vaccines both deliver genetic instructions. Your cells then make the antigen protein for a short time.' }
-  ],
-  check:{ q:'mRNA vaccines…',
-    opts:['change the DNA in your cells','give temporary instructions for making an antigen','contain a live, weakened virus','contain ready-made antibodies'], a:1,
-    why:['The mRNA never enters the nucleus and cannot be written into DNA. It is broken down within days.',
-         'Correct. Ribosomes read the mRNA, make the antigen protein, and the immune system responds to it.',
-         'That describes live attenuated vaccines such as MMR.',
-         'Vaccines make your own body produce antibodies.'] } },
+  check:{ q:'A vaccine protects us mainly because it…',
+    opts:['makes the body produce antibodies and memory cells against a pathogen','kills all the bacteria and viruses in the body','gives us the full disease so we become stronger','makes the skin thicker'], a:0,
+    why:['Correct. The memory cells stay in the body and respond quickly if the real pathogen ever enters.',
+         'A vaccine is not a medicine that kills pathogens. It prepares the immune system for the future.',
+         'Vaccines contain a weakened or harmless form, or a part, of the pathogen, so they do not give you the disease.',
+         'Vaccines act on the immune system, not on the skin barrier.'] } },
 
 { title:'Apply Your Knowledge', short:'Case study',
   q:'Can you explain the immune response on your own?',
-  objective:'Use everything from Modules 1–7 to explain a vaccination case from start to finish.',
-  recall:{ q:'Module 7: name the five vaccine types.', a:'Live attenuated, inactivated, subunit/protein, mRNA and viral vector.' },
+  objective:'Use everything from Modules 1–6 to explain a vaccination case from start to finish.',
+  recall:{ q:'Module 6: what does a vaccine make the body produce?', a:'Antibodies and memory cells against that pathogen, without the person having the disease.' },
   screens:[
     { sim:'m8s1', title:'Case study: Alex', instr:'Complete each task in order.',
       explain:'Each task gives feedback that explains the biology behind the answer, not just a score.',
@@ -1013,7 +988,7 @@ SIMS.m2s2 = stepSim({
   intro:'A <b>macrophage</b> meets a <b>bacterium</b> in the tissue. Press <b>Start</b> to watch phagocytosis one stage at a time.',
   outro:'<b>Phagocytosis complete.</b> The bacterium has been digested. Some fragments are now displayed on the macrophage’s surface, ready to show to lymphocytes (Module 4). These steps are <b>innate</b>: they work the same way for many different microbes.',
   stages:[
-    { name:'Recognition', dur:2.6, explain:'Receptors on the macrophage detect molecular patterns found on many microbes (yellow dots, called <b>PAMPs</b>).' },
+    { name:'Recognition', dur:2.6, explain:'Receptors on the macrophage detect molecules on the surface of the bacterium (yellow dots). Many different microbes carry these molecules.' },
     { name:'Attachment', dur:2, explain:'The bacterium binds firmly to the receptors on the macrophage membrane.' },
     { name:'Engulfment', dur:3, explain:'The membrane pushes out arm-like <b>pseudopodia</b> that wrap around the bacterium.' },
     { name:'Phagosome', dur:2.6, explain:'The pseudopodia fuse. The bacterium is now trapped inside a membrane sac called a <b>phagosome</b>.' },
@@ -1063,7 +1038,7 @@ SIMS.m2s2 = stepSim({
     }
     // labels
     if (st < 0){ D.label(ctx, 'Macrophage (phagocyte)', 380, 120, { ax:380, ay:190 }); D.label(ctx, 'Bacterium', 830, 180, { ax:830, ay:235 }); }
-    if (st === 0){ D.label(ctx, 'Receptors', 600, 150, { ax:M.x + Math.cos(-.4) * M.R + 10, ay:M.y + Math.sin(-.4) * M.R - 6 }); D.label(ctx, 'Microbial patterns (PAMPs)', 820, 420, { ax:b.x + 10, ay:b.y + 17 }); }
+    if (st === 0){ D.label(ctx, 'Receptors', 600, 150, { ax:M.x + Math.cos(-.4) * M.R + 10, ay:M.y + Math.sin(-.4) * M.R - 6 }); D.label(ctx, 'Molecules on the bacterium', 820, 420, { ax:b.x + 10, ay:b.y + 17 }); }
     if (st === 1) D.tag(ctx, '✓ Attached', 640, 240, 'ok');
     if (st === 2) D.label(ctx, 'Pseudopodia', 640, 210, { ax:b.x, ay:b.y - 52 });
     if (st === 3 && p > .5) D.label(ctx, 'Phagosome', 560, 470, { ax:b.x + 30, ay:b.y + 38 });
@@ -1072,51 +1047,6 @@ SIMS.m2s2 = stepSim({
     if (st === 5 && p > .9){ D.label(ctx, 'Fragment displayed on surface', 230, 110, { ax:M.x + Math.cos(-2.5) * M.R - 20, ay:M.y + Math.sin(-2.5) * M.R - 10 }); D.tag(ctx, '✓ Bacterium destroyed', 760, 330, 'ok'); }
   }
 });
-
-SIMS.m2s3 = (() => {
-  const XS = [170, 390, 610, 830], CY = 420, R = 80, INF = 2;
-  const MHCA = [-2.5, -1.95, -1.2, -.65];
-  let S;
-  function reset(){ S = { choice:null, run:false, seq:[], si:0, st:0, nk:{ x:80, y:150 }, status:[null, null, null, null], ap:0, gran:[], done:false }; }
-  function buildSeq(){ const s = []; XS.forEach((x, i) => { s.push({ k:'move', to:[x, 245], d:1.1 }); s.push({ k:'scan', i, d:1.3 }); if (i === INF){ s.push({ k:'move', to:[x - 20, 290], d:.6 }); s.push({ k:'kill', d:1.6 }); s.push({ k:'apop', d:2.2 }); s.push({ k:'move', to:[x, 245], d:.6 }); } }); s.push({ k:'move', to:[1040, 160], d:1.4 }); return s; }
-  function choose(i){ if (S.run) return; S.choice = i; api.explain(`You predict that <b>cell ${i + 1}</b> will be attacked. Look at its surface and its contents. Now press <b>Start patrol</b>.`); api.refresh(); }
-  function start(){ if (S.choice === null) return; S.run = true; S.seq = buildSeq(); S.si = 0; S.st = 0; S.from = { ...S.nk }; api.explain('The NK cell checks each cell’s <b>MHC class I</b> “self ID” molecules…'); api.refresh(); }
-  return {
-    init(){ reset(); api.explain(MODULES[1].screens[2].explain); api.refresh(); },
-    controls(){ return XS.map((x, i) => ({ label:'Cell ' + (i + 1), sel:S.choice === i, disabled:S.run, onClick:() => choose(i) })).concat([{ label:'▶ Start patrol', primary:true, disabled:S.choice === null || S.run, onClick:start }]); },
-    replay(){ this.init(); },
-    draw(ctx, t, dt){
-      bgFill(ctx, COL.tissue); dotsBg(ctx, 'rgba(180,120,80,.08)');
-      if (S.run && S.si < S.seq.length){
-        const s = S.seq[S.si]; S.st += dt; const q = clamp(S.st / s.d, 0, 1);
-        if (s.k === 'move'){ S.nk.x = lerp(S.from.x, s.to[0], ease(q)); S.nk.y = lerp(S.from.y, s.to[1], ease(q)); }
-        if (s.k === 'scan' && q >= 1 && !S.status[s.i]){ S.status[s.i] = s.i === INF ? 'kill' : 'self'; }
-        if (s.k === 'kill'){ if (Math.random() < dt * 14) S.gran.push({ x:S.nk.x + 10, y:S.nk.y + 30, l:0 }); }
-        if (s.k === 'apop') S.ap = q;
-        if (q >= 1){ S.si++; S.st = 0; S.from = { ...S.nk };
-          if (S.si >= S.seq.length && !S.done){ S.done = true; const ok = S.choice === INF;
-            api.explain((ok ? '✅ <b>Correct prediction!</b> ' : `❌ <b>You chose cell ${S.choice + 1}</b>, but the NK cell attacked cell 3. `) + 'Cell 3 is infected: the virus has reduced its <b>MHC class I</b> molecules. The NK cell detects this “missing self” and releases <b>perforin</b> and <b>granzymes</b>, which trigger <b>apoptosis</b> (controlled cell death). Healthy cells with normal MHC I are left alone. NK cells are <b>innate</b>: they need no previous exposure.'); api.refresh(); } }
-      }
-      XS.forEach((x, i) => {
-        const inf = i === INF, sel = S.choice === i;
-        if (sel && !S.run) D.circle(ctx, x, CY, R + 22, 'rgba(31,111,209,.12)', COL.antibody, 2);
-        const mh = inf ? [{ a:-1.2, frag:'round', fragCol:'#B8C0CC' }] : MHCA.map(a => ({ a, frag:'round', fragCol:'#B8C0CC' }));
-        if (inf && S.ap > 0){ ctx.save(); ctx.globalAlpha = 1 - seg(S.ap, .55, 1); D.host(ctx, x, CY, R, t, { shrink:lerp(1, .55, S.ap), blebs:S.ap, virions:7, virAlpha:1 - S.ap, seed:4 }); ctx.restore(); }
-        else D.host(ctx, x, CY, R, t, { mhc:mh, virions:inf ? 7 : 0, seed:4 + i });
-        D.text(ctx, 'Cell ' + (i + 1), x, CY + R + 26, { size:14, weight:700, color:'#4A5B78' });
-        if (S.status[i] === 'self') D.tag(ctx, '✓ MHC I present: “self”', x, CY - R - 78, 'ok');
-        if (S.status[i] === 'kill' && S.ap < .9) D.tag(ctx, '! MHC I missing', x + 40, CY - R - 78, 'no');
-      });
-      S.gran = S.gran.filter(g => g.l < 1); S.gran.forEach(g => { g.l += dt * 1.2; D.granule(ctx, lerp(g.x, XS[INF] - 5, g.l), lerp(g.y, CY - 20, g.l), 4.5); });
-      D.nk(ctx, S.nk.x, S.nk.y, 42, t);
-      if (S.run && S.seq[S.si] && S.seq[S.si].k === 'scan'){ const i = S.seq[S.si].i; ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(t * 10); ctx.fillStyle = '#7FD1C1'; ctx.beginPath(); ctx.moveTo(S.nk.x - 14, S.nk.y + 36); ctx.lineTo(XS[i] - 70, CY - R + 6); ctx.lineTo(XS[i] + 70, CY - R + 6); ctx.lineTo(S.nk.x + 14, S.nk.y + 36); ctx.fill(); ctx.restore(); }
-      if (!S.run){ D.label(ctx, 'NK cell', 80, 85, { ax:80, ay:108 }); D.label(ctx, 'MHC class I = “self ID”', 300, 230, { ax:XS[0] + Math.cos(-.65) * R + 18, ay:CY + Math.sin(-.65) * R - 18 }); D.label(ctx, 'Viruses inside', 720, 560, { ax:XS[INF] - 30, ay:CY + 20 }); }
-      if (S.ap > .2 && S.ap < 1) D.label(ctx, 'Apoptosis: the infected cell self-destructs', 610, 560, { size:13 });
-      if (S.done) D.tag(ctx, '✓ Infected cell removed · healthy cells spared', 500, 70, 'ok');
-    },
-    click(x, y){ XS.forEach((cx, i) => { if (dist(x, y, cx, CY) < R + 20) choose(i); }); }
-  };
-})();
 
 /* =====================================================================
    MODULE 3 — adaptive immunity
@@ -1350,7 +1280,7 @@ SIMS.m4s2 = (() => {
     click(x, y, S){ if (S.stage === 0 && !S.data.chosen) TH.forEach((h, i) => { if (dist(x, y, h.x, h.y) < 70) pick(i); }); }
   });
   function pick(i){ const S = sim.S; if (S.stage !== 0 || S.data.chosen || S.data.tries) return;
-    if (i === OK){ S.data.chosen = true; api.explain('✅ <b>Match!</b> Helper T cell 3 has a receptor complementary to the presented fragment, so it binds MHC + fragment. Only matching T cells are selected; this is called <b>clonal selection</b>.'); }
+    if (i === OK){ S.data.chosen = true; api.explain('✅ <b>Match!</b> Helper T cell 3 has a receptor complementary to the presented fragment, so it binds MHC + fragment. Only T cells with a matching receptor are activated.'); }
     else { S.data.tries = { k:i, t:0 }; api.explain(`❌ <b>Helper T cell ${i + 1} does not fit.</b> Its receptor notch is not complementary to the triangular fragment, so it cannot bind. Look at the shapes again.`); }
     api.refresh(); }
   const base = sim.controls;
@@ -1365,12 +1295,12 @@ SIMS.m4s3 = (() => {
   function tcDock(){ const reach = (TR - 3) + TS * .55 + TS * .45 * 1.2; return { x:IC.x, y:IC.y - (IC.r - 2) - MS * .72 - reach }; }
   function start(m){ S[m] = 0; S.seen[m] = true;
     api.explain(m === 'ab' ? '<b>Antibody-mediated (humoral) immunity.</b> Antibodies coat the virus spikes. This <b>neutralises</b> the virus: it can no longer attach to host cells. Antibody-coated viruses are also <b>marked</b> for phagocytes to engulf (opsonisation). Antibodies do not destroy pathogens by themselves.'
-      : '<b>Cell-mediated immunity.</b> A <b>cytotoxic T cell (CD8+)</b> recognises a viral fragment on the infected cell’s <b>MHC class I</b>. It releases <b>perforin</b> and <b>granzymes</b>, and the infected cell dies by <b>apoptosis</b>, taking the viruses inside it with it.');
+      : '<b>Cell-mediated immunity.</b> A <b>cytotoxic T cell (CD8+)</b> recognises viral fragments shown on the infected cell’s surface. It releases toxic proteins that make the infected cell die, destroying the viruses inside it too.');
     api.refresh(); }
   return {
     init(){ S = { ab:-1, tc:-1, seen:{}, gran:[] }; api.explain(MODULES[3].screens[2].explain);
       api.predict({ q:'A virus is hiding INSIDE a host cell. Which defence can deal with it?', opts:['Antibodies','Cytotoxic T cells','Neither'], a:1,
-        why:['Antibodies work outside cells and cannot reach a virus inside one. They can only catch viruses on their way into or out of cells.','Yes. Cytotoxic T cells recognise the infected cell itself through viral fragments on MHC I, and destroy it.','Cell-mediated immunity solves exactly this problem. Test it below.'], onDone:() => {} });
+        why:['Antibodies work outside cells and cannot reach a virus inside one. They can only catch viruses on their way into or out of cells.','Yes. Cytotoxic T cells recognise the infected cell itself, through the viral fragments on its surface, and destroy it.','Cell-mediated immunity solves exactly this problem. Test it below.'], onDone:() => {} });
       api.refresh(); },
     controls(){ return [{ label:'Release antibodies', sel:S.ab >= 0, seen:!!S.seen.ab, onClick:() => start('ab') }, { label:'Send cytotoxic T cell', sel:S.tc >= 0, seen:!!S.seen.tc, onClick:() => start('tc') }]; },
     replay(){ if (S.ab >= 0) S.ab = 0; if (S.tc >= 0){ S.tc = 0; S.gran = []; } },
@@ -1408,9 +1338,9 @@ SIMS.m4s3 = (() => {
       D.lympho(ctx, tx, ty, TR, { col:COL.tc, letter:'Tc', rec:'tcr', recN:5, recRot:Math.PI / 2, recS:TS, shape:'tri', glow:tc > 1.6 && ap < .5 ? .8 : 0 });
       if (tc > 1.6 && tc < 3.4 && Math.random() < dt * 14) S.gran.push({ x:tx + (Math.random() - .5) * 40, y:ty + 60, l:0 });
       S.gran = S.gran.filter(g => g.l < 1); S.gran.forEach(g => { g.l += dt * 1.3; D.granule(ctx, g.x, lerp(g.y, IC.y - 20, g.l), 4.5); });
-      if (tc < 0){ D.label(ctx, 'Infected cell: viruses inside', 760, 575, { ax:IC.x - 30, ay:IC.y + 30, size:13 }); D.label(ctx, 'Viral fragment on MHC I', 600, 270, { ax:IC.x + Math.cos(-2.3) * 128, ay:IC.y + Math.sin(-2.3) * 128, size:13 }); D.label(ctx, 'Cytotoxic T cell (CD8+)', 900, 200, { size:13 }); }
-      if (tc > 1.6 && tc < 3.4) D.label(ctx, 'Perforin + granzymes', 900, 300, { size:13, ax:IC.x + 20, ay:IC.y - 70 });
-      if (ap >= 1) D.tag(ctx, '✓ Infected cell removed (apoptosis)', 750, 440, 'ok');
+      if (tc < 0){ D.label(ctx, 'Infected cell: viruses inside', 760, 575, { ax:IC.x - 30, ay:IC.y + 30, size:13 }); D.label(ctx, 'Viral fragment on the cell surface', 600, 270, { ax:IC.x + Math.cos(-2.3) * 128, ay:IC.y + Math.sin(-2.3) * 128, size:13 }); D.label(ctx, 'Cytotoxic T cell (CD8+)', 900, 200, { size:13 }); }
+      if (tc > 1.6 && tc < 3.4) D.label(ctx, 'Toxic proteins released', 900, 300, { size:13, ax:IC.x + 20, ay:IC.y - 70 });
+      if (ap >= 1) D.tag(ctx, '✓ Infected cell destroyed', 750, 440, 'ok');
     }
   };
 })();
@@ -1486,219 +1416,73 @@ SIMS.m5s1 = (() => {
    MODULE 6 — vaccination
    ===================================================================== */
 SIMS.m6s1 = (() => {
-  const NODE = { x:790, y:320, rx:185, ry:230 }, TIP = { x:290, y:230 }, DC0 = { x:120, y:440 }, DC1 = { x:660, y:330 };
+  const PX = [30, 352, 674], PW = 296;
   return stepSim({
-    intro:'An arm muscle (left) and the nearest lymph node (right). Press <b>Start</b> to give the vaccine.',
-    outro:'<b>Immune memory built.</b> Antibody levels will slowly fall over the following months, but <b>memory B and T cells</b> can last for years. The person never had to suffer the disease to gain this memory.',
+    intro:'Three simple steps show how a vaccine protects you. Press <b>Start</b>.',
+    outro:'<b>In short:</b> a vaccine lets the immune system practise on a harmless form of a pathogen. It makes <b>antibodies</b> and <b>memory cells</b>, so if the real pathogen comes later, the body fights it off quickly.<br><br><b>Example: the MMR vaccine</b> contains weakened measles, mumps and rubella viruses. It is given to children in two doses. Afterwards, most vaccinated people are protected from these diseases for many years. <i>Vaccines greatly lower the risk of disease, but no vaccine protects every single person.</i>',
     stages:[
-      { name:'Vaccine given', dur:2.6, explain:'The vaccine is injected into the muscle. Here it contains <b>antigen</b> (amber), for example a viral surface protein.' },
-      { name:'Antigen available', dur:2.2, explain:'Antigen spreads in the tissue. <i>In mRNA and viral-vector vaccines, your own cells make this antigen from the instructions delivered (Module 7).</i>' },
-      { name:'APC activation', dur:3.4, explain:'A <b>dendritic cell</b> captures antigen, presents fragments on MHC and carries them to the lymph node.' },
-      { name:'B & T cells respond', dur:2.8, explain:'Matching <b>helper T cells</b> are activated. They help matching <b>B cells</b> and <b>cytotoxic T cells</b>, and these cells multiply.' },
-      { name:'Antibodies', dur:2.8, explain:'Activated B cells become <b>plasma cells</b> and release antibodies against the vaccine antigen.' },
-      { name:'Memory cells', dur:2.6, explain:'Long-lived <b>memory B cells</b> and <b>memory T cells</b> form and stay ready.' } ],
-    init(d){ const r = srand(12); d.ag = Array.from({ length:8 }, (_, i) => ({ tx:TIP.x + Math.cos(i / 8 * TAU) * (50 + r() * 110), ty:clamp(TIP.y + 60 + Math.sin(i / 8 * TAU) * (40 + r() * 90), 150, 540), a:r() * TAU })); d.abs = []; d.sp = 0; },
-    draw(ctx, st, p, t, d, dt){
-      bgFill(ctx, '#FBEDEA');
-      for (let y = 40; y < H; y += 48){ ctx.fillStyle = 'rgba(214,120,110,.13)'; D.rrect(ctx, -20, y, 600, 30, 15); ctx.fill(); }
-      D.text(ctx, 'MUSCLE TISSUE (injection site)', 30, 22, { size:12, weight:800, color:'#A2483E', align:'left' });
-      ctx.beginPath(); ctx.ellipse(NODE.x, NODE.y, NODE.rx, NODE.ry, 0, 0, TAU); ctx.fillStyle = COL.node; ctx.fill(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#7B5EA7'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-      D.text(ctx, 'LYMPH NODE', NODE.x, NODE.y - NODE.ry + 24, { size:12, weight:800, color:'#7B5EA7' });
-      // syringe
-      if (st <= 1){ const down = st === 0 ? ease(seg(p, 0, .4)) : 1, fill = st === 0 ? 1 - seg(p, .45, .85) : 0, out = st === 1 ? ease(seg(p, 0, .6)) : 0;
-        ctx.save(); ctx.globalAlpha = 1 - out; D.syringe(ctx, TIP.x, lerp(20, TIP.y, down) - out * 120, 0, 110, fill); ctx.restore(); }
-      if (st < 0) D.syringe(ctx, TIP.x, 20, 0, 110, 1);
-      // antigen particles
-      const nAg = d.ag.length;
-      d.ag.forEach((g, i) => {
-        if (st < 0 || (st === 0 && p < .5)) return;
-        let x = TIP.x, y = TIP.y, a = 1;
-        if (st === 0){ const q = seg(p, .5, 1); x += Math.cos(i) * 20 * q; y += Math.sin(i) * 20 * q; }
-        else { x = st === 1 ? lerp(TIP.x + Math.cos(i) * 20, g.tx, ease(p)) : g.tx; y = st === 1 ? lerp(TIP.y + Math.sin(i) * 20, g.ty, ease(p)) : g.ty; }
-        if (st >= 2){ if (i < 6){ const q = ease(seg(st === 2 ? p : 1, 0, .45)); x = lerp(g.tx, DC0.x, q); y = lerp(g.ty, DC0.y, q); a = 1 - seg(st === 2 ? p : 1, .35, .45); } else a = st === 2 ? 1 - p : 0; }
-        if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; D.epitope(ctx, x + Math.sin(t + i) * 3, y + Math.cos(t + i) * 3, 'tri', 15, g.a + t * .3); ctx.restore();
-      });
-      // dendritic cell
-      let dc = { ...DC0 }; if (st === 2) { const q = ease(seg(p, .5, 1)); dc = { x:lerp(DC0.x, DC1.x, q), y:lerp(DC0.y, DC1.y, q) }; } if (st > 2) dc = { ...DC1 };
-      D.dendritic(ctx, dc.x, dc.y, 40, t);
-      if (st >= 2 && (st > 2 || p > .4)) [-.6, 0, .6].forEach(a => D.mhc(ctx, dc.x + Math.cos(a) * 38, dc.y + Math.sin(a) * 38, a, 22, { frag:'tri' }));
-      if (st === 2 && p > .5) D.arrow(ctx, 200, 470, 590, 380, { color:'#7B5EA7', w:3, dash:[10, 7], off:t * 40 });
-      // lymphocytes in node
-      const act = st >= 3 ? (st === 3 ? seg(p, 0, .6) : 1) : 0;
-      const TH = { x:800, y:200 }, BC = { x:800, y:430 }, TC = { x:900, y:320 };
-      D.lympho(ctx, TH.x, TH.y, 30, { col:COL.th, letter:'Tʜ', glow:act * .8 });
-      D.lympho(ctx, BC.x, BC.y, 30, { col:COL.b, letter:'B', glow:act * .8 });
-      D.lympho(ctx, TC.x, TC.y, 28, { col:COL.tc, letter:'Tc', glow:act * .8 });
-      if (st >= 3){ D.arrow(ctx, dc.x + 45, dc.y - 30, TH.x - 36, TH.y + 10, { color:'#7B5EA7', w:3, dash:[8, 6], off:t * 30 }); D.arrow(ctx, TH.x, TH.y + 36, BC.x, BC.y - 36, { color:'#B58B00', w:3, dash:[8, 6], off:t * 30 }); D.arrow(ctx, TH.x + 30, TH.y + 20, TC.x - 20, TC.y - 26, { color:'#B58B00', w:3, dash:[8, 6], off:t * 30 });
-        const q = st === 3 ? seg(p, .5, 1) : 1; [[730, 250], [870, 240], [730, 400]].forEach(([x, y], k) => D.lympho(ctx, lerp(k === 2 ? BC.x : TH.x, x, q), lerp(k === 2 ? BC.y : TH.y, y, q), 20, { col:k === 2 ? COL.b : COL.th, alpha:q })); }
-      if (st >= 4){ const q = st === 4 ? ease(seg(p, 0, .4)) : 1; D.plasma(ctx, lerp(BC.x, 900, q), lerp(BC.y, 470, q), 28);
-        if (q >= 1){ d.sp += dt; while (d.sp > .18){ d.sp -= .18; d.abs.push({ x:880, y:470, vx:-60 - Math.random() * 60, vy:-40 + Math.random() * 30, a:Math.random() * TAU }); } }
-        d.abs = d.abs.filter(a => a.x > -30); d.abs.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; a.a += dt; D.antibody(ctx, a.x, clamp(a.y, 40, 580), 20, a.a); });
-        const lvl = st === 4 ? p : 1; D.text(ctx, 'Antibody level', 30, 560, { size:12, align:'left', weight:700 }); D.rrect(ctx, 130, 552, 160, 16, 8); ctx.fillStyle = '#E3E9F2'; ctx.fill(); D.rrect(ctx, 130, 552, Math.max(16, 160 * lvl), 16, 8); ctx.fillStyle = COL.antibody; ctx.fill(); }
-      if (st >= 5){ const q = st === 5 ? ease(p) : 1; [[700, 130, 'MB'], [880, 150, 'MT'], [690, 510, 'MB'], [940, 420, 'MT']].forEach(([x, y, l]) => D.lympho(ctx, x, y, 22 * q + .1, { col:COL.mem, letter:l, glow:.6, glowCol:'#7CFC9A', alpha:q }));
-        if (q >= 1){ D.label(ctx, 'Memory B & T cells', 790, 575, { bg:'#E3F5E8', border:'#9ED3AE', color:'#1D7A35' }); } }
-      // labels
-      if (st < 0) D.label(ctx, 'Vaccine', 380, 90, { ax:TIP.x + 15, ay:120 });
-      if (st === 1 && p > .5) D.label(ctx, 'Vaccine antigen', 420, 400, { ax:d.ag[2].tx, ay:d.ag[2].ty });
-      if (st === 2 && p < .5) D.label(ctx, 'Dendritic cell captures antigen', 230, 560, { ax:DC0.x, ay:DC0.y + 40 });
-      if (st === 3) D.label(ctx, 'Helper T activates B & Tc', 790, 70, { size:13 });
+      { name:'Vaccine', dur:2.6, explain:'The vaccine contains a <b>weakened or harmless form</b> of a pathogen, or only a part of it. It does not cause the disease, but it carries the pathogen’s <b>antigens</b>.' },
+      { name:'Immune response', dur:3, explain:'The immune system reacts to these antigens as if they were a real infection. B cells make <b>antibodies</b>, and long-lived <b>memory cells</b> form.' },
+      { name:'Protection', dur:3.2, explain:'Months or years later, the <b>real pathogen</b> enters. The memory cells recognise it and respond fast, so it is destroyed before it can make the person ill.' } ],
+    draw(ctx, st, p, t){
+      bgFill(ctx, COL.bg); dotsBg(ctx);
+      const on = k => st >= k, titles = ['1  VACCINE', '2  IMMUNE RESPONSE', '3  PROTECTION'], cols = ['#E3F5E8', '#EAF2FC', '#FFF4DF'];
+      PX.forEach((x, k) => { ctx.save(); ctx.globalAlpha = on(k) ? 1 : .35;
+        D.rrect(ctx, x, 70, PW, 470, 18); ctx.fillStyle = cols[k]; ctx.fill(); ctx.strokeStyle = '#C5D0E0'; ctx.lineWidth = 2; ctx.stroke();
+        D.text(ctx, titles[k], x + PW / 2, 100, { size:17, weight:800 }); ctx.restore(); });
+      for (let k = 0; k < 2; k++) D.arrow(ctx, PX[k] + PW + 4, 305, PX[k + 1] - 4, 305, { color:on(k + 1) ? COL.ink : '#C5D0E0', w:4 });
+      // panel 1: syringe + harmless virus forms
+      const q0 = st === 0 ? p : st > 0 ? 1 : 0;
+      D.syringe(ctx, PX[0] + 150, lerp(250, 320, ease(seg(q0, 0, .4))), 0, 80, 1 - seg(q0, .4, .8));
+      if (q0 > .5) [[90, 390], [175, 430], [250, 385], [125, 480], [235, 485]].forEach(([x, y], i) => D.virus(ctx, PX[0] + x - 30 + Math.sin(t + i) * 4, y + Math.cos(t + i) * 4, 17, { pale:.45, dashed:true, rot:t * .3 + i, n:8, alpha:seg(q0, .5, .8) }));
+      if (q0 >= 1) D.label(ctx, 'Weakened / harmless form', PX[0] + PW / 2, 520, { size:13 });
+      // panel 2: B cell, antibodies, memory cells
+      const q1 = st === 1 ? p : st > 1 ? 1 : 0, c2 = PX[1] + PW / 2;
+      ctx.save(); ctx.globalAlpha = on(1) ? 1 : .35;
+      D.lympho(ctx, c2 - 70, 200, 34, { col:COL.b, letter:'B', glow:q1 > .1 && q1 < .9 ? .8 : 0 });
+      D.plasma(ctx, c2 + 70, 200, 30);
+      ctx.restore();
+      [[-90, 300], [-30, 280], [30, 305], [95, 285], [-70, 365], [-5, 350], [60, 370], [110, 345]].forEach(([dx, dy], i) => { const a = seg(q1, .15 + i * .05, .5 + i * .05); if (a <= 0) return; D.antibody(ctx, lerp(c2 + 70, c2 + dx, ease(a)), lerp(220, dy, ease(a)), 26, i + Math.sin(t + i) * .3, { alpha:a }); });
+      [[c2 - 90, 445], [c2 - 30, 470], [c2 + 30, 445], [c2 + 90, 470]].forEach(([x, y], i) => { const a = seg(q1, .55 + i * .08, .8 + i * .05); if (a > 0) D.lympho(ctx, x, y, 22, { col:COL.mem, letter:i % 2 ? 'MT' : 'MB', alpha:a, glow:.5, glowCol:'#7CFC9A' }); });
+      if (q1 >= 1){ D.label(ctx, 'Antibodies', c2 + 70, 140, { size:13 }); D.label(ctx, 'Memory cells stay for years', c2, 520, { size:13, bg:'#E3F5E8', border:'#9ED3AE', color:'#1D7A35' }); }
+      // panel 3: real pathogen stopped
+      const q2 = st === 2 ? p : 0, c3 = PX[2] + PW / 2;
+      if (on(2)){
+        [[c3 - 60, 180], [c3 + 50, 220], [c3 - 20, 290], [c3 + 70, 330]].forEach(([x, y], i) => {
+          const coat = seg(q2, .3 + i * .08, .6 + i * .08), fade = seg(q2, .75, 1);
+          ctx.save(); ctx.globalAlpha = 1 - fade * .8; D.virus(ctx, x, y, 20, { rot:i + t * .2, n:7, es:6 });
+          if (coat > 0) [0, 2, 4].forEach((k, j) => { if (coat > j / 3){ const E = D.virusEpi(x, y, 20, i + t * .2, 7, k), pl = D.abPlace(E, 30, 6, 'L'); D.antibody(ctx, pl.x, pl.y, 30, pl.ang, { es:6 }); } });
+          ctx.restore(); });
+        [[c3 - 60, 440], [c3 + 60, 440]].forEach(([x, y], i) => D.lympho(ctx, x, y, 22, { col:COL.mem, letter:i ? 'MT' : 'MB', glow:.9, glowCol:'#7CFC9A' }));
+        D.label(ctx, 'Real pathogen', c3, 140, { size:13 });
+        if (q2 >= 1) D.tag(ctx, '✓ Stopped quickly · little or no illness', c3, 520, 'ok');
+      }
+      D.label(ctx, 'Example: the MMR vaccine (measles, mumps, rubella)', 500, 575, { size:13, bg:'#13294B', color:'#fff', border:'#13294B' });
     }
   });
 })();
 
-SIMS.m6s2 = (() => {
-  const DMAX = 20, r = .9, c = 2.4, THR = 50;
-  const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-  const model = vac => { const out = []; let P = 1; for (let i = 0; i <= DMAX / .02; i++){ const d = i * .02; const A = vac ? .15 + .85 * sm((d - .8) / 3) : sm((d - 6) / 6); out.push({ d, P, A }); P += (r - c * A) * P * .02; if (P < .01) P = 0; } return out; };
-  const M = [model(false), model(true)];
-  const at = (k, d) => M[k][clamp(Math.round(d / .02), 0, M[k].length - 1)];
-  const PANELS = [{ x:20, title:'NOT VACCINATED', col:COL.danger }, { x:510, title:'VACCINATED', col:COL.ok }];
-  const rr = srand(17), PTS = Array.from({ length:130 }, () => ({ x:rr(), y:rr(), a:rr() * TAU })), ABS = Array.from({ length:30 }, () => ({ x:rr(), y:rr(), a:rr() * TAU }));
-  let S;
-  function release(){ const go = () => { S.run = true; S.D = 0; api.explain('The pathogen enters both people (day 0)…'); api.refresh(); };
-    if (S.pred) return go();
-    api.predict({ q:'Who will clear the pathogen faster?', opts:['The unvaccinated person','The vaccinated person','Both the same'], a:1,
-      why:['Without memory cells this person needs a full primary response, which takes about a week.','Yes. Memory cells and existing antibodies respond within days, so the pathogen is controlled early.','Their immune systems differ: only one has vaccine-induced memory.'], onDone:() => { S.pred = true; go(); } }); }
-  const yLog = (P, y0, y1) => { const v = clamp((Math.log10(Math.max(P, .01)) + 2) / 6, 0, 1); return y1 - v * (y1 - y0); };
-  return {
-    init(){ S = { run:false, D:0, pred:false, done:false }; api.explain(MODULES[5].screens[1].explain); api.refresh(); },
-    controls(){ return [{ label:'▶ Release pathogen', primary:true, disabled:S.run, onClick:release }]; },
-    replay(){ S.run = false; S.D = 0; S.done = false; release(); },
-    draw(ctx, t, dt){
-      bgFill(ctx, COL.bg);
-      if (S.run && S.D < DMAX){ S.D = Math.min(DMAX, S.D + dt * 1.5); if (S.D >= DMAX && !S.done){ S.done = true;
-        api.explain('<b>Result (simulated).</b> The <b>vaccinated</b> person’s memory cells produced antibodies within about 2 days, so the pathogen stayed far below the illness threshold and was cleared in about a week. The <b>unvaccinated</b> person needed a slow primary response: the pathogen multiplied for days, causing illness, before being cleared. <i>Real protection is strong but not absolute. It varies with the vaccine, the pathogen, the person’s health and the time since vaccination, and some vaccinated people still get (usually milder) illness.</i>'); api.refresh(); } }
-      PANELS.forEach((pn, k) => {
-        const s = at(k, S.D), x0 = pn.x, w = 470;
-        D.rrect(ctx, x0, 14, w, 572, 14); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#DCE3EE'; ctx.lineWidth = 2; ctx.stroke();
-        D.text(ctx, pn.title, x0 + w / 2, 36, { size:15, weight:800, color:pn.col });
-        D.rrect(ctx, x0 + 14, 56, w - 28, 240, 10); ctx.fillStyle = COL.tissue; ctx.fill();
-        const n = S.run ? Math.round(120 * clamp(Math.log10(1 + s.P) / Math.log10(1 + 3000), 0, 1)) : 0;
-        for (let i = 0; i < n; i++){ const p = PTS[i]; D.virus(ctx, x0 + 30 + p.x * (w - 60), 70 + p.y * 210 + Math.sin(t + p.a) * 3, 7, { n:6, noEpi:true, rot:p.a }); }
-        const na = Math.round(s.A * 26 * (S.run ? 1 : (k ? .15 : 0)));
-        for (let i = 0; i < na; i++){ const p = ABS[i]; D.antibody(ctx, x0 + 30 + p.x * (w - 60), 75 + p.y * 200, 18, p.a + t * .5); }
-        if (k === 1) [[x0 + 40, 270], [x0 + 72, 270], [x0 + 104, 270], [x0 + 136, 270]].forEach(([x, y], i) => D.lympho(ctx, x, y, 13, { col:COL.mem, letter:i % 2 ? 'T' : 'B', glow:S.run && S.D < 3 ? .9 : .2, glowCol:'#7CFC9A' }));
-        if (k === 1) D.text(ctx, 'memory cells', x0 + 160, 270, { size:12, align:'left', color:'#1D7A35' });
-        // mini graph
-        const gx0 = x0 + 60, gx1 = x0 + w - 20, gy0 = 330, gy1 = 520;
-        D.text(ctx, 'Pathogen load (log scale)', x0 + w / 2, 312, { size:12, color:'#4A5B78' });
-        ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
-        const ty = yLog(THR, gy0, gy1); ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#E08E0B'; ctx.beginPath(); ctx.moveTo(gx0, ty); ctx.lineTo(gx1, ty); ctx.stroke(); ctx.restore();
-        D.text(ctx, 'illness likely', gx1 - 4, ty - 10, { size:11, align:'right', color:'#B26B00' });
-        for (let dd = 0; dd <= DMAX; dd += 5) D.text(ctx, String(dd), gx0 + dd / DMAX * (gx1 - gx0), gy1 + 14, { size:11, weight:500, color:'#4A5B78' });
-        D.text(ctx, 'days', gx1, gy1 + 30, { size:11, align:'right', color:'#4A5B78' });
-        if (S.run){ ctx.strokeStyle = pn.col; ctx.lineWidth = 3; ctx.beginPath(); for (let dd = 0; dd <= S.D; dd += .1){ const q = at(k, dd), px = gx0 + dd / DMAX * (gx1 - gx0), py = yLog(q.P, gy0, gy1); dd ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
-        const ill = s.P > THR; if (S.run) D.tag(ctx, S.done ? (k ? '✓ Cleared fast · little/no illness' : 'Ill for several days, then cleared') : (ill ? 'Symptoms' : 'No symptoms'), x0 + w / 2, 560, S.done ? (k ? 'ok' : 'no') : ill ? 'no' : 'info');
-      });
-      D.label(ctx, S.run ? `Day ${S.D.toFixed(1)}` : 'Day 0', 500, 300, { size:15, bg:'#13294B', color:'#fff', border:'#13294B' });
-      if (!S.run) D.text(ctx, 'Predict, then release the pathogen', 500, 330, { size:13, color:'#8794AA' });
-      D.text(ctx, 'Simulated model, not real patient data', 500, 595, { size:11, color:'#8794AA', weight:500 });
-    }
-  };
-})();
-
 /* =====================================================================
-   MODULE 7 — vaccine types
-   ===================================================================== */
-SIMS.m7s1 = (() => {
-  const C = { x:660, y:325, r:205 }, NUC = { x:660 + 205 * .12, y:325 + 205 * .1, r:205 * .32 }, SURF = [-2.65, -2.35, -2.05];
-  const CARDS = [
-    { name:'Live attenuated', contains:'A live but <b>weakened</b> form of the pathogen.', how:'It copies itself only a little, imitating a natural infection. This usually gives strong, long-lasting immunity after 1–2 doses. It is not given to some people with weakened immune systems.', sees:'The whole pathogen with all its antigens.', ex:'MMR vaccine (measles, mumps, rubella)' },
-    { name:'Inactivated', contains:'The whole pathogen, <b>killed</b> by heat or chemicals.', how:'It cannot replicate or cause infection, but its antigens are still intact. It usually needs several doses (boosters).', sees:'Antigens on the killed pathogen.', ex:'Inactivated polio vaccine (IPV)' },
-    { name:'Subunit / protein', contains:'Only selected <b>antigen proteins</b>, not the whole pathogen.', how:'A purified, often recombinant protein is given with an <b>adjuvant</b> (a substance that strengthens the response). Nothing in it can replicate.', sees:'The chosen antigen protein only.', ex:'Hepatitis B vaccine (recombinant surface protein, HBsAg, made in yeast)' },
-    { name:'mRNA', contains:'<b>mRNA</b> that codes for the antigen, inside a lipid nanoparticle.', how:'Cells take it up. Ribosomes in the cytoplasm read the mRNA and make the antigen for a short time, then the mRNA is broken down. It <b>never enters the nucleus</b> and does not change DNA.', sees:'The antigen protein, made by your own cells.', ex:'Some COVID-19 vaccines (e.g. Pfizer-BioNTech, Moderna)' },
-    { name:'Viral vector', contains:'A <b>harmless, modified virus</b> (the vector) carrying the gene for the antigen.', how:'The vector delivers DNA instructions, and the cell makes the antigen. In these vaccines the vector is modified so it cannot replicate, and its DNA is not inserted into our chromosomes.', sees:'The antigen protein, made by your own cells.', ex:'Some COVID-19 vaccines (e.g. Oxford-AstraZeneca)' } ];
-  let sel = null, seen = new Set(), lt = 0;
-  function choose(i){ sel = i; seen.add(i); lt = 0; const c = CARDS[i];
-    let h = `<b>${c.name} vaccine</b><table><tr><td>Contains</td><td>${c.contains}</td></tr><tr><td>How it works</td><td>${c.how}</td></tr><tr><td>Immune system recognises</td><td>${c.sees}</td></tr><tr><td>Example</td><td>${c.ex}</td></tr></table>`;
-    if (seen.size === 5) h += '<p style="margin:8px 0 0">✅ <b>All five compared.</b> Different technologies, same goal: <b>antigen → adaptive response → memory</b>.</p>';
-    api.explain(h); api.refresh(); }
-  const surfPt = (k, out = 0) => ({ x:C.x + Math.cos(SURF[k]) * (C.r + out), y:C.y + Math.sin(SURF[k]) * (C.r + out), a:SURF[k] });
-  function protein(ctx, x, y, a, s = 14){ ctx.save(); ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); ctx.stroke(); ctx.restore(); D.epitope(ctx, x + Math.cos(a) * s, y + Math.sin(a) * s, 'tri', s, a); }
-  function displayed(ctx, k, q){ const p0 = surfPt(k, -2); if (q < 1) return; protein(ctx, p0.x, p0.y, p0.a, 16); }
-  return {
-    init(){ sel = null; seen = new Set(); api.explain(MODULES[6].screens[0].explain + ' Open a card below.'); api.refresh(); },
-    controls(){ return CARDS.map((c, i) => ({ label:c.name, sel:sel === i, seen:seen.has(i), onClick:() => choose(i) })); },
-    replay(){ lt = 0; },
-    draw(ctx, t, dt){
-      bgFill(ctx, COL.bg); dotsBg(ctx);
-      if (sel === null){
-        const xs = [120, 300, 500, 700, 880];
-        xs.forEach((x, i) => { const y = 270 + Math.sin(t + i) * 6;
-          if (i === 0) D.virus(ctx, x, y, 30, { pale:.3, dashed:true, rot:t * .3 }); if (i === 1) D.virus(ctx, x, y, 30, { inactive:true, rot:t * .3 });
-          if (i === 2) [-.5, 0, .5].forEach((o, k) => protein(ctx, x - 30 + k * 30, y + 25, -Math.PI / 2 + o, 16)); if (i === 3) D.lnp(ctx, x, y, 34, t); if (i === 4) D.adeno(ctx, x, y, 28, t);
-          D.label(ctx, CARDS[i].name, x, 370, { size:14 }); });
-        D.text(ctx, 'What is inside each vaccine? Open a card below.', 500, 120, { size:18, color:'#4A5B78' });
-        return;
-      }
-      lt += dt; const L = lt % 10;
-      D.host(ctx, C.x, C.y, C.r, t * .2, { seed:9 });
-      D.dnaHelix(ctx, NUC.x - 40, NUC.y, 80, t);
-      D.text(ctx, 'YOUR CELL', C.x + 80, C.y + C.r - 30, { size:13, weight:800, color:'#8C6A4B' });
-      D.label(ctx, 'Nucleus (DNA)', 930, 520, { ax:NUC.x + 40, ay:NUC.y + 40, size:13 });
-      const inX = (a, b, q) => lerp(a, b, ease(q));
-      if (sel === 0){ const q = seg(L, 0, 2.5), x = inX(130, 560, q), y = inX(330, 300, q);
-        D.virus(ctx, x, y, 24, { pale:.25, dashed:true, rot:t * .3 });
-        const c1 = seg(L, 3.5, 5), c2 = seg(L, 5.5, 7); if (c1 > 0) D.virus(ctx, 600, 230, 18 * c1 + .1, { pale:.25, dashed:true, rot:t * .3 }); if (c2 > 0) D.virus(ctx, 560, 410, 18 * c2 + .1, { pale:.25, dashed:true, rot:-t * .3 });
-        D.label(ctx, 'Weakened live virus', 200, 200, { ax:x, ay:y - 30, size:13 }); if (L > 3.5) D.tag(ctx, 'Copies itself only a little', 260, 470, 'warn'); }
-      if (sel === 1){ const q = seg(L, 0, 2.5), x = inX(130, 380, q);
-        D.virus(ctx, x, 330, 26, { inactive:true, rot:t * .2, glow:L > 3 });
-        D.label(ctx, 'Killed (inactivated) virus', 200, 200, { ax:x, ay:300, size:13 });
-        if (L > 3){ D.tag(ctx, '✗ Cannot replicate', 230, 470, 'no'); D.label(ctx, 'Antigens still intact', 270, 540, { size:13, ax:x, ay:365 }); } }
-      if (sel === 2){ for (let k = 0; k < 6; k++){ const q = seg(L, k * .25, 2.5 + k * .25), x = inX(80 + k * 25, 330 + (k % 3) * 35, q), y = inX(180 + k * 50, 170 + k * 60, q); protein(ctx, x, y + Math.sin(t + k) * 4, -Math.PI / 2 + Math.sin(t * .7 + k) * .3, 16); }
-        for (let k = 0; k < 10; k++) D.circle(ctx, 100 + (k * 37) % 300, 120 + (k * 53) % 380, 4, '#A0A6B2', null);
-        D.label(ctx, 'Antigen proteins only', 220, 80, { size:13 }); D.label(ctx, 'Adjuvant particles', 210, 560, { ax:211, ay:504, size:13 }); }
-      if (sel === 3){
-        const q = seg(L, 0, 2), lx = inX(130, 545, q), ly = inX(330, 300, q), la = 1 - seg(L, 2, 2.8);
-        if (la > 0) D.lnp(ctx, lx, ly, 34, t, { alpha:la, mrna:L < 2 });
-        const ma = L < 2 ? 0 : 1 - seg(L, 7, 8.5);
-        if (ma > 0) D.mrna(ctx, 495, 300, 115, t, ma);
-        if (L > 3 && L < 7.2){ const rx = lerp(500, 600, seg(L, 3, 6.5)); D.ribosome(ctx, rx, 300, 16); }
-        for (let k = 0; k < 3; k++){ const b = 3.8 + k * .9, q2 = seg(L, b, b + .9); if (L < b) continue; const sp = surfPt(k, -2); const fx = lerp(500 + k * 30, 600, seg(b, 3, 6.5)); if (q2 < 1){ D.epitope(ctx, lerp(fx, sp.x, ease(q2)), lerp(285, sp.y, ease(q2)), 'tri', 14, -Math.PI / 2); } else displayed(ctx, k, 1); }
-        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = COL.danger; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(NUC.x, NUC.y, NUC.r + 12, 0, TAU); ctx.stroke(); ctx.restore();
-        D.text(ctx, '✗', NUC.x - NUC.r - 12, NUC.y - 20, { size:22, color:COL.danger, weight:800 });
-        D.label(ctx, 'mRNA never enters the nucleus · DNA unchanged', 640, 575, { size:13, bg:'#FDEDE8', border:'#F3B39E', color:'#A8370F' });
-        if (L < 2.2) D.label(ctx, 'Lipid nanoparticle carrying mRNA', 220, 220, { ax:lx, ay:ly - 36, size:13 });
-        if (L > 3 && L < 7) D.label(ctx, 'Ribosome reads mRNA → antigen', 360, 470, { ax:lerp(500, 600, seg(L, 3, 6.5)), ay:315, size:13 });
-        if (L > 7) D.label(ctx, 'mRNA is broken down within days', 330, 470, { size:13 });
-        if (L > 6.6) D.label(ctx, 'Antigen displayed on the cell surface', 330, 60, { ax:surfPt(1, 30).x, ay:surfPt(1, 30).y, size:13 }); }
-      if (sel === 4){
-        const q = seg(L, 0, 2), vx = inX(130, 545, q), vy = inX(330, 290, q), va = 1 - seg(L, 2.2, 3);
-        if (va > 0) D.adeno(ctx, vx, vy, 24, t, { alpha:va, dna:L < 2 });
-        if (L >= 2 && L < 3.8){ const dq = ease(seg(L, 2, 3.5)); D.dnaHelix(ctx, lerp(530, NUC.x - 20, dq), lerp(290, NUC.y - 20, dq), 40, t, '#5E1C9E'); }
-        if (L >= 3.5) D.dnaHelix(ctx, NUC.x - 20, NUC.y - 25, 40, t, '#5E1C9E');
-        if (L >= 3.8 && L < 9){ const mq = ease(seg(L, 3.8, 4.8)); D.mrna(ctx, lerp(NUC.x - 40, 520, mq), lerp(NUC.y - 60, 430, mq), 50, t, 1 - seg(L, 8, 9)); }
-        if (L > 4.8 && L < 7) D.ribosome(ctx, lerp(525, 565, seg(L, 4.8, 6.6)), 430, 14);
-        for (let k = 0; k < 3; k++){ const b = 5.2 + k * .6, q2 = seg(L, b, b + .9); if (L < b) continue; const sp = surfPt(k, -2); if (q2 < 1) D.epitope(ctx, lerp(560, sp.x, ease(q2)), lerp(415, sp.y, ease(q2)), 'tri', 14, -Math.PI / 2); else displayed(ctx, k, 1); }
-        if (L < 2.2) D.label(ctx, 'Harmless vector virus carrying an antigen gene', 260, 200, { ax:vx, ay:vy - 40, size:13 });
-        if (L > 2.5 && L < 6) D.label(ctx, 'Gene read in the nucleus, not inserted into chromosomes', 600, 575, { size:13 });
-        if (L > 6) D.tag(ctx, 'Vector cannot replicate', 260, 520, 'warn');
-        if (L > 6.6) D.label(ctx, 'Antigen displayed on the cell surface', 330, 60, { ax:surfPt(1, 30).x, ay:surfPt(1, 30).y, size:13 }); }
-    }
-  };
-})();
-
-/* =====================================================================
-   MODULE 8 — case study (HTML tasks)
+   MODULE 7 — case study (HTML tasks)
    ===================================================================== */
 const TASKS = [
   { type:'mcq', title:'What did the vaccine introduce?', q:'The vaccine started Alex’s whole response. What did it introduce into Alex’s body?',
-    opts:['Ready-made antibodies from another person','An antigen (or instructions to make one), without the full disease-causing pathogen','The fully active, disease-causing virus','Memory cells'], a:1,
+    opts:['Ready-made antibodies from another person','Antigens of virus X in a safe form (a weakened or harmless form, or a part of the virus)','The fully active, disease-causing virus','Memory cells'], a:1,
     why:['That would be passive immunity: short-term protection with no memory cells formed. A vaccine makes Alex’s own immune system respond.',
-         'Correct. Every vaccine provides an antigen, either directly or as genetic instructions (mRNA or viral vector), so the adaptive immune system can learn it safely.',
-         'No. Even live attenuated vaccines use weakened forms, and most vaccines contain no live pathogen at all.',
+         'Correct. A vaccine provides the antigens of a pathogen in a safe form, so the immune system can learn to recognise it without the disease.',
+         'No. Vaccines use weakened or harmless forms of a pathogen, or only a part of it, so they do not cause the disease.',
          'Memory cells are not injected. Alex’s own immune system makes them in response to the antigen.'] },
   { type:'order', title:'Put the response in order', q:'Drag the steps into the correct order (or use ↑ ↓).',
     items:['A dendritic cell captures the vaccine antigen and presents fragments on MHC','A matching helper T cell recognises the fragment and is activated','The helper T cell sends signals that help activate a B cell with a matching receptor','The B cell multiplies; daughter cells become plasma cells and memory B cells','Plasma cells release antibodies specific to the antigen'],
     why:'The chain is <b>presentation → helper T activation → B-cell help → B-cell division and differentiation → antibody secretion</b>. Each step needs the one before it: B cells need T-cell help, and T cells need presented antigen.' },
   { type:'fill', title:'Complete the biological sequence', q:'Choose the correct term for each gap.',
-    parts:['Dendritic cells display antigen fragments on ', { o:['MHC molecules','antibodies','lysosomes'], a:0 }, '. ', { o:['Helper T','Red blood','Natural killer'], a:0 }, ' cells recognise them and release cytokines. Activated B cells become ', { o:['plasma cells','neutrophils','macrophages'], a:0 }, ', which secrete ', { o:['antibodies','antigens','histamine'], a:0 }, ' into the blood.'],
+    parts:['Dendritic cells display antigen fragments on ', { o:['MHC molecules','antibodies','lysosomes'], a:0 }, '. ', { o:['Helper T','Red blood','Plasma'], a:0 }, ' cells recognise them and release cytokines. Activated B cells become ', { o:['plasma cells','neutrophils','macrophages'], a:0 }, ', which secrete ', { o:['antibodies','antigens','histamine'], a:0 }, ' into the blood.'],
     why:'MHC molecules <i>present</i> fragments. Helper T cells <i>coordinate</i>. Plasma cells are antibody factories. Remember: antibodies are made by the body, while antigens are what gets recognised.' },
   { type:'multi', title:'Which cells formed immunological memory?', q:'Select ALL the cells that store long-term, specific memory of the vaccine antigen.',
     opts:['Memory B cells','Memory T cells','Neutrophils','Red blood cells','Macrophages'], a:[0, 1],
     why:['On re-exposure they rapidly multiply and become plasma cells.','Memory helper and cytotoxic T cells respond within days.','Neutrophils are innate and short-lived. They keep no specific memory.','Red blood cells carry oxygen. They have no role in immune memory.','Macrophages are innate phagocytes. They help present antigen but do not store specific memory.'] },
   { type:'tf', title:'Misconception check', q:'True or false?',
-    items:[ { s:'mRNA vaccines change the DNA in your cells.', a:false, why:'mRNA stays in the cytoplasm, never enters the nucleus and is broken down within days.' },
+    items:[ { s:'Vaccines give you the full disease so that you become immune.', a:false, why:'Vaccines contain a weakened or harmless form, or a part, of the pathogen, so they do not cause the disease.' },
             { s:'Antibodies directly destroy every pathogen they bind.', a:false, why:'Antibodies neutralise pathogens or mark them. Phagocytes, complement proteins and cytotoxic T cells do the destroying.' },
             { s:'Memory cells allow a faster response to a second exposure.', a:true, why:'They are already present in larger numbers and respond within days.' },
             { s:'A vaccine guarantees 100% protection for everyone.', a:false, why:'Vaccines greatly reduce risk, but protection varies with the vaccine, the pathogen, the person and the time since vaccination.' },
@@ -1783,15 +1567,15 @@ const CASE = {
   },
   report(){
     const c = CASE.st(), n = c.res.filter(r => r && r.ok).length;
-    App.st.checks[7] = true; renderNav(); save();
+    App.st.checks[MODULES.length - 1] = true; renderNav(); save();
     $('#case').innerHTML = `<div class="task"><div class="tnum">Lab report</div><h3>Case study complete 🎓</h3>
       <p>You worked through the full chain: <b>vaccine antigen → presentation → helper T cells → B cells → plasma cells and antibodies → memory cells → fast secondary response</b>. ${n} of ${TASKS.length} tasks were fully correct. The reasoning matters more than the count:</p>
       <table class="report">${TASKS.map((T, i) => { const r = c.res[i] || { ok:false, note:'Not answered' }; return `<tr><td style="width:34%"><b>${i + 1}. ${T.title}</b><br><span class="badge ${r.ok ? 'ok' : 'no'}">${r.ok ? 'Secure' : 'Review'}</span></td><td>${CASE.summary(T)}</td></tr>`; }).join('')}</table>
       <div class="row"><button class="cbtn" id="tRestart">↺ Restart case study</button></div></div>`;
     $('#tRestart').onclick = () => { App.st.case = { i:0, res:[] }; save(); CASE.render(); };
-    api.explain('<b>All eight modules complete.</b> You have seen how the body RECOGNIZES, RESPONDS, COORDINATES, REMEMBERS, and how vaccination PREVENTS disease. Rows marked <b>Review</b> link back to the relevant module.');
+    api.explain('<b>All modules complete.</b> You have seen how the body RECOGNIZES, RESPONDS, COORDINATES, REMEMBERS, and how vaccination PREVENTS disease. Rows marked <b>Review</b> link back to the relevant module.');
   },
-  summary(T){ return { 'What did the vaccine introduce?':'Vaccines provide an antigen or instructions to make one (Modules 6–7).', 'Put the response in order':'Presentation → helper T → B-cell help → plasma cells → antibodies (Module 4).', 'Complete the biological sequence':'MHC presents, helper T cells coordinate, plasma cells secrete antibodies (Modules 3–4).', 'Which cells formed immunological memory?':'Memory B and memory T cells carry specific memory. Innate cells do not (Module 5).', 'Misconception check':'mRNA does not change DNA; antibodies neutralise or mark; protection is not absolute (Modules 4, 6, 7).', 'Why was the response so fast?':'Expanded memory cells respond within days: the secondary response (Module 5).', 'Explain it in your own words':'A complete explanation links antigen → T/B activation → antibodies → memory → fast response.' }[T.title]; }
+  summary(T){ return { 'What did the vaccine introduce?':'A vaccine provides a pathogen’s antigens in a safe form (Module 6).', 'Put the response in order':'Presentation → helper T → B-cell help → plasma cells → antibodies (Module 4).', 'Complete the biological sequence':'MHC presents, helper T cells coordinate, plasma cells secrete antibodies (Modules 3–4).', 'Which cells formed immunological memory?':'Memory B and memory T cells carry specific memory. Innate cells do not (Module 5).', 'Misconception check':'Vaccines do not cause the disease; antibodies neutralise or mark; protection is not absolute (Modules 4, 6).', 'Why was the response so fast?':'Expanded memory cells respond within days: the secondary response (Module 5).', 'Explain it in your own words':'A complete explanation links antigen → T/B activation → antibodies → memory → fast response.' }[T.title]; }
 };
 function shuffle(a){ const r = a.slice(); do { for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } } while (r.every((v, i) => v === i)); return r; }
 SIMS.m8s1 = { isCase:true, init(){ CASE.render(); }, controls(){ return []; }, draw(){} };
@@ -1800,8 +1584,8 @@ SIMS.m8s1 = { isCase:true, init(){ CASE.render(); }, controls(){ return []; }, d
    6. APPLICATION SHELL — navigation, side panel, controls, render loop
    ===================================================================== */
 const App = { st:{ mod:0, scr:0, paused:false, visited:{}, checks:{}, case:null }, sim:null };
-function load(){ try { const s = sessionStorage.getItem('immunoLab'); if (s) Object.assign(App.st, JSON.parse(s)); } catch (e) {} App.st.paused = false; if (!MODULES[App.st.mod] || !MODULES[App.st.mod].screens[App.st.scr]){ App.st.mod = 0; App.st.scr = 0; } }
-function save(){ try { sessionStorage.setItem('immunoLab', JSON.stringify({ mod:App.st.mod, scr:App.st.scr, visited:App.st.visited, checks:App.st.checks, case:App.st.case })); } catch (e) {} }
+function load(){ try { const s = sessionStorage.getItem('immunoLab2'); if (s) Object.assign(App.st, JSON.parse(s)); } catch (e) {} App.st.paused = false; if (!MODULES[App.st.mod] || !MODULES[App.st.mod].screens[App.st.scr]){ App.st.mod = 0; App.st.scr = 0; } }
+function save(){ try { sessionStorage.setItem('immunoLab2', JSON.stringify({ mod:App.st.mod, scr:App.st.scr, visited:App.st.visited, checks:App.st.checks, case:App.st.case })); } catch (e) {} }
 
 function renderNav(){
   const nav = $('#modnav'); nav.innerHTML = '';
@@ -1810,7 +1594,7 @@ function renderNav(){
     b.title = `Module ${i + 1}: ${m.title}`; b.setAttribute('aria-label', `Module ${i + 1}: ${m.title}${App.st.checks[i] ? ' (complete)' : ''}`); if (i === App.st.mod) b.setAttribute('aria-current', 'step');
     b.onclick = () => go(i, 0); nav.appendChild(b); });
   const n = MODULES.filter((_, i) => App.st.checks[i]).length;
-  $('#progfill').style.width = (n / 8 * 100) + '%'; $('#progtxt').textContent = `${n}/8 modules`; $('#progbar').setAttribute('aria-valuenow', n);
+  $('#progfill').style.width = (n / MODULES.length * 100) + '%'; $('#progtxt').textContent = `${n}/${MODULES.length} modules`; $('#progbar').setAttribute('aria-valuenow', n);
   const M = MODULES[App.st.mod], lastScr = App.st.scr === M.screens.length - 1;
   $('#btnPrev').disabled = App.st.mod === 0 && App.st.scr === 0;
   $('#btnNext').disabled = App.st.mod === MODULES.length - 1 && lastScr;
@@ -1839,7 +1623,7 @@ function renderCheck(m){
   const c = MODULES[m].check; const box = document.createElement('div'); box.className = 'card check';
   box.innerHTML = `<h3>✔ Knowledge check</h3><div>${c.q}</div><div class="opts"></div><div class="fb"></div>`;
   const opts = box.querySelector('.opts'), fb = box.querySelector('.fb');
-  const finish = () => { opts.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === c.a) x.classList.add('right'); }); fb.className = 'fb ok'; fb.innerHTML = '✅ ' + c.why[c.a] + (m < 7 ? '<br><b>Module complete.</b> Press <b>Next module ▶</b>.' : ''); };
+  const finish = () => { opts.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === c.a) x.classList.add('right'); }); fb.className = 'fb ok'; fb.innerHTML = '✅ ' + c.why[c.a] + (m < MODULES.length - 1 ? '<br><b>Module complete.</b> Press <b>Next module ▶</b>.' : ''); };
   c.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
     b.onclick = () => { if (i === c.a){ App.st.checks[m] = true; finish(); renderNav(); save(); srSay('Correct. Module complete.'); } else { b.classList.add('wrong'); b.disabled = true; fb.className = 'fb no'; fb.innerHTML = '❌ ' + c.why[i] + ' Try again.'; } };
     opts.appendChild(b); });
