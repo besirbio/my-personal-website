@@ -103,6 +103,35 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2p
 .pin.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pin.shake circle{fill:var(--bad)}
+/* joints module */
+.jm{cursor:pointer}
+.jm .d{stroke:#fff;stroke-width:3}
+.jm text{font:900 14px Nunito,system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.jm .halo{fill:none;stroke:#FFB703;stroke-width:4;display:none}
+.jm.on .halo{display:inline;animation:halo .7s ease-in-out infinite alternate}
+@keyframes halo{from{r:17}to{r:23}}
+.jm:hover .d{stroke:var(--gold)}
+.jm.dim{opacity:.3}
+.jm.good .d{fill:var(--ok)!important;stroke:#fff}
+.jm.good text{fill:#fff!important}
+.jm.shake{animation:shake .4s}
+#jG.hidetype .jm .d{fill:#fff;stroke:var(--navy)}
+#jG.hidetype .jm text{fill:var(--navy)}
+.jbadge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:900;font-size:14px;flex:none}
+.jtype{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;font-family:inherit;min-height:36px}
+.jtype.cur{border-color:var(--navy);background:#FFF8DB}
+#jTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+#jTabs button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;min-height:44px;cursor:pointer;line-height:1.15}
+#jTabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.demo{background:#F7F4EC;border-radius:14px;padding:8px 10px;margin:8px 0}
+.demo svg{width:100%;height:auto;max-height:190px;display:block}
+.demo input[type=range]{width:100%;accent-color:var(--navy);height:30px;margin:0}
+.demo .row{margin:2px 0}
+.big{font-size:20px;font-weight:900;line-height:1.25}
+table.sum{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(max-width:600px){#jTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.jm .d{r:17px}.jm text{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#sk{height:auto;min-height:0;aspect-ratio:770/850}}
 @media(max-width:600px){header h1{font-size:20px}nav{margin-left:0}nav button{padding:8px 12px}.panel h2{font-size:26px}.prompt{font-size:21px}#qOpts{grid-template-columns:minmax(0,1fr)}}
@@ -110,12 +139,13 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2p
 </head>
 <body>
 <header>
-  <div><h1>🦴 Skeleton Lab</h1><div class="sub">Grade 7 Biology · Human skeleton (Fig. 3.41)</div></div>
+  <div><h1>🦴 Skeleton Lab</h1><div class="sub">Grade 7 Biology · 3.6 The human skeleton and joints (Fig. 3.41–3.46)</div></div>
   <nav id="modes">
     <button data-m="explore" class="on">Explore</button>
     <button data-m="find">Find It!</button>
     <button data-m="label">Label Lab</button>
     <button data-m="quiz">Name Match</button>
+    <button data-m="joints">Joints</button>
   </nav>
   <button id="mute" class="btn" aria-label="Sound on or off">🔊</button>
 </header>
@@ -197,6 +227,43 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2p
       <div id="qEnd" class="end" hidden></div>
       <p class="muted">Best score: <b id="qBest">–</b></p>
     </section>
+
+    <!-- JOINTS -->
+    <section class="panel" id="p-joints" hidden>
+      <h3>Joints 🔗</h3>
+      <p>A <b>joint</b> is a place where <b>two or more bones meet</b>.</p>
+      <div id="jTabs">
+        <button data-t="explore" class="on">🔍 Explore</button>
+        <button data-t="try">🙋 Try It Out</button>
+        <button data-t="quiz">🧠 Joint Quiz</button>
+        <button data-t="think">💭 Think About It</button>
+      </div>
+    </section>
+    <section class="panel" id="j-explore" hidden>
+      <div id="jCard"></div>
+    </section>
+    <section class="panel" id="j-explore2" hidden>
+      <div class="stats">Joints explored: <span><b id="jN">0</b> / 10</span></div>
+      <div class="meter"><i id="jBar" style="width:0%"></i></div>
+      <p class="muted" style="margin:0 0 6px">Tap a type to see all its joints on the skeleton:</p>
+      <div id="jLegend" class="row"></div>
+    </section>
+    <section class="panel" id="j-try" hidden></section>
+    <section class="panel" id="j-quiz" hidden>
+      <h3>Joint Quiz 🧠</h3>
+      <p>8 questions about joints and the types of moveable joints.</p>
+      <div class="row"><button class="btn gold" id="jqStart">Start quiz</button></div>
+      <div id="jqBox" hidden>
+        <div class="stats"><span>Question <b id="jqN">1</b>/8</span><span>Score <b id="jqS">0</b></span></div>
+        <div class="prompt" id="jqPrompt"></div>
+        <div id="jqOpts" class="two"></div>
+        <div class="feed" id="jqFeed"></div>
+        <div class="row"><button class="btn" id="jqNext" hidden>Next ▶</button></div>
+      </div>
+      <div id="jqEnd" class="end" hidden></div>
+      <p class="muted">Best score: <b id="jqBest">–</b></p>
+    </section>
+    <section class="panel" id="j-think" hidden></section>
   </aside>
 </main>
 
@@ -353,6 +420,8 @@ function setMode(m){mode=m;
   clearBones();pinG.innerHTML='';labs().forEach(l=>l.classList.remove('act'));
   labs().forEach(l=>l.classList.toggle('show',m==='explore'&&$('showLabels').checked));
   if(m==='label')labStart();
+  if(window.__joints)window.__joints(m==='joints');
+  try{history.replaceState(null,'',m==='joints'?'#joints':location.pathname+location.search)}catch(e){}
 }
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{sTap();setMode(b.dataset.m)});
 
@@ -469,6 +538,262 @@ $('qNext').onclick=()=>{Q.i++;if(Q.i<10)return qAsk();clearBones();$('qBox').hid
   if(Q.score>=7)sWin();
   $('qEnd').hidden=false;$('qEnd').innerHTML=`<div class="stars">${stars(Q.score,10)}</div><h3>You scored ${Q.score} / 10</h3><p>${Q.score>=9?'Bone expert! 🦴':Q.score>=6?'Nice! One more round to beat it?':'Look at the memory tricks in Explore, then try again.'}</p><button class="btn gold" id="qAgain">Play again</button>`;
   $('qAgain').onclick=()=>$('qStart').click()};
+
+/* ---------- JOINTS (3.6 · Fig. 3.43–3.46) ---------- */
+const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const TY={
+ fixed:{n:'Fixed joint',L:'F',c:'#6B7288',mv:'Does <b>not</b> allow movement. The bones are locked together.',mm:'FIXED = frozen. The bones cannot move.'},
+ move:{n:'Moveable joint',L:'M',c:'#1C7C99',mv:'Lets the lower jaw move, so you can open and close your mouth.',mm:''},
+ pivot:{n:'Pivot joint',L:'P',c:'#C2366B',mv:'Allows <b>rotation</b> of one bone about another.',mm:'PIVOT = turn on the spot, like a spinning chair.'},
+ hinge:{n:'Hinge joint',L:'H',c:'#3E8A30',mv:'Allows <b>back and forth</b> movements, like a door hinge.',mm:'HINGE = door. It opens and closes in one direction only.'},
+ ball:{n:'Ball and socket joint',L:'B',c:'#2F4B7C',mv:'Allows movements in <b>many directions</b>, including <b>circular</b> movements.',mm:'A round ball in a cup can roll every way — even in a full circle.'},
+ saddle:{n:'Saddle joint',L:'S',c:'#B8650A',mv:'Allows <b>back and forth</b> and <b>side to side</b> movements.',mm:'Like a rider on a horse saddle: rocking forward-back and side to side.'}
+};
+const MOVE_TYPES=['pivot','hinge','ball','saddle'];
+const J=[
+ {id:'skull',t:'fixed',n:'Skull joints',w:'skull',x:390,y:36,b:['cranium'],dl:['cranium bone','cranium bone'],meet:'the bones of the cranium',
+  try:'Press gently on the top of your head. The skull bones do not move at all.',fact:'The joints of the cranium are wiggly lines called <b>sutures</b>. In a baby they are not fused yet — see “Think About It”.'},
+ {id:'jaw',t:'move',n:'Jaw joint',w:'jaw',x:421,y:84,b:['cranium','mandible'],dl:['cranium','mandible'],meet:'cranium and mandible',
+  try:'Open and close your mouth. Put your fingers just in front of your ears — you can feel this joint move.',fact:'The skull has <b>both</b> fixed and moveable joints (Fig. 3.43). The mandible is the only skull bone that moves.'},
+ {id:'neck',t:'pivot',n:'Neck joint',w:'neck',x:390,y:128,b:['cranium','vertebral'],dl:['backbone','skull'],meet:'skull and the top of the vertebral column',
+  try:'Turn your head from side to side, as if you are saying “no”.',fact:'Your head turns on a small peg of the second bone of the backbone.'},
+ {id:'shoulder',t:'ball',n:'Shoulder joint',w:'shoulder',x:474,y:170,b:['humerus','scapula'],dl:['scapula','humerus'],meet:'humerus and scapula',
+  try:'Swing your arm back and forth, then rotate it in a full circle.',fact:'The round top of the humerus sits in a shallow cup of the scapula. It is the most moveable joint in your body.'},
+ {id:'elbow',t:'hinge',n:'Elbow joint',w:'elbow',x:492,y:305,b:['humerus','radius','ulna'],dl:['humerus','ulna'],meet:'humerus, radius and ulna',
+  try:'Bend your arm and straighten it again.',fact:'Three bones meet here. It opens like a door but cannot bend backwards.'},
+ {id:'thumb',t:'saddle',n:'Joint at the base of the thumb',w:'base of the thumb',x:537,y:447,b:['carpals'],dl:['wrist bone','thumb'],meet:'a carpal (wrist bone) and the first bone of the thumb',
+  try:'Touch your thumb to your little finger, ring finger, middle finger and index finger, one at a time.',fact:'This joint gives us an <b>opposable thumb</b>: it can move around to touch the other fingers, so we can grasp things.'},
+ {id:'finger',t:'hinge',n:'Finger joints',w:'fingers',x:516,y:481,b:['phal_hand'],dl:['phalanx','phalanx'],meet:'phalanges (finger bones)',
+  try:'Bend and straighten your fingers.',fact:'Each finger (not the thumb) has two hinge joints between its three phalanges.'},
+ {id:'hip',t:'ball',n:'Hip joint',w:'hip',x:426,y:452,b:['pelvis','femur'],dl:['pelvis','femur'],meet:'pelvis and femur',
+  try:'Stand on one leg. Swing the other leg forward, back, out to the side and in a small circle.',fact:'The ball at the top of the femur fits into a deep cup in the pelvis, so the hip is very strong and steady.'},
+ {id:'knee',t:'hinge',n:'Knee joint',w:'knee',x:422,y:612,b:['femur','tibia','patella'],dl:['femur','tibia'],meet:'femur and tibia (the patella sits in front)',
+  try:'Sit on a chair and swing your lower leg back and forth.',fact:'The patella (kneecap) protects the front of this joint.'},
+ {id:'toe',t:'hinge',n:'Toe joints',w:'toes',x:422,y:818,b:['phal_foot'],dl:['phalanx','phalanx'],meet:'phalanges (toe bones)',
+  try:'Wriggle your toes up and down.',fact:'Toe joints help you balance and push off the ground when you walk.'}
+];
+const JB={};J.forEach(j=>JB[j.id]=j);
+const jG=E('g',{id:'jG',style:'display:none'},svg);
+J.forEach(j=>{const g=E('g',{class:'jm','data-j':j.id,tabindex:0,role:'button','aria-label':j.n},jG);
+  E('circle',{cx:j.x,cy:j.y,r:24,fill:'rgba(0,0,0,0)'},g);
+  E('circle',{cx:j.x,cy:j.y,r:18,class:'halo'},g);
+  E('circle',{cx:j.x,cy:j.y,r:13,class:'d',fill:TY[j.t].c},g);
+  const t=E('text',{x:j.x,y:j.y+1},g);t.textContent=TY[j.t].L;
+  g.addEventListener('click',()=>jClick(j.id));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jClick(j.id)}});
+});
+jG.addEventListener('pointerover',e=>{const g=e.target.closest('.jm');if(!g||jTab!=='explore')return;tip.textContent=JB[g.dataset.j].n;tip.style.display='block'});
+const jm=id=>jG.querySelector(`.jm[data-j="${id}"]`);
+const jClear=()=>{jG.querySelectorAll('.jm').forEach(g=>g.classList.remove('on','dim','good','shake'));clearBones()};
+const badge=t=>`<span class="jbadge" style="background:${TY[t].c}">${TY[t].L}</span>`;
+function setHide(h){jG.classList.toggle('hidetype',h);jG.querySelectorAll('.jm').forEach(g=>g.querySelector('text').textContent=h?'?':TY[JB[g.dataset.j].t].L)}
+let jTab='explore';
+
+/* movement models */
+const BS='fill="#F1E9D2" stroke="#2B2D42" stroke-width="2.5"';
+const dlab=(x,y,txt,tr='')=>`<text x="${x}" y="${y}" ${tr} text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="13" fill="#5c5f73">${txt}</text>`;
+const pin=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="13" fill="${TY[t].c}" stroke="#fff" stroke-width="3"/>`;
+function demoSVG(j,v){const t=j.t,[l1,l2]=j.dl;
+ if(t==='hinge'||t==='move'){const a=-(t==='move'?35:125)*v;
+  return `<rect x="18" y="98" width="104" height="22" rx="11" ${BS}/>${dlab(66,142,l1)}
+   <g transform="rotate(${a} 122 109)"><rect x="122" y="98" width="96" height="22" rx="11" ${BS}/></g>${pin(122,109,t)}${dlab(204,30,l2+' ↺')}
+   ${dlab(120,160,t==='move'?'opens and closes':'↶ back and forth only, like a door')}`}
+ if(t==='pivot'){const a=(v-.5)*150;
+  return `<circle cx="120" cy="80" r="62" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>
+   <g transform="rotate(${a} 120 80)"><ellipse cx="120" cy="82" rx="44" ry="50" ${BS}/><path d="M111 36L120 20L129 36Z" ${BS}/>
+   <ellipse cx="104" cy="50" rx="7" ry="5" fill="#2B2D42"/><ellipse cx="136" cy="50" rx="7" ry="5" fill="#2B2D42"/></g>${pin(120,82,t)}
+   ${dlab(120,160,'head seen from above — it turns on a peg')}`}
+ if(t==='ball'){const r=v*2*Math.PI,ex=120+66*Math.cos(r),ey=76+66*Math.sin(r);
+  return `<circle cx="120" cy="76" r="66" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>
+   <circle cx="120" cy="76" r="30" ${BS}/>
+   <line x1="120" y1="76" x2="${ex}" y2="${ey}" stroke="#2B2D42" stroke-width="21" stroke-linecap="round"/>
+   <line x1="120" y1="76" x2="${ex}" y2="${ey}" stroke="#F1E9D2" stroke-width="16" stroke-linecap="round"/>
+   <circle cx="120" cy="76" r="18" fill="${TY.ball.c}" stroke="#fff" stroke-width="3"/>
+   ${dlab(120,160,`ball (${l2}) in a cup (${l1}) — goes all the way round`)}`}
+ if(t==='saddle'){let dx=0,dy=0;if(v<.5)dy=-36*Math.sin(v*4*Math.PI);else dx=40*Math.sin((v-.5)*4*Math.PI);
+  return `<path d="M120 26V96M76 60H164" stroke="#B5179E" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+   <path d="M66 112Q93 96 120 112Q147 128 174 112L174 132Q147 148 120 132Q93 116 66 132Z" ${BS}/>
+   <line x1="120" y1="114" x2="${120+dx}" y2="${60+dy}" stroke="#2B2D42" stroke-width="21" stroke-linecap="round"/>
+   <line x1="120" y1="114" x2="${120+dx}" y2="${60+dy}" stroke="#F1E9D2" stroke-width="16" stroke-linecap="round"/>${pin(120,114,t)}
+   ${dlab(120,160,'↕ back and forth  ·  ↔ side to side')}`}
+ const jit=v>0&&v<1?Math.sin(v*70)*1.6:0,zz='l8 10l-8 10l8 10l-8 10l8 10l-8 10l8 10l-8 10l8 10l-8 10';
+ return `<g transform="translate(${jit} 0)"><path d="M22 34H118${zz}H22Z" ${BS}/><path d="M218 34H118${zz}H218Z" ${BS}/></g>
+  ${v>.04?dlab(120,24,'🔒 No movement!'):''}${dlab(120,160,'two cranium bones locked together by a suture')}`}
+let jRaf=null,jPh=0,jCur=null;
+function jDraw(v){const s=$('jDemo');if(s&&jCur)s.innerHTML=demoSVG(jCur,v)}
+function jStop(){if(jRaf)cancelAnimationFrame(jRaf);jRaf=null;const p=$('jPlay');if(p)p.textContent='▶ Play'}
+const demoHTML=j=>`<div class="demo"><svg id="jDemo" viewBox="0 0 240 168" role="img" aria-label="Movement model: ${TY[j.t].n}"></svg>
+ <label class="muted" for="jSlide" style="font-weight:800;font-size:14px">${j.t==='fixed'?'Try to move it:':'Move it:'}</label>
+ <input type="range" id="jSlide" min="0" max="100" value="0">
+ <div class="row"><button class="btn alt" id="jPlay">▶ Play</button><span class="say">Drag the slider or press Play</span></div></div>`;
+function jBindDemo(j){jStop();jCur=j;jPh=0;jDraw(0);
+ $('jSlide').oninput=e=>{jStop();jDraw(e.target.value/100)};
+ $('jPlay').onclick=()=>{if(jRaf)return jStop();$('jPlay').textContent='⏸ Pause';let last=performance.now();
+  const step=now=>{jPh+=(now-last)/3200;last=now;const v=(j.t==='ball'||j.t==='saddle')?jPh%1:.5-.5*Math.cos(2*Math.PI*jPh);
+   const sl=$('jSlide');if(!sl){jRaf=null;return}sl.value=Math.round(v*100);jDraw(v);jRaf=requestAnimationFrame(step)};
+  jRaf=requestAnimationFrame(step)}}
+
+/* explore */
+let jSeen=new Set(store.get('jseen')||[]);
+function jRender(cur){
+ $('jLegend').innerHTML=['fixed','pivot','hinge','ball','saddle'].map(t=>`<button class="jtype${t===cur?' cur':''}" data-t="${t}">${badge(t)}${TY[t].n}</button>`).join('');
+ $('jLegend').querySelectorAll('.jtype').forEach(b=>b.onclick=()=>jTypeCard(b.dataset.t));
+ $('jN').textContent=jSeen.size;$('jBar').style.width=(jSeen.size/J.length*100)+'%'}
+function jIntro(){jStop();$('jCard').innerHTML=`<h3>Why can you move? 🤸</h3>
+ <p>Open and close your mouth. Turn your head. Bend, swing and rotate your arms and legs. Wriggle your fingers and toes.</p>
+ <p><b>Could you do this if your skeleton were one solid piece?</b> No! You can move because of the <b>moveable joints</b> in your skeleton.</p>
+ <div class="two"><div class="box" style="background:#EEF0F4;margin:0"><div class="row" style="margin:0 0 4px">${badge('fixed')}<b>Fixed joints</b></div>do <b>not</b> allow movement — like the skull.</div>
+ <div class="box trick" style="margin:0"><b>Moveable joints</b><div class="row" style="margin:4px 0">${['pivot','hinge','ball','saddle'].map(badge).join('')}</div>allow bones to move in different directions.</div></div>
+ <p class="muted" style="margin-top:10px">👉 Tap a coloured circle on the skeleton to explore that joint.</p>`}
+function jExplore(id){const j=JB[id],T=TY[j.t];sTap();jClear();jm(id).classList.add('on');j.b.forEach(b=>mark(b,'hl'));
+ const first=!jSeen.has(id);jSeen.add(id);store.set('jseen',[...jSeen]);
+ $('jCard').innerHTML=`<span class="tag">${j.t==='fixed'?'Fixed joint':'Moveable joint'}</span>
+  <h2>${j.n}</h2>
+  <div class="row" style="margin:6px 0">${badge(j.t)}<span class="big">${T.n}</span><button class="btn alt" id="jSay" aria-label="Say it">🔊</button></div>
+  <div class="box job"><b>Bones that meet here:</b> ${j.meet} <span class="muted">(gold on the skeleton)</span></div>
+  <div class="box job"><b>Movement:</b> ${T.mv}</div>
+  ${demoHTML(j)}
+  <div class="box trick"><b>🙋 Try it on yourself:</b> ${j.try}</div>
+  <div class="box fact"><b>Wow fact:</b> ${j.fact}</div>
+  ${T.mm?`<div class="box trick"><b>Memory trick:</b> ${T.mm}</div>`:''}
+  ${jSeen.size===J.length&&first?'<p class="feed good">🎉 You explored all 10 joints! Now try “Try It Out”.</p>':''}`;
+ $('jSay').onclick=()=>speak(T.n);jBindDemo(j);if(!RM)$('jPlay').click();jRender(j.t);
+ if(innerWidth<900)$('j-explore').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function jTypeCard(t){sTap();jClear();jStop();const list=J.filter(j=>j.t===t);
+ J.forEach(j=>{const g=jm(j.id);g.classList.toggle('dim',j.t!==t);if(j.t===t)g.classList.add('on')});
+ $('jCard').innerHTML=`<span class="tag">${t==='fixed'?'Fixed joint':'Moveable joint'}</span>
+  <div class="row" style="margin:6px 0">${badge(t)}<h2 style="margin:0">${TY[t].n}</h2></div>
+  <div class="box job"><b>Movement:</b> ${TY[t].mv}</div>
+  <p><b>Examples in the skeleton</b> (glowing):</p>
+  <div class="row">${list.map(j=>`<button class="chip" data-j="${j.id}">${j.n}</button>`).join('')}</div>
+  ${TY[t].mm?`<div class="box trick"><b>Memory trick:</b> ${TY[t].mm}</div>`:''}`;
+ $('jCard').querySelectorAll('.chip').forEach(c=>c.onclick=()=>jExplore(c.dataset.j));jRender(t)}
+
+/* try it out (textbook p. 68) */
+const TRY=[{a:'Turn your head side to side.',j:'neck',t:'pivot'},
+ {a:'Swing your arms back and forth and rotate them in a full circle.',j:'shoulder',t:'ball'},
+ {a:'Bend your right arm back and forth.',j:'elbow',t:'hinge'},
+ {a:'Move your thumb to touch your little finger, ring finger, middle finger and index finger, one at a time.',j:'thumb',t:'saddle'}];
+let TR=null;
+function tryStart(){TR={i:0,score:0,res:[]};tryAsk()}
+function tryAsk(){jClear();setHide(true);const k=TRY[TR.i];TR.step=1;TR.tries=0;TR.lock=false;
+ $('j-try').innerHTML=`<h3>Try It Out 🙋</h3>
+  <div class="stats"><span>Action <b>${TR.i+1}</b>/4</span><span>Score <b>${TR.score}</b>/8</span></div>
+  <div class="prompt">${k.a}</div>
+  <p><b>Do it now!</b> Feel which part of your body moves.</p>
+  <p id="trStep" class="big">Step 1 — Tap the joint on the skeleton that lets you do this.</p>
+  <div id="trOpts" class="two"></div>
+  <div class="feed" id="trFeed"></div>
+  <div class="row"><button class="btn" id="trNext" hidden>${TR.i===3?'See my results ▶':'Next action ▶'}</button></div>`;
+ $('trNext').onclick=()=>{TR.i++;TR.i<4?tryAsk():tryEnd()}}
+function shakeJ(id){const g=jm(id);g.classList.remove('shake');void g.getBBox();g.classList.add('shake')}
+function tryJoint(id){if(!TR||TR.step!==1||TR.lock)return;const k=TRY[TR.i];
+ if(id===k.j){if(!TR.tries)TR.score++;sGood();jm(id).classList.add('good','on');JB[id].b.forEach(b=>mark(b,'hl'));
+  $('trFeed').className='feed good';$('trFeed').textContent=`✅ Yes — the ${JB[id].n.toLowerCase()}!`;tryTypeAsk();return}
+ TR.tries++;sBad();shakeJ(id);
+ if(TR.tries<2){$('trFeed').className='feed no';$('trFeed').textContent=`❌ That is the ${JB[id].n.toLowerCase()}. Do the action again — which part moves?`;return}
+ jm(k.j).classList.add('on','good');JB[k.j].b.forEach(b=>mark(b,'hl'));
+ $('trFeed').className='feed no';$('trFeed').textContent=`It is the ${JB[k.j].n.toLowerCase()} — glowing on the skeleton.`;tryTypeAsk()}
+function tryTypeAsk(){TR.step=2;TR.tt=0;$('trStep').textContent='Step 2 — What type of joint is it?';
+ $('trOpts').innerHTML=MOVE_TYPES.map(t=>`<button class="opt" data-t="${t}">${TY[t].n}</button>`).join('');
+ $('trOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>tryType(b.dataset.t,b))}
+function tryType(t,btn){if(TR.lock)return;const k=TRY[TR.i],J0=JB[k.j];
+ const done=ok=>{TR.lock=true;jm(k.j).querySelector('text').textContent=TY[k.t].L;
+  $('trOpts').querySelectorAll('.opt').forEach(x=>{if(x.dataset.t===k.t)x.classList.add('right')});
+  TR.res.push({a:k.a,j:J0.n,t:k.t});$('trNext').hidden=false};
+ if(t===k.t){if(!TR.tt)TR.score++;sGood();done();$('trFeed').className='feed good';$('trFeed').innerHTML=`✅ ${TY[t].n}! ${TY[t].mv}`;}
+ else{TR.tt++;btn.classList.add('wrong');btn.disabled=true;sBad();
+  if(TR.tt<2){$('trFeed').className='feed no';$('trFeed').innerHTML=`❌ Not quite. A ${TY[t].n.toLowerCase()} ${TY[t].mv.charAt(0).toLowerCase()+TY[t].mv.slice(1)} Is that what you felt? Try again!`}
+  else{done();$('trFeed').className='feed no';$('trFeed').innerHTML=`It is a <b>${TY[k.t].n.toLowerCase()}</b>. ${TY[k.t].mv}`}}
+ $('j-try').querySelector('.stats').innerHTML=`<span>Action <b>${TR.i+1}</b>/4</span><span>Score <b>${TR.score}</b>/8</span>`}
+function tryEnd(){jClear();setHide(false);TRY.forEach(k=>jm(k.j).classList.add('on'));if(TR.score>=6)sWin();
+ $('j-try').innerHTML=`<h3>Try It Out — results 🙋</h3><div class="end"><div class="stars">${stars(TR.score,8)}</div><h3>You scored ${TR.score} / 8</h3></div>
+  <table class="sum"><tr><th>Action</th><th>Joint</th><th>Type</th></tr>
+  ${TR.res.map(r=>`<tr><td>${r.a}</td><td>${r.j}</td><td><span class="row" style="margin:0;flex-wrap:nowrap">${badge(r.t)}${TY[r.t].n}</span></td></tr>`).join('')}</table>
+  <p class="muted">Copy this table into your workbook.</p>
+  <div class="row"><button class="btn gold" id="trAgain">Try again</button></div>`;
+ $('trAgain').onclick=()=>{sTap();tryStart()}}
+
+/* joint quiz */
+const TN=['fixed','pivot','hinge','ball','saddle'].map(t=>TY[t].n);
+const DESC={fixed:'does NOT allow any movement',pivot:'allows rotation of one bone about another',hinge:'allows back and forth movements, like a door hinge',ball:'allows movements in many directions, including circular movements',saddle:'allows back and forth, and side to side movements'};
+function jqBank(){const bank=[];
+ J.filter(j=>j.t!=='move').forEach(j=>bank.push({q:`What type of joint is in the <u>${j.w}</u>?`,j:j.id,a:TY[j.t].n,o:TN,why:`${TY[j.t].n}: ${TY[j.t].mv}`}));
+ Object.keys(DESC).forEach(t=>bank.push({q:`Which joint ${DESC[t]}?`,a:TY[t].n,o:TN,why:TY[t].mm}));
+ bank.push({q:'What is a joint?',a:'A place where two or more bones meet',o:['A place where two or more bones meet','A muscle that moves a bone','The hard outside of a bone','A very small bone'],why:'Joints are where bones meet. They let the skeleton bend and move.'});
+ bank.push({q:'Which part of the skeleton has <u>both</u> fixed and moveable joints?',a:'The skull',o:['The skull','The femur','The patella','The sternum'],why:'The cranium bones are locked by fixed joints, but the mandible moves at a moveable joint (Fig. 3.43).'});
+ bank.push({q:'Which joint lets you rotate your arm in a full circle?',a:'Shoulder joint',o:['Shoulder joint','Elbow joint','Knee joint','Finger joint'],why:'The shoulder is a ball and socket joint — it allows circular movements.'});
+ bank.push({q:'Why can your elbow bend but <u>not</u> turn in a full circle?',a:'It is a hinge joint',o:['It is a hinge joint','It is a ball and socket joint','It is a fixed joint','It has no bones'],why:'A hinge joint only allows back and forth movement, like a door.'});
+ return bank}
+let JQ=null;
+function showBestJ(){const v=store.get('bestJoint');$('jqBest').textContent=v==null?'–':v+' / 8'}
+showBestJ();
+$('jqStart').onclick=()=>{sTap();JQ={list:shuffle(jqBank()).slice(0,8),i:0,score:0};$('jqEnd').hidden=true;$('jqBox').hidden=false;jqAsk()};
+function jqAsk(){jClear();setHide(true);JQ.lock=false;const q=JQ.list[JQ.i];if(q.j)jm(q.j).classList.add('on');
+ JQ.opts=shuffle(q.o);$('jqPrompt').innerHTML=q.q;
+ $('jqOpts').innerHTML=JQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+ $('jqOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>jqAnswer(+b.dataset.i,b));
+ $('jqFeed').textContent='';$('jqNext').hidden=true;$('jqN').textContent=JQ.i+1;$('jqS').textContent=JQ.score}
+function jqAnswer(i,btn){if(JQ.lock)return;JQ.lock=true;const q=JQ.list[JQ.i],ok=JQ.opts[i]===q.a;
+ $('jqOpts').querySelectorAll('.opt').forEach((x,k)=>{if(JQ.opts[k]===q.a)x.classList.add('right')});
+ if(q.j)jm(q.j).querySelector('text').textContent=TY[JB[q.j].t].L;
+ if(ok){JQ.score++;sGood();$('jqFeed').className='feed good';$('jqFeed').innerHTML=`✅ Correct!<br><span class="muted">${q.why||''}</span>`}
+ else{btn.classList.add('wrong');sBad();$('jqFeed').className='feed no';$('jqFeed').innerHTML=`❌ The answer is: ${q.a}.<br><span class="muted">${q.why||''}</span>`}
+ $('jqS').textContent=JQ.score;$('jqNext').hidden=false;$('jqNext').textContent=JQ.i===7?'See my score ▶':'Next ▶'}
+$('jqNext').onclick=()=>{JQ.i++;if(JQ.i<8)return jqAsk();jClear();$('jqBox').hidden=true;
+ const best=store.get('bestJoint');if(best==null||JQ.score>best)store.set('bestJoint',JQ.score);showBestJ();if(JQ.score>=6)sWin();
+ $('jqEnd').hidden=false;$('jqEnd').innerHTML=`<div class="stars">${stars(JQ.score,8)}</div><h3>You scored ${JQ.score} / 8</h3><p>${JQ.score>=7?'Joint expert! 🔗':JQ.score>=5?'Nice! One more round to beat it?':'Explore the joints again, then try once more.'}</p><button class="btn gold" id="jqAgain">Play again</button>`;
+ $('jqAgain').onclick=()=>$('jqStart').click()};
+
+/* think about it — baby skull (Fig. 3.46) */
+function babySVG(v){const s=Math.max(0,1-v*1.6),s2=Math.max(0,1-v*4),old=v>.75,
+ sw=old?1.6:Math.max(2,9*(1-v*1.25)),sc=old?'#8a7d66':'#E39A82';
+ const L=(x,y,tx,ty,txt)=>`<line x1="${tx-4}" y1="${ty-4}" x2="${x}" y2="${y}" stroke="#8a8da0" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" fill="#2B2D42"/><text x="${tx}" y="${ty}" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#2B2D42">${txt}</text>`;
+ return `<defs><clipPath id="hc"><ellipse cx="150" cy="140" rx="95" ry="115"/></clipPath></defs>
+  <ellipse cx="150" cy="140" rx="95" ry="115" fill="#F1E9D2" stroke="#2B2D42" stroke-width="2.5"/>
+  <g clip-path="url(#hc)" fill="none" stroke="${sc}" stroke-width="${sw}" stroke-linecap="round">
+   <path d="M150 62V170M150 170V260M52 177Q100 158 150 170Q200 158 248 177M150 62Q115 72 58 100M150 62Q185 72 242 100"/></g>
+  ${s>0?`<path d="M150 ${170-20*s}L${150+30*s} 170L150 ${170+26*s}L${150-30*s} 170Z" fill="#E39A82" stroke="#2B2D42" stroke-width="1.5"/>`:''}
+  ${s2>0?`<path d="M${150-14*s2} ${62-6*s2}L${150+14*s2} ${62-6*s2}L150 ${62+12*s2}Z" fill="#E39A82" stroke="#2B2D42" stroke-width="1.5"/>`:''}
+  ${L(156,60,252,46,s2>0?'back soft spot':'back spot (closed)')}${L(152,118,252,124,old?'suture (fused)':'suture')}${L(164,172,252,206,s>0?'front soft spot':'front spot (closed)')}
+  <text x="150" y="16" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="15" fill="#5c5f73">BACK of head</text>
+  <text x="150" y="274" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="15" fill="#5c5f73">FRONT (face)</text>`}
+function thinkRender(){jClear();setHide(false);jm('skull').classList.add('on');mark('cranium','hl');
+ $('j-think').innerHTML=`<h3>Think About It 💭</h3>
+  <p>Unlike an adult, a baby's skull is made of <b>five major bones</b> that are <b>not fused</b> (not completely joined) together. A fibrous material called a <b>suture</b> holds them together. As the baby grows, the bones start to <b>fuse</b> together.</p>
+  <div class="demo"><svg id="baby" viewBox="0 0 420 282" role="img" aria-label="Top view of a baby's skull (Fig. 3.46)"></svg>
+   <label for="age" style="font-weight:800;font-size:15px">Grow up! Age: <span id="ageTxt" style="color:#B5179E"></span></label>
+   <input type="range" id="age" min="0" max="100" value="0"></div>
+  <p class="big">Predict: what will happen if the bones fuse <u>too early</u>?</p>
+  <div id="thOpts" style="display:grid;gap:8px"></div><div class="feed" id="thFeed"></div>
+  <div class="box fact"><b>Did you know?</b> A newborn baby has about <b>300</b> bones. As we grow, some bones fuse together, so an adult has <b>206</b>. That is why babies have more bones than adults!</div>
+  <p class="muted">In pairs, share your answers.</p>`;
+ const ages=v=>v<.12?'newborn baby':v<.4?'about 6 months':v<.75?'about 2 years':'adult';
+ const draw=v=>{$('baby').innerHTML=babySVG(v);$('ageTxt').textContent=ages(v)};draw(0);
+ $('age').oninput=e=>draw(e.target.value/100);
+ const O=[['The skull cannot grow bigger, so the growing brain does not have enough room.',1,'✅ Great prediction! The sutures let the skull grow as the brain grows. If the bones fuse too early, the skull cannot grow normally: the head may grow in an unusual shape and the brain can be squeezed. Doctors can treat this.'],
+  ['Nothing happens — the bones fuse anyway.',0,'❌ Think again: the bones <b>should</b> fuse, but only after the brain has grown. What if the “box” closes before the brain is big enough?'],
+  ['The baby grows extra skull bones.',0,'❌ No — fusing joins bones together, so there are <b>fewer</b> bones, not more. Try again!']];
+ let done=false;
+ $('thOpts').innerHTML=shuffle(O).map(o=>`<button class="opt" style="text-align:left;font-size:16px" data-ok="${o[1]}">${o[0]}</button>`).join('');
+ $('thOpts').querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{if(done)return;const o=O.find(x=>x[0]===b.textContent);
+  if(o[1]){done=true;b.classList.add('right');sGood();$('thFeed').className='feed good'}else{b.classList.add('wrong');b.disabled=true;sBad();$('thFeed').className='feed no'}
+  $('thFeed').innerHTML=o[2]})}
+
+/* tabs + mode hook */
+function jSetTab(t){jTab=t;jStop();tip.style.display='none';
+ document.querySelectorAll('#jTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('j-explore').hidden=$('j-explore2').hidden=t!=='explore';$('j-try').hidden=t!=='try';$('j-quiz').hidden=t!=='quiz';$('j-think').hidden=t!=='think';
+ jClear();setHide(t==='try'||t==='quiz');
+ if(t==='explore'){jIntro();jRender()}
+ if(t==='try')tryStart();
+ if(t==='quiz'){$('jqBox').hidden=true;$('jqEnd').hidden=true}
+ if(t==='think')thinkRender()}
+document.querySelectorAll('#jTabs button').forEach(b=>b.onclick=()=>{sTap();jSetTab(b.dataset.t)});
+function jClick(id){if(jTab==='explore')jExplore(id);else if(jTab==='try')tryJoint(id)}
+window.__joints=on=>{jG.style.display=on?'':'none';$('p-joints').hidden=!on;
+ ['j-explore','j-explore2','j-try','j-quiz','j-think'].forEach(i=>$(i).hidden=true);jStop();if(on)jSetTab(jTab)};
+if(location.hash==='#joints')setMode('joints');
 }
 </script>
 </body>
