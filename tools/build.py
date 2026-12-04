@@ -136,6 +136,7 @@ GRADES = [
      L('9', 'Photosynthesis: the plant’s food factory', ('interactive', 'Simulation', 'simulations/grade8/9-photosynthesis-food-factory.html')),
      L('10', 'Effect of light intensity on photosynthesis', ('interactive', 'Virtual lab', 'simulations/grade8/10-light-intensity-virtual-lab.html')),
      L('11', 'Energy transfer, food chains and biomass', ('interactive', 'Interactive presentation', 'simulations/grade8/11-energy-transfer-food-chains.html')),
+     L('12', 'Aerobic respiration', pdf('grade8', 'Lesson 6 - Aerobic Respiration.pdf', 'Textbook chapter (PDF)')),
   ])]},
  {'id': 'grade9', 'num': '9', 'label': 'Grade 9', 'mm_page': 'mindmappings9thgrade.html',
   'intro': 'Plants: how a leaf is built, chloroplasts and photosynthesis, flowers and pollination, the journey of a pollen grain, seed germination, seed dispersal and asexual reproduction in plants.',

@@ -128,6 +128,19 @@ window.MATERIALS = [
 "page": "grade8.html"
 },
 {
+"code": "6",
+"title": "Aerobic respiration",
+"res": [
+{
+"type": "textbook",
+"label": "Textbook chapter (PDF)",
+"href": "pdfs/grade8/Lesson 6 - Aerobic Respiration.pdf"
+}
+],
+"gradeLabel": "Grade 8",
+"page": "grade8.html"
+},
+{
 "code": "1",
 "title": "Leaf structure",
 "res": [
