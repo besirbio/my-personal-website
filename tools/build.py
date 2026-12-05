@@ -204,6 +204,8 @@ GRADES = [
   'intro': 'Stand-alone interactive laboratories that go beyond a single lesson. Each one takes a whole topic from start to finish, with activities, challenges and a final assessment.',
   'terms': [('Virtual laboratories', [
      L('', 'DNA Lab: DNA, RNA and the genetic code', ('interactive', '3D virtual lab', 'simulations/special/dna-lab.html')),
+  ]), ('Games', [
+     L('', 'Immune Defense: the human body under attack (8-mission immunology game)', ('interactive', 'Play the game', 'games/immune-defense.html')),
   ])]},
 ]
 

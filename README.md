@@ -12,6 +12,7 @@ Live at https://besirbio.github.io/my-personal-website/
 | Mind maps | `studying-materials/*.html` (Markmap pages) |
 | Writing | `writings.html`, `essay1.html` … `essay4.html` |
 | CV | `Portfolio.html` |
+| Games (featured: Immune Defense) | `games/index.html`, `games/immune-defense.html` |
 
 Shared styles and scripts live in `assets/` (`site.css`, `site.js`, `mindmap.css`, `img/`). PDFs stay in `pdfs/<grade>/`.
 
