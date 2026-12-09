@@ -63,6 +63,38 @@
   <div style="padding-bottom:96px">
     <section class="term term-special prep" id="exam-prep" aria-labelledby="t-prep" style="margin-bottom:56px">
       <h2 id="t-prep">🎯 Exam 2 preparation <small>The cell, transport and the code of life</small></h2>
+      <div class="must-watch" id="must-watch">
+        <figure class="mw-video">
+          <video id="dna-video" controls preload="metadata" playsinline poster="../assets/video/dna-to-protein.jpg">
+            <source src="../assets/video/dna-to-protein.mp4" type="video/mp4">
+            Your browser cannot play this video. <a href="../assets/video/dna-to-protein.mp4">Download it here.</a>
+          </video>
+        </figure>
+        <div class="mw-info">
+          <span class="mw-tag">⭐ Watch this before exam week</span>
+          <h3>From DNA to protein in 2 minutes</h3>
+          <p class="meta">Grade 10 · 2:17 · English · BIOBESIR EXPLAINS</p>
+          <p>One short video that puts the whole story together: DNA, mRNA, codons, the codon table, tRNA and anticodons, amino acids and the finished protein. Watch it now, then once more the night before the exam.</p>
+          <ul class="mw-check" aria-label="After watching you should be able to">
+            <li>Explain why the cell makes an mRNA copy of a gene</li>
+            <li>Read a codon in the codon table (start and stop codons)</li>
+            <li>Match a codon with its tRNA anticodon (for example AUG and UAC)</li>
+            <li>Describe how amino acids join into a protein</li>
+          </ul>
+          <p class="mw-challenge">Challenge at the end of the video: which codon does the anticodon UAC read? Pause and answer before the video does.</p>
+          <ol class="chapters" aria-label="Chapters">
+            <li><button type="button" data-t="0"><time>0:00</time>DNA never leaves the nucleus</button></li>
+            <li><button type="button" data-t="11"><time>0:11</time>DNA is copied into mRNA</button></li>
+            <li><button type="button" data-t="31"><time>0:31</time>Codons</button></li>
+            <li><button type="button" data-t="47"><time>0:47</time>The codon table</button></li>
+            <li><button type="button" data-t="73"><time>1:13</time>tRNA and the anticodon</button></li>
+            <li><button type="button" data-t="88"><time>1:28</time>Amino acids join into a chain</button></li>
+            <li><button type="button" data-t="102"><time>1:42</time>The chain folds into a protein</button></li>
+            <li><button type="button" data-t="116"><time>1:56</time>Recap and challenge</button></li>
+          </ol>
+        </div>
+      </div>
+      <script>document.querySelectorAll('#must-watch .chapters button').forEach(function(b){b.addEventListener('click',function(){var v=document.getElementById('dna-video');v.currentTime=+b.dataset.t;var p=v.play();if(p&&p.catch)p.catch(function(){});});});</script>
       <ol class="prep-steps">
         <li><b>1</b> Read the study guide and do the workbook</li>
         <li><b>2</b> Check your answers at the back</li>
